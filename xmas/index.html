@@ -3155,7 +3155,7 @@
          order, so the latest name is the first thing seen.
          On narrow screens the columns stack as before and the
          winners fall back to one sub-column in normal flow. */
-      body[data-view="results"] .s2-cols{grid-template-columns:minmax(170px,.72fr) minmax(0,1.25fr) minmax(360px,1.6fr)}
+      body[data-view="results"] .s2-cols{grid-template-columns:minmax(170px,.72fr) minmax(0,1.05fr) minmax(380px,1.85fr)}
       .s2-col-winners .s2-col-label{margin-bottom:6px}
       .screen-results .results-list.s2-winners-list .rt-col-head{padding:6px 8px 7px; gap:5px; font-size:1rem}
       .screen-results .results-list.s2-winners-list .rt-nums{font-size:1.08rem}
@@ -3163,22 +3163,22 @@
       body[data-view="results"] .s2-winners-list .rt-col-body{
         flex:1; min-height:0; max-height:none; overflow:hidden;
         display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-        grid-template-rows:repeat(20,minmax(0,auto));
+        grid-template-rows:repeat(23,minmax(0,auto));
         grid-auto-flow:column; column-gap:16px; row-gap:0; align-content:start;
       }
       .s2-winners-list .rt-row{
-        display:grid; grid-template-columns:36px minmax(0,1fr); gap:6px; align-items:center;
-        padding:2px 4px; font-size:.94rem; line-height:1.25; min-height:23px;
+        display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px; align-items:start;
+        padding:3px 4px; font-size:.94rem; line-height:1.25; min-height:23px;
         border-bottom:1px solid rgba(247,239,219,.06);
       }
       .s2-winners-list .rt-row .rt-num{font-size:.9rem; text-align:left}
-      .s2-winners-list .rt-row .rt-name{font-weight:600}
+      .s2-winners-list .rt-row .rt-name{font-weight:600; overflow-wrap:normal; word-break:normal}
       .s2-winners-list .rt-none{grid-column:1 / -1; padding:6px 4px; font-size:.95rem}
       /* Tired lines (v97): the Igorot bubble gets the same wider
          measure as a completion line while a tired line shows. */
       .jolly-box.tired-line .jolly-bubble{max-width:min(400px,84vw)}
       @media (max-width:1100px){
-        body[data-view="results"] .s2-cols{grid-template-columns:minmax(140px,.62fr) minmax(0,1.15fr) minmax(300px,1.45fr)}
+        body[data-view="results"] .s2-cols{grid-template-columns:minmax(140px,.62fr) minmax(0,1.0fr) minmax(300px,1.65fr)}
         .s2-winners-list .rt-row{font-size:.88rem}
       }
       @media (max-width:700px){
@@ -3217,8 +3217,16 @@
       .hub{padding:5.4cqw 1.1cqw 1.4cqw}
       .hub .hub-small{font-size:2.6cqw}
       .hub .hub-big{font-size:9cqw; line-height:.95}
-      .s2-winners-list .rt-row{grid-template-columns:36px minmax(0,1fr) auto}
-      .s2-winners-list .rt-row .rt-meta{font-size:.72rem}
+      .s2-winners-list .rt-row{grid-template-columns:34px minmax(110px,1.2fr) minmax(88px,.85fr)}
+      .s2-winners-list .rt-row .rt-meta{font-size:.68rem; white-space:normal; text-align:right; line-height:1.2; overflow-wrap:break-word}
+      /* v103, short screens: 23 rows must still fit at 720p. Shrink the
+         winners rows a touch when the viewport is short so 2-line
+         meta rows (Non-Regular/Newcomer, First Timer) do not push
+         the last rows out of the clipped winners area. */
+      @media (max-height:800px){
+        body[data-view="results"] .s2-winners-list .rt-row{font-size:.88rem; padding:2px 4px}
+        body[data-view="results"] .s2-winners-list .rt-row .rt-meta{font-size:.62rem}
+      }
     </style>
   </head>
   <body data-view="console">
@@ -3548,7 +3556,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v102";
+      var GAME_VERSION = "v103";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
