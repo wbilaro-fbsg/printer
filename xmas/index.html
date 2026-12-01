@@ -3548,7 +3548,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v101";
+      var GAME_VERSION = "v102";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -3583,7 +3583,7 @@
           '<span class="group-dot" style="background:' + c.main + '"></span>' + esc(g.short) + (extra || "") + '</span>';
       }
       /* The real roster — the final raffle list, loaded in full:
-         117 names, Gift Nos. 1–117, unique across the whole list.
+         138 names, Gift Nos. 1–139 except 78, unique across the whole list.
          Group 1 (Batch 1) has 39 names, Group 2 (Batch 2) has 40,
          Group 3 (Batch 3) has 38. Each entry is [name, Gift No.,
          CG, Type] — CG and Type come from the same Excel list
@@ -5156,7 +5156,7 @@
         /* Screen 2 progress (v97): CURRENT BATCH ONLY — the
            count and the bar use this batch's drawn / total
            (39 / 40 / 38, from st above), never the whole-night
-           117-name total. */
+           138-name total. */
         var pct = st.total ? Math.round(st.drawn / st.total * 100) : 0;
         els.progressFill.style.width = pct + "%";
         els.progressTxt.textContent = st.drawn + " of " + st.total + " drawn";
@@ -6267,13 +6267,13 @@
       });
       /* Full restart — used by the one Reset all button. Reset means the
          REAL roster, across the board: the roster itself goes back
-         to the built-in final list — 117 names, Gift Nos. 1–117,
+         to the built-in final list — 138 names, Gift Nos. 1–139 except 78,
          0 drawn — not just the draws cleared over whatever roster
          happens to be loaded (a pasted list, a restored save).
          People, queues, the roster box and the photo list all reset
          here; the callers then re-render every panel, broadcast to
          Screen 1 and Screen 2, and saveAuto() overwrites BOTH the
-         auto-save and its backup with the fresh 117-name state, so a
+         auto-save and its backup with the fresh 138-name state, so a
          reload after a reset starts from the same real roster.
          Sound and volume are kept. */
       function fullReset(){
@@ -6330,7 +6330,7 @@
           disarmResetTop();
           if (!fullReset()) return;
           renderAll(); broadcast("state"); saveAuto();
-          els.status.innerHTML = "<strong>Reset done.</strong> Full 117-name list restored, order reshuffled.";
+          els.status.innerHTML = "<strong>Reset done.</strong> Full " + S.people.length + "-name list restored, order reshuffled.";
           els.opMsg.textContent = "Reset done — full list restored.";
           els.opMsg.className = "msg ok";
         });
