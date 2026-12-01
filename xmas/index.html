@@ -3187,6 +3187,27 @@
           grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row;
         }
       }
+
+      /* ---------- v98: hub text scales with the hub (Bug 1) ----------
+         The hub is 27% of the wheel, but .hub-big was a fixed
+         clamp(2.6rem,6.2vw,4.1rem) and .hub-small a fixed 1.125rem,
+         so on shorter screens (720p, portrait phone) the text
+         outgrew the shrinking hub (~11px overflow at 720p).
+         The hub is now a container and both lines size in cqw
+         (container-query width units), so they shrink with it and
+         can never outgrow the circle. At 1080p: hub ~192px,
+         34cqw = ~65px — the same as the old 4.1rem cap — so the
+         look is unchanged there. */
+      .hub{container-type:inline-size}
+      .hub .hub-big{font-size:34cqw}
+      .hub .hub-small{font-size:9cqw}
+      /* ---------- v98: winners rows carry CG · Type (Bug 2) ----------
+         The meta rides inline after the name in the same .rt-name
+         cell, muted and smaller, on the same line — no second line,
+         no extra row height, so 40 rows still fit with no scroll.
+         Long names truncate with an ellipsis instead of wrapping. */
+      .s2-winners-list .rt-row .rt-name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+      .s2-winners-list .rt-row .rt-meta{font-size:.78rem; font-weight:600; color:var(--stage-soft); opacity:.85; white-space:nowrap}
     </style>
   </head>
   <body data-view="console">
@@ -3516,7 +3537,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v97";
+      var GAME_VERSION = "v98";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -5100,16 +5121,17 @@
         /* Display order is REVERSED (v97): newest winner at the
            TOP of Col 3, earlier winners below in reverse draw
            order, so the latest name is the first thing the room
-           sees. Rows carry number + name only — CG · Type stays
-           in the Col 2 reveal, the console and the records — so
-           all 40 of the largest batch fit the compact layout
+           sees. Rows carry number + name + CG · Type on one line (v98) —
+           the meta sits inline after the name, muted, so all
+           40 of the largest batch still fit the compact layout
            with no scrolling. */
         var displayRows = rows.slice().reverse();
         var body = displayRows.length ? displayRows.map(function(r){
           var isLatest = r.order === S.drawn.length && r.d.group === g.id;
+          var meta = (r.d.cg || r.d.type) ? ' <span class="rt-meta">' + esc([r.d.cg, r.d.type].filter(Boolean).join(" \u00b7 ")) + '</span>' : '';
           return '<div class="rt-row' + (isLatest ? " latest" : "") + '">' +
             '<span class="rt-num">#' + r.d.number + '</span>' +
-            '<span class="rt-name">' + esc(r.d.name) + '</span></div>';
+            '<span class="rt-name">' + esc(r.d.name) + meta + '</span></div>';
         }).join("") : '<div class="rt-none">' + (query ? 'No match in this batch.' : 'No draws yet in this batch.') + '</div>';
         els.resultsList.innerHTML = '<div class="rt-col">' + head + '<div class="rt-col-body">' + body + '</div></div>';
         var winLabel = document.getElementById("s2WinnersLabel");
