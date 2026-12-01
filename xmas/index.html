@@ -3556,7 +3556,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v104";
+      var GAME_VERSION = "v105";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -5030,6 +5030,18 @@
 
       /* ============ rendering ============ */
       function esc(s){ return String(s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+      /* v105: display first name only (CG stays beside it). "Surname, First"
+         -> First; drop (nickname); strip Ate/Tito/Tita/Kuya honorifics.
+         Full name is kept in the roster, CSV and PDF records. */
+      function firstNameOf(n){
+        var s = String(n || "").trim();
+        if (s.indexOf(",") !== -1) s = s.split(",").slice(1).join(",").trim();
+        s = s.replace(/\s*\(.*?\)\s*/g, " ").trim();
+        var parts = s.split(/\s+/);
+        var HON = ["ate", "tito", "tita", "kuya"];
+        while (parts.length > 1 && HON.indexOf(parts[0].toLowerCase()) !== -1) parts.shift();
+        return parts[0] || String(n || "");
+      }
 
       function renderGroups(){
         els.groupSeg.innerHTML = "";
@@ -5108,7 +5120,7 @@
           var cgHtml = last.cg ? '<div class="reveal-cg">' + esc(last.cg) + '</div>' : '';
           zone.innerHTML = '<div class="reveal-main">' + photoHtml +
             '<div class="reveal-text"><div class="reveal-kicker">Winner</div><div class="reveal-number pop"><span class="hash">#</span>' + last.number + '</div>' +
-            '<div>' + animatedNameHtml(last.name) + '</div>' + cgHtml +
+            '<div>' + animatedNameHtml(firstNameOf(last.name)) + '</div>' + cgHtml +
             '</div></div>';
         } else {
           /* Idle (v95): the mascots no longer wait inside the
@@ -5152,7 +5164,7 @@
           var isLatest = r.order === S.drawn.length && r.d.group === g.id;
           return '<div class="rt-row' + (isLatest ? " latest" : "") + '">' +
             '<span class="rt-num">#' + r.d.number + '</span>' +
-            '<span class="rt-name">' + esc(r.d.name) + '</span>' +
+            '<span class="rt-name">' + esc(firstNameOf(r.d.name)) + '</span>' +
             '<span class="rt-meta">' + esc(r.d.cg || "") + '</span></div>';
         }).join("") : '<div class="rt-none">' + (query ? 'No match in this batch.' : 'No draws yet in this batch.') + '</div>';
         els.resultsList.innerHTML = '<div class="rt-col">' + head + '<div class="rt-col-body">' + body + '</div></div>';
@@ -5406,14 +5418,14 @@
         if (nameEl && num2El){
           if (spinning){ nameEl.textContent = "Drawing a gift number…"; num2El.textContent = ""; }
           else if (S.phase === "landed" && S.current){ nameEl.textContent = "Whose gift number is this?"; num2El.textContent = "#" + S.current.number; }
-          else if (last){ nameEl.textContent = last.name; num2El.textContent = "#" + last.number; }
+          else if (last){ nameEl.textContent = firstNameOf(last.name); num2El.textContent = "#" + last.number; }
           else { nameEl.textContent = "The raffle begins soon."; num2El.textContent = ""; }
         }
         var listEl = document.getElementById("pvLatest");
         if (listEl){
           var latest = S.drawn.slice(-4).reverse();
           listEl.innerHTML = latest.length ? latest.map(function(d){
-            return '<li><span class="pv-latest-num">#' + d.number + '</span><span class="pv-latest-name">' + esc(d.name) + '</span>' + (d.cg ? '<span class="pv-latest-meta">' + esc(d.cg) + '</span>' : '') + '</li>';
+            return '<li><span class="pv-latest-num">#' + d.number + '</span><span class="pv-latest-name">' + esc(firstNameOf(d.name)) + '</span>' + (d.cg ? '<span class="pv-latest-meta">' + esc(d.cg) + '</span>' : '') + '</li>';
           }).join("") : '<li class="pv-none">No names drawn yet.</li>';
         }
       }
@@ -6538,7 +6550,7 @@
           row.className = "photo-row";
           row.innerHTML =
             '<span class="group-dot" style="background:' + c.main + '"></span>' +
-            '<strong>#' + p.number + '</strong><span class="photo-name">' + esc(p.name) + '</span>' +
+            '<strong>#' + p.number + '</strong><span class="photo-name">' + esc(firstNameOf(p.name)) + '</span>' +
             (p.cg ? '<span class="photo-meta">' + esc(p.cg) + '</span>' : '') +
             (p.photo
               ? '<img class="photo-thumb" src="' + esc(p.photo) + '" alt="">'
