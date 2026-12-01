@@ -3556,7 +3556,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v103";
+      var GAME_VERSION = "v104";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -5105,7 +5105,7 @@
              small, quiet, muted line under the name — only AFTER
              the reveal; they never appear before or during a draw,
              and they never compete with the name itself. */
-          var cgHtml = (last.cg || last.type) ? '<div class="reveal-cg">' + esc([last.cg, last.type].filter(Boolean).join(" · ")) + '</div>' : '';
+          var cgHtml = last.cg ? '<div class="reveal-cg">' + esc(last.cg) + '</div>' : '';
           zone.innerHTML = '<div class="reveal-main">' + photoHtml +
             '<div class="reveal-text"><div class="reveal-kicker">Winner</div><div class="reveal-number pop"><span class="hash">#</span>' + last.number + '</div>' +
             '<div>' + animatedNameHtml(last.name) + '</div>' + cgHtml +
@@ -5153,7 +5153,7 @@
           return '<div class="rt-row' + (isLatest ? " latest" : "") + '">' +
             '<span class="rt-num">#' + r.d.number + '</span>' +
             '<span class="rt-name">' + esc(r.d.name) + '</span>' +
-            '<span class="rt-meta">' + esc([r.d.cg, r.d.type].filter(Boolean).join(" \u00b7 ")) + '</span></div>';
+            '<span class="rt-meta">' + esc(r.d.cg || "") + '</span></div>';
         }).join("") : '<div class="rt-none">' + (query ? 'No match in this batch.' : 'No draws yet in this batch.') + '</div>';
         els.resultsList.innerHTML = '<div class="rt-col">' + head + '<div class="rt-col-body">' + body + '</div></div>';
         var winLabel = document.getElementById("s2WinnersLabel");
@@ -5413,7 +5413,7 @@
         if (listEl){
           var latest = S.drawn.slice(-4).reverse();
           listEl.innerHTML = latest.length ? latest.map(function(d){
-            return '<li><span class="pv-latest-num">#' + d.number + '</span><span class="pv-latest-name">' + esc(d.name) + '</span>' + ((d.cg || d.type) ? '<span class="pv-latest-meta">' + esc([d.cg, d.type].filter(Boolean).join(' · ')) + '</span>' : '') + '</li>';
+            return '<li><span class="pv-latest-num">#' + d.number + '</span><span class="pv-latest-name">' + esc(d.name) + '</span>' + (d.cg ? '<span class="pv-latest-meta">' + esc(d.cg) + '</span>' : '') + '</li>';
           }).join("") : '<li class="pv-none">No names drawn yet.</li>';
         }
       }
@@ -6539,7 +6539,7 @@
           row.innerHTML =
             '<span class="group-dot" style="background:' + c.main + '"></span>' +
             '<strong>#' + p.number + '</strong><span class="photo-name">' + esc(p.name) + '</span>' +
-            ((p.cg || p.type) ? '<span class="photo-meta">' + esc([p.cg, p.type].filter(Boolean).join(' · ')) + '</span>' : '') +
+            (p.cg ? '<span class="photo-meta">' + esc(p.cg) + '</span>' : '') +
             (p.photo
               ? '<img class="photo-thumb" src="' + esc(p.photo) + '" alt="">'
               : '<span class="photo-none">No photo</span>') +
