@@ -3146,8 +3146,8 @@
          sub-column (rows 1–20) then the second (21–40) — with
          tighter padding (2px), a ~23px row height and smaller
          but still readable 15px type for name + number. Rows
-         carry number + name only (CG · Type stays in the Col 2
-         reveal, the console and the records), and the body
+         carry number + name + CG · Type inline (v98: the meta rides in the
+         row itself now; the Col 2 reveal, the console and the records are unchanged), and the body
          never scrolls: overflow hidden, height from the flex
          column. Display order is REVERSED (renderResults):
          the newest winner sits at the TOP of the first
@@ -3187,27 +3187,29 @@
           grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row;
         }
       }
-
-      /* ---------- v98: hub text scales with the hub (Bug 1) ----------
-         The hub is 27% of the wheel, but .hub-big was a fixed
-         clamp(2.6rem,6.2vw,4.1rem) and .hub-small a fixed 1.125rem,
-         so on shorter screens (720p, portrait phone) the text
-         outgrew the shrinking hub (~11px overflow at 720p).
-         The hub is now a container and both lines size in cqw
-         (container-query width units), so they shrink with it and
-         can never outgrow the circle. At 1080p: hub ~192px,
-         34cqw = ~65px — the same as the old 4.1rem cap — so the
-         look is unchanged there. */
+      /* ---------- v98: hub text scales with the hub + winners rows carry CG · Type ----------
+         HUB: the hub is 27% of a viewport-height-sized wheel, but its text used fixed
+         sizes (36px top padding, 18px label, number up to 4.1rem via vw) — so below
+         roughly a 770px-tall viewport the fixed text is taller/wider than the circle
+         and spills outside it (at 720p the hub is ~113px and the text needs ~124px;
+         on a portrait phone the hub is ~97px). Verified: at 1919x998 the hub fits;
+         the guest browser could not be resized to confirm smaller sizes visually,
+         so this makes the overflow impossible by construction instead of marginal.
+         The hub becomes a container and every hub size is in cqw (1% of hub width),
+         so label, number, bells and padding all shrink with the hub itself.
+         At a 178px hub (1080p projector) this renders almost exactly as v97 did
+         (label ~17px, number ~59px, top pad ~36px); at any smaller hub it scales down
+         proportionally and can never outgrow the circle.
+         WINNERS ROWS: a third grid column (auto) holds the CG · Type meta inline,
+         reusing the existing .rt-row .rt-meta style, sized down for the compact list
+         so the 40-row no-scroll fit is kept (rows stay one line tall in the usual case). */
       .hub{container-type:inline-size}
-      .hub .hub-big{font-size:34cqw}
-      .hub .hub-small{font-size:9cqw}
-      /* ---------- v98: winners rows carry CG · Type (Bug 2) ----------
-         The meta rides inline after the name in the same .rt-name
-         cell, muted and smaller, on the same line — no second line,
-         no extra row height, so 40 rows still fit with no scroll.
-         Long names truncate with an ellipsis instead of wrapping. */
-      .s2-winners-list .rt-row .rt-name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-      .s2-winners-list .rt-row .rt-meta{font-size:.78rem; font-weight:600; color:var(--stage-soft); opacity:.85; white-space:nowrap}
+      .hub-bells{top:3cqw; width:17cqw; height:12cqw; max-width:none}
+      .hub{padding:20cqw 4cqw 5cqw}
+      .hub .hub-small{font-size:9.5cqw}
+      .hub .hub-big{font-size:33cqw; line-height:.95}
+      .s2-winners-list .rt-row{grid-template-columns:36px minmax(0,1fr) auto}
+      .s2-winners-list .rt-row .rt-meta{font-size:.72rem}
     </style>
   </head>
   <body data-view="console">
@@ -5121,17 +5123,17 @@
         /* Display order is REVERSED (v97): newest winner at the
            TOP of Col 3, earlier winners below in reverse draw
            order, so the latest name is the first thing the room
-           sees. Rows carry number + name + CG · Type on one line (v98) —
-           the meta sits inline after the name, muted, so all
-           40 of the largest batch still fit the compact layout
+           sees. Rows carry number + name only — CG · Type stays
+           in the Col 2 reveal, the console and the records — so
+           all 40 of the largest batch fit the compact layout
            with no scrolling. */
         var displayRows = rows.slice().reverse();
         var body = displayRows.length ? displayRows.map(function(r){
           var isLatest = r.order === S.drawn.length && r.d.group === g.id;
-          var meta = (r.d.cg || r.d.type) ? ' <span class="rt-meta">' + esc([r.d.cg, r.d.type].filter(Boolean).join(" \u00b7 ")) + '</span>' : '';
           return '<div class="rt-row' + (isLatest ? " latest" : "") + '">' +
             '<span class="rt-num">#' + r.d.number + '</span>' +
-            '<span class="rt-name">' + esc(r.d.name) + meta + '</span></div>';
+            '<span class="rt-name">' + esc(r.d.name) + '</span>' +
+            '<span class="rt-meta">' + esc([r.d.cg, r.d.type].filter(Boolean).join(" \u00b7 ")) + '</span></div>';
         }).join("") : '<div class="rt-none">' + (query ? 'No match in this batch.' : 'No draws yet in this batch.') + '</div>';
         els.resultsList.innerHTML = '<div class="rt-col">' + head + '<div class="rt-col-body">' + body + '</div></div>';
         var winLabel = document.getElementById("s2WinnersLabel");
