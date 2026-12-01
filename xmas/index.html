@@ -203,7 +203,7 @@
       #wheelSvg{width:100%; height:100%; display:block; filter:drop-shadow(0 14px 22px rgba(0,0,0,.35))}
       .hub{
         position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2;
-        width:27%; height:27%; border-radius:50%;
+        width:27%; height:auto; aspect-ratio:1/1; border-radius:50%;
         background:radial-gradient(circle at 35% 30%, #fdf6df, #ecd9a8 70%, #d9bc72);
         border:4px solid var(--gold); color:#3a2c07;
         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -3203,11 +3203,20 @@
          WINNERS ROWS: a third grid column (auto) holds the CG · Type meta inline,
          reusing the existing .rt-row .rt-meta style, sized down for the compact list
          so the 40-row no-scroll fit is kept (rows stay one line tall in the usual case). */
-      .hub{container-type:inline-size}
-      .hub-bells{top:3cqw; width:17cqw; height:12cqw; max-width:none}
-      .hub{padding:20cqw 4cqw 5cqw}
-      .hub .hub-small{font-size:9.5cqw}
-      .hub .hub-big{font-size:33cqw; line-height:.95}
+      /* v99: container moved OFF .hub onto .wheel-zone. v98 put
+         container-type:inline-size on .hub itself, which broke its
+         percentage height (tall oval, tiny text ~80% down the hub).
+         .hub is now a true circle by construction (width 27% +
+         aspect-ratio 1/1, height auto). cqw below is 1% of the
+         WHEEL (zone) width; hub is 27% of zone, so 9cqw zone =
+         33cqw hub, 2.6cqw zone = 9.5cqw hub, etc. — same look as
+         v97 at 1080p, scales down proportionally at 720p/phone. */
+      .wheel-zone{container-type:inline-size}
+      .hub{width:27%; height:auto; aspect-ratio:1/1}
+      .hub-bells{top:0.8cqw; width:4.6cqw; height:3.2cqw; max-width:none}
+      .hub{padding:5.4cqw 1.1cqw 1.4cqw}
+      .hub .hub-small{font-size:2.6cqw}
+      .hub .hub-big{font-size:9cqw; line-height:.95}
       .s2-winners-list .rt-row{grid-template-columns:36px minmax(0,1fr) auto}
       .s2-winners-list .rt-row .rt-meta{font-size:.72rem}
     </style>
@@ -3539,7 +3548,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v98";
+      var GAME_VERSION = "v99";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
