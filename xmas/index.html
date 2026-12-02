@@ -3560,7 +3560,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v109";
+      var GAME_VERSION = "v110";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -4370,6 +4370,45 @@
       function idleTrackDef(){
         return IDLE_TRACKS[S.idleTrack] || IDLE_TRACKS.pasko;
       }
+      /* High-quality remote audio (v110): the 96kbps MP3s are too
+         big to embed (the push caps the page at ~5 MB), so they
+         live as base64 text files under /xmas-assets/ on the live
+         site — text pushes fine, binary MP3s do not. On page load
+         each track is fetched in the background, decoded and kept
+         as a blob URL. If the fetch fails (offline standalone
+         copy, or the Muse preview where the files do not exist),
+         the embedded Opus version plays instead — nothing breaks,
+         the sound is just the lower-quality bake. */
+      var REMOTE_TRACKS = {
+        pasko: ["/xmas-assets/pasko-na-naman-medley.b64.1", "/xmas-assets/pasko-na-naman-medley.b64.2"],
+        silent: ["/xmas-assets/silent-night.b64"],
+        fun: ["/xmas-assets/fun-xmas.b64"]
+      };
+      var remoteSrc = {};      /* track id -> blob: URL once decoded */
+      var remoteStarted = false;
+      function b64ToBlobUrl(b64){
+        var bin = atob(b64);
+        var len = bin.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], {type: "audio/mpeg"}));
+      }
+      function prefetchRemoteAudio(){
+        if (remoteStarted || typeof fetch !== "function") return;
+        remoteStarted = true;
+        Object.keys(REMOTE_TRACKS).forEach(function(id){
+          var parts = REMOTE_TRACKS[id];
+          Promise.all(parts.map(function(u){
+            return fetch(u).then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.text(); });
+          })).then(function(texts){
+            remoteSrc[id] = b64ToBlobUrl(texts.join(""));
+          }).catch(function(){ /* stay on the embedded Opus bake */ });
+        });
+      }
+      function bgWantSrc(id){
+        if (remoteSrc[id]) return remoteSrc[id];
+        return (id === "pasko") ? paskoDataUrl : idleTrackDef().src;
+      }
       var idleEl = null, idleLoadedTrack = null, idleWired = false;
       var paskoDataUrl = null; /* v107: the Pasko data URL lives only in the <audio> markup; captured here so switching back to it never needs a second copy */
       /* The one shared player for the background track: the
@@ -4410,6 +4449,7 @@
             syncBgUi();
           });
         }
+        prefetchRemoteAudio();
         return idleEl;
       }
       /* Is the background track ducked right now? Ducking is the
@@ -4471,12 +4511,13 @@
         var id = IDLE_TRACKS[S.idleTrack] ? S.idleTrack : "pasko";
         var el = idlePlayer();
         if (!el) return;
-        if (idleLoadedTrack !== id || !el.src){
-          /* v107: Pasko's data URL is the one captured from the
-             <audio> markup; Silent Night's lives in IDLE_TRACKS.
-             Never overwrite the element's src with an empty string. */
-          var wantSrc = (id === "pasko") ? paskoDataUrl : idleTrackDef().src;
-          if (wantSrc) el.src = wantSrc;
+        /* v110: prefer the decoded 96kbps remote file when it is
+           ready; fall back to the embedded Opus bake. Swap to the
+           remote file only while paused, never mid-play. Never
+           overwrite the element's src with an empty string. */
+        var wantSrc = bgWantSrc(id);
+        if (wantSrc && (idleLoadedTrack !== id || !el.src || (el.src !== wantSrc && el.paused))){
+          el.src = wantSrc;
           idleLoadedTrack = id;
           /* load() matters after an error reset: without it a
              re-assigned src on an errored element can sit dead. */
