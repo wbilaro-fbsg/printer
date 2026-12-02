@@ -3301,17 +3301,40 @@
       }
 
       /* Warm spotlight beams sweeping down from the top corners —
-         two soft cones of light plus a central top wash, swaying
-         very slowly so the stage feels alive, never busy. */
+         two sharp-edged shafts of light plus a second, narrower
+         core cone per side and a central top wash, swaying very
+         slowly so the stage feels alive, never busy. Each shaft is
+         a trapezoid — narrow at its source in the corner, widening
+         as it falls toward the stage — and the whole layer fades
+         with distance so the beams never wash out the wheel, the
+         headline or the wheel numbers. */
       .screen > .stage-beams{
         position:absolute; inset:-2% 0 0; z-index:1; pointer-events:none;
         background:
+          /* Second layered cone per side: a narrower, brighter core
+             wedge radiating from each top corner toward the stage. */
+          conic-gradient(from 0deg at 3% -2%, rgba(255,220,140,0) 110deg, rgba(255,226,158,.12) 118deg, rgba(255,226,158,.40) 128deg, rgba(255,226,158,.40) 142deg, rgba(255,226,158,.12) 152deg, rgba(255,220,140,0) 162deg),
+          conic-gradient(from 0deg at 97% -2%, rgba(255,220,140,0) 198deg, rgba(255,226,158,.12) 208deg, rgba(255,226,158,.40) 220deg, rgba(255,226,158,.40) 232deg, rgba(255,226,158,.12) 244deg, rgba(255,220,140,0) 254deg),
           radial-gradient(58% 88% at 6% 0%, rgba(255,216,140,.20), rgba(255,216,140,0) 62%),
           radial-gradient(58% 88% at 94% 0%, rgba(255,216,140,.20), rgba(255,216,140,0) 62%),
           radial-gradient(70% 42% at 50% 0%, rgba(255,226,160,.14), rgba(255,226,160,0) 70%);
+        /* Fade the beams out as they fall, so the wheel and the
+           headline stay clean and readable. */
+        -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 34%, rgba(0,0,0,.55) 58%, transparent 82%);
+        mask-image:linear-gradient(180deg, #000 0%, #000 34%, rgba(0,0,0,.55) 58%, transparent 82%);
         animation:beam-sway 12s ease-in-out infinite alternate;
         transform-origin:50% 0;
       }
+      /* Main shafts: sharp-edged trapezoids, narrow at the source
+         in each top corner, widening as they fall toward the stage. */
+      .screen > .stage-beams::before,
+      .screen > .stage-beams::after{
+        content:""; position:absolute; top:-2%; height:98%; width:36%;
+        background:linear-gradient(180deg, rgba(255,228,160,.55) 0%, rgba(255,226,158,.30) 42%, rgba(255,226,158,.08) 72%, rgba(255,226,158,0) 92%);
+        clip-path:polygon(8% 0, 24% 0, 100% 100%, 0 100%);
+      }
+      .screen > .stage-beams::before{ left:-4%; transform:rotate(16deg); transform-origin:50% 0; }
+      .screen > .stage-beams::after{ right:-4%; transform:rotate(-16deg); transform-origin:50% 0; }
       @keyframes beam-sway{from{transform:translateX(-12px) skewX(-1.4deg)} to{transform:translateX(12px) skewX(1.4deg)}}
       @media (prefers-reduced-motion: reduce){ .stage-beams{animation:none} }
 
