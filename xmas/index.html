@@ -3561,7 +3561,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v111";
+      var GAME_VERSION = "v112";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -4410,6 +4410,15 @@
         if (remoteSrc[id]) return remoteSrc[id];
         return (id === "pasko") ? paskoDataUrl : idleTrackDef().src;
       }
+      /* v112: start the background fetch NOW, at page load — NOT
+         on first Play. v110/v111 only kicked it off from
+         idlePlayer(), which first runs inside startIdleMusic, so
+         the files were not loading during the wait before the
+         first Play at all: Pasko (the biggest file) was still
+         fetching when it was tested first and fell back to the
+         embedded Opus, while Silent Night and Fun Xmas — tested
+         seconds later — had finished and showed HQ. */
+      prefetchRemoteAudio();
       var idleEl = null, idleLoadedTrack = null, idleWired = false;
       var paskoDataUrl = null; /* v107: the Pasko data URL lives only in the <audio> markup; captured here so switching back to it never needs a second copy */
       /* The one shared player for the background track: the
