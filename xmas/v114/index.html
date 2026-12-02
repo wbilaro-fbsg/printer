@@ -4623,7 +4623,17 @@
          fetching when it was tested first and fell back to the
          embedded Opus, while Silent Night and Fun Xmas — tested
          seconds later — had finished and showed HQ. */
-      prefetchRemoteAudio();
+      /* v114d: on small touch screens (phones only ever preview the
+         game) do NOT prefetch the HQ tracks at page load — fetching
+         + atob-decoding all four base64 files (~7 MB) at open is the
+         next suspect for the iPhone WebKit crash after the beams.
+         The fetch still starts on the first Play press, via
+         idlePlayer() below, and bgWantSrc() falls back to the
+         embedded Opus bake until it is ready. Desktop / projector
+         screens are unchanged: HQ is prefetched at load, as in v112. */
+      var isSmallTouchScreen = (typeof window.matchMedia === "function") &&
+        (window.matchMedia("(max-width: 820px)").matches || window.matchMedia("(pointer: coarse)").matches);
+      if (!isSmallTouchScreen) prefetchRemoteAudio();
       var idleEl = null, idleLoadedTrack = null, idleWired = false;
       var paskoDataUrl = null; /* v107: the Pasko data URL lives only in the <audio> markup; captured here so switching back to it never needs a second copy */
       /* The one shared player for the background track: the
