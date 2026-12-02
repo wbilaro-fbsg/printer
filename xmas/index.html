@@ -2983,6 +2983,7 @@
       .bg-status{font-size:.84rem; font-weight:700; color:#aeb9c2; min-height:1.2em}
       .bg-status.is-playing{color:#7fe3a8}
       .bg-status.is-error{color:#ff9d8a}
+      .bg-quality{font-size:.78rem; font-weight:700; color:#d8b45a}
 
       /* ---------- v90: projector legibility pass + LCD batch label ----------
          (1) PROJECTOR LEGIBILITY. The smallest text on the two
@@ -3284,7 +3285,7 @@
                   <button type="button" class="bg-btn" id="btnBgPlay" aria-label="Play background music">▶ Play</button>
                   <button type="button" class="bg-btn" id="btnBgPause" aria-label="Pause background music" disabled>❚❚ Pause</button>
                   <button type="button" class="bg-btn" id="btnBgStop" aria-label="Stop background music" disabled>■ Stop</button>
-                  <span class="bg-status" id="bgStatus" role="status">Stopped</span>
+                  <span class="bg-status" id="bgStatus" role="status">Stopped</span> <span class="bg-quality" id="bgQuality" title="HQ = high-quality remote file, Standard = embedded fallback"></span>
                 </div>
                 <!-- The background-music player is a REAL element in
                      the page markup (v96), not one created by script
@@ -3560,7 +3561,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v110";
+      var GAME_VERSION = "v111";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -4652,6 +4653,15 @@
             st.textContent = S.bgState === "playing" ? "Playing" : S.bgState === "paused" ? "Paused" : "Stopped";
             st.className = "bg-status" + (S.bgState === "playing" ? " is-playing" : "");
           }
+        }
+        /* Quality badge (v111): HQ when the decoded 96kbps remote
+           file is loaded, Standard when the embedded Opus bake is
+           playing — so the operator (and a plain page read) can
+           tell at a glance which version is sounding. */
+        var q = document.getElementById("bgQuality");
+        if (q){
+          var qs = (typeof idleEl !== "undefined" && idleEl && idleEl.src) ? idleEl.src : "";
+          q.textContent = qs.indexOf("blob:") === 0 ? "HQ" : (qs.indexOf("data:") === 0 ? "Standard" : "");
         }
         /* Play is disabled only while the track is ACTUALLY
            sounding (state "playing" AND the element unpaused):
