@@ -4122,6 +4122,7 @@
           <div class="lcd-left">
             <span class="lcd-group" id="modeLcdGroup">BATCH 1</span>
             <span class="lcd-count" id="lcdCount">0 / 117</span>
+            <span class="lcd-count-sub" id="lcdCountSub"></span> <!-- v119 fix 5 -->
             <span class="lcd-mode" id="modeLcdMode">MANUAL</span>
           </div>
           <div class="lcd-center">
@@ -6531,7 +6532,9 @@
            count appears on the control screen. Time left now lives
            in the countdown row under the status line. */
         var lcEl = document.getElementById("lcdCount");
-        if (lcEl) lcEl.textContent = S.drawn.length + " / " + totalPeople();
+        if (lcEl){ var bst = groupStats(S.selectedGroup); lcEl.textContent = bst.drawn + " / " + bst.total; } /* v119 fix 5 — LCD count is the current batch */
+        var lcSub = document.getElementById("lcdCountSub");
+        if (lcSub) lcSub.textContent = "Overall " + S.drawn.length + " / " + totalPeople();
         /* Batch row: buttons disabled while any run is going or the
            group is done; the status line says how many are left in
            the batch (never the drawn count — that stays above). */
