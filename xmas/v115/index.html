@@ -3565,6 +3565,16 @@
       body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
       body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.88rem}
       }
+      /* v115 fix 4b: the three reveal lines share one font-size
+         value since fix 4, but render at different heights because
+         the fonts differ (sans CG caps are taller than Playfair caps
+         at the same size). Compensate per line so the rendered cap
+         heights match the name's — the sizes now differ slightly on
+         paper so they look identical on screen. */
+      body[data-view="results"] .reveal-number,
+      body[data-view="stage"] .reveal-number{font-size:clamp(2.35rem,5.8vw,4.35rem)}
+      body[data-view="results"] .reveal-cg,
+      body[data-view="stage"] .reveal-cg{font-size:clamp(2.2rem,5.5vw,4.1rem)}
 </style>
   </head>
   <body data-view="console">
