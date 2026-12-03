@@ -3603,6 +3603,33 @@
       @media (min-width:621px){
         body[data-view="console"] .live-row .draw-actions{flex-basis:100%}
       }
+      /* v118 fix 5: stack the console vertically on narrow screens.
+         At iPad portrait (768-820px) the live row and the Steps 2+3
+         row were still forced into side-by-side columns, cramming
+         the previews and the batch/mode panels. Below 820px
+         everything stacks full-width in DOM order: LCD, draw deck
+         (SPIN first), Screen 1 preview, Screen 2 preview, Steps
+         2+3, Setup. 820px covers iPad portrait (768px and 820px)
+         and phones; it matches the existing 820px stage breakpoint
+         and extends the 800px LCD stack by 20px. Desktop and the
+         1280x800 laptop view are untouched — every rule below lives
+         inside this max-width query. The SPIN bezel keeps its fixed
+         142px square (fix 4) so stacking can never stretch it. */
+      @media (max-width:820px){
+        body[data-view="console"] .live-row{grid-template-columns:1fr}
+        body[data-view="console"] .live-row .bay-draw{grid-column:auto}
+        body[data-view="console"] .cb-main{grid-template-columns:1fr}
+        body[data-view="console"] .bay-group, body[data-view="console"] .bay-mode,
+        body[data-view="console"] .bay-screens, body[data-view="console"] .bay-sound,
+        body[data-view="console"] .bay-draw{grid-column:auto}
+        body[data-view="console"] .lcd-panel{grid-template-columns:1fr}
+        body[data-view="console"] .lcd-timer{grid-template-columns:1fr}
+        body[data-view="console"] .lcd-right{align-items:flex-start; text-align:left}
+        body[data-view="console"] .proj-strip{grid-template-columns:1fr}
+        body[data-view="console"] .live-row .spin-bezel{
+          flex:none; width:142px; height:142px; aspect-ratio:1/1;
+        }
+      }
 </style>
   </head>
   <body data-view="console">
