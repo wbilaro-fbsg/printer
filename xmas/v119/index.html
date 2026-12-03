@@ -4100,6 +4100,11 @@
          from the base rule) still marks it as the latest draw. */
       body[data-view="console"] .pv-latest li:first-child .pv-latest-name{color:#1f2433}
 
+      /* ---- v119 fix 7: Auto only — hide the Step 3 Manual/Auto toggle ----
+         Manual is removed entirely (see the JS changes in main()). The
+         whole Step 3 block is hidden; SPIN now starts the Auto run. */
+      body[data-view="console"] .ctl-block.bay-mode{display:none}
+
     </style>
   </head>
   <body data-view="console">
@@ -4628,8 +4633,8 @@
         current: null,         // person being drawn right now
         pool: [],              // numbers on the wheel for the current spin / group
         rotation: 0,
-        mode: "manual",        // manual | auto (legacy, mirrors selected group's setting)
-        autoGroups: { g1:false, g2:false, g3:false }, // per-group spin mode: false = Manual, true = Auto
+        mode: "auto",        // manual | auto (legacy, mirrors selected group's setting)
+        autoGroups: { g1:true, g2:true, g3:true }, // per-group spin mode: false = Manual, true = Auto
         autoRunning: false,
         sound: true,
         volume: 0.8,           // operator-only volume, 0..1
@@ -5009,13 +5014,11 @@
         S.drawn = data.drawn;
         if (typeof data.rev === "number" && data.rev >= 0) S.rev = data.rev;   /* v116 */
         S.selectedGroup = groupById(data.selectedGroup).id;
-        S.mode = "manual";
+        S.mode = "auto";
         /* Per-group spin modes are restored as SETTINGS only — auto
            never resumes running on its own after a reload; the
            operator presses Auto again to start it. */
-        if (data.autoGroups){
-          GROUPS.forEach(function(g){ S.autoGroups[g.id] = !!data.autoGroups[g.id]; });
-        }
+        S.autoGroups = { g1:true, g2:true, g3:true }; /* v119 fix 7 — Auto only; a saved Manual setting is ignored. */
         S.autoRunning = false;
         /* Countdown + batch size + warning setting are restored like
            the rest — but a batch never resumes RUNNING on its own
@@ -6071,7 +6074,7 @@
           b.type = "button";
           var gc = groupColor(g.id);
           b.setAttribute("aria-pressed", S.selectedGroup === g.id ? "true" : "false");
-          b.innerHTML = '<span class="gk-top"><span class="lamp' + (S.selectedGroup === g.id ? " on" : "") + '" style="--lampc:' + gc.main + '"></span>' + esc(g.short) + (S.autoGroups[g.id] ? ' <span class="auto-tag">AUTO</span>' : "") + '</span>' +
+          b.innerHTML = '<span class="gk-top"><span class="lamp' + (S.selectedGroup === g.id ? " on" : "") + '" style="--lampc:' + gc.main + '"></span>' + esc(g.short) + "" /* v119 fix 7 — no AUTO tag; everything is Auto */ + '</span>' +
             '<span class="gk-cat">' + esc(g.category) + '</span>';
           if (S.selectedGroup === g.id){
             b.style.background = gc.deep; b.style.borderColor = gc.deep; b.style.color = "#ffffff";
@@ -6507,7 +6510,7 @@
             return '<div class="lt-group' + (isActive ? " is-active" : "") + (st.complete ? " is-done" : "") + '">' +
               '<div class="lt-head"><span class="lt-name">' + esc(g.short) + '</span>' +
               '<span class="lt-state">' + stateTxt + '</span>' +
-              (S.autoGroups[g.id] && !st.complete ? '<span class="lt-state">AUTO-SPIN ON</span>' : '') +
+              '' /* v119 fix 7 */ +
               '<span class="lt-count">' + st.total + ' members</span></div>' +
               segBar(peopleSorted, c.main, false) + '</div>';
           }).join("");
@@ -7707,9 +7710,9 @@
            the group it was started in, so switching cancels it. */
         clearTimeout(autoTimer);
         S.batchActive = false; S.batchRemaining = 0;
-        S.autoRunning = !!S.autoGroups[id];
+        S.autoRunning = false; /* v119 fix 7 — switching batches never starts a run; the operator presses SPIN. */
         renderAll(); broadcast("state"); saveAuto();
-        if (S.autoRunning) scheduleAuto(400);
+        
       }
 
       function spin(){
@@ -7903,6 +7906,7 @@
          this group's run straight away; Manual stops it at once
          (a spin already turning still lands and reveals). */
       function setGroupMode(auto){
+        if (!auto) return; /* v119 fix 7 — Manual is removed; Auto only. */
         var gid = S.selectedGroup;
         /* Switching mode by hand ends any batch limit: Manual stops
            everything at once, Auto runs the group without a limit. */
@@ -7927,7 +7931,7 @@
            cancelled) — a spin already turning still lands and
            reveals, then nothing more is scheduled. */
         if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
-        audio(); spin();
+        audio(); startAuto(); /* v119 fix 7 — SPIN starts the Auto run */
       });
       /* Batch buttons: Draw next 10 / 20 / All remaining (this group).
          Scoped to [data-batch] so Reset all — which shares the
@@ -8111,7 +8115,7 @@
             if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
             if (S.phase === "spinning" || S.phase === "landed") return;
             if (!nextInQueue(S.selectedGroup)) return;
-            if (!S.autoGroups[S.selectedGroup]){ audio(); spin(); }
+            { audio(); startAuto(); } /* v119 fix 7 */
           }
         }
       });
@@ -8538,7 +8542,7 @@
             S.queues = data.queues;
             S.drawn = data.drawn;
             S.selectedGroup = groupById(data.selectedGroup).id;
-            S.mode = "manual";
+            S.mode = "auto";
             applyTheme();
             S.current = S.drawn.length ? S.drawn[S.drawn.length - 1] : null;
             S.phase = S.drawn.length ? "revealed" : "idle";
