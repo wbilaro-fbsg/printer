@@ -6,16 +6,21 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Christmas Raffle</title>
-    <!-- No web fonts and no other external requests: the page is fully
-         self-contained on system font stacks, so the console, both
-         projector screens and the downloaded standalone file all
-         render the same with no network access at all. -->
+    <!-- One display font (v113): Playfair Display for headlines, the
+         wheel hub and the Screen 2 reveal number/name. It is
+         progressive enhancement only — the stack falls back to
+         Georgia, so the downloaded standalone file renders exactly
+         as before with no network access at all. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
     <style>
       :root{
         --bg:#f6efe0; --bg2:#efe3cb; --panel:#fffaf0; --panel2:#fdf3dd;
         --ink:#22301f; --ink-soft:#5a6650; --line:#dccdaa;
         --pine:#1e5c43; --pine-deep:#123c2b; --crimson:#b3273a; --crimson-deep:#8c1d2e;
         --gold:#c9932b; --gold-bright:#e3ac3f; --cream:#f7efdb;
+        --font-display:"Playfair Display",Georgia,"Times New Roman",serif;
         --stage:#143527; --stage2:#0e2a1f; --stage-ink:#f7efdb; --stage-soft:#cdbf9d;
         --shadow:0 10px 30px rgba(60,45,10,.14);
         --radius:14px;
@@ -40,7 +45,7 @@
       }
       button,[role="button"],select,input,textarea{font:inherit}
       button{min-height:44px; cursor:pointer}
-      .serif{font-family:Georgia,"Times New Roman",serif; font-weight:400}
+      .serif{font-family:var(--font-display); font-weight:400}
 
       /* ---------- layout ---------- */
       .wrap{max-width:1440px; margin:0 auto; padding:14px clamp(12px,2.5vw,28px) 40px}
@@ -169,8 +174,30 @@
         background:linear-gradient(180deg,var(--stage),var(--stage2));
         color:var(--stage-ink); border-radius:18px; padding:18px clamp(14px,2vw,26px) 22px;
         box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden;
-        border:1px solid rgba(217,164,65,.35);
+        border:1px solid rgba(217,164,65,.35); position:relative;
       }
+      /* v113 ambient stage light: a warm gold glow from the top and a
+         deep vignette, plus a few slow-drifting bokeh dots — the
+         screens read as a lit stage now, not a flat panel. The
+         layer sits behind the content (children are raised above
+         it) and is disabled entirely under reduced-motion. */
+      .screen::before{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%);
+      }
+      .screen::after{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+        background-image:
+          radial-gradient(circle 7px at 16% 20%, rgba(238,194,106,.55), rgba(238,194,106,0) 70%),
+          radial-gradient(circle 5px at 84% 28%, rgba(238,194,106,.45), rgba(238,194,106,0) 70%),
+          radial-gradient(circle 9px at 72% 80%, rgba(238,194,106,.38), rgba(238,194,106,0) 70%),
+          radial-gradient(circle 6px at 28% 72%, rgba(238,194,106,.5), rgba(238,194,106,0) 70%);
+        animation:bokeh-drift 9s ease-in-out infinite alternate;
+      }
+      @keyframes bokeh-drift{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+      .screen>*{position:relative; z-index:1}
       .screen-tag{
         display:flex; justify-content:space-between; align-items:center; gap:10px;
         font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-bright);
@@ -190,7 +217,9 @@
       .group-counts{list-style:none; margin:8px 0 0; padding:0}
       .group-counts li{display:flex; align-items:center; gap:9px; padding:7px 2px; border-bottom:1px solid var(--line); font-size:.95rem}
       .group-counts li strong{margin-left:auto; font-weight:800}
-      .screen h2{margin:2px 0 0; font-size:clamp(1.3rem,2.2vw,1.8rem); text-align:center}
+      .screen h2{margin:2px 0 0; font-family:var(--font-display); font-weight:800; letter-spacing:.05em;
+        font-size:clamp(1.3rem,2.2vw,1.8rem); text-align:center; color:var(--cream);
+        text-shadow:0 2px 14px rgba(0,0,0,.4)}
       .screen .sub{text-align:center; color:var(--stage-soft); font-weight:600; margin:2px 0 6px; font-size:.98rem}
 
       /* wheel */
@@ -200,33 +229,40 @@
         width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent;
         border-top:24px solid var(--gold-bright); filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));
       }
-      #wheelSvg{width:100%; height:100%; display:block; filter:drop-shadow(0 14px 22px rgba(0,0,0,.35))}
+      #wheelSvg{width:100%; height:100%; display:block; filter:drop-shadow(0 22px 34px rgba(0,0,0,.45))}
+      .wheel-zone::before{
+        content:""; position:absolute; inset:-7%; z-index:0; pointer-events:none; border-radius:50%;
+        background:radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(227,172,63,.20) 76%, rgba(227,172,63,0) 92%);
+      }
       .hub{
         position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2;
         width:27%; height:auto; aspect-ratio:1/1; border-radius:50%;
-        background:radial-gradient(circle at 35% 30%, #fdf6df, #ecd9a8 70%, #d9bc72);
+        background:radial-gradient(circle at 35% 28%, #fffbe9, #f3e2ae 45%, #d9bc72 78%, #c2a254);
         border:4px solid var(--gold); color:#3a2c07;
         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
         box-shadow:inset 0 2px 8px rgba(255,255,255,.7), 0 4px 14px rgba(0,0,0,.35);
         padding:6px;
       }
       .hub .hub-small{font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#7a5c14}
-      .hub .hub-big{font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.6rem,6.2vw,4.1rem); line-height:.95}
+      .hub .hub-big{font-family:var(--font-display); font-weight:800; font-size:clamp(2.6rem,6.2vw,4.1rem); line-height:.95}
       .wheel-caption{text-align:center; margin-top:10px; font-weight:700; color:var(--stage-soft); min-height:1.4em}
       .wheel-caption strong{color:var(--stage-ink)}
 
       /* results */
       .reveal-zone{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:14px 6px; min-height:230px}
-      .reveal-kicker{font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-bright)}
+      .reveal-kicker{font-size:.78rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-bright)}
       .reveal-number{
-        font-family:Georgia,"Times New Roman",serif; line-height:.95;
-        font-size:clamp(4.2rem,10vw,7.5rem); color:var(--cream);
-        text-shadow:0 4px 0 rgba(0,0,0,.25);
+        font-family:var(--font-display); font-weight:800; line-height:.95;
+        font-size:clamp(4.2rem,10vw,7.5rem);
+        background:linear-gradient(180deg,#fdf3cf 0%,#f0cd72 55%,#d9a441 100%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
       }
       .reveal-number .hash{color:var(--gold-bright); font-size:.55em; vertical-align:.35em; margin-right:.08em}
       .reveal-name{
-        font-family:Georgia,"Times New Roman",serif; line-height:1.08;
-        font-size:clamp(2rem,5.2vw,3.6rem); color:#fff; margin-top:6px;
+        font-family:var(--font-display); font-weight:700; line-height:1.08;
+        font-size:clamp(2rem,5.2vw,3.6rem); color:#fff; margin-top:6px; letter-spacing:.01em;
+        text-shadow:0 3px 14px rgba(0,0,0,.45);
       }
       /* Christmas treatment for the winning name: letters pop in one by one,
          a gold glow pulses once, and little stars burst out. Quick — under a second. */
@@ -265,7 +301,7 @@
       @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
       .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
       @keyframes pop{0%{transform:scale(.82); opacity:0}100%{transform:scale(1); opacity:1}}
-      @media (prefers-reduced-motion: reduce){ .pop{animation:none} .dots::after{animation:none; content:"..."} }
+      @media (prefers-reduced-motion: reduce){ .pop{animation:none} .dots::after{animation:none; content:"..."} .screen::after{animation:none} }
 
       .progress-row{display:flex; align-items:center; gap:10px; margin:4px 0 10px}
       .progress-track{flex:1; height:10px; border-radius:99px; background:rgba(247,239,219,.15); overflow:hidden}
@@ -319,7 +355,7 @@
         border:1px solid transparent;
       }
       .rt-row .rt-name{font-weight:600; min-width:0; overflow-wrap:break-word}
-      .rt-row.latest{background:rgba(217,164,65,.16)}
+      .rt-row.latest{background:rgba(217,164,65,.20); box-shadow:inset 3px 0 0 var(--gold-bright)}
       .rt-none{padding:8px 10px; font-size:.92rem; font-weight:600; color:var(--stage-soft)}
       @media (max-width:700px){
         .results-list{grid-template-columns:1fr}
@@ -2865,11 +2901,11 @@
         font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
       }
       .pv-wheel-flex{display:flex; align-items:center; gap:14px}
-      .pv-wheel-wrap{position:relative; flex:none; width:76px; height:76px}
+      .pv-wheel-wrap{position:relative; flex:none; width:150px; height:150px}
       .pv-wheel-ring{
         position:absolute; inset:0; border-radius:50%;
         background:repeating-conic-gradient(#c1272d 0deg 18deg, #f3e9cf 18deg 20deg, #1e7a46 20deg 38deg, #f3e9cf 38deg 40deg);
-        border:3px solid #a97c22;
+        border:5px solid #a97c22;
         box-shadow:inset 0 0 0 3px rgba(8,20,35,.55), 0 3px 8px rgba(0,0,0,.5);
       }
       .pv-wheel-ring.is-spinning{animation:pvSpin 1.1s linear infinite}
@@ -2877,13 +2913,13 @@
       @media (prefers-reduced-motion: reduce){ .pv-wheel-ring.is-spinning{animation:none} }
       .pv-wheel-hub{
         position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-        width:44px; height:44px; border-radius:50%;
-        background:radial-gradient(circle at 35% 30%, #fdf6df, #ecd9a8 70%, #d9bc72);
-        border:2px solid #a97c22; color:#3a2c07;
+        width:84px; height:84px; border-radius:50%;
+        background:radial-gradient(circle at 35% 28%, #fffbe9, #f3e2ae 45%, #d9bc72 78%, #c2a254);
+        border:3px solid #a97c22; color:#3a2c07;
         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
       }
-      .pv-wheel-sub{font-size:.44rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#7a5c14; line-height:1.1}
-      .pv-wheel-num{font-family:Georgia,"Times New Roman",serif; font-size:1.3rem; line-height:1.05}
+      .pv-wheel-sub{font-size:.58rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#7a5c14; line-height:1.1}
+      .pv-wheel-num{font-family:Georgia,"Times New Roman",serif; font-size:2.1rem; line-height:1.05}
       .pv-wheel-side{display:flex; flex-direction:column; gap:5px; min-width:0}
       .preview-group{display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:.92rem; color:#eafffa}
       .pv-wheel-pool{font-size:.78rem; color:#82a89c; font-weight:600}
@@ -2891,7 +2927,7 @@
       .pv-cur-num{font-family:Georgia,"Times New Roman",serif; font-size:1.55rem; line-height:1; color:#eec25e; white-space:nowrap}
       .pv-cur-num:empty{display:none}
       .pv-cur-name{font-family:Georgia,"Times New Roman",serif; font-size:1.12rem; line-height:1.2; color:#ffffff; min-width:0; overflow-wrap:break-word}
-      .pv-latest{list-style:none; margin:9px 0 0; padding:8px 0 0; border-top:1px solid rgba(255,255,255,.10)}
+      .pv-latest{list-style:none; margin:9px 0 0; padding:8px 0 0; border-top:1px solid rgba(255,255,255,.10); max-height:200px; overflow-y:auto; scrollbar-width:thin}
       .pv-latest li{display:flex; align-items:baseline; gap:9px; padding:2.5px 0; font-size:.86rem}
       .pv-latest-num{font-weight:800; color:#eec25e; min-width:3.2ch}
       .pv-latest-name{color:#d2efe8; font-weight:600; min-width:0; overflow-wrap:break-word}
@@ -3230,7 +3266,371 @@
         body[data-view="results"] .s2-winners-list .rt-row{font-size:.88rem; padding:2px 4px}
         body[data-view="results"] .s2-winners-list .rt-row .rt-meta{font-size:.62rem}
       }
-    </style>
+
+      /* ============================================================
+         v114: Cinematic stage overhaul (PROJECTORS ONLY)
+         A significant visual step up from the v113 polish: the
+         screens read as a lit stage, not a panel. Everything here
+         is scoped to the projector views (wheel / results / stage)
+         so the operator console is completely untouched, and it is
+         CSS only — no behaviour, timing, sound, roster, autosave
+         or reveal logic changes. The batch themes still follow
+         (Classic / Midnight / Candy Cane); the backdrop deepens
+         each theme's own palette instead of replacing it. The
+         wreath, parols, Igorot dancer, Tagalog bubble, bulb
+         string and timer chips are all kept, reframed by the
+         stage treatment. All motion is disabled under
+         prefers-reduced-motion. */
+      body[data-view="wheel"] .screen,
+      body[data-view="results"] .screen,
+      body[data-view="stage"] .screen{
+        /* Fallback (no color-mix support): the plain v112 gradient. */
+        background:linear-gradient(180deg, var(--stage) 0%, var(--stage2) 100%);
+        /* Deep midnight stage: a lit pool at the top fading down
+           into near-darkness at the foot of the stage. */
+        background:
+          radial-gradient(120% 62% at 50% -12%, color-mix(in srgb, var(--stage) 70%, #ffffff 12%), rgba(0,0,0,0) 64%),
+          linear-gradient(180deg, var(--stage) 0%, var(--stage2) 58%, color-mix(in srgb, var(--stage2) 55%, #000000 45%) 100%);
+        /* Gold proscenium frame: a double hairline with a dark gap. */
+        border:1px solid rgba(217,164,65,.55);
+        box-shadow:
+          inset 0 0 0 1px rgba(217,164,65,.30),
+          inset 0 0 0 9px rgba(0,0,0,.30),
+          inset 0 0 0 10px rgba(217,164,65,.26),
+          0 24px 60px rgba(0,0,0,.5);
+      }
+
+      /* Warm spotlight beams sweeping down from the top corners —
+         two sharp-edged shafts of light plus a second, narrower
+         core cone per side and a central top wash, swaying very
+         slowly so the stage feels alive, never busy. Each shaft is
+         a trapezoid — narrow at its source in the corner, widening
+         as it falls toward the stage — and the whole layer fades
+         with distance so the beams never wash out the wheel, the
+         headline or the wheel numbers. */
+      .screen > .stage-beams{
+        position:absolute; inset:-2% 0 0; z-index:1; pointer-events:none;
+        background:
+          /* Second layered cone per side: a narrower, brighter core
+             wedge radiating from each top corner toward the stage. */
+          conic-gradient(from 0deg at 3% -2%, rgba(255,220,140,0) 110deg, rgba(255,226,158,.12) 118deg, rgba(255,226,158,.40) 128deg, rgba(255,226,158,.40) 142deg, rgba(255,226,158,.12) 152deg, rgba(255,220,140,0) 162deg),
+          conic-gradient(from 0deg at 97% -2%, rgba(255,220,140,0) 198deg, rgba(255,226,158,.12) 208deg, rgba(255,226,158,.40) 220deg, rgba(255,226,158,.40) 232deg, rgba(255,226,158,.12) 244deg, rgba(255,220,140,0) 254deg),
+          radial-gradient(58% 88% at 6% 0%, rgba(255,216,140,.20), rgba(255,216,140,0) 62%),
+          radial-gradient(58% 88% at 94% 0%, rgba(255,216,140,.20), rgba(255,216,140,0) 62%),
+          radial-gradient(70% 42% at 50% 0%, rgba(255,226,160,.14), rgba(255,226,160,0) 70%);
+        /* Fade the beams out as they fall, so the wheel and the
+           headline stay clean and readable. */
+        -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 34%, rgba(0,0,0,.55) 58%, transparent 82%);
+        mask-image:linear-gradient(180deg, #000 0%, #000 34%, rgba(0,0,0,.55) 58%, transparent 82%);
+        animation:beam-sway 12s ease-in-out infinite alternate;
+        transform-origin:50% 0;
+      }
+      /* Main shafts: sharp-edged trapezoids, narrow at the source
+         in each top corner, widening as they fall toward the stage. */
+      .screen > .stage-beams::before,
+      .screen > .stage-beams::after{
+        content:""; position:absolute; top:-2%; height:98%; width:36%;
+        background:linear-gradient(180deg, rgba(255,228,160,0) 0%, rgba(255,228,160,.55) 14%, rgba(255,226,158,.30) 46%, rgba(255,226,158,.08) 74%, rgba(255,226,158,0) 94%);
+        clip-path:polygon(8% 0, 24% 0, 100% 100%, 0 100%);
+      }
+      .screen > .stage-beams::before{ left:-4%; transform:rotate(16deg); transform-origin:50% 0; }
+      .screen > .stage-beams::after{ right:-4%; transform:rotate(-16deg); transform-origin:50% 0; }
+      @keyframes beam-sway{from{transform:translateX(-12px) skewX(-1.4deg)} to{transform:translateX(12px) skewX(1.4deg)}}
+      @media (prefers-reduced-motion: reduce){ .stage-beams{animation:none} }
+
+      /* Lit stage floor: a warm glow ellipse pooled under the wheel. */
+      body[data-view="wheel"] .wheel-zone::after,
+      body[data-view="stage"] .wheel-zone::after{
+        content:""; position:absolute; left:50%; bottom:-12%; width:124%; height:13%;
+        transform:translateX(-50%); z-index:0; pointer-events:none;
+        background:radial-gradient(ellipse at center, rgba(255,208,116,.50) 0%, rgba(255,190,90,.16) 55%, rgba(255,190,90,0) 72%);
+        filter:blur(5px);
+      }
+
+      /* Bigger display typography — the room reads it from the back row. */
+      body[data-view="wheel"] .screen h2,
+      body[data-view="results"] .screen h2,
+      body[data-view="stage"] .screen h2{
+        font-size:clamp(2rem,3.8vw,3.2rem); letter-spacing:.06em;
+      }
+      body[data-view="results"] .reveal-number,
+      body[data-view="stage"] .reveal-number{font-size:clamp(5.4rem,12.5vw,9.8rem)}
+      body[data-view="results"] .reveal-name,
+      body[data-view="stage"] .reveal-name{font-size:clamp(2.6rem,6.4vw,4.8rem)}
+      body[data-view="results"] .idle-title,
+      body[data-view="stage"] .idle-title{font-size:clamp(2.1rem,4.6vw,3.4rem)}
+      body[data-view="results"] .reveal-kicker,
+      body[data-view="stage"] .reveal-kicker{font-size:.92rem; letter-spacing:.24em}
+
+      /* The reveal moment: a spotlight pool fades in behind the big
+         number and name the instant a number lands (the .pop class
+         is what renderResults puts on the landed/winner number, so
+         the pool appears for the suspense pause and stays for the
+         name — pure CSS, no JS wiring). */
+      body[data-view="results"] .reveal-zone,
+      body[data-view="stage"] .reveal-zone{position:relative}
+      body[data-view="results"] .reveal-zone::before,
+      body[data-view="stage"] .reveal-zone::before{
+        content:""; position:absolute; left:50%; top:47%; width:min(76%,660px); aspect-ratio:1/1;
+        transform:translate(-50%,-50%) scale(.82); border-radius:50%; pointer-events:none; z-index:0;
+        background:radial-gradient(circle, rgba(255,224,152,.40) 0%, rgba(255,198,98,.17) 42%, rgba(255,198,98,0) 68%);
+        opacity:0; transition:opacity .7s ease, transform .7s ease;
+      }
+      body[data-view="results"] .reveal-zone:has(.reveal-number.pop)::before,
+      body[data-view="stage"] .reveal-zone:has(.reveal-number.pop)::before{opacity:1; transform:translate(-50%,-50%) scale(1)}
+      body[data-view="results"] .reveal-zone > *,
+      body[data-view="stage"] .reveal-zone > *{position:relative; z-index:1}
+
+      /* The reveal pop itself, punchier: a bright flash and a small
+         overshoot settle instead of a plain scale-in. (Only used on
+         the reveal number and the winner photo.) */
+      @keyframes pop{
+        0%{transform:scale(.68); opacity:0; filter:brightness(1.7)}
+        55%{transform:scale(1.045); opacity:1; filter:brightness(1.18)}
+        100%{transform:scale(1); opacity:1; filter:brightness(1)}
+      }
+
+      /* Winners panel as an elegant programme card: a quiet dark
+         panel, a gold hairline border, a gold rule under the header
+         with the batch name in small caps, and the latest winner
+         tinted gold again inside the card. */
+      body[data-view="results"] .rt-col,
+      body[data-view="stage"] .rt-col{
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+        border:1px solid rgba(217,164,65,.45);
+        border-radius:16px; padding:14px 16px 12px;
+        box-shadow:0 14px 34px rgba(0,0,0,.30), inset 0 0 0 1px rgba(0,0,0,.18);
+      }
+      body[data-view="results"] .rt-col-head,
+      body[data-view="stage"] .rt-col-head{
+        border-bottom:1px solid rgba(217,164,65,.55); padding:2px 2px 10px;
+      }
+      body[data-view="results"] .rt-col-head .rt-head-row span:nth-child(2),
+      body[data-view="stage"] .rt-col-head .rt-head-row span:nth-child(2){
+        letter-spacing:.14em; text-transform:uppercase; font-size:.92rem; color:var(--gold-bright);
+      }
+      body[data-view="results"] .rt-row.latest,
+      body[data-view="stage"] .rt-row.latest{
+        background:rgba(217,164,65,.16); border-radius:8px;
+        box-shadow:inset 3px 0 0 var(--gold-bright);
+      }
+      body[data-view="results"] .s2-col-label,
+      body[data-view="stage"] .s2-col-label{
+        font-size:.8rem; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--gold-bright);
+      }
+    
+      /* PHONE-SAFE STAGE (v114c): the animated stage layers are a
+         full-screen masked GPU layer that can exhaust mobile Safari
+         and crash the tab ("a problem repeatedly occurred"). The
+         projectors are large screens, so this only affects small /
+         touch devices, which only ever preview the game. Desktop
+         projector rendering is untouched. */
+      @media (max-width: 820px), (pointer: coarse){
+        .screen > .stage-beams{ display:none !important; }
+        .screen::after{ display:none !important; }
+        body[data-view="wheel"] .wheel-zone::after,
+        body[data-view="stage"] .wheel-zone::after{ display:none !important; }
+        /* v114e: the wheel's drop-shadow filter forces the whole
+           46-segment SVG through a filtered layer; off on phones. */
+        #wheelSvg{ filter:none !important; }
+      }
+      /* ============================================================
+         v115: ONE-SCREEN OPERATOR CONSOLE (console only)
+         Layout reflow, not a restyle: the operator's core — LCD,
+         draw deck, live previews — now sits at the top of the
+         console in one laptop viewport, with Step 1 (setup)
+         collapsed underneath. No behaviour, timing, sound,
+         roster, autosave or reveal logic changes; every rule
+         here is scoped to body[data-view="console"], so the
+         projector screens are exactly as in v114.
+         Console order: header → LCD → live row (draw deck +
+         both preview monitors) → Steps 2 + 3 → Step 1 collapsed.
+         Member progress stays below, as before. */
+      body[data-view="console"] .controlbar{gap:12px 20px}
+      /* LCD: slimmer, and the drawn count is now the biggest
+         number in it (was 1.7rem under a 2rem MODE). */
+      body[data-view="console"] .lcd-panel{padding:10px 16px 8px}
+      body[data-view="console"] .lcd-wave{height:38px}
+      body[data-view="console"] .lcd-timer{padding-top:6px}
+      body[data-view="console"] .lcd-count{font-size:2.6rem}
+      body[data-view="console"] .lcd-left .lcd-mode{font-size:1.05rem}
+      /* Live row: draw deck + both preview monitors side by
+         side, so SPIN, status and the room are all in view. */
+      body[data-view="console"] .live-row{
+        display:grid; grid-template-columns:minmax(460px,1.25fr) minmax(0,1fr) minmax(0,1fr);
+        gap:12px; width:100%; align-items:stretch;
+      }
+      body[data-view="console"] .live-row .bay-draw{grid-column:auto}
+      body[data-view="console"] .live-row .draw-unit{flex-wrap:wrap; gap:8px 20px; padding:6px 8px 8px}
+      body[data-view="console"] .live-row .draw-actions{flex-wrap:wrap; justify-content:center}
+      body[data-view="console"] .live-row .draw-key-hint{flex-basis:100%; text-align:center}
+      /* Current-draw hero: the Screen 2 preview's live number +
+         name, made big in the console itself. */
+      body[data-view="console"] .pv-cur-num{font-size:2.9rem}
+      body[data-view="console"] .pv-cur-name{font-size:1.55rem}
+      body[data-view="console"] .live-row .pv-latest{max-height:150px}
+      /* Step 1 setup, collapsed by default (no JS). */
+      body[data-view="console"] .setup-details{
+        width:100%; background:rgba(10,20,28,.16); border:1px solid rgba(245,237,217,.14);
+        border-radius:12px; padding:8px 12px; box-shadow:inset 0 2px 8px rgba(10,20,28,.32);
+      }
+      body[data-view="console"] .setup-summary{
+        cursor:pointer; font-size:.78rem; font-weight:800; letter-spacing:.09em;
+        text-transform:uppercase; color:var(--stage-soft); list-style:none;
+      }
+      body[data-view="console"] .setup-summary::-webkit-details-marker{display:none}
+      body[data-view="console"] .setup-summary::before{content:"▸ "; color:#eec25e}
+      body[data-view="console"] .setup-details[open] .setup-summary::before{content:"▾ "}
+      body[data-view="console"] .setup-details .proj-strip{
+        background:none; border:none; border-radius:0; box-shadow:none; padding:10px 0 2px;
+      }
+      /* Music block, shrunk: set once, so it stops carrying the
+         visual weight of the draw controls. */
+      body[data-view="console"] .bg-music-block{gap:4px}
+      body[data-view="console"] .bg-music-label{font-size:.6rem}
+      body[data-view="console"] .bg-track-select{font-size:.8rem; padding:4px 6px}
+      body[data-view="console"] .bg-btn{min-height:32px; padding:4px 10px; font-size:.8rem}
+      body[data-view="console"] .bg-status{font-size:.78rem}
+      @media (max-width:1150px){
+        body[data-view="console"] .live-row{grid-template-columns:1fr 1fr}
+        body[data-view="console"] .live-row .bay-draw{grid-column:1 / -1}
+      }
+      @media (max-width:620px){
+        body[data-view="console"] .live-row{grid-template-columns:1fr}
+        body[data-view="console"] .live-row .bay-draw{grid-column:auto}
+      }
+      /* v115 fix 1: header removed — no logo, no "Main control" title; tighten the panel top so the LCD sits near the top. */
+      body[data-view="console"] .controlbar{padding-top:10px}
+      /* v115 fix 2: (a) preview monitors are a fixed height so the
+         Screen 2 monitor does not grow as winners are added — the hero
+         area is fixed and the winners list flexes and scrolls inside
+         the fixed space; Screen 1 is matched to the same height.
+         (b) the two status phrases in the Screen 2 preview
+         ("Drawing a gift number…", "Whose gift number is this?")
+         render smaller than a real winner name. (c) the Screen 1
+         preview is a column now: mini wheel centred, label below it,
+         centred. */
+      body[data-view="console"] .live-row .preview-mon{height:260px; display:flex; flex-direction:column; overflow:hidden}
+      body[data-view="console"] .live-row .pv-cur{flex:none; min-height:2.9rem}
+      body[data-view="console"] .live-row .pv-latest{flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto}
+      body[data-view="console"] .pv-cur-name.is-status{font-size:1rem}
+      body[data-view="console"] .live-row .pv-wheel-flex{flex-direction:column; align-items:center; gap:6px}
+      body[data-view="console"] .live-row .pv-wheel-side{align-items:center; text-align:center}
+      /* v115 fix 3: (a) all step labels removed — the console is a
+         live app now, not a setup page. (b) SPIN takes its own full
+         row in the draw deck, centred, with the batch-run buttons
+         centred below it. */
+      body[data-view="console"] .cb-label{display:none}
+      body[data-view="console"] .live-row .spin-bezel{flex-basis:100%; display:flex; justify-content:center}
+      /* v115 fix 4: Screen 2 typography — a winner's number, name
+         and CG are all one size, no bold. Reveal zone equalised on
+         the name's size; winners rows equalised on the row's base
+         size, with the small-screen shrinks mirrored so the four stay
+         equal there too. Results view + stage view (stage shows the
+         same Screen 2 content). Kicker, colours, gradient and the
+         latest-row gold background are untouched. */
+      body[data-view="results"] .reveal-number,
+      body[data-view="stage"] .reveal-number,
+      body[data-view="results"] .reveal-name,
+      body[data-view="stage"] .reveal-name,
+      body[data-view="results"] .reveal-cg,
+      body[data-view="stage"] .reveal-cg{font-size:clamp(2.6rem,6.4vw,4.8rem); font-weight:400}
+      body[data-view="results"] .s2-winners-list .rt-row,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-meta,
+      body[data-view="stage"] .s2-winners-list .rt-row,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.94rem; font-weight:400}
+      body[data-view="results"] .s2-winners-list .rt-row.latest .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row.latest .rt-name{font-weight:400}
+      @media (max-width:1100px){
+        body[data-view="results"] .s2-winners-list .rt-row,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-meta,
+        body[data-view="stage"] .s2-winners-list .rt-row,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.88rem}
+      }
+      @media (max-height:800px){
+        body[data-view="results"] .s2-winners-list .rt-row,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-meta,
+        body[data-view="stage"] .s2-winners-list .rt-row,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.88rem}
+      }
+      /* v115 fix 4b: the three reveal lines share one font-size
+         value since fix 4, but render at different heights because
+         the fonts differ (sans CG caps are taller than Playfair caps
+         at the same size). Compensate per line so the rendered cap
+         heights match the name's — the sizes now differ slightly on
+         paper so they look identical on screen. */
+      body[data-view="results"] .reveal-number,
+      body[data-view="stage"] .reveal-number{font-size:clamp(2.35rem,5.8vw,4.35rem)}
+      body[data-view="results"] .reveal-cg,
+      body[data-view="stage"] .reveal-cg{font-size:clamp(2.2rem,5.5vw,4.1rem)}
+      /* ============================================================
+         v118: REMOTE CONTROL (console Setup only — the projector
+         screens get no new visible UI at all). */
+      body[data-view="console"] .remote-room{display:flex; align-items:baseline; gap:10px}
+      body[data-view="console"] .remote-room-label{font-size:.72rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#7e8894}
+      body[data-view="console"] .remote-room-code{font-family:Georgia,"Times New Roman",serif; font-size:1.7rem; font-weight:800; letter-spacing:.32em; color:#eec25e; text-shadow:0 0 10px rgba(238,194,106,.35)}
+      body[data-view="console"] .remote-status{font-size:.78rem; line-height:1.35; color:#b9c4c9; max-width:34ch}
+      body[data-view="console"] .remote-takeover{min-height:40px; padding:7px 16px; cursor:pointer; background:linear-gradient(180deg,#3a4e61,#2c3e4c); color:#f5edd9; border:1px solid #9fb2bf; border-radius:10px; font-size:.88rem; font-weight:800; letter-spacing:.02em; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(10,20,28,.35)}
+      body[data-view="console"] .remote-takeover:active{transform:translateY(2px)}
+      body[data-view="console"] .remote-join{display:flex; align-items:center; gap:8px; font-size:.78rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#7e8894}
+      body[data-view="console"] .remote-join input{width:7ch; padding:6px 8px; font-size:1.05rem; font-weight:800; letter-spacing:.28em; text-transform:uppercase; text-align:center; color:#f5edd9; background:rgba(10,20,28,.4); border:1px solid #9fb2bf; border-radius:8px; box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+      body[data-view="console"] .remote-join input:focus-visible{outline:3px solid #e3ac3f; outline-offset:2px}
+      body[data-view="console"] .remote-join button{min-height:36px; padding:5px 12px; cursor:pointer; background:linear-gradient(180deg,#3a4e61,#2c3e4c); color:#f5edd9; border:1px solid #9fb2bf; border-radius:9px; font-size:.82rem; font-weight:800}
+      /* v116: iPad in hand — no double-tap zoom or tap delay on the
+         controls the game master actually taps. Laptop unchanged. */
+      body[data-view="console"] button, body[data-view="console"] a, body[data-view="console"] input, body[data-view="console"] select{touch-action:manipulation}
+      /* v118 fix 4: SPIN bezel must stay a clean circle. The v115 fix-3
+         flex-basis:100% stretched the gold ring into a wide flat ellipse
+         on narrow screens (a gold saucer, not a bezel). Restore the fixed
+         square and let the parent centre it; the actions take their own
+         row below it (row direction only) so SPIN stays alone on its row. */
+      body[data-view="console"] .live-row .spin-bezel{
+        flex:none; width:142px; height:142px; aspect-ratio:1/1;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      @media (min-width:621px){
+        body[data-view="console"] .live-row .draw-actions{flex-basis:100%}
+      }
+      /* v118 fix 5: stack the console vertically on narrow screens.
+         At iPad portrait (768-820px) the live row and the Steps 2+3
+         row were still forced into side-by-side columns, cramming
+         the previews and the batch/mode panels. Below 820px
+         everything stacks full-width in DOM order: LCD, draw deck
+         (SPIN first), Screen 1 preview, Screen 2 preview, Steps
+         2+3, Setup. 820px covers iPad portrait (768px and 820px)
+         and phones; it matches the existing 820px stage breakpoint
+         and extends the 800px LCD stack by 20px. Desktop and the
+         1280x800 laptop view are untouched — every rule below lives
+         inside this max-width query. The SPIN bezel keeps its fixed
+         142px square (fix 4) so stacking can never stretch it. */
+      @media (max-width:820px){
+        body[data-view="console"] .live-row{grid-template-columns:1fr}
+        body[data-view="console"] .live-row .bay-draw{grid-column:auto}
+        body[data-view="console"] .cb-main{grid-template-columns:1fr}
+        body[data-view="console"] .bay-group, body[data-view="console"] .bay-mode,
+        body[data-view="console"] .bay-screens, body[data-view="console"] .bay-sound,
+        body[data-view="console"] .bay-draw{grid-column:auto}
+        body[data-view="console"] .lcd-panel{grid-template-columns:1fr}
+        body[data-view="console"] .lcd-timer{grid-template-columns:1fr}
+        body[data-view="console"] .lcd-right{align-items:flex-start; text-align:left}
+        body[data-view="console"] .proj-strip{grid-template-columns:1fr}
+        body[data-view="console"] .live-row .spin-bezel{
+          flex:none; width:142px; height:142px; aspect-ratio:1/1;
+        }
+      }
+</style>
   </head>
   <body data-view="console">
     <div class="wrap">
@@ -3241,20 +3641,100 @@
         <span class="screw screw-tr" aria-hidden="true"></span>
         <span class="screw screw-bl" aria-hidden="true"></span>
         <span class="screw screw-br" aria-hidden="true"></span>
-        <div class="mc-head">
-          <span class="mc-title serif">Main control</span>
-          <span class="mc-emblem" aria-hidden="true"><span class="mc-emblem-badge"><span class="mc-emblem-letters">WHB</span></span></span>
+        <!-- BIG LCD, STATUS ONLY: group + drawn count + mode on the
+             left, the group's song title with the spin-only wave and
+             ONE short status line in the middle, time left + pace on
+             the right, and a single bottom row with the pace gauge.
+             No controls live in the LCD any more — Batch sits in
+             Step 4 beside SPIN and the Time warning switch sits in
+             Step 1, so the LCD only ever reports, never asks. -->
+        <div class="lcd-panel mode-lcd" id="modeLcd">
+          <div class="lcd-left">
+            <span class="lcd-group" id="modeLcdGroup">BATCH 1</span>
+            <span class="lcd-count" id="lcdCount">0 / 117</span>
+            <span class="lcd-mode" id="modeLcdMode">MANUAL</span>
+          </div>
+          <div class="lcd-center">
+            <span class="mc-music lcd-music" id="musicName">Wheel sound: <strong>Jingle Bells</strong></span>
+            <canvas id="lcdWave" class="lcd-wave" aria-hidden="true"></canvas>
+            <p class="lcd-status" id="statusLine" role="status"></p>
+          </div>
+          <div class="lcd-right">
+            <span class="timer-label">Time left · 5 min</span>
+            <span class="lcd-clock-row" id="lcdClockRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span class="timer-clock" id="timerClock">5:00</span></span>
+            <span class="pace-pill" id="pacePill">NOT STARTED</span>
+            <span class="pace-guide" id="paceGuide"></span>
+          </div>
+          <div class="lcd-timer" id="timerPanel">
+            <div class="timer-gauge-box">
+              <div class="timer-gauge" aria-hidden="true"><div class="timer-gauge-fill" id="gaugeTimeFill"></div><div class="timer-gauge-marker" id="gaugeDrawMarker"></div></div>
+              <div class="timer-gauge-legend"><span class="proj-finish" id="projFinish">Finish —</span></div>
+              <div class="pace-action" id="paceAction" hidden><span>Behind pace.</span></div>
+            </div>
+          </div>
         </div>
-        <!-- STEP 1 · PROJECT & SOUND — above the LCD, first in the
-             running order. Reorganised (v85) into THREE columns,
-             each exactly three lines: a group header, then two
-             control rows. In every row the toggle comes FIRST and
-             its text label follows it, so every toggle in a column
-             starts at the same left edge and the eye reads down
-             one clean line of switches. Screen 1 / Screen 2 are
-             still real links that open that projector window;
-             tapping one flips its switch On. The volume slider
-             rides on the Sound row, beside its toggle. -->
+        <!-- LIVE PREVIEWS (v115): the two quiet monitors sit beside
+             the draw deck in the live row now, not under the main
+             controls — so SPIN, status and the room are all in view
+             at once. Mini Screen 1: the wheel state, the current
+             number and the group. Mini Screen 2: the current name +
+             number big (the console's current-draw hero) and all of
+             the current batch's results, newest first, scrollable.
+             Display only, no controls, nothing that competes with
+             SPIN. -->
+        <div class="live-row">
+          <div class="ctl-block bay-draw">
+            <span class="cb-label"><span class="step-tag">Step 4</span> · Draw</span>
+            <div class="ctl-content"><div class="draw-unit">
+              
+              <span class="spin-bezel"><button type="button" class="btn-spin" id="btnSpin">SPIN</button></span>
+              <div class="draw-actions">
+                <button type="button" class="batch-btn" data-batch="10">Next 10</button>
+                <button type="button" class="batch-btn" data-batch="20">Next 20</button>
+                <button type="button" class="batch-btn" data-batch="all">All</button>
+                <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
+                <span class="batch-status" id="batchStatus"></span>
+              </div>
+              
+            </div></div>
+          </div>
+          <div class="preview-mon">
+            <span class="preview-tag">Screen 1 · Preview</span>
+            <div class="pv-wheel-flex">
+              <span class="pv-wheel-wrap" aria-hidden="true"><span class="pv-wheel-ring" id="pvWheelRing"></span><span class="pv-wheel-hub"><span class="pv-wheel-sub" id="pvWheelSub">Next gift</span><span class="pv-wheel-num" id="pvWheelNum">?</span></span></span>
+              <span class="pv-wheel-side">
+                <span class="preview-group" id="pvGroup"></span>
+                <span class="pv-wheel-pool" id="pvWheelPool"></span>
+              </span>
+            </div>
+          </div>
+          <div class="preview-mon">
+            <span class="preview-tag">Screen 2 · Preview</span>
+            <div class="pv-cur"><span class="pv-cur-num" id="pvCurNum"></span><span class="pv-cur-name" id="pvCurName">The raffle begins soon.</span></div>
+            <ul class="pv-latest" id="pvLatest"></ul>
+          </div>
+        </div>
+        <div class="cb-main">
+          <div class="ctl-block cb-group bay-group">
+            <span class="cb-label" id="groupLabel"><span class="step-tag">Step 2</span> · Pick a batch</span>
+            <div class="ctl-content"><div class="seg" role="group" aria-labelledby="groupLabel" id="groupSeg"></div></div>
+          </div>
+          <div class="ctl-block bay-mode">
+            <span class="cb-label" id="modeLabel"><span class="step-tag">Step 3</span> · Draw mode · <span id="modeGroupName">Batch 1</span></span>
+            <div class="ctl-content"><div class="mode-toggle" role="group" aria-labelledby="modeLabel">
+              <button type="button" id="btnModeManual" aria-pressed="true">Manual</button>
+              <span class="mt-track mode-track" id="modeTrack" aria-hidden="true"><span class="mt-knob"></span></span>
+              <button type="button" id="btnModeAuto" aria-pressed="false">Auto</button>
+            </div></div>
+          </div>
+
+        </div>
+        <!-- STEP 1 · SETUP (v115): screens, sound and dancers —
+             collapsed by default, opened once at setup. The running
+             order is now: LCD → draw deck + previews → Steps 2 + 3
+             → Step 1. Same controls, same labels, same toggles. -->
+        <details class="setup-details">
+          <summary class="setup-summary">Setup</summary>
         <div class="proj-strip">
           <div class="proj-group">
             <span class="cb-label"><span class="step-tag">Step 1</span> · Screens</span>
@@ -3309,97 +3789,19 @@
               <button type="button" class="toggle-switch" id="btnJolly" role="switch" aria-checked="false" aria-pressed="false" aria-label="Muse (Jolly) on or off"><span class="mt-track" aria-hidden="true"><span class="mt-txt mt-txt-on">ON</span><span class="mt-txt mt-txt-off">OFF</span><span class="mt-knob"></span></span>Muse<span class="sw-state" id="jollyTxt">Off</span></button>
             </div>
           </div>
-        </div>
-        <!-- BIG LCD, STATUS ONLY: group + drawn count + mode on the
-             left, the group's song title with the spin-only wave and
-             ONE short status line in the middle, time left + pace on
-             the right, and a single bottom row with the pace gauge.
-             No controls live in the LCD any more — Batch sits in
-             Step 4 beside SPIN and the Time warning switch sits in
-             Step 1, so the LCD only ever reports, never asks. -->
-        <div class="lcd-panel mode-lcd" id="modeLcd">
-          <div class="lcd-left">
-            <span class="lcd-group" id="modeLcdGroup">BATCH 1</span>
-            <span class="lcd-count" id="lcdCount">0 / 117</span>
-            <span class="lcd-mode" id="modeLcdMode">MANUAL</span>
-          </div>
-          <div class="lcd-center">
-            <span class="mc-music lcd-music" id="musicName">Wheel sound: <strong>Jingle Bells</strong></span>
-            <canvas id="lcdWave" class="lcd-wave" aria-hidden="true"></canvas>
-            <p class="lcd-status" id="statusLine" role="status"></p>
-          </div>
-          <div class="lcd-right">
-            <span class="timer-label">Time left · 5 min</span>
-            <span class="lcd-clock-row" id="lcdClockRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span class="timer-clock" id="timerClock">5:00</span></span>
-            <span class="pace-pill" id="pacePill">NOT STARTED</span>
-            <span class="pace-guide" id="paceGuide"></span>
-          </div>
-          <div class="lcd-timer" id="timerPanel">
-            <div class="timer-gauge-box">
-              <div class="timer-gauge" aria-hidden="true"><div class="timer-gauge-fill" id="gaugeTimeFill"></div><div class="timer-gauge-marker" id="gaugeDrawMarker"></div></div>
-              <div class="timer-gauge-legend"><span class="proj-finish" id="projFinish">Finish —</span></div>
-              <div class="pace-action" id="paceAction" hidden><span>Behind pace.</span><button type="button" class="pace-auto-btn" id="btnPaceAuto">Use Auto</button></div>
+          <div class="proj-group">
+            <span class="cb-label">Remote control</span>
+            <div class="step1-rows">
+              <button type="button" class="toggle-switch" id="btnRemote" role="switch" aria-checked="false" aria-pressed="false" aria-label="Remote control on or off"><span class="mt-track" aria-hidden="true"><span class="mt-txt mt-txt-on">ON</span><span class="mt-txt mt-txt-off">OFF</span><span class="mt-knob"></span></span>Remote<span class="sw-state">Off</span></button>
+              <button type="button" class="toggle-switch on" id="btnDeviceSounds" role="switch" aria-checked="true" aria-pressed="true" aria-label="Sounds on this device on or off"><span class="mt-track" aria-hidden="true"><span class="mt-txt mt-txt-on">ON</span><span class="mt-txt mt-txt-off">OFF</span><span class="mt-knob"></span></span>Sounds on this device<span class="sw-state">On</span></button>
+              <div class="remote-room"><span class="remote-room-label">Room</span><span class="remote-room-code" id="remoteRoomCode">— — — —</span></div>
+              <div class="remote-status" id="remoteStatus" role="status">Remote off — this console drives the screens directly.</div>
+              <button type="button" class="remote-takeover" id="btnTakeControl" hidden>Take control</button>
+              <label class="remote-join">Join room <input id="remoteJoinInput" type="text" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Room code to join" /><button type="button" id="btnRemoteJoin">Join</button></label>
             </div>
           </div>
         </div>
-        <div class="cb-main">
-          <div class="ctl-block cb-group bay-group">
-            <span class="cb-label" id="groupLabel"><span class="step-tag">Step 2</span> · Pick a batch</span>
-            <div class="ctl-content"><div class="seg" role="group" aria-labelledby="groupLabel" id="groupSeg"></div></div>
-          </div>
-          <div class="ctl-block bay-mode">
-            <span class="cb-label" id="modeLabel"><span class="step-tag">Step 3</span> · Draw mode · <span id="modeGroupName">Batch 1</span></span>
-            <div class="ctl-content"><div class="mode-toggle" role="group" aria-labelledby="modeLabel">
-              <button type="button" id="btnModeManual" aria-pressed="true">Manual</button>
-              <span class="mt-track mode-track" id="modeTrack" aria-hidden="true"><span class="mt-knob"></span></span>
-              <button type="button" id="btnModeAuto" aria-pressed="false">Auto</button>
-            </div></div>
-          </div>
-          <div class="ctl-block bay-draw">
-            <span class="cb-label"><span class="step-tag">Step 4</span> · Draw</span>
-            <div class="ctl-content"><div class="draw-unit">
-              <div class="draw-status">
-                <span class="draw-lamp" id="drawLamp" aria-hidden="true"></span>
-                <p class="draw-state" id="drawState">One press, one draw.</p>
-              </div>
-              <span class="spin-bezel"><button type="button" class="btn-spin" id="btnSpin">SPIN</button></span>
-              <div class="draw-actions">
-                <button type="button" class="batch-btn" data-batch="10">Next 10</button>
-                <button type="button" class="batch-btn" data-batch="20">Next 20</button>
-                <button type="button" class="batch-btn" data-batch="all">All</button>
-                <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
-                <span class="batch-status" id="batchStatus"></span>
-              </div>
-              <span class="draw-key-hint">Or press Space / Enter</span>
-            </div></div>
-          </div>
-        </div>
-        <!-- LIVE PREVIEWS (v84): two small, quiet monitors under the
-             main controls, so the controller — who sits on the SIDE,
-             not in front of the projectors — can see what is on both
-             screens without turning around. Mini Screen 1: the wheel
-             state, the current number and the group. Mini Screen 2:
-             the current name + number and the latest results. Both
-             are drawn by renderPreviews() from the same draw state
-             (S) as the real screens, on every render — display only,
-             no controls, nothing that competes with SPIN. -->
-        <div class="preview-row" aria-label="Live screen previews">
-          <div class="preview-mon">
-            <span class="preview-tag">Screen 1 · Preview</span>
-            <div class="pv-wheel-flex">
-              <span class="pv-wheel-wrap" aria-hidden="true"><span class="pv-wheel-ring" id="pvWheelRing"></span><span class="pv-wheel-hub"><span class="pv-wheel-sub" id="pvWheelSub">Next gift</span><span class="pv-wheel-num" id="pvWheelNum">?</span></span></span>
-              <span class="pv-wheel-side">
-                <span class="preview-group" id="pvGroup"></span>
-                <span class="pv-wheel-pool" id="pvWheelPool"></span>
-              </span>
-            </div>
-          </div>
-          <div class="preview-mon">
-            <span class="preview-tag">Screen 2 · Preview</span>
-            <div class="pv-cur"><span class="pv-cur-num" id="pvCurNum"></span><span class="pv-cur-name" id="pvCurName">The raffle begins soon.</span></div>
-            <ul class="pv-latest" id="pvLatest"></ul>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- ================= STAGE ================= -->
@@ -3407,6 +3809,7 @@
 
         <!-- SCREEN 1 : WHEEL -->
         <section class="screen screen-wheel" aria-label="Screen 1, spinning wheel">
+          <div class="stage-beams" aria-hidden="true"></div>
           <canvas class="glow-canvas" aria-hidden="true"></canvas>
           <!-- The game master's clock (v84): the SAME clock symbol +
                5-minute countdown as the Main Control LCD — one shared
@@ -3445,6 +3848,7 @@
 
         <!-- SCREEN 2 : RESULTS -->
         <section class="screen screen-results" aria-label="Screen 2, results">
+          <div class="stage-beams" aria-hidden="true"></div>
           <canvas class="glow-canvas" aria-hidden="true"></canvas>
           <div class="festive-lights" aria-hidden="true"></div>
           <!-- Screen 2's two parol lanterns were removed (v80);
@@ -3561,7 +3965,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v112";
+      var GAME_VERSION = "v118";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -3728,6 +4132,13 @@
       var params = new URLSearchParams(window.location.search);
       var view = params.get("view");
       var isDisplay = (view === "wheel" || view === "results" || view === "stage");
+      /* v118: ?room=ABCD joins that remote room as a listener;
+         ?nolocal=1 disables the local BroadcastChannel + storage
+         sync on this page (remote only) — the test hook that proves
+         the remote channel works on its own. */
+      var noLocal = params.get("nolocal") === "1";
+      var roomParam = (params.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "");
+      if (roomParam.length !== 4) roomParam = "";
       if (isDisplay) document.body.setAttribute("data-view", view);
 
       var S = {
@@ -3736,6 +4147,13 @@
         drawn: [],             // revealed results, in draw order
         selectedGroup: "g1",
         phase: "idle",         // idle | spinning | landed | revealed
+        rev: 0,                // v116: monotonically increasing revision of the game state.
+                               // Every publish by the active controller bumps it; a page
+                               // applies an incoming snapshot only if its rev is newer
+                               // than the last one it applied, from EITHER transport
+                               // (local BroadcastChannel or remote). Survives reload
+                               // via the auto-save, so a listener that takes over
+                               // continues the sequence instead of restarting it.
         current: null,         // person being drawn right now
         pool: [],              // numbers on the wheel for the current spin / group
         rotation: 0,
@@ -3762,6 +4180,27 @@
         spinPhrase: "",        // Tagalog quote for the current draw — carried in Muse's speech bubble on Screen 2, never in the centre of Screen 2 (picked per spin)
         spinPhraseIdx: -1      // index of the current spinPhrase, so the next spin never repeats it straight away
       };
+      /* v116: "Sounds on this device" — per-device, NOT synced.
+         The laptop stays wired to the PA and is the sound source in
+         every case; the iPad is held in hand with no cable, so its
+         operator switches this OFF once and the iPad stays silent.
+         Default ON; persisted per device in localStorage under
+         cgc-xmas-draw-v118-sounds-on ("on" / "off"). */
+      var REMOTE_SOUNDS_KEY = "cgc-xmas-draw-v118-sounds-on";
+      var deviceSoundsOn = true;
+      try { deviceSoundsOn = window.localStorage.getItem(REMOTE_SOUNDS_KEY) !== "off"; } catch(e){}
+      function setDeviceSounds(on){
+        deviceSoundsOn = !!on;
+        try { window.localStorage.setItem(REMOTE_SOUNDS_KEY, deviceSoundsOn ? "on" : "off"); } catch(e){}
+        var b = document.getElementById("btnDeviceSounds");
+        if (b){
+          b.classList.toggle("on", deviceSoundsOn);
+          b.setAttribute("aria-checked", deviceSoundsOn ? "true" : "false");
+          b.setAttribute("aria-pressed", deviceSoundsOn ? "true" : "false");
+          var t = b.querySelector(".sw-state");
+          if (t) t.textContent = deviceSoundsOn ? "On" : "Off";
+        }
+      }
       /* Funny Tagalog lines — BATCH-SPECIFIC since v97: the 36
          original lines are partitioned into three sets of 12,
          one per batch, with NO line repeated across batches, so
@@ -3962,7 +4401,7 @@
          No button press is ever needed; the manual backup below is only
          an extra file copy. All access is try/catch guarded so a browser
          that blocks storage simply falls back to the manual backup. */
-      var AUTO_KEY = "cgc-xmas-draw-autosave-v4";
+      var AUTO_KEY = "cgc-xmas-draw-autosave-v118preview";
       var AUTO_KEY_BAK = AUTO_KEY + "-bak";
       /* The v1 and v2 auto-saves belonged to the old demo rosters
          (40 names, then 5 per group / 15 total), and v3 belonged to
@@ -3998,7 +4437,7 @@
         var data = {
           app: "christmas-draw-game", kind: "autosave", version: 1,
           savedAt: new Date().toISOString(),
-          people: S.people, queues: slimQueues(), drawn: S.drawn,
+          people: S.people, queues: slimQueues(), drawn: S.drawn, rev: S.rev,
           selectedGroup: S.selectedGroup, mode: S.mode, autoGroups: S.autoGroups, sound: S.sound, theme: S.theme, volume: S.volume,
           timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
@@ -4012,7 +4451,7 @@
           try {
             var slimData = {
               app: data.app, kind: data.kind, version: data.version, savedAt: data.savedAt,
-              people: data.people.map(stripPhoto), queues: data.queues, drawn: data.drawn.map(stripPhoto),
+              people: data.people.map(stripPhoto), queues: data.queues, drawn: data.drawn.map(stripPhoto), rev: data.rev,
               selectedGroup: data.selectedGroup, mode: data.mode, autoGroups: data.autoGroups, sound: data.sound, theme: data.theme, volume: data.volume,
               timerStartedAt: data.timerStartedAt || null, groupTimers: data.groupTimers || null, batchSize: data.batchSize || null, paceWarn: data.paceWarn !== false, jolly: data.jolly === true, igorot: data.igorot !== false,
               idleMusic: data.idleMusic !== false, bgState: data.bgState || "stopped", idleTrack: data.idleTrack || "pasko",
@@ -4077,6 +4516,7 @@
           (S.queues[g.id] || []).forEach(function(q){ if (photoByNum[q.number]) q.photo = photoByNum[q.number]; });
         });
         S.drawn = data.drawn;
+        if (typeof data.rev === "number" && data.rev >= 0) S.rev = data.rev;   /* v116 */
         S.selectedGroup = groupById(data.selectedGroup).id;
         S.mode = "manual";
         /* Per-group spin modes are restored as SETTINGS only — auto
@@ -4171,6 +4611,7 @@
       }
       function audio(){
         if (!S.sound) return null;
+        if (!deviceSoundsOn) return null;   /* v116: this device is silent */
         return ensureCtx();
       }
       function blip(freq, dur, type, gain, when){
@@ -4289,6 +4730,7 @@
       }
       function startSpinMusic(groupId){
         if (!S.sound) return;
+        if (!deviceSoundsOn) return;   /* v116: this device is silent */
         /* The track is bound to the group EXPLICITLY — every caller
            passes the group being drawn, on the console and in the
            projector windows alike. If a track is already playing for a
@@ -4492,6 +4934,7 @@
       function bgAllowed(){
         if (S.bgState !== "playing") return false;
         if (!audioUnlocked) return false;
+        if (!deviceSoundsOn) return false;   /* v116: this device is silent */
         return true;
       }
       /* There is deliberately NO next-tap retry (v97): the old
@@ -5120,7 +5563,12 @@
         var parts = s.split(/\s+/);
         var HON = ["ate", "tito", "tita", "kuya"];
         while (parts.length > 1 && HON.indexOf(parts[0].toLowerCase()) !== -1) parts.shift();
-        return parts[0] || String(n || "");
+        var first = parts[0] || String(n || "");
+        /* Display names in Title Case (v114 redo): the roster mixes
+           ALL-CAPS and mixed-case first names, so the displayed
+           first name is normalised here. Full names in the roster,
+           CSV and PDF records are untouched. */
+        return first.split("-").map(function(w){ return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }).join("-");
       }
 
       function renderGroups(){
@@ -5460,13 +5908,13 @@
          and current number, the selected group and how many
          numbers are on the wheel. Mini Screen 2: the current
          name + number exactly as the reveal shows them, and the
-         latest results (newest first, up to four). Display only —
+         latest results (newest first, scrollable) — all of the current batch's winners. Display only —
          nothing here is a control. */
       function renderPreviews(){
         var gEl = document.getElementById("pvGroup");
         if (!gEl) return;
         var g = groupById(S.selectedGroup), c = groupColor(g.id);
-        gEl.innerHTML = '<span class="group-dot" style="background:' + c.main + '"></span>' + esc(g.short) + ' · ' + esc(g.category);
+        gEl.innerHTML = '<span class="group-dot" style="background:' + c.main + '"></span>' + esc(g.short);
         var spinning = S.phase === "spinning";
         var landed = (S.phase === "landed" || S.phase === "revealed") && S.current;
         var numEl = document.getElementById("pvWheelNum");
@@ -5500,10 +5948,11 @@
           else if (S.phase === "landed" && S.current){ nameEl.textContent = "Whose gift number is this?"; num2El.textContent = "#" + S.current.number; }
           else if (last){ nameEl.textContent = firstNameOf(last.name); num2El.textContent = "#" + last.number; }
           else { nameEl.textContent = "The raffle begins soon."; num2El.textContent = ""; }
+          nameEl.classList.toggle("is-status", spinning || (S.phase === "landed" && S.current));
         }
         var listEl = document.getElementById("pvLatest");
         if (listEl){
-          var latest = S.drawn.slice(-4).reverse();
+          var latest = S.drawn.filter(function(d){ return d.group === S.selectedGroup; }).reverse();
           listEl.innerHTML = latest.length ? latest.map(function(d){
             return '<li><span class="pv-latest-num">#' + d.number + '</span><span class="pv-latest-name">' + esc(firstNameOf(d.name)) + '</span>' + (d.cg ? '<span class="pv-latest-meta">' + esc(d.cg) + '</span>' : '') + '</li>';
           }).join("") : '<li class="pv-none">No names drawn yet.</li>';
@@ -5551,6 +6000,8 @@
               segBar(peopleSorted, c.main, false) + '</div>';
           }).join("");
           els.groupCounts.innerHTML = html;
+          /* v118 fix 4: the "Restored — N of 138 drawn." line is a one-time boot message. Once the game moves on (a draw or an undo changes the count from the restored number), replace it with the live count so it never shows a stale number. Only the Restored line is touched — transient messages (Undid / Reset / shuffled) are left alone, and the line stays put at boot while the count still matches the restore. */
+          if (els.opMsg && els.opMsg.textContent.indexOf("Restored") === 0 && (!autoRestored || S.drawn.length !== autoRestored.drawnCount)){ els.opMsg.textContent = drawnAll + " of " + totalAll + " drawn."; els.opMsg.className = "msg ok"; }
         }
 
         /* Spin mode bay: the switch always shows the SELECTED group's
@@ -5574,7 +6025,7 @@
         var lcd = document.getElementById("modeLcd");
         if (lcd) lcd.classList.toggle("is-auto", selAuto);
         var lcdG = document.getElementById("modeLcdGroup");
-        if (lcdG) lcdG.textContent = groupById(S.selectedGroup).short.toUpperCase() + " \u00b7 " + groupById(S.selectedGroup).category.toUpperCase() + (groupStats(S.selectedGroup).complete ? " · COMPLETE" : "");
+        if (lcdG) lcdG.textContent = groupById(S.selectedGroup).short.toUpperCase() + (groupStats(S.selectedGroup).complete ? " · COMPLETE" : "");
         var lcdM = document.getElementById("modeLcdMode");
         if (lcdM) lcdM.textContent = selAuto ? "AUTO" : "MANUAL";
         var lcdS = document.getElementById("modeLcdSub");
@@ -5598,7 +6049,7 @@
           bStat.textContent = S.batchActive ? "Run: " + S.batchRemaining + " left" : "";
         }
         document.querySelectorAll(".batch-btn[data-batch]").forEach(function(bb){
-          bb.disabled = S.phase === "spinning" || S.phase === "landed" || S.autoRunning || S.batchActive || !nextInQueue(S.selectedGroup);
+          bb.disabled = S.phase === "spinning" || S.phase === "landed" || S.autoRunning || S.batchActive || !nextInQueue(S.selectedGroup) || (remoteOn && remoteIsListener());
           bb.classList.toggle("is-selected", String(S.batchSize) === bb.getAttribute("data-batch"));
         });
         /* Time-warning toggle sync (lamp lit = warning on). */
@@ -5614,7 +6065,7 @@
         renderPreviews();
         var busy = S.phase === "spinning" || S.phase === "landed";
         var brt = document.getElementById("btnResetTop");
-        if (brt) brt.disabled = busy;
+        if (brt) brt.disabled = busy || (remoteOn && remoteIsListener());
         /* While auto or a batch runs, SPIN becomes STOP — never
            disabled, even mid-spin, so one press stops the run (the
            current spin still lands and reveals, then nothing more
@@ -5630,6 +6081,15 @@
           els.btnSpin.textContent = oneLeft ? "REVEAL LAST ONE" : "SPIN";
           els.btnSpin.classList.remove("is-stop");
           els.btnSpin.classList.toggle("btn-spin-long", oneLeft);
+        }
+        /* v118 fix 1: a standby (listener) console never mirrors the
+           controller's run state and cannot draw — only Take control.
+           Its SPIN stays SPIN, greyed out, whatever the iPad is doing. */
+        if (remoteOn && remoteIsListener()){
+          els.btnSpin.disabled = true;
+          els.btnSpin.textContent = "SPIN";
+          els.btnSpin.classList.remove("is-stop");
+          els.btnSpin.classList.remove("btn-spin-long");
         }
 
         /* Step 4 transport deck: lamp + one short state line beside
@@ -5673,10 +6133,11 @@
 
       /* ============ broadcast (two-screen sync) ============ */
       var bc = null;
-      try { if ("BroadcastChannel" in window) bc = new BroadcastChannel("cgc-xmas-draw-v1"); } catch(e){ bc = null; }
+      try { if (!noLocal && "BroadcastChannel" in window) bc = new BroadcastChannel("cgc-xmas-draw-v1"); } catch(e){ bc = null; }
 
       function snapshot(){
         return {
+          rev: S.rev,   /* v116 */
           selectedGroup: S.selectedGroup, phase: S.phase, theme: S.theme,
           justCompletedGroup: S.justCompletedGroup,
           current: S.current ? { name:S.current.name, number:S.current.number, group:S.current.group, cg:S.current.cg || "", type:S.current.type || "", photo:S.current.photo || null } : null,
@@ -5691,13 +6152,20 @@
           remainingPools: { g1: remainingPool("g1"), g2: remainingPool("g2"), g3: remainingPool("g3") }
         };
       }
-      function broadcast(type, extra){
-        if (!bc) return;
+      function broadcast(type, extra, opts){
+        opts = opts || {};
+        /* v116: the ACTIVE CONTROLLER stamps every publish with a new
+           revision, so listeners can tell new state from a re-send.
+           Answers to request-state and local relays re-send the
+           current state as-is: no bump, no remote re-publish. */
+        if (remoteIsController() && !opts.noBump) S.rev = (S.rev || 0) + 1;
         var msg = { type: type || "state", snap: snapshot() };
         if (extra) for (var k in extra) msg[k] = extra[k];
-        try { bc.postMessage(msg); } catch(e){}
+        if (bc){ try { bc.postMessage(msg); } catch(e){} }
+        if (remoteIsController() && !opts.localOnly) remoteSend(msg);
       }
       function applySnapshot(snap){
+        if (typeof snap.rev === "number") S.rev = snap.rev;   /* v116 */
         S.selectedGroup = snap.selectedGroup;
         S.phase = snap.phase;
         if (snap.theme && THEMES[snap.theme]){ S.theme = snap.theme; applyTheme(); }
@@ -5745,10 +6213,25 @@
         /* rebuild minimal people counts for progress text */
         renderAll();
       }
-      if (bc){
-        bc.onmessage = function(ev){
-          var msg = ev.data || {};
-          if (!isDisplay && msg.type === "request-state"){ broadcast("state"); return; }
+      /* v116: ONE sync handler for both transports. The local
+         BroadcastChannel and the remote Firebase relay carry the
+         SAME messages (state / spin-start / spin-end), so both feed
+         this one function. Displays (and listener consoles) apply a
+         snapshot only when its revision is newer than the last one
+         they applied — the second copy of a message, whichever
+         transport brings it, is dropped. */
+      function handleSyncMessage(msg, fromRemote){
+        msg = msg || {};
+        if (!isDisplay){
+          if (msg.type === "request-state" && !fromRemote){ broadcast("state", null, { noBump: true, localOnly: true }); return; }
+          if (msg.type === "takeover" && fromRemote){ remoteDemote(); return; }
+          if (fromRemote && remoteIsListener() && (msg.type === "state" || msg.type === "spin-start" || msg.type === "spin-end")){ applyRemoteToConsole(msg); }
+          return;
+        }
+        /* Projector screens (and the stage view): rev-gate every
+           snapshot-carrying message, from either transport. */
+        if (msg.snap && typeof msg.snap.rev === "number" && msg.snap.rev <= S.rev) return;
+        if (msg.snap && typeof msg.snap.rev === "number") S.rev = msg.snap.rev;
           if (isDisplay && msg.type === "state"){ if (msg.snap) applySnapshot(msg.snap); }
           if (isDisplay && msg.type === "spin-start" && msg.snap && msg.pool){
             /* A spin has started: the background track does NOT
@@ -5797,7 +6280,9 @@
             S.phase = "landed"; S.current = msg.snap.current; S.rotation = msg.finalRotation;
             renderAll();
           }
-        };
+      }
+      if (bc){
+        bc.onmessage = function(ev){ handleSyncMessage(ev.data || {}, false); };
       }
 
       /* Second sync path for the projector windows. The console writes
@@ -5812,10 +6297,13 @@
       var lastSeedAt = null;
       function seedFromAuto(){
         if (!isDisplay) return;
+        if (noLocal) return;   /* v116: local sync off, remote only */
         var auto = loadAuto();
         if (!auto) return;
         if (auto.savedAt && auto.savedAt === lastSeedAt) return;
+        if (typeof auto.rev === "number" && auto.rev <= S.rev) return;   /* v116: stale save */
         lastSeedAt = auto.savedAt || null;
+        if (typeof auto.rev === "number") S.rev = auto.rev;   /* v116 */
         /* Settings ALWAYS apply — even mid-spin. This fallback used
            to return early while spinning, and never read Sound at
            all, so a projector window could keep playing spin music
@@ -5878,6 +6366,737 @@
       document.addEventListener("visibilitychange", function(){
         if (document.visibilityState === "visible") seedFromAuto();
       });
+
+      /* ================================================================
+         v118: REMOTE CONTROL — optional iPad console (Firebase relay)
+         An ADDITIVE second transport on top of the same-browser sync.
+         The same snapshot objects that ride the BroadcastChannel also
+         ride the Firebase Realtime Database, so Main Control can run
+         on an iPad while Screen 1 and Screen 2 run on the laptop
+         driving the projectors. The link runs over normal HTTPS
+         (port 443) to Google — the same traffic as browsing — so no
+         wifi port can block it. (v117 used a public relay broker on
+         port 8084; it never connected on the user's wifi or in the
+         test browser, so the non-standard port is out. v116 used a
+         direct device-to-device link; it failed on real devices —
+         the screens joined the room but never followed a spin.)
+         Remote is OFF by default; with it off this file behaves
+         exactly like v115.
+         DATABASE PATHS (room code is the 4-letter room, same as before)
+           rooms/<ROOM>/state     the controller writes snapshots
+                                  here (.set); listeners watch it
+           rooms/<ROOM>/req       requests — listeners push
+                                  request-state and takeover here;
+                                  the controller answers / demotes
+           rooms/<ROOM>/presence  listener heartbeats, one child per
+                                  client id; the controller counts
+                                  screens vs standbys from it
+         ROLES
+           controller — publishes snapshots (local operator actions).
+             The console with no ?room= is the controller of its own
+             room. It answers request-state on the req node, counts
+             listeners from their presence, and sends a 2-second
+             heartbeat of the current snapshot so a screen that
+             joins late catches up on its own.
+           listener — applies snapshots, never publishes them.
+             A console opened WITH ?room= joins that room as a
+             listener (this is how the laptop becomes a hot standby
+             for the iPad). Screens and the stage view are always
+             listeners.
+         RULES
+           - A snapshot is published only by the active controller,
+             only on a local operator action (broadcast()), plus the
+             2-second heartbeat (same snapshot, no revision bump).
+           - Receiving a snapshot NEVER re-publishes it remotely.
+             A listener console does BRIDGE it to this browser's
+             screens over the local BroadcastChannel (same message,
+             same revision), so the screens keep working from the
+             local channel while the remote link is the source.
+           - Every snapshot carries rev (see S.rev). A page applies
+             an incoming snapshot only if its rev is newer than the
+             last one it applied, from EITHER transport.
+           - A listener that takes over continues from the last
+             applied rev; the old controller demotes to listener.
+           - Every message carries `from` (this page's client id)
+             and `t` (a timestamp); a page ignores its own messages
+             and any state value older than 10 seconds — the
+             database keeps the last write, so without the age
+             check a leftover snapshot from a dead session could
+             out-rank the live game. The controller's 2-second
+             heartbeat keeps live values fresh.
+           - If the Firebase SDK or the database cannot be reached,
+             remote stays off and the local game is untouched —
+             never a crash.
+         SOUND: the laptop stays wired to the PA and is the SOUND
+         SOURCE in every case — the iPad joins wifi only, no cable,
+         held in hand. The iPad is silenced by the per-device
+         "Sounds on this device" toggle (see above). The laptop
+         standby console plays the spin / reveal sounds when it
+         applies a remote snapshot (remoteSoundTrigger, below), and
+         its background music ducks on the applied phase, because
+         bgDucked() reads S.phase. Sounds are never played on the
+         iPad and the audio engine itself never moves.
+         */
+      var FIREBASE_CONFIG = {
+        apiKey: "AIzaSyB8OJWv9ms3zyy-IEuItYO3DyDmdh1M2R4",
+        authDomain: "christmas-raffle-ef180.firebaseapp.com",
+        databaseURL: "https://christmas-raffle-ef180-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "christmas-raffle-ef180",
+        storageBucket: "christmas-raffle-ef180.firebasestorage.app",
+        messagingSenderId: "724525691373",
+        appId: "1:724525691373:web:60e7612d0c5b8d8c7bb7e4"
+      };
+      var FIREBASE_SDK_URLS = [
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
+      ];
+      var REMOTE_ROOM_KEY = "cgc-xmas-draw-v118-room";   // last room code, this browser
+      var REMOTE_ON_KEY = "cgc-xmas-draw-v118-remote-on"; // remote toggle, this device
+      var REMOTE_ROLE_KEY = "cgc-xmas-draw-v118-remote-role"; // "controller" | "listener" | "off", this device
+      var remoteOn = false;            // remote enabled on this page
+      var remoteRole = "off";          // "off" | "controller" | "listener"
+      var remoteRoom = "";             // 4-letter room code
+      var remoteClientId = (function(){   // our per-page id (presence key + message `from`)
+        var c = "abcdefghijklmnopqrstuvwxyz0123456789", s = "cgc-";
+        for (var i = 0; i < 8; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+        return s;
+      })();
+      var remoteFbApp = null, remoteFbDb = null;
+      var remoteFbStateRef = null, remoteFbReqRef = null, remoteFbPresenceRef = null, remoteFbConnectedRef = null;
+      var remoteFbStateCb = null, remoteFbReqCb = null, remoteFbPresenceCb = null, remoteFbConnectedCb = null;
+      var remoteFbStateOn = false, remoteFbReqOn = false, remoteFbPresenceOn = false, remoteFbConnWatchOn = false;
+      var remoteFbConnected = false;
+      var remoteFbReady = false, remoteFbLoading = false, remoteFbCbs = [];
+      var remoteFbMyPresencePath = "";   // full path of this page's presence entry, if any
+      var remoteClaimed = false;       // controller: claim check passed
+      var remoteOtherController = false; // another controller seen while claiming
+      var remoteLastControllerSeen = 0;  // last fresh state from another client
+      var remoteSeen = {};             // controller: clientId -> {role, view, t}
+      var remoteScreens = 0, remoteStandbys = 0;
+      var remoteRetryTimer = null, remoteHeartbeatTimer = null, remoteHelloTimer = null;
+      var remoteClaimTimer = null, remoteConnectTimer = null;
+      var remoteConnectFailed = false;
+      var remoteDemotePending = false, remoteTakingOver = false, remoteTakeoverTries = 0;
+      var remoteStatusHold = "";       // transient status text (takeover / handover)
+
+      function remoteStatePath(){ return "rooms/" + remoteRoom + "/state"; }
+      function remoteReqPath(){ return "rooms/" + remoteRoom + "/req"; }
+      function remotePresencePath(){ return "rooms/" + remoteRoom + "/presence"; }
+      function remoteIsController(){ return remoteRole === "controller"; }
+      function remoteIsListener(){ return remoteRole === "listener"; }
+      function genRoomCode(){
+        /* No I / O — hard to tell apart on a projector or a phone. */
+        var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        var code = "";
+        for (var i = 0; i < 4; i++) code += letters.charAt(Math.floor(Math.random() * letters.length));
+        return code;
+      }
+      function remoteStoredRoom(){
+        try { return (window.localStorage.getItem(REMOTE_ROOM_KEY) || "").toUpperCase().replace(/[^A-Z]/g, ""); } catch(e){ return ""; }
+      }
+      function remoteStoreRoom(code){
+        try { window.localStorage.setItem(REMOTE_ROOM_KEY, code); } catch(e){}
+      }
+      function remoteStoredRole(){
+        try { var r = (window.localStorage.getItem(REMOTE_ROLE_KEY) || "").toLowerCase(); return (r === "controller" || r === "listener" || r === "off") ? r : ""; } catch(e){ return ""; }
+      }
+      function remoteStoreRole(role){
+        try { window.localStorage.setItem(REMOTE_ROLE_KEY, role); } catch(e){}
+      }
+      function remoteSetStatus(t){
+        var el = document.getElementById("remoteStatus");
+        if (el) el.textContent = t;
+      }
+      function remoteRefreshUi(){
+        if (isDisplay) return;
+        var codeEl = document.getElementById("remoteRoomCode");
+        if (codeEl) codeEl.textContent = remoteRoom ? remoteRoom.split("").join(" ") : "— — — —";
+        var btn = document.getElementById("btnRemote");
+        if (btn){
+          btn.classList.toggle("on", remoteOn);
+          btn.setAttribute("aria-checked", remoteOn ? "true" : "false");
+          btn.setAttribute("aria-pressed", remoteOn ? "true" : "false");
+          var st = btn.querySelector(".sw-state");
+          if (st) st.textContent = remoteOn ? "On" : "Off";
+        }
+        var take = document.getElementById("btnTakeControl");
+        if (take) take.hidden = !remoteIsListener();
+        if (remoteStatusHold){ remoteSetStatus(remoteStatusHold); }
+        else if (!remoteOn){ remoteSetStatus("Remote off — this console drives the screens directly."); }
+        else if (remoteRole === "controller"){
+          if (!remoteFbConnected && remoteConnectFailed){ remoteSetStatus("Couldn't connect — this device only."); }
+          else if (!remoteFbConnected){ remoteSetStatus("Connecting to room " + remoteRoom + "…"); }
+          else {
+            var n = remoteScreens + remoteStandbys;
+            remoteSetStatus(n ? ("You are controlling · " + remoteScreens + " screen" + (remoteScreens === 1 ? "" : "s") + " connected" + (remoteStandbys ? " · " + remoteStandbys + " standby" : "")) : "You are controlling · waiting for screens…");
+          }
+        } else if (remoteRole === "listener"){
+          if (!remoteFbConnected && remoteConnectFailed){ remoteSetStatus("Couldn't connect — this device only."); }
+          else if (!remoteFbConnected){ remoteSetStatus("Joining room " + remoteRoom + "…"); }
+          else { remoteSetStatus("Listening to room " + remoteRoom + " — standby. Take control to run the draw from here."); }
+        } else {
+          remoteSetStatus("Couldn't connect — this device only.");
+        }
+        remoteUpdateScreenLinks();
+      }
+      function remoteUpdateScreenLinks(){
+        /* The console's Screen 1 / 2 links carry ?room= while remote
+           is on, so screens opened from here join the same room. */
+        var w = document.getElementById("btnOpenWheel"), r = document.getElementById("btnOpenResults");
+        var suffix = (remoteOn && remoteRoom) ? ("&room=" + remoteRoom) : "";
+        if (w) w.setAttribute("href", "?view=wheel" + suffix);
+        if (r) r.setAttribute("href", "?view=results" + suffix);
+      }
+      function loadFirebaseJs(cb){
+        if (window.firebase && window.firebase.database && window.firebase.apps){ remoteFbReady = true; cb(true); return; }
+        if (remoteFbReady){ cb(true); return; }
+        remoteFbCbs.push(cb);
+        if (remoteFbLoading) return;
+        remoteFbLoading = true;
+        var done = function(ok){
+          remoteFbReady = !!ok; remoteFbLoading = false;
+          var cbs = remoteFbCbs; remoteFbCbs = [];
+          cbs.forEach(function(f){ try { f(!!ok); } catch(e){} });
+        };
+        var loadOne = function(i){
+          if (i >= FIREBASE_SDK_URLS.length){
+            done(!!(window.firebase && window.firebase.database && window.firebase.apps));
+            return;
+          }
+          var sc = document.createElement("script");
+          sc.src = FIREBASE_SDK_URLS[i];
+          sc.onload = function(){ loadOne(i + 1); };
+          sc.onerror = function(){ done(false); };
+          document.head.appendChild(sc);
+        };
+        setTimeout(function(){ if (remoteFbLoading) done(false); }, 8000);
+        loadOne(0);
+      }
+      function remoteFbInitDb(){
+        if (remoteFbDb) return true;
+        try {
+          if (!window.firebase || !window.firebase.initializeApp) return false;
+          if (!window.firebase.apps || !window.firebase.apps.length){
+            window.firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          remoteFbApp = window.firebase.app();
+          remoteFbDb = window.firebase.database();
+          return true;
+        } catch(e){ return false; }
+      }
+      function remoteFbSetState(msg){
+        /* Controller only: write a snapshot to the room state node.
+           Never throws. */
+        if (!remoteIsController() || !remoteFbDb || !remoteFbConnected) return;
+        try {
+          var m = {}; for (var k in msg) m[k] = msg[k];
+          m.from = remoteClientId; m.t = Date.now();
+          remoteFbDb.ref(remoteStatePath()).set(m);
+        } catch(e){}
+      }
+      function remoteFbPushReq(msg){
+        /* Any role may push to the req node (listeners:
+           request-state / takeover). Never throws. */
+        if (!remoteFbDb || !remoteFbConnected) return;
+        try {
+          var m = {}; for (var k in msg) m[k] = msg[k];
+          m.from = remoteClientId; m.t = Date.now();
+          remoteFbDb.ref(remoteReqPath()).push(m);
+        } catch(e){}
+      }
+      function remoteSend(msg){
+        /* Controller only: publish a snapshot to the room.
+           Listeners never call this. */
+        if (!remoteIsController()) return;
+        remoteFbSetState(msg);
+      }
+      function remoteSendHello(){
+        /* Listener presence heartbeat: one child per client id,
+           removed automatically when this page disconnects. */
+        if (!remoteIsListener() || !remoteFbDb || !remoteFbConnected) return;
+        try {
+          remoteFbMyPresencePath = remotePresencePath() + "/" + remoteClientId;
+          remoteFbDb.ref(remoteFbMyPresencePath).set({
+            role: isDisplay ? "screen" : "console", view: view || "console", t: Date.now()
+          });
+        } catch(e){}
+      }
+      function remoteHeartbeat(){
+        /* Controller heartbeat: re-publish the current snapshot so a
+           screen that joins late catches up within ~2s. No revision
+           bump — this is the same state, not a new one. */
+        if (!remoteOn || !remoteIsController() || !remoteFbConnected) return;
+        remoteSend({ type: "state", snap: snapshot() });
+      }
+      function remoteStartHeartbeat(){
+        if (remoteHeartbeatTimer) return;
+        remoteHeartbeatTimer = setInterval(remoteHeartbeat, 2000);
+      }
+      function remoteStopHeartbeat(){
+        if (remoteHeartbeatTimer){ clearInterval(remoteHeartbeatTimer); remoteHeartbeatTimer = null; }
+      }
+      function remoteStartHello(){
+        if (remoteHelloTimer) return;
+        remoteHelloTimer = setInterval(remoteSendHello, 5000);
+      }
+      function remoteStopHello(){
+        if (remoteHelloTimer){ clearInterval(remoteHelloTimer); remoteHelloTimer = null; }
+      }
+      function remoteRecount(){
+        remoteScreens = 0; remoteStandbys = 0;
+        var now = Date.now();
+        for (var id in remoteSeen){
+          var e = remoteSeen[id];
+          if (!e || now - e.t > 12000) continue;
+          if (e.role === "console") remoteStandbys++; else remoteScreens++;
+        }
+        remoteRefreshUi();
+      }
+      function remotePruneSeen(){
+        if (!remoteIsController()) return;
+        var now = Date.now(), changed = false;
+        for (var id in remoteSeen){
+          if (now - remoteSeen[id].t > 12000){ delete remoteSeen[id]; changed = true; }
+        }
+        if (changed) remoteRecount();
+      }
+      function remoteFbAttachState(){
+        if (remoteFbStateOn || !remoteFbDb) return;
+        try {
+          remoteFbStateRef = remoteFbDb.ref(remoteStatePath());
+          remoteFbStateCb = function(snap){ remoteOnFbState(snap.val()); };
+          remoteFbStateRef.on("value", remoteFbStateCb);
+          remoteFbStateOn = true;
+        } catch(e){}
+      }
+      function remoteFbDetachState(){
+        if (!remoteFbStateOn) return;
+        try { if (remoteFbStateRef) remoteFbStateRef.off("value", remoteFbStateCb); } catch(e){}
+        remoteFbStateOn = false; remoteFbStateRef = null; remoteFbStateCb = null;
+      }
+      function remoteFbAttachReq(){
+        if (remoteFbReqOn || !remoteFbDb || !remoteIsController()) return;
+        try {
+          remoteFbReqRef = remoteFbDb.ref(remoteReqPath());
+          remoteFbReqCb = function(snap){ remoteOnFbReq(snap); };
+          remoteFbReqRef.on("child_added", remoteFbReqCb);
+          remoteFbReqOn = true;
+        } catch(e){}
+      }
+      function remoteFbDetachReq(){
+        if (!remoteFbReqOn) return;
+        try { if (remoteFbReqRef) remoteFbReqRef.off("child_added", remoteFbReqCb); } catch(e){}
+        remoteFbReqOn = false; remoteFbReqRef = null; remoteFbReqCb = null;
+      }
+      function remoteFbAttachPresence(){
+        if (remoteFbPresenceOn || !remoteFbDb || !remoteIsController()) return;
+        try {
+          remoteFbPresenceRef = remoteFbDb.ref(remotePresencePath());
+          remoteFbPresenceCb = function(snap){
+            var val = snap.val() || {};
+            remoteSeen = {};
+            for (var id in val){
+              var e = val[id];
+              if (e && typeof e.t === "number") remoteSeen[id] = { role: e.role, view: e.view || "", t: e.t };
+            }
+            remoteRecount();
+          };
+          remoteFbPresenceRef.on("value", remoteFbPresenceCb);
+          remoteFbPresenceOn = true;
+        } catch(e){}
+      }
+      function remoteFbDetachPresence(){
+        if (!remoteFbPresenceOn) return;
+        try { if (remoteFbPresenceRef) remoteFbPresenceRef.off("value", remoteFbPresenceCb); } catch(e){}
+        remoteFbPresenceOn = false; remoteFbPresenceRef = null; remoteFbPresenceCb = null;
+      }
+      function remoteFbAttach(){
+        /* State for every role; req + presence only for the
+           controller. Idempotent — safe to call on every connect
+           and on every role change. */
+        remoteFbAttachState();
+        remoteFbAttachReq();
+        remoteFbAttachPresence();
+      }
+      function remoteFbRemoveMyPresence(){
+        if (!remoteFbMyPresencePath || !remoteFbDb) return;
+        try { remoteFbDb.ref(remoteFbMyPresencePath).remove(); } catch(e){}
+        remoteFbMyPresencePath = "";
+      }
+      function remoteFbTeardown(){
+        remoteStopHeartbeat();
+        remoteStopHello();
+        if (remoteClaimTimer){ clearTimeout(remoteClaimTimer); remoteClaimTimer = null; }
+        if (remoteConnectTimer){ clearTimeout(remoteConnectTimer); remoteConnectTimer = null; }
+        if (remoteRetryTimer){ clearTimeout(remoteRetryTimer); remoteRetryTimer = null; }
+        remoteFbRemoveMyPresence();
+        remoteFbDetachReq();
+        remoteFbDetachPresence();
+        remoteFbDetachState();
+        remoteClaimed = false; remoteOtherController = false;
+        remoteSeen = {}; remoteScreens = 0; remoteStandbys = 0;
+        remoteConnectFailed = false;
+      }
+      function remoteFbWatchConnected(){
+        if (remoteFbConnWatchOn || !remoteFbDb) return;
+        try {
+          remoteFbConnectedRef = remoteFbDb.ref(".info/connected");
+          remoteFbConnectedCb = function(snap){
+            var was = remoteFbConnected;
+            remoteFbConnected = !!snap.val();
+            if (remoteFbConnected && !was) remoteFbOnConnect();
+            else remoteRefreshUi();
+          };
+          remoteFbConnectedRef.on("value", remoteFbConnectedCb);
+          remoteFbConnWatchOn = true;
+        } catch(e){}
+      }
+      function remoteFbConnect(){
+        if (!remoteFbInitDb()){ remoteScheduleRetry(); return; }
+        remoteFbWatchConnected();
+        if (remoteConnectTimer) clearTimeout(remoteConnectTimer);
+        remoteConnectTimer = setTimeout(function(){
+          remoteConnectTimer = null;
+          if (!remoteFbConnected){ remoteConnectFailed = true; remoteRefreshUi(); }
+        }, 10000);
+        /* Already connected (the SDK was up from an earlier enable
+           in this page): run the connect setup now instead of
+           waiting for a .info/connected edge that already passed. */
+        if (remoteFbConnected) remoteFbOnConnect();
+      }
+      function remoteFbOnConnect(){
+        /* Fires on the first connect and on every auto-reconnect.
+           The SDK re-syncs the attached listeners itself. */
+        remoteFbConnected = true;
+        remoteConnectFailed = false;
+        if (remoteConnectTimer){ clearTimeout(remoteConnectTimer); remoteConnectTimer = null; }
+        remoteFbAttach();
+        if (remoteIsListener()){
+          if (!remoteTakingOver) remoteLastControllerSeen = Date.now();   /* assume a controller until proven otherwise */
+          remoteSendHello();
+          remoteStartHello();
+          try {
+            if (remoteFbDb) remoteFbDb.ref(remotePresencePath() + "/" + remoteClientId).onDisconnect().remove();
+          } catch(e){}
+          remoteFbPushReq({ type: "request-state" });
+        } else if (remoteIsController()){
+          if (remoteClaimed){ remoteStartHeartbeat(); remoteHeartbeat(); }
+          else {
+            if (remoteClaimTimer) clearTimeout(remoteClaimTimer);
+            remoteClaimTimer = setTimeout(remoteClaimCheck, 2200);
+          }
+        }
+        remoteRefreshUi();
+      }
+      function remoteOnFbState(msg){
+        if (!msg || typeof msg !== "object") return;
+        if (msg.from === remoteClientId) return;   /* own echo */
+        /* The database keeps the last write: ignore anything older
+           than 10 seconds, so a leftover snapshot from a dead
+           session can never out-rank the live game. Live values
+           are refreshed by the controller's 2-second heartbeat. */
+        if (typeof msg.t === "number" && Date.now() - msg.t > 10000) return;
+        if (msg.type !== "state" && msg.type !== "spin-start" && msg.type !== "spin-end") return;
+        remoteLastControllerSeen = Date.now();
+        if (remoteIsController()){
+          /* Another controller publishing to this room. While we
+             are still claiming, the smaller client id wins
+             (deterministic); after claiming, the same rule yields
+             to the smaller id. The loser joins as a listener. */
+          if (!remoteClaimed){
+            if (msg.from && msg.from < remoteClientId) remoteOtherController = true;
+          } else if (msg.from && msg.from < remoteClientId){
+            remoteYieldToOther();
+          }
+          return;   /* a controller never applies snapshots */
+        }
+        handleSyncMessage(msg, true);
+      }
+      function remoteOnFbReq(snap){
+        if (!remoteIsController()) return;
+        var key = snap.key, msg = snap.val();
+        var done = function(){ try { snap.ref.remove(); } catch(e){} };
+        if (!msg || typeof msg !== "object"){ done(); return; }
+        if (msg.from === remoteClientId){ done(); return; }   /* our own request, seen after a role change */
+        if (typeof msg.t === "number" && Date.now() - msg.t > 30000){ done(); return; }   /* stale request */
+        if (msg.type === "request-state"){ remoteSend({ type: "state", snap: snapshot() }); }
+        else if (msg.type === "takeover"){ remoteDemote(); }
+        done();
+      }
+      function remoteClaimCheck(){
+        remoteClaimTimer = null;
+        if (!remoteOn || remoteRole !== "controller") return;
+        if (remoteOtherController){
+          /* Another controller already runs this room — listen
+             instead of fighting it. */
+          remoteOtherController = false;
+          remoteJoinRoom(remoteRoom);
+          return;
+        }
+        remoteClaimed = true;
+        remoteStartHeartbeat();
+        remoteHeartbeat();
+        remoteRefreshUi();
+      }
+      function remoteYieldToOther(){
+        /* A controller with a smaller client id is already running
+           this room — yield to it (deterministic: smaller id wins).
+           Our next snapshot from it applies because the listener
+           path rev-gates from the last applied revision; reset the
+           local revision so the winner's state is accepted even if
+           our own publishes ran ahead. */
+        if (!remoteIsController()) return;
+        remoteClaimed = false;
+        S.rev = -1;
+        remoteJoinRoom(remoteRoom);
+      }
+      function remoteStartController(){
+        if (!remoteOn || remoteRole !== "controller") return;
+        loadFirebaseJs(function(ok){
+          if (!ok){ remoteSetStatus("Couldn't connect — this device only."); remoteRole = "off"; remoteRefreshUi(); return; }
+          if (!remoteOn || remoteRole !== "controller") return;
+          remoteFbConnect();
+        });
+      }
+      function remoteStartListener(){
+        if (!remoteOn || remoteRole !== "listener") return;
+        loadFirebaseJs(function(ok){
+          if (!ok){ remoteSetStatus("Couldn't connect — this device only."); return; }
+          if (!remoteOn || remoteRole !== "listener") return;
+          remoteFbConnect();
+        });
+      }
+      function remoteScheduleRetry(){
+        if (!remoteOn || remoteRole !== "listener" || remoteTakingOver) return;
+        if (remoteRetryTimer) return;
+        remoteRetryTimer = setTimeout(function(){
+          remoteRetryTimer = null;
+          if (!remoteOn || remoteRole !== "listener" || remoteTakingOver) return;
+          if (remoteFbDb && remoteFbConnected) return;
+          remoteStartListener();
+        }, 3000);
+      }
+      function remoteTakeControl(){
+        if (!remoteIsListener() || isDisplay) return;
+        /* Tell the current controller to step down. If it is dead or
+           gone the message goes nowhere and we simply take over. */
+        remoteFbPushReq({ type: "takeover" });
+        remoteTakingOver = true;
+        remoteTakeoverTries = 0;
+        remoteStatusHold = "Taking control…";
+        remoteRefreshUi();
+        remoteTryClaimRoom();
+      }
+      function remoteTryClaimRoom(){
+        if (!remoteTakingOver) return;
+        remoteTakeoverTries++;
+        if (remoteTakeoverTries > 20){
+          remoteTakingOver = false;
+          remoteStatusHold = "";
+          remoteSetStatus("Couldn't take control — room busy. Try again.");
+          remoteRefreshUi();
+          return;
+        }
+        /* Claim once the old controller has been quiet for 2.5s —
+           longer than its 2s heartbeat — so its final reveal (if a
+           spin was in flight) reaches us first. A dead controller
+           is quiet from the start, so we claim at once. */
+        if (Date.now() - remoteLastControllerSeen > 2500){
+          remoteRole = "controller"; remoteStoreRole("controller");
+          remoteClaimed = true;
+          remoteTakingOver = false; remoteStatusHold = "";
+          remoteStopHello();
+          remoteFbRemoveMyPresence();
+          remoteFbAttach();   /* pick up the req + presence listeners too */
+          remoteStartHeartbeat();
+          remoteHeartbeat();
+          remoteRefreshUi();
+          renderAll(); /* v118 fix 3 */
+          return;
+        }
+        setTimeout(remoteTryClaimRoom, 1000);
+      }
+      function remoteDemote(){
+        if (!remoteIsController()) return;
+        /* If a spin is in flight on this page, finish it first: the
+           reveal publishes the final state, then demotion runs (the
+           hook is at the end of reveal()). No new spin can start
+           meanwhile — stopAuto clears the run and the batch. */
+        if (S.phase === "spinning" || S.phase === "landed"){
+          remoteDemotePending = true;
+          try { stopAuto(); } catch(e){}
+          remoteStatusHold = "Handing over after this draw…";
+          remoteRefreshUi();
+          return;
+        }
+        remoteDemoteNow();
+      }
+      function remoteDemoteNow(){
+        remoteDemotePending = false;
+        remoteStatusHold = "";
+        remoteFbTeardown();
+        remoteRole = "listener"; remoteStoreRole("listener");
+        remoteRefreshUi();
+        remoteStartListener();
+        renderAll(); /* v118 fix 3 */
+      }
+      function remoteSetOn(on){
+        remoteOn = !!on;
+        try { window.localStorage.setItem(REMOTE_ON_KEY, remoteOn ? "on" : "off"); } catch(e){}
+        if (!remoteOn){
+          remoteTakingOver = false; remoteDemotePending = false; remoteStatusHold = "";
+          remoteFbTeardown();
+          remoteRole = "off"; remoteStoreRole("off");
+          remoteRefreshUi();
+          return;
+        }
+        if (roomParam){ remoteRole = "listener"; remoteStoreRole("listener"); remoteStartListener(); }
+        else {
+          remoteRole = "controller"; remoteStoreRole("controller");
+          if (!remoteRoom){ remoteRoom = genRoomCode(); remoteStoreRoom(remoteRoom); }
+          remoteStartController();
+        }
+        remoteRefreshUi();
+        renderAll(); /* v118 fix 3 */
+      }
+      function remoteJoinRoom(code){
+        remoteRoom = code; remoteStoreRoom(code);
+        /* Joining a room means this console listens to it; the
+           controller there keeps running the draw until Take control. */
+        remoteOn = true;
+        try { window.localStorage.setItem(REMOTE_ON_KEY, "on"); } catch(e){}
+        remoteRole = "listener"; remoteStoreRole("listener");
+        remoteTakingOver = false; remoteStatusHold = "";
+        remoteFbTeardown();
+        remoteRefreshUi();
+        remoteStartListener();
+        renderAll(); /* v118 fix 3 */
+      }
+      function applyRemoteToConsole(msg){
+        /* Listener console: mirror the game state from a remote
+           snapshot. This device's own sound / music transport stays
+           local — the laptop is the sound source, so its Play button,
+           song and volume survive snapshots from the iPad. */
+        if (!msg || !msg.snap) return;
+        if (typeof msg.snap.rev === "number" && msg.snap.rev <= S.rev) return;
+        var snap = msg.snap;
+        var prevPhase = S.phase, prevDrawn = S.drawn.length;
+        var keepSound = S.sound, keepVol = S.volume, keepBg = S.bgState, keepTrack = S.idleTrack;
+        if (msg.type === "spin-start" && msg.pool){
+          S.selectedGroup = snap.selectedGroup;
+          S.autoRunning = !!snap.autoRunning; S.batchActive = !!snap.batchActive;
+          S.timerStartedAt = (typeof snap.timerStartedAt === "number" && snap.timerStartedAt > 0) ? snap.timerStartedAt : S.timerStartedAt;
+          restoreGroupTimers(snap);
+          S.paceWarn = snap.paceWarn !== false;
+          S.jolly = snap.jolly === true; S.igorot = snap.igorot !== false; syncJollyBtn(); syncIgorotBtn(); jollyTick();
+          S.idleMusic = snap.idleMusic !== false;
+          if (typeof snap.spinPhrase === "string" && snap.spinPhrase) S.spinPhrase = snap.spinPhrase;
+          if (typeof snap.spinPhraseIdx === "number") S.spinPhraseIdx = snap.spinPhraseIdx;
+          if (snap.theme && THEMES[snap.theme]){ S.theme = snap.theme; applyTheme(); }
+          S.pool = msg.pool; S.current = snap.current; S.phase = "spinning";
+          S.drawn = snap.drawn || [];
+          S.rev = snap.rev;
+          renderAll();
+        } else if (msg.type === "spin-end"){
+          if (animFrame){ cancelAnimationFrame(animFrame); animFrame = null; }
+          S.phase = "landed"; S.current = snap.current; S.rotation = msg.finalRotation;
+          S.rev = snap.rev;
+          renderAll();
+        } else if (msg.type === "state"){
+          applySnapshot(snap);
+          S.sound = keepSound; S.volume = keepVol; S.bgState = keepBg; S.idleTrack = keepTrack;
+          syncSoundBtn(); syncIdleUi(); updateIdleMusic();
+        } else {
+          return;
+        }
+        /* Bridge: this browser's projector screens keep following
+           over the local channel while the remote link is the source
+           — the same message, same revision, never re-published
+           remotely, so no loop is possible (BroadcastChannel never
+           leaves this browser, and the controller is on another one). */
+        if (bc && !noLocal){ try { bc.postMessage(msg); } catch(e){} }
+        /* Persist so a mid-party reload restores the synced state. */
+        saveAuto();
+        remoteSoundTrigger(msg, prevPhase, prevDrawn);
+      }
+      function remoteSoundTrigger(msg, prevPhase, prevDrawn){
+        /* The laptop standby console plays the draw sounds for the
+           room — but ONLY for snapshots that arrived over the remote
+           channel. The local spin triggers never double-play,
+           because this page never spins locally while it is a
+           listener; on fallback it spins locally and the local
+           triggers play exactly as today. Gated on the per-device
+           sounds toggle and on the audio context being unlocked. */
+        if (!deviceSoundsOn || !audioUnlocked) return;
+        if (msg.type === "spin-start"){
+          if (prevPhase !== "spinning") startSpinMusic(msg.snap.selectedGroup);
+        } else if (msg.type === "spin-end"){
+          stopWheelSound();
+          landSound();
+        } else if (msg.type === "state" && msg.snap && msg.snap.phase === "revealed" && S.drawn.length > prevDrawn){
+          if (msg.snap.justCompletedGroup) fanfareSound(); else revealSound();
+        }
+      }
+      function bindRemoteUi(){
+        if (isDisplay) return;
+        var t = document.getElementById("btnRemote");
+        if (t) t.addEventListener("click", function(){ remoteSetOn(!remoteOn); });
+        var snd = document.getElementById("btnDeviceSounds");
+        if (snd) snd.addEventListener("click", function(){ setDeviceSounds(!deviceSoundsOn); });
+        var take = document.getElementById("btnTakeControl");
+        if (take) take.addEventListener("click", function(){ remoteTakeControl(); });
+        var joinBtn = document.getElementById("btnRemoteJoin");
+        var joinInput = document.getElementById("remoteJoinInput");
+        if (joinBtn) joinBtn.addEventListener("click", function(){
+          var code = joinInput ? (joinInput.value || "").toUpperCase().replace(/[^A-Z]/g, "") : "";
+          if (code.length !== 4){ remoteSetStatus("Room codes are 4 letters — type the code from the controller."); return; }
+          remoteJoinRoom(code);
+        });
+        if (joinInput) joinInput.addEventListener("keydown", function(e){
+          if (e.key === "Enter"){ e.preventDefault(); if (joinBtn) joinBtn.click(); }
+        });
+      }
+      function remoteInit(){
+        /* Remote is OFF by default. The console remembers its toggle
+           per device; screens join the room from ?room= or the last
+           room this browser saw, and run local-only without one. */
+        var storedOn = false;
+        try { storedOn = window.localStorage.getItem(REMOTE_ON_KEY) === "on"; } catch(e){}
+        if (roomParam){ remoteRoom = roomParam; remoteStoreRoom(roomParam); }
+        else { remoteRoom = remoteStoredRoom(); }
+        if (isDisplay){
+          if (remoteRoom){ remoteOn = true; remoteRole = "listener"; remoteStartListener(); }
+          return;
+        }
+        remoteOn = storedOn;
+        if (roomParam){ remoteOn = true; remoteRole = "listener"; remoteStoreRole("listener"); }
+        else if (remoteOn){
+          /* v118 fix 2: remember the role. A console that joined a room
+             as a listener (standby) reopens as a listener — it must not
+             come back as a controller and interrupt the real controller. */
+          if (remoteStoredRole() === "listener" && remoteRoom){
+            remoteRole = "listener";
+          } else {
+            remoteRole = "controller";
+            if (!remoteRoom){ remoteRoom = genRoomCode(); remoteStoreRoom(remoteRoom); }
+            remoteStoreRole("controller");
+          }
+        }
+        bindRemoteUi();
+        setDeviceSounds(deviceSoundsOn);
+        remoteRefreshUi();
+        setInterval(remotePruneSeen, 3000);   /* v118: presence pruning */
+        if (remoteOn){
+          if (remoteRole === "controller") remoteStartController();
+          else remoteStartListener();
+        }
+        /* v118 fix 3: re-render now that the role is set, so a standby
+           shows its SPIN disabled right away instead of waiting for a
+           snapshot with a newer revision. */
+        renderAll();
+      }
+
+
 
       /* ============ wheel animation ============ */
       var animFrame = null;
@@ -5972,6 +7191,7 @@
 
       function spin(){
         if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console never draws. */
         /* Background music does NOT stop for a spin (v91): it is
            background music, so it keeps playing quietly under the
            draw — ducked while the wheel spins / lands (see
@@ -6098,6 +7318,9 @@
         }
         else if (S.autoRunning) scheduleAuto(cycleTimings(plannedRunDraws()).hold);
         else if (S.batchActive) scheduleBatch(cycleTimings(plannedRunDraws()).hold);
+        /* v116: a takeover that arrived mid-spin waits until this
+           reveal has published, then hands over. */
+        if (remoteDemotePending){ remoteDemotePending = false; remoteDemoteNow(); }
       }
 
       function scheduleAuto(delay){
@@ -6128,6 +7351,7 @@
       }
       function startBatch(size){
         if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1 */
         if (S.phase === "spinning" || S.phase === "landed") return;
         if (S.autoRunning || S.batchActive) return;
         var leftInGroup = remainingPool(S.selectedGroup).length;
@@ -6170,6 +7394,7 @@
 
       /* ============ controls ============ */
       els.btnSpin.addEventListener("click", function(){
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot draw. */
         /* While auto or a batch runs the button reads STOP: one
            press ends the run (all groups back to Manual, batch
            cancelled) — a spin already turning still lands and
@@ -6183,6 +7408,7 @@
          a batch run; it keeps its own handler below. */
       document.querySelectorAll(".batch-btn[data-batch]").forEach(function(bb){
         bb.addEventListener("click", function(){
+          if (remoteOn && remoteIsListener()) return; /* v118 fix 1 */
           audio();
           var v = bb.getAttribute("data-batch");
           startBatch(v === "all" ? "all" : parseInt(v, 10));
@@ -6426,6 +7652,7 @@
       }
       if (btnResetTop){
         btnResetTop.addEventListener("click", function(){
+          if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot reset. */
           if (S.phase === "spinning" || S.phase === "landed") return;
           var armed = btnResetTop.getAttribute("data-armed") === "1";
           if (S.drawn.length && !armed){
@@ -7019,12 +8246,13 @@
       /* Automatic restore: if this browser holds an auto-saved draw,
          pick it up exactly where it left off — no button needed. */
       var didRestore = restoreAuto();
-      if (isDisplay){
+      if (isDisplay && !noLocal){
         /* projector windows also seed from the auto-save, so they show the
            last results even before the console reconnects */
         var auto = loadAuto();
         if (auto){
           lastSeedAt = auto.savedAt || null;
+          if (typeof auto.rev === "number") S.rev = auto.rev;   /* v116 */
           S.drawn = auto.drawn;
           S.selectedGroup = groupById(auto.selectedGroup).id;
           applyTheme();
@@ -7163,6 +8391,7 @@
         broadcast("request-state");
         setTimeout(function(){ if (!S.connected) renderAll(); }, 600);
       }
+      remoteInit();   /* v118: remote control (off by default) */
     })();
     </script>
   </body>
