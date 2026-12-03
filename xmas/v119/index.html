@@ -4135,6 +4135,39 @@
       body[data-view="console"] .lcd-mode{display:none}
       body[data-view="console"] .segbar, body[data-view="console"] .lt-track{display:none}
 
+      /* ---- v119 fix 12: finish the is-auto overrides (fix 11
+         missed two) + darken the remaining pale text ----
+         The desktop check of fix 11 found 2 failures: "Finish ≈ …"
+         and "Overall" were STILL pale. Fix 11 targeted
+         .pace-detail and .lcd-count-sub, but "Finish ≈ …" is NOT
+         .pace-detail — it is .proj-finish (id="projFinish", the
+         gauge legend under the orange bar), whose base .is-auto rule
+         (spec 0,5, #fff0e6 near-white) beats the v119 rule (spec
+         0,3, #1f2433); and "Overall" IS .lcd-count-sub, but the
+         base .is-auto rule (spec 0,4, #d8a58e light tan) beats both
+         v119 rules (spec 0,2). So fix 12 adds v119 overrides for
+         EVERY remaining base .lcd-panel.is-auto colour rule, each
+         carrying .is-auto so its specificity matches or beats the
+         base (v119 is later, so equal specificity wins). It also
+         darkens the preview tags, the "Drawing — N numbers left"
+         line, and the footer credit, and raises the disabled batch
+         buttons' opacity so their labels read while still looking
+         disabled. */
+      body[data-view="console"] .lcd-panel.is-auto .lcd-count-sub{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-gauge-legend .proj-finish{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-gauge-legend{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-state{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .batch-status{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-sub{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-tap{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-hint{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-spin-note{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-group{color:#1f2433}
+      body[data-view="console"] .preview-tag{color:#4338ca}
+      body[data-view="console"] .pv-wheel-pool{color:#3a4056}
+      body[data-view="console"] .brand-footer{color:#3a4056; opacity:1}
+      body[data-view="console"] .controlbar .seg button:disabled{opacity:.75}
+
     </style>
   </head>
   <body data-view="console">
