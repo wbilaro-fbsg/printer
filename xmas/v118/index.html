@@ -6008,7 +6008,7 @@
           bStat.textContent = S.batchActive ? "Run: " + S.batchRemaining + " left" : "";
         }
         document.querySelectorAll(".batch-btn[data-batch]").forEach(function(bb){
-          bb.disabled = S.phase === "spinning" || S.phase === "landed" || S.autoRunning || S.batchActive || !nextInQueue(S.selectedGroup);
+          bb.disabled = S.phase === "spinning" || S.phase === "landed" || S.autoRunning || S.batchActive || !nextInQueue(S.selectedGroup) || (remoteOn && remoteIsListener());
           bb.classList.toggle("is-selected", String(S.batchSize) === bb.getAttribute("data-batch"));
         });
         /* Time-warning toggle sync (lamp lit = warning on). */
@@ -6024,7 +6024,7 @@
         renderPreviews();
         var busy = S.phase === "spinning" || S.phase === "landed";
         var brt = document.getElementById("btnResetTop");
-        if (brt) brt.disabled = busy;
+        if (brt) brt.disabled = busy || (remoteOn && remoteIsListener());
         /* While auto or a batch runs, SPIN becomes STOP — never
            disabled, even mid-spin, so one press stops the run (the
            current spin still lands and reveals, then nothing more
@@ -6040,6 +6040,15 @@
           els.btnSpin.textContent = oneLeft ? "REVEAL LAST ONE" : "SPIN";
           els.btnSpin.classList.remove("is-stop");
           els.btnSpin.classList.toggle("btn-spin-long", oneLeft);
+        }
+        /* v118 fix 1: a standby (listener) console never mirrors the
+           controller's run state and cannot draw — only Take control.
+           Its SPIN stays SPIN, greyed out, whatever the iPad is doing. */
+        if (remoteOn && remoteIsListener()){
+          els.btnSpin.disabled = true;
+          els.btnSpin.textContent = "SPIN";
+          els.btnSpin.classList.remove("is-stop");
+          els.btnSpin.classList.remove("btn-spin-long");
         }
 
         /* Step 4 transport deck: lamp + one short state line beside
@@ -7118,6 +7127,7 @@
 
       function spin(){
         if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console never draws. */
         /* Background music does NOT stop for a spin (v91): it is
            background music, so it keeps playing quietly under the
            draw — ducked while the wheel spins / lands (see
@@ -7277,6 +7287,7 @@
       }
       function startBatch(size){
         if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1 */
         if (S.phase === "spinning" || S.phase === "landed") return;
         if (S.autoRunning || S.batchActive) return;
         var leftInGroup = remainingPool(S.selectedGroup).length;
@@ -7319,6 +7330,7 @@
 
       /* ============ controls ============ */
       els.btnSpin.addEventListener("click", function(){
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot draw. */
         /* While auto or a batch runs the button reads STOP: one
            press ends the run (all groups back to Manual, batch
            cancelled) — a spin already turning still lands and
@@ -7332,6 +7344,7 @@
          a batch run; it keeps its own handler below. */
       document.querySelectorAll(".batch-btn[data-batch]").forEach(function(bb){
         bb.addEventListener("click", function(){
+          if (remoteOn && remoteIsListener()) return; /* v118 fix 1 */
           audio();
           var v = bb.getAttribute("data-batch");
           startBatch(v === "all" ? "all" : parseInt(v, 10));
@@ -7575,6 +7588,7 @@
       }
       if (btnResetTop){
         btnResetTop.addEventListener("click", function(){
+          if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot reset. */
           if (S.phase === "spinning" || S.phase === "landed") return;
           var armed = btnResetTop.getAttribute("data-armed") === "1";
           if (S.drawn.length && !armed){
