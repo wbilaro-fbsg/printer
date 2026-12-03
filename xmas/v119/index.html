@@ -4038,6 +4038,23 @@
       body[data-view="console"] .msg{color:#1f2433}
       body[data-view="console"] .brand-footer{color:#6d7386}
 
+      /* ---- v119 fix 1: three legibility misses the desktop check found ----
+         (1) The batch-picker .seg container still had the base dark-slate
+         gradient (the v119 block restyled the buttons but not the container),
+         so the pills sat in a dark box. Make it transparent on the white card.
+         (2) The wheel-sound song title (<strong> inside .lcd-music/.mc-music)
+         was pale cream (#fff7e3) on white — unreadable. Dark amber instead.
+         (3) The console preview's empty state (.pv-none, "No names drawn
+         yet.") was pale sage green (#82a89c) on white — unreadable. Neutral
+         grey instead. (.empty-note is the PROJECTOR Screen 2 version and is
+         deliberately untouched.) */
+      body[data-view="console"] .controlbar .seg{
+        background:transparent; border:none; box-shadow:none; padding:0;
+      }
+      body[data-view="console"] .lcd-music strong,
+      body[data-view="console"] .mc-music strong{color:#92400e}
+      body[data-view="console"] .pv-none{color:#6d7386}
+
     </style>
   </head>
   <body data-view="console">
