@@ -3591,6 +3591,18 @@
       /* v116: iPad in hand — no double-tap zoom or tap delay on the
          controls the game master actually taps. Laptop unchanged. */
       body[data-view="console"] button, body[data-view="console"] a, body[data-view="console"] input, body[data-view="console"] select{touch-action:manipulation}
+      /* v118 fix 4: SPIN bezel must stay a clean circle. The v115 fix-3
+         flex-basis:100% stretched the gold ring into a wide flat ellipse
+         on narrow screens (a gold saucer, not a bezel). Restore the fixed
+         square and let the parent centre it; the actions take their own
+         row below it (row direction only) so SPIN stays alone on its row. */
+      body[data-view="console"] .live-row .spin-bezel{
+        flex:none; width:142px; height:142px; aspect-ratio:1/1;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      @media (min-width:621px){
+        body[data-view="console"] .live-row .draw-actions{flex-basis:100%}
+      }
 </style>
   </head>
   <body data-view="console">
@@ -5961,6 +5973,8 @@
               segBar(peopleSorted, c.main, false) + '</div>';
           }).join("");
           els.groupCounts.innerHTML = html;
+          /* v118 fix 4: the "Restored — N of 138 drawn." line is a one-time boot message. Once the game moves on (a draw or an undo changes the count from the restored number), replace it with the live count so it never shows a stale number. Only the Restored line is touched — transient messages (Undid / Reset / shuffled) are left alone, and the line stays put at boot while the count still matches the restore. */
+          if (els.opMsg && els.opMsg.textContent.indexOf("Restored") === 0 && (!autoRestored || S.drawn.length !== autoRestored.drawnCount)){ els.opMsg.textContent = drawnAll + " of " + totalAll + " drawn."; els.opMsg.className = "msg ok"; }
         }
 
         /* Spin mode bay: the switch always shows the SELECTED group's
