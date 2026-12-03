@@ -4055,6 +4055,40 @@
       body[data-view="console"] .mc-music strong{color:#92400e}
       body[data-view="console"] .pv-none{color:#6d7386}
 
+      /* ---- v119 fix 2: SPIN yellow toned down + Member Progress padding ----
+         (1) The gold SPIN button was overpowering on the light theme — a big
+         bright-yellow disc. It is now the theme's purple/blue gradient (the
+         same primary-action colour as the active batch pill and Manual), with
+         white text. Gold stays in the design as the dial's progress ring:
+         the filled arc is now gold (it was purple, which would blend into
+         the purple button), the unfilled track stays light. The STOP pulse
+         glow is redefined purple to match the button. The standby disabled
+         state (light grey) is untouched.
+         (2) Member Progress ("Padding across"): the section is
+         .operator.quiet-section, and the winning base rule gives it
+         padding:10px 2px 2px — only 2px left/right, so the title, bars and
+         batch rows run edge to edge. Give the card proper horizontal
+         padding: 16px 18px. */
+      body[data-view="console"] .controlbar .btn-spin{
+        background:linear-gradient(135deg,#7c6cf8 0%,#5b4ee0 55%,#4f7df3 100%);
+        border:2px solid #4338ca;
+        color:#ffffff;
+        text-shadow:0 1px 2px rgba(0,0,0,.25);
+        box-shadow:0 4px 0 #3730a3, 0 10px 20px rgba(91,78,224,.35), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(30,27,75,.25);
+      }
+      body[data-view="console"] .controlbar .btn-spin:active{
+        transform:translateY(3px);
+        box-shadow:0 1px 0 #3730a3, 0 6px 12px rgba(91,78,224,.30), inset 0 2px 4px rgba(255,255,255,.30), inset 0 -6px 12px rgba(30,27,75,.25);
+      }
+      @keyframes v119stopPulse{
+        0%,100%{box-shadow:0 4px 0 #3730a3, 0 10px 20px rgba(91,78,224,.35), 0 0 0 0 rgba(124,108,248,.45), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(30,27,75,.25)}
+        50%{box-shadow:0 4px 0 #3730a3, 0 10px 20px rgba(91,78,224,.35), 0 0 0 12px rgba(124,108,248,.18), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(30,27,75,.25)}
+      }
+      body[data-view="console"] .live-row .spin-bezel{
+        background:conic-gradient(from 210deg,#f59e0b 0deg,#d97706 var(--drawn-deg,0deg),#e6e9fb var(--drawn-deg,0deg),#e6e9fb 360deg);
+      }
+      body[data-view="console"] .operator{padding:16px 18px}
+
     </style>
   </head>
   <body data-view="console">
@@ -4116,7 +4150,7 @@
               <div class="draw-actions">
                 <button type="button" class="batch-btn" data-batch="10">Next 10</button>
                 <button type="button" class="batch-btn" data-batch="20">Next 20</button>
-                <button type="button" class="batch-btn" data-batch="all">All</button>
+                <button type="button" class="batch-btn" data-batch="all">Draw all</button>
                 <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
                 <span class="batch-status" id="batchStatus"></span>
               </div>
