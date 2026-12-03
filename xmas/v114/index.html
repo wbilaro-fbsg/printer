@@ -3962,7 +3962,7 @@
          No button press is ever needed; the manual backup below is only
          an extra file copy. All access is try/catch guarded so a browser
          that blocks storage simply falls back to the manual backup. */
-      var AUTO_KEY = "cgc-xmas-draw-autosave-v114preview-v112";
+      var AUTO_KEY = "cgc-xmas-draw-autosave-v4";
       var AUTO_KEY_BAK = AUTO_KEY + "-bak";
       /* The v1 and v2 auto-saves belonged to the old demo rosters
          (40 names, then 5 per group / 15 total), and v3 belonged to
@@ -3979,8 +3979,6 @@
         window.localStorage.removeItem("cgc-xmas-draw-autosave-v2-bak");
         window.localStorage.removeItem("cgc-xmas-draw-autosave-v3");
         window.localStorage.removeItem("cgc-xmas-draw-autosave-v3-bak");
-        window.localStorage.removeItem("cgc-xmas-draw-autosave-v114preview");
-        window.localStorage.removeItem("cgc-xmas-draw-autosave-v114preview-bak");
       } catch(e){}
       var autoRestored = null;
 
