@@ -3501,6 +3501,21 @@
       }
       /* v115 fix 1: header removed — no logo, no "Main control" title; tighten the panel top so the LCD sits near the top. */
       body[data-view="console"] .controlbar{padding-top:10px}
+      /* v115 fix 2: (a) preview monitors are a fixed height so the
+         Screen 2 monitor does not grow as winners are added — the hero
+         area is fixed and the winners list flexes and scrolls inside
+         the fixed space; Screen 1 is matched to the same height.
+         (b) the two status phrases in the Screen 2 preview
+         ("Drawing a gift number…", "Whose gift number is this?")
+         render smaller than a real winner name. (c) the Screen 1
+         preview is a column now: mini wheel centred, label below it,
+         centred. */
+      body[data-view="console"] .live-row .preview-mon{height:260px; display:flex; flex-direction:column; overflow:hidden}
+      body[data-view="console"] .live-row .pv-cur{flex:none; min-height:2.9rem}
+      body[data-view="console"] .live-row .pv-latest{flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto}
+      body[data-view="console"] .pv-cur-name.is-status{font-size:1rem}
+      body[data-view="console"] .live-row .pv-wheel-flex{flex-direction:column; align-items:center; gap:6px}
+      body[data-view="console"] .live-row .pv-wheel-side{align-items:center; text-align:center}
 </style>
   </head>
   <body data-view="console">
@@ -5738,7 +5753,7 @@
         var gEl = document.getElementById("pvGroup");
         if (!gEl) return;
         var g = groupById(S.selectedGroup), c = groupColor(g.id);
-        gEl.innerHTML = '<span class="group-dot" style="background:' + c.main + '"></span>' + esc(g.short) + ' · ' + esc(g.category);
+        gEl.innerHTML = '<span class="group-dot" style="background:' + c.main + '"></span>' + esc(g.short);
         var spinning = S.phase === "spinning";
         var landed = (S.phase === "landed" || S.phase === "revealed") && S.current;
         var numEl = document.getElementById("pvWheelNum");
@@ -5772,6 +5787,7 @@
           else if (S.phase === "landed" && S.current){ nameEl.textContent = "Whose gift number is this?"; num2El.textContent = "#" + S.current.number; }
           else if (last){ nameEl.textContent = firstNameOf(last.name); num2El.textContent = "#" + last.number; }
           else { nameEl.textContent = "The raffle begins soon."; num2El.textContent = ""; }
+          nameEl.classList.toggle("is-status", spinning || (S.phase === "landed" && S.current));
         }
         var listEl = document.getElementById("pvLatest");
         if (listEl){
@@ -5846,7 +5862,7 @@
         var lcd = document.getElementById("modeLcd");
         if (lcd) lcd.classList.toggle("is-auto", selAuto);
         var lcdG = document.getElementById("modeLcdGroup");
-        if (lcdG) lcdG.textContent = groupById(S.selectedGroup).short.toUpperCase() + " \u00b7 " + groupById(S.selectedGroup).category.toUpperCase() + (groupStats(S.selectedGroup).complete ? " · COMPLETE" : "");
+        if (lcdG) lcdG.textContent = groupById(S.selectedGroup).short.toUpperCase() + (groupStats(S.selectedGroup).complete ? " · COMPLETE" : "");
         var lcdM = document.getElementById("modeLcdMode");
         if (lcdM) lcdM.textContent = selAuto ? "AUTO" : "MANUAL";
         var lcdS = document.getElementById("modeLcdSub");
