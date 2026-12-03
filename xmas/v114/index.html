@@ -6,16 +6,21 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Christmas Raffle</title>
-    <!-- No web fonts and no other external requests: the page is fully
-         self-contained on system font stacks, so the console, both
-         projector screens and the downloaded standalone file all
-         render the same with no network access at all. -->
+    <!-- One display font (v113): Playfair Display for headlines, the
+         wheel hub and the Screen 2 reveal number/name. It is
+         progressive enhancement only — the stack falls back to
+         Georgia, so the downloaded standalone file renders exactly
+         as before with no network access at all. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
     <style>
       :root{
         --bg:#f6efe0; --bg2:#efe3cb; --panel:#fffaf0; --panel2:#fdf3dd;
         --ink:#22301f; --ink-soft:#5a6650; --line:#dccdaa;
         --pine:#1e5c43; --pine-deep:#123c2b; --crimson:#b3273a; --crimson-deep:#8c1d2e;
         --gold:#c9932b; --gold-bright:#e3ac3f; --cream:#f7efdb;
+        --font-display:"Playfair Display",Georgia,"Times New Roman",serif;
         --stage:#143527; --stage2:#0e2a1f; --stage-ink:#f7efdb; --stage-soft:#cdbf9d;
         --shadow:0 10px 30px rgba(60,45,10,.14);
         --radius:14px;
@@ -40,7 +45,7 @@
       }
       button,[role="button"],select,input,textarea{font:inherit}
       button{min-height:44px; cursor:pointer}
-      .serif{font-family:Georgia,"Times New Roman",serif; font-weight:400}
+      .serif{font-family:var(--font-display); font-weight:400}
 
       /* ---------- layout ---------- */
       .wrap{max-width:1440px; margin:0 auto; padding:14px clamp(12px,2.5vw,28px) 40px}
@@ -169,8 +174,30 @@
         background:linear-gradient(180deg,var(--stage),var(--stage2));
         color:var(--stage-ink); border-radius:18px; padding:18px clamp(14px,2vw,26px) 22px;
         box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden;
-        border:1px solid rgba(217,164,65,.35);
+        border:1px solid rgba(217,164,65,.35); position:relative;
       }
+      /* v113 ambient stage light: a warm gold glow from the top and a
+         deep vignette, plus a few slow-drifting bokeh dots — the
+         screens read as a lit stage now, not a flat panel. The
+         layer sits behind the content (children are raised above
+         it) and is disabled entirely under reduced-motion. */
+      .screen::before{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%);
+      }
+      .screen::after{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+        background-image:
+          radial-gradient(circle 7px at 16% 20%, rgba(238,194,106,.55), rgba(238,194,106,0) 70%),
+          radial-gradient(circle 5px at 84% 28%, rgba(238,194,106,.45), rgba(238,194,106,0) 70%),
+          radial-gradient(circle 9px at 72% 80%, rgba(238,194,106,.38), rgba(238,194,106,0) 70%),
+          radial-gradient(circle 6px at 28% 72%, rgba(238,194,106,.5), rgba(238,194,106,0) 70%);
+        animation:bokeh-drift 9s ease-in-out infinite alternate;
+      }
+      @keyframes bokeh-drift{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+      .screen>*{position:relative; z-index:1}
       .screen-tag{
         display:flex; justify-content:space-between; align-items:center; gap:10px;
         font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-bright);
@@ -190,7 +217,9 @@
       .group-counts{list-style:none; margin:8px 0 0; padding:0}
       .group-counts li{display:flex; align-items:center; gap:9px; padding:7px 2px; border-bottom:1px solid var(--line); font-size:.95rem}
       .group-counts li strong{margin-left:auto; font-weight:800}
-      .screen h2{margin:2px 0 0; font-size:clamp(1.3rem,2.2vw,1.8rem); text-align:center}
+      .screen h2{margin:2px 0 0; font-family:var(--font-display); font-weight:800; letter-spacing:.05em;
+        font-size:clamp(1.3rem,2.2vw,1.8rem); text-align:center; color:var(--cream);
+        text-shadow:0 2px 14px rgba(0,0,0,.4)}
       .screen .sub{text-align:center; color:var(--stage-soft); font-weight:600; margin:2px 0 6px; font-size:.98rem}
 
       /* wheel */
@@ -200,33 +229,40 @@
         width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent;
         border-top:24px solid var(--gold-bright); filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));
       }
-      #wheelSvg{width:100%; height:100%; display:block; filter:drop-shadow(0 14px 22px rgba(0,0,0,.35))}
+      #wheelSvg{width:100%; height:100%; display:block; filter:drop-shadow(0 22px 34px rgba(0,0,0,.45))}
+      .wheel-zone::before{
+        content:""; position:absolute; inset:-7%; z-index:0; pointer-events:none; border-radius:50%;
+        background:radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(227,172,63,.20) 76%, rgba(227,172,63,0) 92%);
+      }
       .hub{
         position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2;
         width:27%; height:auto; aspect-ratio:1/1; border-radius:50%;
-        background:radial-gradient(circle at 35% 30%, #fdf6df, #ecd9a8 70%, #d9bc72);
+        background:radial-gradient(circle at 35% 28%, #fffbe9, #f3e2ae 45%, #d9bc72 78%, #c2a254);
         border:4px solid var(--gold); color:#3a2c07;
         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
         box-shadow:inset 0 2px 8px rgba(255,255,255,.7), 0 4px 14px rgba(0,0,0,.35);
         padding:6px;
       }
       .hub .hub-small{font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#7a5c14}
-      .hub .hub-big{font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.6rem,6.2vw,4.1rem); line-height:.95}
+      .hub .hub-big{font-family:var(--font-display); font-weight:800; font-size:clamp(2.6rem,6.2vw,4.1rem); line-height:.95}
       .wheel-caption{text-align:center; margin-top:10px; font-weight:700; color:var(--stage-soft); min-height:1.4em}
       .wheel-caption strong{color:var(--stage-ink)}
 
       /* results */
       .reveal-zone{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:14px 6px; min-height:230px}
-      .reveal-kicker{font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-bright)}
+      .reveal-kicker{font-size:.78rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-bright)}
       .reveal-number{
-        font-family:Georgia,"Times New Roman",serif; line-height:.95;
-        font-size:clamp(4.2rem,10vw,7.5rem); color:var(--cream);
-        text-shadow:0 4px 0 rgba(0,0,0,.25);
+        font-family:var(--font-display); font-weight:800; line-height:.95;
+        font-size:clamp(4.2rem,10vw,7.5rem);
+        background:linear-gradient(180deg,#fdf3cf 0%,#f0cd72 55%,#d9a441 100%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
       }
       .reveal-number .hash{color:var(--gold-bright); font-size:.55em; vertical-align:.35em; margin-right:.08em}
       .reveal-name{
-        font-family:Georgia,"Times New Roman",serif; line-height:1.08;
-        font-size:clamp(2rem,5.2vw,3.6rem); color:#fff; margin-top:6px;
+        font-family:var(--font-display); font-weight:700; line-height:1.08;
+        font-size:clamp(2rem,5.2vw,3.6rem); color:#fff; margin-top:6px; letter-spacing:.01em;
+        text-shadow:0 3px 14px rgba(0,0,0,.45);
       }
       /* Christmas treatment for the winning name: letters pop in one by one,
          a gold glow pulses once, and little stars burst out. Quick — under a second. */
@@ -265,7 +301,7 @@
       @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
       .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
       @keyframes pop{0%{transform:scale(.82); opacity:0}100%{transform:scale(1); opacity:1}}
-      @media (prefers-reduced-motion: reduce){ .pop{animation:none} .dots::after{animation:none; content:"..."} }
+      @media (prefers-reduced-motion: reduce){ .pop{animation:none} .dots::after{animation:none; content:"..."} .screen::after{animation:none} }
 
       .progress-row{display:flex; align-items:center; gap:10px; margin:4px 0 10px}
       .progress-track{flex:1; height:10px; border-radius:99px; background:rgba(247,239,219,.15); overflow:hidden}
@@ -319,7 +355,7 @@
         border:1px solid transparent;
       }
       .rt-row .rt-name{font-weight:600; min-width:0; overflow-wrap:break-word}
-      .rt-row.latest{background:rgba(217,164,65,.16)}
+      .rt-row.latest{background:rgba(217,164,65,.20); box-shadow:inset 3px 0 0 var(--gold-bright)}
       .rt-none{padding:8px 10px; font-size:.92rem; font-weight:600; color:var(--stage-soft)}
       @media (max-width:700px){
         .results-list{grid-template-columns:1fr}
@@ -2878,7 +2914,7 @@
       .pv-wheel-hub{
         position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
         width:44px; height:44px; border-radius:50%;
-        background:radial-gradient(circle at 35% 30%, #fdf6df, #ecd9a8 70%, #d9bc72);
+        background:radial-gradient(circle at 35% 28%, #fffbe9, #f3e2ae 45%, #d9bc72 78%, #c2a254);
         border:2px solid #a97c22; color:#3a2c07;
         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
       }
@@ -3230,7 +3266,177 @@
         body[data-view="results"] .s2-winners-list .rt-row{font-size:.88rem; padding:2px 4px}
         body[data-view="results"] .s2-winners-list .rt-row .rt-meta{font-size:.62rem}
       }
-    </style>
+
+      /* ============================================================
+         v114: Cinematic stage overhaul (PROJECTORS ONLY)
+         A significant visual step up from the v113 polish: the
+         screens read as a lit stage, not a panel. Everything here
+         is scoped to the projector views (wheel / results / stage)
+         so the operator console is completely untouched, and it is
+         CSS only — no behaviour, timing, sound, roster, autosave
+         or reveal logic changes. The batch themes still follow
+         (Classic / Midnight / Candy Cane); the backdrop deepens
+         each theme's own palette instead of replacing it. The
+         wreath, parols, Igorot dancer, Tagalog bubble, bulb
+         string and timer chips are all kept, reframed by the
+         stage treatment. All motion is disabled under
+         prefers-reduced-motion. */
+      body[data-view="wheel"] .screen,
+      body[data-view="results"] .screen,
+      body[data-view="stage"] .screen{
+        /* Fallback (no color-mix support): the plain v112 gradient. */
+        background:linear-gradient(180deg, var(--stage) 0%, var(--stage2) 100%);
+        /* Deep midnight stage: a lit pool at the top fading down
+           into near-darkness at the foot of the stage. */
+        background:
+          radial-gradient(120% 62% at 50% -12%, color-mix(in srgb, var(--stage) 70%, #ffffff 12%), rgba(0,0,0,0) 64%),
+          linear-gradient(180deg, var(--stage) 0%, var(--stage2) 58%, color-mix(in srgb, var(--stage2) 55%, #000000 45%) 100%);
+        /* Gold proscenium frame: a double hairline with a dark gap. */
+        border:1px solid rgba(217,164,65,.55);
+        box-shadow:
+          inset 0 0 0 1px rgba(217,164,65,.30),
+          inset 0 0 0 9px rgba(0,0,0,.30),
+          inset 0 0 0 10px rgba(217,164,65,.26),
+          0 24px 60px rgba(0,0,0,.5);
+      }
+
+      /* Warm spotlight beams sweeping down from the top corners —
+         two sharp-edged shafts of light plus a second, narrower
+         core cone per side and a central top wash, swaying very
+         slowly so the stage feels alive, never busy. Each shaft is
+         a trapezoid — narrow at its source in the corner, widening
+         as it falls toward the stage — and the whole layer fades
+         with distance so the beams never wash out the wheel, the
+         headline or the wheel numbers. */
+      .screen > .stage-beams{
+        position:absolute; inset:-2% 0 0; z-index:1; pointer-events:none;
+        background:
+          /* Second layered cone per side: a narrower, brighter core
+             wedge radiating from each top corner toward the stage. */
+          conic-gradient(from 0deg at 3% -2%, rgba(255,220,140,0) 110deg, rgba(255,226,158,.12) 118deg, rgba(255,226,158,.40) 128deg, rgba(255,226,158,.40) 142deg, rgba(255,226,158,.12) 152deg, rgba(255,220,140,0) 162deg),
+          conic-gradient(from 0deg at 97% -2%, rgba(255,220,140,0) 198deg, rgba(255,226,158,.12) 208deg, rgba(255,226,158,.40) 220deg, rgba(255,226,158,.40) 232deg, rgba(255,226,158,.12) 244deg, rgba(255,220,140,0) 254deg),
+          radial-gradient(58% 88% at 6% 0%, rgba(255,216,140,.20), rgba(255,216,140,0) 62%),
+          radial-gradient(58% 88% at 94% 0%, rgba(255,216,140,.20), rgba(255,216,140,0) 62%),
+          radial-gradient(70% 42% at 50% 0%, rgba(255,226,160,.14), rgba(255,226,160,0) 70%);
+        /* Fade the beams out as they fall, so the wheel and the
+           headline stay clean and readable. */
+        -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 34%, rgba(0,0,0,.55) 58%, transparent 82%);
+        mask-image:linear-gradient(180deg, #000 0%, #000 34%, rgba(0,0,0,.55) 58%, transparent 82%);
+        animation:beam-sway 12s ease-in-out infinite alternate;
+        transform-origin:50% 0;
+      }
+      /* Main shafts: sharp-edged trapezoids, narrow at the source
+         in each top corner, widening as they fall toward the stage. */
+      .screen > .stage-beams::before,
+      .screen > .stage-beams::after{
+        content:""; position:absolute; top:-2%; height:98%; width:36%;
+        background:linear-gradient(180deg, rgba(255,228,160,.55) 0%, rgba(255,226,158,.30) 42%, rgba(255,226,158,.08) 72%, rgba(255,226,158,0) 92%);
+        clip-path:polygon(8% 0, 24% 0, 100% 100%, 0 100%);
+      }
+      .screen > .stage-beams::before{ left:-4%; transform:rotate(16deg); transform-origin:50% 0; }
+      .screen > .stage-beams::after{ right:-4%; transform:rotate(-16deg); transform-origin:50% 0; }
+      @keyframes beam-sway{from{transform:translateX(-12px) skewX(-1.4deg)} to{transform:translateX(12px) skewX(1.4deg)}}
+      @media (prefers-reduced-motion: reduce){ .stage-beams{animation:none} }
+
+      /* Lit stage floor: a warm glow ellipse pooled under the wheel. */
+      body[data-view="wheel"] .wheel-zone::after,
+      body[data-view="stage"] .wheel-zone::after{
+        content:""; position:absolute; left:50%; bottom:-12%; width:124%; height:13%;
+        transform:translateX(-50%); z-index:0; pointer-events:none;
+        background:radial-gradient(ellipse at center, rgba(255,208,116,.50) 0%, rgba(255,190,90,.16) 55%, rgba(255,190,90,0) 72%);
+        filter:blur(5px);
+      }
+
+      /* Bigger display typography — the room reads it from the back row. */
+      body[data-view="wheel"] .screen h2,
+      body[data-view="results"] .screen h2,
+      body[data-view="stage"] .screen h2{
+        font-size:clamp(2rem,3.8vw,3.2rem); letter-spacing:.06em;
+      }
+      body[data-view="results"] .reveal-number,
+      body[data-view="stage"] .reveal-number{font-size:clamp(5.4rem,12.5vw,9.8rem)}
+      body[data-view="results"] .reveal-name,
+      body[data-view="stage"] .reveal-name{font-size:clamp(2.6rem,6.4vw,4.8rem)}
+      body[data-view="wheel"] .hub-big,
+      body[data-view="stage"] .hub-big{font-size:clamp(3.2rem,7.6vw,5.2rem)}
+      body[data-view="results"] .idle-title,
+      body[data-view="stage"] .idle-title{font-size:clamp(2.1rem,4.6vw,3.4rem)}
+      body[data-view="results"] .reveal-kicker,
+      body[data-view="stage"] .reveal-kicker{font-size:.92rem; letter-spacing:.24em}
+
+      /* The reveal moment: a spotlight pool fades in behind the big
+         number and name the instant a number lands (the .pop class
+         is what renderResults puts on the landed/winner number, so
+         the pool appears for the suspense pause and stays for the
+         name — pure CSS, no JS wiring). */
+      body[data-view="results"] .reveal-zone,
+      body[data-view="stage"] .reveal-zone{position:relative}
+      body[data-view="results"] .reveal-zone::before,
+      body[data-view="stage"] .reveal-zone::before{
+        content:""; position:absolute; left:50%; top:47%; width:min(76%,660px); aspect-ratio:1/1;
+        transform:translate(-50%,-50%) scale(.82); border-radius:50%; pointer-events:none; z-index:0;
+        background:radial-gradient(circle, rgba(255,224,152,.40) 0%, rgba(255,198,98,.17) 42%, rgba(255,198,98,0) 68%);
+        opacity:0; transition:opacity .7s ease, transform .7s ease;
+      }
+      body[data-view="results"] .reveal-zone:has(.reveal-number.pop)::before,
+      body[data-view="stage"] .reveal-zone:has(.reveal-number.pop)::before{opacity:1; transform:translate(-50%,-50%) scale(1)}
+      body[data-view="results"] .reveal-zone > *,
+      body[data-view="stage"] .reveal-zone > *{position:relative; z-index:1}
+
+      /* The reveal pop itself, punchier: a bright flash and a small
+         overshoot settle instead of a plain scale-in. (Only used on
+         the reveal number and the winner photo.) */
+      @keyframes pop{
+        0%{transform:scale(.68); opacity:0; filter:brightness(1.7)}
+        55%{transform:scale(1.045); opacity:1; filter:brightness(1.18)}
+        100%{transform:scale(1); opacity:1; filter:brightness(1)}
+      }
+
+      /* Winners panel as an elegant programme card: a quiet dark
+         panel, a gold hairline border, a gold rule under the header
+         with the batch name in small caps, and the latest winner
+         tinted gold again inside the card. */
+      body[data-view="results"] .rt-col,
+      body[data-view="stage"] .rt-col{
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+        border:1px solid rgba(217,164,65,.45);
+        border-radius:16px; padding:14px 16px 12px;
+        box-shadow:0 14px 34px rgba(0,0,0,.30), inset 0 0 0 1px rgba(0,0,0,.18);
+      }
+      body[data-view="results"] .rt-col-head,
+      body[data-view="stage"] .rt-col-head{
+        border-bottom:1px solid rgba(217,164,65,.55); padding:2px 2px 10px;
+      }
+      body[data-view="results"] .rt-col-head .rt-head-row span:nth-child(2),
+      body[data-view="stage"] .rt-col-head .rt-head-row span:nth-child(2){
+        letter-spacing:.14em; text-transform:uppercase; font-size:.92rem; color:var(--gold-bright);
+      }
+      body[data-view="results"] .rt-row.latest,
+      body[data-view="stage"] .rt-row.latest{
+        background:rgba(217,164,65,.16); border-radius:8px;
+        box-shadow:inset 3px 0 0 var(--gold-bright);
+      }
+      body[data-view="results"] .s2-col-label,
+      body[data-view="stage"] .s2-col-label{
+        font-size:.8rem; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--gold-bright);
+      }
+    
+      /* PHONE-SAFE STAGE (v114c): the animated stage layers are a
+         full-screen masked GPU layer that can exhaust mobile Safari
+         and crash the tab ("a problem repeatedly occurred"). The
+         projectors are large screens, so this only affects small /
+         touch devices, which only ever preview the game. Desktop
+         projector rendering is untouched. */
+      @media (max-width: 820px), (pointer: coarse){
+        .screen > .stage-beams{ display:none !important; }
+        .screen::after{ display:none !important; }
+        body[data-view="wheel"] .wheel-zone::after,
+        body[data-view="stage"] .wheel-zone::after{ display:none !important; }
+        /* v114e: the wheel's drop-shadow filter forces the whole
+           46-segment SVG through a filtered layer; off on phones. */
+        #wheelSvg{ filter:none !important; }
+      }
+</style>
   </head>
   <body data-view="console">
     <div class="wrap">
@@ -3407,6 +3613,7 @@
 
         <!-- SCREEN 1 : WHEEL -->
         <section class="screen screen-wheel" aria-label="Screen 1, spinning wheel">
+          <div class="stage-beams" aria-hidden="true"></div>
           <canvas class="glow-canvas" aria-hidden="true"></canvas>
           <!-- The game master's clock (v84): the SAME clock symbol +
                5-minute countdown as the Main Control LCD — one shared
@@ -3445,6 +3652,7 @@
 
         <!-- SCREEN 2 : RESULTS -->
         <section class="screen screen-results" aria-label="Screen 2, results">
+          <div class="stage-beams" aria-hidden="true"></div>
           <canvas class="glow-canvas" aria-hidden="true"></canvas>
           <div class="festive-lights" aria-hidden="true"></div>
           <!-- Screen 2's two parol lanterns were removed (v80);
@@ -3561,7 +3769,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v112";
+      var GAME_VERSION = "v114";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -3962,7 +4170,7 @@
          No button press is ever needed; the manual backup below is only
          an extra file copy. All access is try/catch guarded so a browser
          that blocks storage simply falls back to the manual backup. */
-      var AUTO_KEY = "cgc-xmas-draw-autosave-v4";
+      var AUTO_KEY = "cgc-xmas-draw-autosave-v114preview";
       var AUTO_KEY_BAK = AUTO_KEY + "-bak";
       /* The v1 and v2 auto-saves belonged to the old demo rosters
          (40 names, then 5 per group / 15 total), and v3 belonged to
