@@ -3432,6 +3432,9 @@
         .screen::after{ display:none !important; }
         body[data-view="wheel"] .wheel-zone::after,
         body[data-view="stage"] .wheel-zone::after{ display:none !important; }
+        /* v114e: the wheel's drop-shadow filter forces the whole
+           46-segment SVG through a filtered layer; off on phones. */
+        #wheelSvg{ filter:none !important; }
       }
 </style>
   </head>
@@ -7285,7 +7288,13 @@
          Off with reduced motion. */
       (function glow(){
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce) return;
+        /* v114e: also stop the loop on small touch screens — it
+           mints 22 fresh radial gradients every frame, for the
+           whole night, and on the wheel view that stacks with the
+           big filtered SVG wheel. Phones only preview the game;
+           desktop / projector screens keep the glow. */
+        var smallTouch = window.matchMedia && (window.matchMedia("(max-width: 820px)").matches || window.matchMedia("(pointer: coarse)").matches);
+        if (reduce || smallTouch) return;
         var canvases = Array.prototype.slice.call(document.querySelectorAll(".glow-canvas"));
         if (!canvases.length) return;
         /* Cache each canvas's 2d context ONCE — fetching it every
