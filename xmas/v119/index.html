@@ -4089,6 +4089,17 @@
       }
       body[data-view="console"] .operator{padding:16px 18px}
 
+      /* ---- v119 fix 4: the latest draw's name was invisible ----
+         The console preview list is newest-first, and the base CSS gives the
+         FIRST row's name white text (.pv-latest li:first-child
+         .pv-latest-name{color:#ffffff}) — readable on the old dark theme,
+         invisible on the white card. The v119 .pv-latest-name rule is less
+         specific than the :first-child rule, so it did not override it.
+         This rule (higher specificity, later in source order) makes the
+         latest name dark navy like the other names; its bold weight (800,
+         from the base rule) still marks it as the latest draw. */
+      body[data-view="console"] .pv-latest li:first-child .pv-latest-name{color:#1f2433}
+
     </style>
   </head>
   <body data-view="console">
