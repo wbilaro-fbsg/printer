@@ -6411,6 +6411,7 @@
       ];
       var REMOTE_ROOM_KEY = "cgc-xmas-draw-v118-room";   // last room code, this browser
       var REMOTE_ON_KEY = "cgc-xmas-draw-v118-remote-on"; // remote toggle, this device
+      var REMOTE_ROLE_KEY = "cgc-xmas-draw-v118-remote-role"; // "controller" | "listener" | "off", this device
       var remoteOn = false;            // remote enabled on this page
       var remoteRole = "off";          // "off" | "controller" | "listener"
       var remoteRoom = "";             // 4-letter room code
@@ -6454,6 +6455,12 @@
       }
       function remoteStoreRoom(code){
         try { window.localStorage.setItem(REMOTE_ROOM_KEY, code); } catch(e){}
+      }
+      function remoteStoredRole(){
+        try { var r = (window.localStorage.getItem(REMOTE_ROLE_KEY) || "").toLowerCase(); return (r === "controller" || r === "listener" || r === "off") ? r : ""; } catch(e){ return ""; }
+      }
+      function remoteStoreRole(role){
+        try { window.localStorage.setItem(REMOTE_ROLE_KEY, role); } catch(e){}
       }
       function remoteSetStatus(t){
         var el = document.getElementById("remoteStatus");
@@ -6854,7 +6861,7 @@
            spin was in flight) reaches us first. A dead controller
            is quiet from the start, so we claim at once. */
         if (Date.now() - remoteLastControllerSeen > 2500){
-          remoteRole = "controller";
+          remoteRole = "controller"; remoteStoreRole("controller");
           remoteClaimed = true;
           remoteTakingOver = false; remoteStatusHold = "";
           remoteStopHello();
@@ -6886,7 +6893,7 @@
         remoteDemotePending = false;
         remoteStatusHold = "";
         remoteFbTeardown();
-        remoteRole = "listener";
+        remoteRole = "listener"; remoteStoreRole("listener");
         remoteRefreshUi();
         remoteStartListener();
       }
@@ -6896,13 +6903,13 @@
         if (!remoteOn){
           remoteTakingOver = false; remoteDemotePending = false; remoteStatusHold = "";
           remoteFbTeardown();
-          remoteRole = "off";
+          remoteRole = "off"; remoteStoreRole("off");
           remoteRefreshUi();
           return;
         }
-        if (roomParam){ remoteRole = "listener"; remoteStartListener(); }
+        if (roomParam){ remoteRole = "listener"; remoteStoreRole("listener"); remoteStartListener(); }
         else {
-          remoteRole = "controller";
+          remoteRole = "controller"; remoteStoreRole("controller");
           if (!remoteRoom){ remoteRoom = genRoomCode(); remoteStoreRoom(remoteRoom); }
           remoteStartController();
         }
@@ -6914,7 +6921,7 @@
            controller there keeps running the draw until Take control. */
         remoteOn = true;
         try { window.localStorage.setItem(REMOTE_ON_KEY, "on"); } catch(e){}
-        remoteRole = "listener";
+        remoteRole = "listener"; remoteStoreRole("listener");
         remoteTakingOver = false; remoteStatusHold = "";
         remoteFbTeardown();
         remoteRefreshUi();
@@ -7017,10 +7024,18 @@
           return;
         }
         remoteOn = storedOn;
-        if (roomParam){ remoteOn = true; remoteRole = "listener"; }
+        if (roomParam){ remoteOn = true; remoteRole = "listener"; remoteStoreRole("listener"); }
         else if (remoteOn){
-          remoteRole = "controller";
-          if (!remoteRoom){ remoteRoom = genRoomCode(); remoteStoreRoom(remoteRoom); }
+          /* v118 fix 2: remember the role. A console that joined a room
+             as a listener (standby) reopens as a listener — it must not
+             come back as a controller and interrupt the real controller. */
+          if (remoteStoredRole() === "listener" && remoteRoom){
+            remoteRole = "listener";
+          } else {
+            remoteRole = "controller";
+            if (!remoteRoom){ remoteRoom = genRoomCode(); remoteStoreRoom(remoteRoom); }
+            remoteStoreRole("controller");
+          }
         }
         bindRemoteUi();
         setDeviceSounds(deviceSoundsOn);
