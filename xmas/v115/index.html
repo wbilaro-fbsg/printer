@@ -3330,7 +3330,7 @@
       .screen > .stage-beams::before,
       .screen > .stage-beams::after{
         content:""; position:absolute; top:-2%; height:98%; width:36%;
-        background:linear-gradient(180deg, rgba(255,228,160,.55) 0%, rgba(255,226,158,.30) 42%, rgba(255,226,158,.08) 72%, rgba(255,226,158,0) 92%);
+        background:linear-gradient(180deg, rgba(255,228,160,0) 0%, rgba(255,228,160,.55) 14%, rgba(255,226,158,.30) 46%, rgba(255,226,158,.08) 74%, rgba(255,226,158,0) 94%);
         clip-path:polygon(8% 0, 24% 0, 100% 100%, 0 100%);
       }
       .screen > .stage-beams::before{ left:-4%; transform:rotate(16deg); transform-origin:50% 0; }
@@ -3499,6 +3499,8 @@
         body[data-view="console"] .live-row{grid-template-columns:1fr}
         body[data-view="console"] .live-row .bay-draw{grid-column:auto}
       }
+      /* v115 fix 1: header removed — no logo, no "Main control" title; tighten the panel top so the LCD sits near the top. */
+      body[data-view="console"] .controlbar{padding-top:10px}
 </style>
   </head>
   <body data-view="console">
@@ -3510,10 +3512,6 @@
         <span class="screw screw-tr" aria-hidden="true"></span>
         <span class="screw screw-bl" aria-hidden="true"></span>
         <span class="screw screw-br" aria-hidden="true"></span>
-        <div class="mc-head">
-          <span class="mc-title serif">Main control</span>
-          <span class="mc-emblem" aria-hidden="true"><span class="mc-emblem-badge"><span class="mc-emblem-letters">WHB</span></span></span>
-        </div>
         <!-- BIG LCD, STATUS ONLY: group + drawn count + mode on the
              left, the group's song title with the spin-only wave and
              ONE short status line in the middle, time left + pace on
