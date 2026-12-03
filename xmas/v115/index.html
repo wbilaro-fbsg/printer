@@ -3522,6 +3522,49 @@
          centred below it. */
       body[data-view="console"] .cb-label{display:none}
       body[data-view="console"] .live-row .spin-bezel{flex-basis:100%; display:flex; justify-content:center}
+      /* v115 fix 4: Screen 2 typography — a winner's number, name
+         and CG are all one size, no bold. Reveal zone equalised on
+         the name's size; winners rows equalised on the row's base
+         size, with the small-screen shrinks mirrored so the four stay
+         equal there too. Results view + stage view (stage shows the
+         same Screen 2 content). Kicker, colours, gradient and the
+         latest-row gold background are untouched. */
+      body[data-view="results"] .reveal-number,
+      body[data-view="stage"] .reveal-number,
+      body[data-view="results"] .reveal-name,
+      body[data-view="stage"] .reveal-name,
+      body[data-view="results"] .reveal-cg,
+      body[data-view="stage"] .reveal-cg{font-size:clamp(2.6rem,6.4vw,4.8rem); font-weight:400}
+      body[data-view="results"] .s2-winners-list .rt-row,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-meta,
+      body[data-view="stage"] .s2-winners-list .rt-row,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.94rem; font-weight:400}
+      body[data-view="results"] .s2-winners-list .rt-row.latest .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row.latest .rt-name{font-weight:400}
+      @media (max-width:1100px){
+        body[data-view="results"] .s2-winners-list .rt-row,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-meta,
+        body[data-view="stage"] .s2-winners-list .rt-row,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.88rem}
+      }
+      @media (max-height:800px){
+        body[data-view="results"] .s2-winners-list .rt-row,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="results"] .s2-winners-list .rt-row .rt-meta,
+        body[data-view="stage"] .s2-winners-list .rt-row,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-num,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-name,
+      body[data-view="stage"] .s2-winners-list .rt-row .rt-meta{font-size:.88rem}
+      }
 </style>
   </head>
   <body data-view="console">
