@@ -4608,13 +4608,13 @@
          scales it down with the rest of the cycle if a run ever
          threatened the group's 5 minutes, so the suspense never
          overruns the slot. */
-      var SPIN_MS = 2000, GAP_MS = 1000; /* v119 fix 9 — faster draw per name */
+      var SPIN_MS = 2600, GAP_MS = 1500; /* v119 fix 13 — slower draw, use the spare time */
       /* AUTO_HOLD_MS is the dwell AFTER a name is revealed on
          Screen 2 before the next Auto / batch draw starts — the
          reading time for that name. 2.0 s: long enough to read the
          name out, short enough that a full group stays inside its
          5 minutes. */
-      var AUTO_HOLD_MS = 1500; /* v119 fix 9 — faster draw per name */
+      var AUTO_HOLD_MS = 2200; /* v119 fix 13 — slower draw, use the spare time */
       /* Per-group time guarantee: a run (a whole group in Auto, or
          one batch of 10 / 20 / All) is aimed at GROUP_TARGET_MS —
          4:30, leaving 30 s spare under the 5-minute allotment.
@@ -4625,7 +4625,7 @@
          next 10, next 20, or a whole group — still lands inside
          5 minutes. At the standard pace a full group is already
          ≈ 3:30, so the scaling is a safety net, not the norm. */
-      var GROUP_BUDGET_MS = 5 * 60 * 1000, GROUP_TARGET_MS = GROUP_BUDGET_MS - 30000;
+      var GROUP_BUDGET_MS = 5 * 60 * 1000, GROUP_TARGET_MS = GROUP_BUDGET_MS - 10000 /* v119 fix 13 — target 4:50, not 4:30, so the slower pace is not scaled back */;
       function cycleTimings(planned){
         var t = { spin: SPIN_MS, gap: GAP_MS, hold: AUTO_HOLD_MS };
         var cycle = t.spin + 30 + t.gap + t.hold;
