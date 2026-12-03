@@ -4639,6 +4639,7 @@
         searchQuery: "",       // Screen 2 name search (local to each window)
         timerStartedAt: null,  // legacy single-clock field, still written to saves for compatibility; the live clocks are groupTimers
         groupTimers: { g1:null, g2:null, g3:null }, // per-group 5-min countdowns: epoch ms of that group's FIRST spin; null = not started; cleared only by Reset
+        groupFinishedAt: { g1:null, g2:null, g3:null }, // per-group finish times: epoch ms when that group's last name was drawn; null = not finished; cleared only by Reset
         batchSize: null,       // last batch size picked: 10 | 20 | "all" (persisted like the other state)
         batchRemaining: 0,     // draws left in the running batch (0 = no batch)
         batchActive: false,    // a batch is auto-drawing right now
@@ -4807,6 +4808,12 @@
           GROUPS.forEach(function(g){ var v = srcObj.groupTimers[g.id]; gt[g.id] = (typeof v === "number" && v > 0) ? v : null; });
         }
         S.groupTimers = gt;
+        /* v119 fix 6 — same for the finish timestamps (frozen completion times). */
+        var gf = { g1:null, g2:null, g3:null };
+        if (srcObj && srcObj.groupFinishedAt){
+          GROUPS.forEach(function(g){ var v = srcObj.groupFinishedAt[g.id]; gf[g.id] = (typeof v === "number" && v > 0) ? v : null; });
+        }
+        S.groupFinishedAt = gf;
       }
       function fmtClockMs(ms){
         var neg = ms < 0, a = Math.abs(Math.round(ms / 1000));
@@ -4831,7 +4838,20 @@
         var startedAt = groupTimerStart(gid);
         if (!startedAt) return out;
         out.started = true;
-        out.elapsed = Date.now() - startedAt;
+        /* v119 fix 6 — once a batch is complete, the elapsed time freezes at
+           the moment its last name was drawn. Without this the
+           "Finished" time and the clock keep counting after the
+           batch ends, so a finished batch looks longer than it
+           really was. A batch that completed before this fix
+           recorded finish times has none stored, so it freezes
+           the first time the clock notices it is complete. */
+        var finishedAt = (S.groupFinishedAt && typeof S.groupFinishedAt[gid] === "number" && S.groupFinishedAt[gid] > 0) ? S.groupFinishedAt[gid] : null;
+        if (out.complete && !finishedAt){
+          if (!S.groupFinishedAt) S.groupFinishedAt = { g1:null, g2:null, g3:null };
+          S.groupFinishedAt[gid] = Date.now();
+          finishedAt = S.groupFinishedAt[gid];
+        }
+        out.elapsed = (out.complete && finishedAt) ? finishedAt - startedAt : Date.now() - startedAt;
         out.left = TOTAL_DRAW_MS - out.elapsed;
         out.diffMs = total ? drawn * (TOTAL_DRAW_MS / total) - out.elapsed : 0;
         out.ahead = out.diffMs > PACE_TOL_MS;
@@ -4910,7 +4930,7 @@
           savedAt: new Date().toISOString(),
           people: S.people, queues: slimQueues(), drawn: S.drawn, rev: S.rev,
           selectedGroup: S.selectedGroup, mode: S.mode, autoGroups: S.autoGroups, sound: S.sound, theme: S.theme, volume: S.volume,
-          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
+          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
           spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1)
         };
@@ -6279,7 +6299,7 @@
         var stateEl = document.getElementById("timerState");
         if (stateEl){
           stateEl.textContent = !p.started ? "Not started — first spin starts the 5 min"
-            : p.complete ? "Drawn in " + fmtClockMs(p.elapsed) + " — inside 5 min"
+            : p.complete ? "Drawn in " + fmtClockMs(p.elapsed) + (p.elapsed <= TOTAL_DRAW_MS ? " — inside 5 min" : " — over 5 min by " + fmtClockMs(p.elapsed - TOTAL_DRAW_MS))
             : p.left >= 0 ? "Running — pauses only on Reset"
             : "Over 5 min — finish fast";
         }
@@ -6297,7 +6317,7 @@
         }
         if (detail){
           detail.textContent = !p.started ? "Drawn vs time used"
-            : p.complete ? "Finished with " + fmtClockMs(p.left) + " to spare"
+            : p.complete ? (p.left >= 0 ? "Finished with " + fmtClockMs(p.left) + " to spare" : "Finished " + fmtClockMs(-p.left) + " over")
             : "≈ " + Math.min(p.total, Math.max(0, Math.round(p.elapsed / TOTAL_DRAW_MS * p.total))) + " names expected by now";
         }
         if (guide){
@@ -6644,7 +6664,7 @@
           justCompletedGroup: S.justCompletedGroup,
           current: S.current ? { name:S.current.name, number:S.current.number, group:S.current.group, cg:S.current.cg || "", type:S.current.type || "", photo:S.current.photo || null } : null,
           drawn: S.drawn, rotation: S.rotation, pool: S.pool,
-          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, paceWarn: S.paceWarn !== false,
+          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, paceWarn: S.paceWarn !== false,
           jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
           sound: !!S.sound, volume: (typeof S.volume === "number" ? S.volume : 0.8),
@@ -7727,7 +7747,7 @@
            another group's, and nothing pauses it. It starts only
            once a real draw is certain (below the no-target guard),
            so a stray press on a finished group starts no clock. */
-        if (!S.groupTimers) S.groupTimers = { g1:null, g2:null, g3:null };
+        if (!S.groupTimers) S.groupTimers = { g1:null, g2:null, g3:null }; if (!S.groupFinishedAt) S.groupFinishedAt = { g1:null, g2:null, g3:null };
         if (!S.groupTimers[S.selectedGroup]) S.groupTimers[S.selectedGroup] = Date.now();
         if (!S.timerStartedAt) S.timerStartedAt = S.groupTimers[S.selectedGroup];
         /* The ONLY place spin music starts on the console: a real
@@ -7784,6 +7804,10 @@
         var groupTotal = S.people.filter(function(p){ return p.group === gid; }).length;
         var groupDrawn = S.drawn.filter(function(d){ return d.group === gid; }).length;
         S.justCompletedGroup = (groupDrawn >= groupTotal && groupTotal > 0) ? gid : null;
+        if (S.justCompletedGroup){ /* v119 fix 6 — freeze the clock at completion */
+          if (!S.groupFinishedAt) S.groupFinishedAt = { g1:null, g2:null, g3:null };
+          if (!S.groupFinishedAt[S.justCompletedGroup]) S.groupFinishedAt[S.justCompletedGroup] = Date.now();
+        }
         /* This reveal finished a group: Muse's bubble line for
            this draw becomes that group's completion announcement
            (Group 3's is the raffle-complete finale). It is set
@@ -8126,7 +8150,7 @@
         /* Reset is the ONLY thing that stops the countdown: back to
            a full 5:00 for every group, none started, ready for the next first spin.
            The warning on/off setting is kept, like sound/volume. */
-        S.timerStartedAt = null; S.groupTimers = { g1:null, g2:null, g3:null }; S.batchActive = false; S.batchRemaining = 0;
+        S.timerStartedAt = null; S.groupTimers = { g1:null, g2:null, g3:null }; S.groupFinishedAt = { g1:null, g2:null, g3:null }; S.batchActive = false; S.batchRemaining = 0;
         S.selectedGroup = "g1";
         applyTheme();
         if (els.rosterText) els.rosterText.value = rosterToText();
@@ -8494,7 +8518,7 @@
           savedAt: new Date().toISOString(),
           people: S.people, queues: S.queues, drawn: S.drawn,
           selectedGroup: S.selectedGroup, mode: S.mode, theme: S.theme,
-          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false
+          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false
         };
         downloadBlob(JSON.stringify(data, null, 2), "application/json", versionedFile("christmas-draw-progress", "json"));
         var m = $("dlMsg");
