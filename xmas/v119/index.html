@@ -4165,8 +4165,7 @@
               
               <span class="spin-bezel"><button type="button" class="btn-spin" id="btnSpin">SPIN</button></span>
               <div class="draw-actions">
-                <button type="button" class="batch-btn" data-batch="10">Next 10</button>
-                <button type="button" class="batch-btn" data-batch="20">Next 20</button>
+                <!-- v119 fix 8: Next 10 / Next 20 removed (Auto-only; they do not work once a batch is beyond 5 min) -->
                 <button type="button" class="batch-btn" data-batch="all">Draw all</button>
                 <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
                 <span class="batch-status" id="batchStatus"></span>
@@ -4546,13 +4545,13 @@
          scales it down with the rest of the cycle if a run ever
          threatened the group's 5 minutes, so the suspense never
          overruns the slot. */
-      var SPIN_MS = 2600, GAP_MS = 1500;
+      var SPIN_MS = 2000, GAP_MS = 1000; /* v119 fix 9 — faster draw per name */
       /* AUTO_HOLD_MS is the dwell AFTER a name is revealed on
          Screen 2 before the next Auto / batch draw starts — the
          reading time for that name. 2.0 s: long enough to read the
          name out, short enough that a full group stays inside its
          5 minutes. */
-      var AUTO_HOLD_MS = 2000;
+      var AUTO_HOLD_MS = 1500; /* v119 fix 9 — faster draw per name */
       /* Per-group time guarantee: a run (a whole group in Auto, or
          one batch of 10 / 20 / All) is aimed at GROUP_TARGET_MS —
          4:30, leaving 30 s spare under the 5-minute allotment.
