@@ -6049,7 +6049,9 @@
             b.style.background = "linear-gradient(180deg," + hexRgba(gc.main, .14) + "," + hexRgba(gc.main, .30) + ")";
             b.style.borderColor = hexRgba(gc.main, .55);
           }
-          b.disabled = isDisplay || S.phase === "spinning" || S.phase === "landed";
+          var locked = !isGroupUnlocked(g.id); /* v119 fix 3 */
+          b.disabled = isDisplay || S.phase === "spinning" || S.phase === "landed" || locked;
+          if (locked) b.title = "Complete " + (g.id === "g2" ? "Batch 1" : "Batch 2") + " first";
           b.addEventListener("click", function(){ selectGroup(g.id); });
           els.groupSeg.appendChild(b);
         });
@@ -6183,6 +6185,24 @@
           : S.people.filter(function(p){ return p.group === gid; }).length;
         var drawn = S.drawn.filter(function(d){ return d.group === gid; }).length;
         return { total: total, drawn: drawn, complete: total > 0 && drawn >= total };
+      }
+      /* v119 fix 3 — strict batch sequence: Batch 2 unlocks only when
+         Batch 1 is complete, Batch 3 only when Batch 2 is complete.
+         Batch 1 is always open. */
+      function isGroupUnlocked(id){
+        if (id === "g1") return true;
+        if (id === "g2") return groupStats("g1").complete;
+        if (id === "g3") return groupStats("g2").complete;
+        return true;
+      }
+      /* First batch that is both unlocked and not yet complete (the one
+         the operator should be on); falls back to g1 when all are done. */
+      function firstOpenGroup(){
+        var ids = ["g1", "g2", "g3"];
+        for (var k = 0; k < ids.length; k++){
+          if (isGroupUnlocked(ids[k]) && !groupStats(ids[k]).complete) return ids[k];
+        }
+        return "g1";
       }
       /* PDF records, simplified: one quiet row of plain text links —
          one per group with its drawn count — above the two combined
@@ -6580,6 +6600,14 @@
       }
 
       function renderAll(){
+        /* v119 fix 3 — if the selected batch is locked (e.g. restored
+           from a save made before the sequence rule), fall back to the
+           first open batch. Never mid-spin/landed, when the batch is
+           being drawn. */
+        if (S.phase !== "spinning" && S.phase !== "landed" && !isGroupUnlocked(S.selectedGroup)){
+          S.selectedGroup = firstOpenGroup();
+          applyTheme();
+        }
         renderGroups(); renderWheel(); renderWheelMeta(); renderResults(); renderOperator(); renderPhotoList();
         updateGroupClock();
         jollyTick();
@@ -7630,6 +7658,7 @@
 
       function selectGroup(id){
         if (S.phase === "spinning" || S.phase === "landed") return;
+        if (!isGroupUnlocked(id)) return; /* v119 fix 3 — strict sequence */
         S.selectedGroup = id;
         applyTheme();
         if (spinMusicTimer) startSpinMusic(id);   /* group changed — switch the track too */
