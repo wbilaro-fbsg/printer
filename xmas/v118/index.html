@@ -6870,6 +6870,7 @@
           remoteStartHeartbeat();
           remoteHeartbeat();
           remoteRefreshUi();
+          renderAll(); /* v118 fix 3 */
           return;
         }
         setTimeout(remoteTryClaimRoom, 1000);
@@ -6896,6 +6897,7 @@
         remoteRole = "listener"; remoteStoreRole("listener");
         remoteRefreshUi();
         remoteStartListener();
+        renderAll(); /* v118 fix 3 */
       }
       function remoteSetOn(on){
         remoteOn = !!on;
@@ -6914,6 +6916,7 @@
           remoteStartController();
         }
         remoteRefreshUi();
+        renderAll(); /* v118 fix 3 */
       }
       function remoteJoinRoom(code){
         remoteRoom = code; remoteStoreRoom(code);
@@ -6926,6 +6929,7 @@
         remoteFbTeardown();
         remoteRefreshUi();
         remoteStartListener();
+        renderAll(); /* v118 fix 3 */
       }
       function applyRemoteToConsole(msg){
         /* Listener console: mirror the game state from a remote
@@ -7045,6 +7049,10 @@
           if (remoteRole === "controller") remoteStartController();
           else remoteStartListener();
         }
+        /* v118 fix 3: re-render now that the role is set, so a standby
+           shows its SPIN disabled right away instead of waiting for a
+           snapshot with a newer revision. */
+        renderAll();
       }
 
 
