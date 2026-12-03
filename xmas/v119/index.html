@@ -4105,6 +4105,36 @@
          whole Step 3 block is hidden; SPIN now starts the Auto run. */
       body[data-view="console"] .ctl-block.bay-mode{display:none}
 
+      /* ---- v119 fix 11: unreadable pale/yellow text + simplify ----
+         Root cause: the base CSS has .lcd-panel.is-auto variants
+         (specificity 0,3,1) for the LCD text that beat the v119
+         rules (0,2,1). The game is Auto-only, so the LCD is ALWAYS
+         is-auto — those light-on-dark colours were always applied on
+         the white card. These overrides carry .is-auto so they win.
+         (a) LCD: "Wheel sound:" label, "Ready." status, the
+         "Finish ≈ …" pace detail, "TIME LEFT" — all were pale peach. */
+      body[data-view="console"] .lcd-panel.is-auto .lcd-music{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-status{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-status strong{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .pace-detail{color:#3a4056}
+      body[data-view="console"] .pace-detail{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-label{color:#6d7386}
+      /* (b) Darken other pale text across the console. */
+      body[data-view="console"] .lcd-count-sub{color:#3a4056}
+      body[data-view="console"] .preview-tag{color:#5b4ee0}
+      body[data-view="console"] .bg-btn:disabled{color:#5d6376; opacity:.85}
+      body[data-view="console"] .cb-vol span{color:#1f2433}
+      body[data-view="console"] .lt-count{color:#3a4056}
+      body[data-view="console"] .lt-state{color:#3a4056}
+      body[data-view="console"] .mt-txt-off{color:#6d7386}
+      body[data-view="console"] .brand-footer{color:#5d6376; opacity:1}
+      /* (c) Simplify: the LCD mode pill always says AUTO now (fix 7),
+         so it says nothing — hide it. The Member Progress cell strips
+         (138-cell + 46-cell bars) are redundant with the LCD counts —
+         hide them, keep the batch rows and status messages. */
+      body[data-view="console"] .lcd-mode{display:none}
+      body[data-view="console"] .segbar, body[data-view="console"] .lt-track{display:none}
+
     </style>
   </head>
   <body data-view="console">
@@ -6073,8 +6103,7 @@
           b.type = "button";
           var gc = groupColor(g.id);
           b.setAttribute("aria-pressed", S.selectedGroup === g.id ? "true" : "false");
-          b.innerHTML = '<span class="gk-top"><span class="lamp' + (S.selectedGroup === g.id ? " on" : "") + '" style="--lampc:' + gc.main + '"></span>' + esc(g.short) + "" /* v119 fix 7 — no AUTO tag; everything is Auto */ + '</span>' +
-            '<span class="gk-cat">' + esc(g.category) + '</span>';
+          b.innerHTML = '<span class="gk-top"><span class="lamp' + (S.selectedGroup === g.id ? " on" : "") + '" style="--lampc:' + gc.main + '"></span>' + esc(g.short) + "" /* v119 fix 7 — no AUTO tag; everything is Auto */ + '</span>' ; /* v119 fix 11 — category line removed (placeholders, unreadable, redundant) */
           if (S.selectedGroup === g.id){
             b.style.background = gc.deep; b.style.borderColor = gc.deep; b.style.color = "#ffffff";
           } else {
