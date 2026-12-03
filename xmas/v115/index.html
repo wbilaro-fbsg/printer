@@ -3516,6 +3516,12 @@
       body[data-view="console"] .pv-cur-name.is-status{font-size:1rem}
       body[data-view="console"] .live-row .pv-wheel-flex{flex-direction:column; align-items:center; gap:6px}
       body[data-view="console"] .live-row .pv-wheel-side{align-items:center; text-align:center}
+      /* v115 fix 3: (a) all step labels removed — the console is a
+         live app now, not a setup page. (b) SPIN takes its own full
+         row in the draw deck, centred, with the batch-run buttons
+         centred below it. */
+      body[data-view="console"] .cb-label{display:none}
+      body[data-view="console"] .live-row .spin-bezel{flex-basis:100%; display:flex; justify-content:center}
 </style>
   </head>
   <body data-view="console">
@@ -3572,10 +3578,7 @@
           <div class="ctl-block bay-draw">
             <span class="cb-label"><span class="step-tag">Step 4</span> · Draw</span>
             <div class="ctl-content"><div class="draw-unit">
-              <div class="draw-status">
-                <span class="draw-lamp" id="drawLamp" aria-hidden="true"></span>
-                <p class="draw-state" id="drawState">One press, one draw.</p>
-              </div>
+              
               <span class="spin-bezel"><button type="button" class="btn-spin" id="btnSpin">SPIN</button></span>
               <div class="draw-actions">
                 <button type="button" class="batch-btn" data-batch="10">Next 10</button>
@@ -3584,7 +3587,7 @@
                 <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
                 <span class="batch-status" id="batchStatus"></span>
               </div>
-              <span class="draw-key-hint">Or press Space / Enter</span>
+              
             </div></div>
           </div>
           <div class="preview-mon">
@@ -3623,7 +3626,7 @@
              order is now: LCD → draw deck + previews → Steps 2 + 3
              → Step 1. Same controls, same labels, same toggles. -->
         <details class="setup-details">
-          <summary class="setup-summary"><span class="step-tag">Step 1</span> · Setup — screens, sound &amp; dancers</summary>
+          <summary class="setup-summary">Setup</summary>
         <div class="proj-strip">
           <div class="proj-group">
             <span class="cb-label"><span class="step-tag">Step 1</span> · Screens</span>
