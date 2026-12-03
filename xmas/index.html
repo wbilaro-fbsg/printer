@@ -3635,7 +3635,540 @@
           flex:none; width:142px; height:142px; aspect-ratio:1/1;
         }
       }
-</style>
+
+      /* ================= v119 light theme: operator console redesign ==========
+         CONSOLE ONLY — every rule below is scoped to body[data-view="console"].
+         The projector screens (wheel / results / stage) are not touched.
+         This block sits after the v118 fix-5 block, so equal specificity wins
+         by source order. Palette follows the user's light reference (Epson
+         projector remote): soft lavender/white ground, white cards, soft
+         shadows, purple/blue gradient for active states, gold kept for SPIN.
+         ------------------------------------------------------------------ */
+
+      /* ---- page ground + console palette variables ---- */
+      body[data-view="console"]{
+        --bg:#eef1ff; --bg2:#e6ebff; --panel:#ffffff; --panel2:#f4f6ff;
+        --ink:#1f2433; --ink-soft:#5d6376; --line:#dfe4f3;
+        --pine:#5b4ee0; --pine-deep:#4338ca; --crimson:#dc2626; --crimson-deep:#991b1b;
+        --gold:#b45309; --gold-bright:#d97706; --cream:#ffffff;
+        --stage:#1f2433; --stage2:#2a3042; --stage-ink:#1f2433; --stage-soft:#6d7386;
+        --shadow:0 6px 18px rgba(90,100,180,.08);
+        background:linear-gradient(135deg,#e9edff 0%,#f4f0ff 42%,#e7f4ff 78%,#eef2ff 100%);
+        background-attachment:fixed;
+        color:#1f2433;
+      }
+
+      /* ---- the console shell: one light device holding white cards ---- */
+      body[data-view="console"] .controlbar{
+        background:linear-gradient(180deg,#fdfeff 0%,#f3f5ff 100%);
+        color:#1f2433;
+        border:1px solid #dde3f5;
+        border-top:1px solid #dde3f5;
+        border-radius:24px;
+        box-shadow:0 18px 40px rgba(80,90,180,.14), 0 2px 8px rgba(80,90,180,.08), inset 0 1px 0 #ffffff;
+        padding:16px 20px;
+        gap:14px;
+      }
+      /* Light theme has no screws. */
+      body[data-view="console"] .controlbar .screw{display:none}
+
+      /* ---- white cards inside the shell ---- */
+      body[data-view="console"] .ctl-block{
+        background:#ffffff; border:1px solid #e6eaf7; border-radius:18px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08);
+        padding:12px 14px;
+      }
+      body[data-view="console"] .bay-mode .ctl-content{flex:1; display:flex; align-items:center}
+
+      /* ---- LCD: white status card, dark text, count still biggest ---- */
+      body[data-view="console"] .lcd-panel{
+        background:#ffffff;
+        border:1px solid #e6eaf7;
+        border-radius:18px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08), inset 0 1px 0 #ffffff;
+        color:#1f2433;
+      }
+      body[data-view="console"] .mode-lcd{
+        background:#ffffff;
+        border:1px solid #e6eaf7;
+        border-radius:18px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08);
+        font-family:inherit;
+        color:#1f2433;
+      }
+      body[data-view="console"] .lcd-group{color:#1f2433}
+      body[data-view="console"] .lcd-left .lcd-group{color:#1f2433}
+      body[data-view="console"] .lcd-count{color:#1f2433}
+      body[data-view="console"] .lcd-count-sub{color:#6d7386}
+      body[data-view="console"] .lcd-left .lcd-mode{
+        color:#5b4ee0; border-color:rgba(91,78,224,.35); background:rgba(91,78,224,.08);
+      }
+      body[data-view="console"] .lcd-mode{
+        color:#5b4ee0; border-color:rgba(91,78,224,.35); background:rgba(91,78,224,.08);
+      }
+      body[data-view="console"] .lcd-status{color:#3a4056}
+      body[data-view="console"] .lcd-sub{color:#6d7386}
+      body[data-view="console"] .mc-music{color:#6d7386}
+      /* The wave canvas is drawn teal by JS; soften it on the white card. */
+      body[data-view="console"] .lcd-wave{opacity:.5}
+      body[data-view="console"] .timer-label{color:#6d7386}
+      body[data-view="console"] .timer-clock{color:#1f2433}
+      body[data-view="console"] .lcd-clock-row.is-over .timer-clock{color:#b91c1c}
+      body[data-view="console"] .timer-state{color:#6d7386}
+      body[data-view="console"] .pace-pill{
+        color:#5b4ee0; border-color:rgba(91,78,224,.35); background:rgba(91,78,224,.08);
+      }
+      body[data-view="console"] .pace-pill.is-ahead{
+        color:#15803d; border-color:rgba(21,128,61,.4); background:rgba(21,128,61,.08);
+      }
+      body[data-view="console"] .pace-pill.is-behind{
+        color:#b45309; border-color:rgba(180,83,9,.4); background:rgba(180,83,9,.10);
+      }
+      body[data-view="console"] .pace-guide{color:#6d7386}
+      body[data-view="console"] .pace-guide.is-ahead{color:#15803d}
+      body[data-view="console"] .pace-guide.is-behind{color:#b45309}
+      body[data-view="console"] .timer-gauge{
+        background:#e8ebf7; box-shadow:inset 0 1px 3px rgba(90,100,180,.18);
+      }
+      body[data-view="console"] .timer-gauge-fill{background:linear-gradient(90deg,#7c6cf8,#4f7df3)}
+      body[data-view="console"] .timer-gauge-fill.is-behind{background:linear-gradient(90deg,#f59e0b,#f97316)}
+      body[data-view="console"] .timer-gauge-marker{
+        background:#facc15; border-color:#1f2433; box-shadow:0 0 6px rgba(250,204,21,.7);
+      }
+      body[data-view="console"] .timer-gauge-legend{color:#6d7386}
+      body[data-view="console"] .timer-gauge-legend .proj-finish{color:#1f2433}
+      body[data-view="console"] .lcd-timer{border-top:1px solid #e6eaf7}
+      body[data-view="console"] .pace-action{color:#b45309}
+      body[data-view="console"] .pace-auto-btn{
+        background:linear-gradient(135deg,#7c6cf8,#5b4ee0); border-color:transparent; color:#ffffff;
+        box-shadow:0 3px 10px rgba(91,78,224,.3);
+      }
+      /* Auto mode: warm amber tint on the white LCD instead of the dark glow. */
+      body[data-view="console"] .mode-lcd.is-auto{
+        box-shadow:0 6px 18px rgba(90,100,180,.08), 0 0 0 3px rgba(249,115,22,.14);
+      }
+      body[data-view="console"] .mode-lcd.is-auto .lcd-group{color:#9a3412}
+      body[data-view="console"] .mode-lcd.is-auto .lcd-mode{
+        color:#c2410c; border-color:rgba(194,65,12,.4); background:rgba(194,65,12,.08);
+      }
+      body[data-view="console"] .mode-lcd.is-auto .lcd-sub{color:#9a3412}
+
+      /* ---- SPIN dial: live progress ring (bezel) around a gold button ----
+         The ring IS live: one line of JS in the clock/gauge update sets
+         --drawn-deg (0–360deg) on .spin-bezel from the current batch's
+         drawn/total, and this conic-gradient draws the filled arc in the
+         purple gradient and the remainder as a light track. */
+      body[data-view="console"] .live-row .spin-bezel{
+        background:conic-gradient(from 210deg,#818cf8 0deg,#6d5df6 var(--drawn-deg,0deg),#e6e9fb var(--drawn-deg,0deg),#e6e9fb 360deg);
+        border:2px solid #ffffff;
+        box-shadow:0 12px 26px rgba(90,100,180,.25), inset 0 2px 6px rgba(255,255,255,.75), inset 0 -8px 14px rgba(80,90,180,.20);
+      }
+      body[data-view="console"] .controlbar .btn-spin{
+        background:radial-gradient(circle at 50% 26%, #ffedb0 0%, #f6cd5e 48%, #e2a92e 80%, #cf9420 100%);
+        border:2px solid #b9862f;
+        color:#5b3a08;
+        text-shadow:0 1px 0 rgba(255,255,255,.5);
+        box-shadow:0 4px 0 #a87b1f, 0 10px 20px rgba(120,90,10,.28), inset 0 2px 4px rgba(255,255,255,.65), inset 0 -8px 14px rgba(140,95,10,.28);
+      }
+      body[data-view="console"] .controlbar .btn-spin:active{
+        transform:translateY(3px);
+        box-shadow:0 1px 0 #a87b1f, 0 6px 12px rgba(120,90,10,.24), inset 0 2px 4px rgba(255,255,255,.6), inset 0 -6px 12px rgba(140,95,10,.28);
+      }
+      /* Standby (listener): clearly greyed and muted on the light theme. */
+      body[data-view="console"] .controlbar .btn-spin:disabled{
+        background:linear-gradient(180deg,#eceef7 0%,#dcdfea 100%);
+        border-color:#c6cbdf;
+        color:#9aa0b5;
+        text-shadow:none;
+        box-shadow:0 4px 0 #b9bed4, 0 8px 16px rgba(90,100,180,.12), inset 0 2px 4px rgba(255,255,255,.65);
+      }
+      body[data-view="console"] .controlbar .btn-spin.btn-spin-long{font-size:.85rem; letter-spacing:.04em}
+      body[data-view="console"] .controlbar .btn-spin:focus-visible{outline:3px solid #7c6cf8; outline-offset:3px}
+      @keyframes v119stopPulse{
+        0%,100%{box-shadow:0 4px 0 #a87b1f, 0 10px 20px rgba(120,90,10,.28), 0 0 0 0 rgba(217,151,38,.45), inset 0 2px 4px rgba(255,255,255,.65), inset 0 -8px 14px rgba(140,95,10,.28)}
+        50%{box-shadow:0 4px 0 #a87b1f, 0 10px 20px rgba(120,90,10,.28), 0 0 0 12px rgba(217,151,38,.18), inset 0 2px 4px rgba(255,255,255,.65), inset 0 -8px 14px rgba(140,95,10,.28)}
+      }
+      body[data-view="console"] .controlbar .btn-spin.is-stop{animation:v119stopPulse 1.6s ease-in-out infinite}
+      @media (prefers-reduced-motion: reduce){
+        body[data-view="console"] .controlbar .btn-spin.is-stop{animation:none}
+      }
+      /* Dial size: bigger than the old 142px bezel / 108px button. */
+      @media (min-width:821px){
+        body[data-view="console"] .live-row .spin-bezel{
+          flex:none; width:168px; height:168px; aspect-ratio:1/1;
+          display:inline-flex; align-items:center; justify-content:center;
+        }
+        body[data-view="console"] .controlbar .btn-spin{width:118px; height:118px; min-width:118px; font-size:1.5rem}
+      }
+      @media (max-width:820px){
+        body[data-view="console"] .live-row .spin-bezel{
+          flex:none; width:160px; height:160px; aspect-ratio:1/1;
+          display:inline-flex; align-items:center; justify-content:center;
+        }
+        body[data-view="console"] .controlbar .btn-spin{width:112px; height:112px; min-width:112px; font-size:1.45rem}
+      }
+
+      /* ---- Next 10 / 20 / All / Reset: soft pills ---- */
+      body[data-view="console"] .batch-btn{
+        background:#ffffff; border:1px solid #d5daf0; color:#1f2433;
+        border-radius:99px; min-height:44px; padding:8px 16px;
+        font-size:.78rem; font-weight:700; letter-spacing:.05em;
+        box-shadow:0 2px 6px rgba(90,100,180,.08);
+      }
+      body[data-view="console"] .batch-btn:hover{border-color:#7c6cf8; color:#4338ca}
+      body[data-view="console"] .batch-btn:disabled{
+        opacity:.45; cursor:not-allowed; background:#f1f3fa; color:#9aa0b5; box-shadow:none;
+      }
+      body[data-view="console"] .batch-btn.is-selected{border-color:#d97706; color:#92400e}
+      body[data-view="console"] .batch-status{color:#5b4ee0; font-weight:700}
+      /* Reset keeps its distinct rose look; the armed state still wins. */
+      body[data-view="console"] .controlbar .btn-reset-pill{
+        background:#fff7f5; border:1px solid #f0b4a8; color:#b3261e;
+        border-radius:99px; min-height:44px; padding:8px 16px;
+        box-shadow:0 2px 6px rgba(180,60,40,.10);
+      }
+      body[data-view="console"] .controlbar .btn-reset-pill.btn-reset-armed{
+        background:#fdeceb; color:#8f2d1d; border-color:#b23a28;
+        box-shadow:0 0 0 4px rgba(216,74,48,.25);
+      }
+
+      /* ---- Batch picker: clean vertical pills ----
+         renderGroups() sets INLINE background/border-color on every batch
+         button, so the pill colours below use !important on those two
+         properties ONLY — the only way to override inline styles without
+         touching the script. The batch-colour lamp dot is kept as-is. */
+      body[data-view="console"] .controlbar .seg{flex-direction:column; gap:8px}
+      body[data-view="console"] .controlbar .seg button{
+        flex:1 1 0; width:100%; min-height:64px; height:auto;
+        flex-direction:column; align-items:center; justify-content:center; gap:2px;
+        text-align:center; padding:10px 14px;
+        background:#ffffff !important; border:1px solid #d5daf0 !important; color:#1f2433;
+        border-radius:14px;
+        box-shadow:0 2px 8px rgba(90,100,180,.08);
+        font-size:.95rem;
+      }
+      body[data-view="console"] .controlbar .seg button[aria-pressed="true"]{
+        background:linear-gradient(135deg,#7c6cf8 0%,#5b4ee0 55%,#4f7df3 100%) !important;
+        border-color:transparent !important; color:#ffffff;
+        box-shadow:0 6px 16px rgba(91,78,224,.35);
+        animation:none;
+      }
+      body[data-view="console"] .controlbar .seg button .gk-cat{color:#6d7386}
+      body[data-view="console"] .controlbar .seg button[aria-pressed="true"] .gk-cat{color:rgba(255,255,255,.85)}
+      body[data-view="console"] .controlbar .seg button .gk-top{gap:8px}
+      body[data-view="console"] .controlbar .seg button:disabled{opacity:.5}
+
+      /* ---- Manual/Auto: clean segmented toggle ----
+         The .mode-track sliding switch is KEPT (JS attaches a click handler
+         to it) and restyled light; the active segment is the purple
+         gradient button. */
+      body[data-view="console"] .mode-toggle{
+        background:#eef0f8; border:1px solid #dfe3f2; border-radius:99px;
+        padding:4px; gap:6px; box-shadow:inset 0 1px 3px rgba(90,100,180,.10);
+      }
+      body[data-view="console"] .mode-toggle button{
+        flex:1 1 0; height:44px; min-height:44px; padding:0 10px;
+        background:transparent; border:none; border-radius:99px; box-shadow:none;
+        color:#5d6376; font-weight:800; font-size:.95rem; letter-spacing:.04em;
+      }
+      body[data-view="console"] .mode-toggle #btnModeManual[aria-pressed="true"],
+      body[data-view="console"] .mode-toggle #btnModeAuto[aria-pressed="true"]{
+        background:linear-gradient(135deg,#7c6cf8 0%,#5b4ee0 55%,#4f7df3 100%);
+        color:#ffffff; box-shadow:0 3px 10px rgba(91,78,224,.35);
+        text-shadow:none;
+      }
+      body[data-view="console"] .mode-toggle button:disabled{opacity:.45}
+      body[data-view="console"] .mode-toggle button:focus-visible{outline:2px solid #7c6cf8; outline-offset:2px}
+      body[data-view="console"] .mode-toggle .mode-track{
+        flex:none; width:56px; height:32px;
+        background:linear-gradient(180deg,#e8ebf7,#dfe3f2);
+        border:1px solid #c9cfe6; border-radius:99px;
+        box-shadow:inset 0 1px 4px rgba(90,100,180,.18);
+      }
+      body[data-view="console"] .mode-toggle .mt-knob{
+        width:26px; height:26px; left:3px;
+        background:radial-gradient(circle at 36% 30%, #ffffff 0%, #f1f3fa 60%, #e2e6f2 100%);
+        border:1px solid #c9cfe6;
+        box-shadow:0 2px 5px rgba(90,100,180,.25);
+      }
+      body[data-view="console"] .mode-toggle:has(#btnModeAuto[aria-pressed="true"]) .mt-knob{left:calc(100% - 29px)}
+      body[data-view="console"] .mode-toggle:has(#btnModeAuto[aria-pressed="true"]) .mode-track{
+        background:linear-gradient(135deg,#7c6cf8,#5b4ee0);
+        border-color:transparent;
+        box-shadow:inset 0 1px 4px rgba(0,0,0,.15), 0 0 10px rgba(91,78,224,.35);
+      }
+      body[data-view="console"] .mode-toggle:has(#btnModeManual[aria-pressed="true"]) .mode-track{
+        box-shadow:inset 0 1px 4px rgba(90,100,180,.18);
+      }
+
+      /* ---- Screen 1 / 2 previews: white cards (the wheels themselves untouched) ---- */
+      body[data-view="console"] .preview-mon{
+        background:#ffffff; border:1px solid #e6eaf7; border-radius:16px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08);
+        color:#1f2433;
+      }
+      body[data-view="console"] .preview-tag{color:#7c6cf8}
+      body[data-view="console"] .preview-group{color:#1f2433}
+      body[data-view="console"] .pv-wheel-pool{color:#6d7386}
+      body[data-view="console"] .pv-cur-num{color:#1f2433}
+      body[data-view="console"] .pv-cur-name{color:#1f2433}
+      body[data-view="console"] .pv-cur-name.is-status{color:#6d7386}
+      body[data-view="console"] .pv-latest{border-top:1px solid #e6eaf7}
+      body[data-view="console"] .pv-latest-num{color:#92400e}
+      body[data-view="console"] .pv-latest-name{color:#1f2433}
+      body[data-view="console"] .pv-latest-meta{color:#6d7386}
+
+      /* ---- Step 1 Setup: white card, light toggles ---- */
+      body[data-view="console"] .setup-details{
+        background:#ffffff; border:1px solid #e6eaf7; border-radius:16px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08);
+        padding:10px 14px;
+      }
+      body[data-view="console"] .setup-summary{color:#1f2433}
+      body[data-view="console"] .proj-strip{
+        background:transparent; border:none; border-radius:0; box-shadow:none;
+        padding:10px 0 2px;
+      }
+      body[data-view="console"] .toggle-switch,
+      body[data-view="console"] .screen-switch{color:#1f2433}
+      body[data-view="console"] .screen-switch{
+        background:#ffffff; border:1px solid #d5daf0; border-radius:12px;
+        box-shadow:0 2px 6px rgba(90,100,180,.08);
+        padding:6px 12px; min-height:44px;
+      }
+      body[data-view="console"] .screen-switch.on{
+        border-color:#7c6cf8; background:#f2f0ff; color:#4338ca;
+      }
+      body[data-view="console"] .mt-track{
+        background:linear-gradient(180deg,#eceef7,#dfe3f2);
+        border:1px solid #c9cfe6;
+        box-shadow:inset 0 1px 4px rgba(90,100,180,.18);
+      }
+      body[data-view="console"] .mt-knob{
+        background:radial-gradient(circle at 36% 30%, #ffffff 0%, #f1f3fa 60%, #e2e6f2 100%);
+        border:1px solid #c9cfe6;
+        box-shadow:0 2px 5px rgba(90,100,180,.25);
+      }
+      body[data-view="console"] .mt-txt-on{color:#8a90a8}
+      body[data-view="console"] .mt-txt-off{color:#8a90a8}
+      body[data-view="console"] .toggle-switch.on .mt-track,
+      body[data-view="console"] .screen-switch.on .mt-track{
+        background:linear-gradient(135deg,#7c6cf8,#5b4ee0);
+        border-color:transparent;
+        box-shadow:inset 0 1px 4px rgba(0,0,0,.15), 0 0 10px rgba(91,78,224,.30);
+      }
+      body[data-view="console"] .toggle-switch.on .mt-txt-on,
+      body[data-view="console"] .screen-switch.on .mt-txt-on{color:#ffffff}
+      body[data-view="console"] .toggle-switch.on .mt-txt-off,
+      body[data-view="console"] .screen-switch.on .mt-txt-off{color:rgba(255,255,255,.65)}
+      body[data-view="console"] .toggle-switch:focus-visible,
+      body[data-view="console"] .screen-switch:focus-visible{outline:2px solid #7c6cf8; outline-offset:2px}
+      body[data-view="console"] .cb-vol-box{
+        background:#ffffff; border:1px solid #d5daf0; border-radius:10px;
+        box-shadow:0 2px 6px rgba(90,100,180,.08); color:#1f2433;
+      }
+      body[data-view="console"] .controlbar .cb-vol span{color:#1f2433}
+      body[data-view="console"] .controlbar .cb-vol input[type="range"]{
+        background:#e8ebf7; accent-color:#7c6cf8;
+        box-shadow:inset 0 1px 3px rgba(90,100,180,.18);
+      }
+      body[data-view="console"] .controlbar .cb-vol input[type="range"]::-webkit-slider-thumb{
+        background:linear-gradient(180deg,#8b7ff9,#5b4ee0); border:2px solid #ffffff;
+        box-shadow:0 2px 6px rgba(91,78,224,.4);
+      }
+      body[data-view="console"] .controlbar .cb-vol input[type="range"]::-moz-range-thumb{
+        background:linear-gradient(180deg,#8b7ff9,#5b4ee0); border:2px solid #ffffff;
+        box-shadow:0 2px 6px rgba(91,78,224,.4);
+      }
+      body[data-view="console"] .bg-music-label{color:#6d7386}
+      body[data-view="console"] .bg-track-select{
+        background:#ffffff; border:1px solid #d5daf0; color:#1f2433; border-radius:10px;
+      }
+      body[data-view="console"] .bg-btn{
+        background:#ffffff; border:1px solid #d5daf0; color:#1f2433;
+        border-radius:99px; box-shadow:0 2px 6px rgba(90,100,180,.08);
+      }
+      body[data-view="console"] .bg-btn:hover{border-color:#7c6cf8}
+      body[data-view="console"] #btnBgPlay{
+        background:linear-gradient(135deg,#7c6cf8,#5b4ee0); border-color:transparent; color:#ffffff;
+      }
+      body[data-view="console"] .bg-btn:disabled{
+        opacity:.45; background:#f1f3fa; color:#9aa0b5; box-shadow:none;
+      }
+      body[data-view="console"] .bg-status{color:#6d7386}
+      body[data-view="console"] .bg-quality{color:#5b4ee0}
+      body[data-view="console"] .remote-room-code{color:#4338ca; text-shadow:none}
+      body[data-view="console"] .remote-status{color:#6d7386}
+      body[data-view="console"] .remote-takeover{
+        background:#1f2433; border:1px solid #1f2433; color:#ffffff; border-radius:99px;
+        box-shadow:0 4px 12px rgba(31,36,51,.25);
+      }
+      body[data-view="console"] .remote-join{color:#6d7386}
+      body[data-view="console"] .remote-join input{
+        background:#ffffff; border:1px solid #d5daf0; color:#1f2433; border-radius:10px;
+        box-shadow:inset 0 1px 3px rgba(90,100,180,.12);
+      }
+      body[data-view="console"] .remote-join button{
+        background:linear-gradient(135deg,#7c6cf8,#5b4ee0); border-color:transparent; color:#ffffff;
+        border-radius:99px; box-shadow:0 3px 10px rgba(91,78,224,.3);
+      }
+
+      /* ---- Member Progress + footer: light ---- */
+      body[data-view="console"] .operator{
+        background:#ffffff; border:1px solid #e6eaf7; border-radius:18px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08);
+        color:#1f2433;
+      }
+      body[data-view="console"] .operator h3{color:#1f2433}
+      body[data-view="console"] .lt-group{border-bottom:1px solid #e6eaf7}
+      body[data-view="console"] .lt-group.is-active{
+        border-color:#dfe4f3; box-shadow:0 0 0 2px rgba(124,108,248,.18);
+      }
+      body[data-view="console"] .lt-name{color:#1f2433}
+      body[data-view="console"] .lt-count{color:#6d7386}
+      body[data-view="console"] .lt-overall-pct{color:#1f2433}
+      body[data-view="console"] .lt-overall-fill{background:linear-gradient(90deg,#7c6cf8,#4f7df3)}
+      body[data-view="console"] .segbar{
+        background:#e8ebf7; border:1px solid #d5daf0; padding:3px;
+        box-shadow:inset 0 1px 3px rgba(90,100,180,.15);
+      }
+      body[data-view="console"] .segbar i{
+        background:#eef0f8; box-shadow:inset 0 1px 2px rgba(90,100,180,.18);
+      }
+      body[data-view="console"] .msg{color:#1f2433}
+      body[data-view="console"] .brand-footer{color:#6d7386}
+
+      /* ---- v119 fix 1: three legibility misses the desktop check found ----
+         (1) The batch-picker .seg container still had the base dark-slate
+         gradient (the v119 block restyled the buttons but not the container),
+         so the pills sat in a dark box. Make it transparent on the white card.
+         (2) The wheel-sound song title (<strong> inside .lcd-music/.mc-music)
+         was pale cream (#fff7e3) on white — unreadable. Dark amber instead.
+         (3) The console preview's empty state (.pv-none, "No names drawn
+         yet.") was pale sage green (#82a89c) on white — unreadable. Neutral
+         grey instead. (.empty-note is the PROJECTOR Screen 2 version and is
+         deliberately untouched.) */
+      body[data-view="console"] .controlbar .seg{
+        background:transparent; border:none; box-shadow:none; padding:0;
+      }
+      body[data-view="console"] .lcd-music strong,
+      body[data-view="console"] .mc-music strong{color:#92400e}
+      body[data-view="console"] .pv-none{color:#6d7386}
+
+      /* ---- v119 fix 2: SPIN yellow toned down + Member Progress padding ----
+         (1) The gold SPIN button was overpowering on the light theme — a big
+         bright-yellow disc. It is now the theme's purple/blue gradient (the
+         same primary-action colour as the active batch pill and Manual), with
+         white text. Gold stays in the design as the dial's progress ring:
+         the filled arc is now gold (it was purple, which would blend into
+         the purple button), the unfilled track stays light. The STOP pulse
+         glow is redefined purple to match the button. The standby disabled
+         state (light grey) is untouched.
+         (2) Member Progress ("Padding across"): the section is
+         .operator.quiet-section, and the winning base rule gives it
+         padding:10px 2px 2px — only 2px left/right, so the title, bars and
+         batch rows run edge to edge. Give the card proper horizontal
+         padding: 16px 18px. */
+      body[data-view="console"] .controlbar .btn-spin{
+        background:linear-gradient(135deg,#7c6cf8 0%,#5b4ee0 55%,#4f7df3 100%);
+        border:2px solid #4338ca;
+        color:#ffffff;
+        text-shadow:0 1px 2px rgba(0,0,0,.25);
+        box-shadow:0 4px 0 #3730a3, 0 10px 20px rgba(91,78,224,.35), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(30,27,75,.25);
+      }
+      body[data-view="console"] .controlbar .btn-spin:active{
+        transform:translateY(3px);
+        box-shadow:0 1px 0 #3730a3, 0 6px 12px rgba(91,78,224,.30), inset 0 2px 4px rgba(255,255,255,.30), inset 0 -6px 12px rgba(30,27,75,.25);
+      }
+      @keyframes v119stopPulse{
+        0%,100%{box-shadow:0 4px 0 #3730a3, 0 10px 20px rgba(91,78,224,.35), 0 0 0 0 rgba(124,108,248,.45), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(30,27,75,.25)}
+        50%{box-shadow:0 4px 0 #3730a3, 0 10px 20px rgba(91,78,224,.35), 0 0 0 12px rgba(124,108,248,.18), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(30,27,75,.25)}
+      }
+      body[data-view="console"] .live-row .spin-bezel{
+        background:conic-gradient(from 210deg,#f59e0b 0deg,#d97706 var(--drawn-deg,0deg),#e6e9fb var(--drawn-deg,0deg),#e6e9fb 360deg);
+      }
+      body[data-view="console"] .operator{padding:16px 18px}
+
+      /* ---- v119 fix 4: the latest draw's name was invisible ----
+         The console preview list is newest-first, and the base CSS gives the
+         FIRST row's name white text (.pv-latest li:first-child
+         .pv-latest-name{color:#ffffff}) — readable on the old dark theme,
+         invisible on the white card. The v119 .pv-latest-name rule is less
+         specific than the :first-child rule, so it did not override it.
+         This rule (higher specificity, later in source order) makes the
+         latest name dark navy like the other names; its bold weight (800,
+         from the base rule) still marks it as the latest draw. */
+      body[data-view="console"] .pv-latest li:first-child .pv-latest-name{color:#1f2433}
+
+      /* ---- v119 fix 7: Auto only — hide the Step 3 Manual/Auto toggle ----
+         Manual is removed entirely (see the JS changes in main()). The
+         whole Step 3 block is hidden; SPIN now starts the Auto run. */
+      body[data-view="console"] .ctl-block.bay-mode{display:none}
+
+      /* ---- v119 fix 11: unreadable pale/yellow text + simplify ----
+         Root cause: the base CSS has .lcd-panel.is-auto variants
+         (specificity 0,3,1) for the LCD text that beat the v119
+         rules (0,2,1). The game is Auto-only, so the LCD is ALWAYS
+         is-auto — those light-on-dark colours were always applied on
+         the white card. These overrides carry .is-auto so they win.
+         (a) LCD: "Wheel sound:" label, "Ready." status, the
+         "Finish ≈ …" pace detail, "TIME LEFT" — all were pale peach. */
+      body[data-view="console"] .lcd-panel.is-auto .lcd-music{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-status{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-status strong{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .pace-detail{color:#3a4056}
+      body[data-view="console"] .pace-detail{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-label{color:#6d7386}
+      /* (b) Darken other pale text across the console. */
+      body[data-view="console"] .lcd-count-sub{color:#3a4056}
+      body[data-view="console"] .preview-tag{color:#5b4ee0}
+      body[data-view="console"] .bg-btn:disabled{color:#5d6376; opacity:.85}
+      body[data-view="console"] .cb-vol span{color:#1f2433}
+      body[data-view="console"] .lt-count{color:#3a4056}
+      body[data-view="console"] .lt-state{color:#3a4056}
+      body[data-view="console"] .mt-txt-off{color:#6d7386}
+      body[data-view="console"] .brand-footer{color:#5d6376; opacity:1}
+      /* (c) Simplify: the LCD mode pill always says AUTO now (fix 7),
+         so it says nothing — hide it. The Member Progress cell strips
+         (138-cell + 46-cell bars) are redundant with the LCD counts —
+         hide them, keep the batch rows and status messages. */
+      body[data-view="console"] .lcd-mode{display:none}
+      body[data-view="console"] .segbar, body[data-view="console"] .lt-track{display:none}
+
+      /* ---- v119 fix 12: finish the is-auto overrides (fix 11
+         missed two) + darken the remaining pale text ----
+         The desktop check of fix 11 found 2 failures: "Finish ≈ …"
+         and "Overall" were STILL pale. Fix 11 targeted
+         .pace-detail and .lcd-count-sub, but "Finish ≈ …" is NOT
+         .pace-detail — it is .proj-finish (id="projFinish", the
+         gauge legend under the orange bar), whose base .is-auto rule
+         (spec 0,5, #fff0e6 near-white) beats the v119 rule (spec
+         0,3, #1f2433); and "Overall" IS .lcd-count-sub, but the
+         base .is-auto rule (spec 0,4, #d8a58e light tan) beats both
+         v119 rules (spec 0,2). So fix 12 adds v119 overrides for
+         EVERY remaining base .lcd-panel.is-auto colour rule, each
+         carrying .is-auto so its specificity matches or beats the
+         base (v119 is later, so equal specificity wins). It also
+         darkens the preview tags, the "Drawing — N numbers left"
+         line, and the footer credit, and raises the disabled batch
+         buttons' opacity so their labels read while still looking
+         disabled. */
+      body[data-view="console"] .lcd-panel.is-auto .lcd-count-sub{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-gauge-legend .proj-finish{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-gauge-legend{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .timer-state{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .batch-status{color:#3a4056}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-sub{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-tap{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-hint{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-spin-note{color:#6d7386}
+      body[data-view="console"] .lcd-panel.is-auto .lcd-group{color:#1f2433}
+      body[data-view="console"] .preview-tag{color:#4338ca}
+      body[data-view="console"] .pv-wheel-pool{color:#3a4056}
+      body[data-view="console"] .brand-footer{color:#3a4056; opacity:1}
+      body[data-view="console"] .controlbar .seg button:disabled{opacity:.75}
+
+    </style>
   </head>
   <body data-view="console">
     <div class="wrap">
@@ -3657,6 +4190,7 @@
           <div class="lcd-left">
             <span class="lcd-group" id="modeLcdGroup">BATCH 1</span>
             <span class="lcd-count" id="lcdCount">0 / 117</span>
+            <span class="lcd-count-sub" id="lcdCountSub"></span> <!-- v119 fix 5 -->
             <span class="lcd-mode" id="modeLcdMode">MANUAL</span>
           </div>
           <div class="lcd-center">
@@ -3694,9 +4228,8 @@
               
               <span class="spin-bezel"><button type="button" class="btn-spin" id="btnSpin">SPIN</button></span>
               <div class="draw-actions">
-                <button type="button" class="batch-btn" data-batch="10">Next 10</button>
-                <button type="button" class="batch-btn" data-batch="20">Next 20</button>
-                <button type="button" class="batch-btn" data-batch="all">All</button>
+                <!-- v119 fix 8: Next 10 / Next 20 removed (Auto-only; they do not work once a batch is beyond 5 min) -->
+                <!-- v119 fix 10: Draw all removed — SPIN starts the Auto run for all remaining names -->
                 <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
                 <span class="batch-status" id="batchStatus"></span>
               </div>
@@ -3970,7 +4503,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v118";
+      var GAME_VERSION = "v119";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -4075,13 +4608,13 @@
          scales it down with the rest of the cycle if a run ever
          threatened the group's 5 minutes, so the suspense never
          overruns the slot. */
-      var SPIN_MS = 2600, GAP_MS = 1500;
+      var SPIN_MS = 2600, GAP_MS = 1500; /* v119 fix 13 — slower draw, use the spare time */
       /* AUTO_HOLD_MS is the dwell AFTER a name is revealed on
          Screen 2 before the next Auto / batch draw starts — the
          reading time for that name. 2.0 s: long enough to read the
          name out, short enough that a full group stays inside its
          5 minutes. */
-      var AUTO_HOLD_MS = 2000;
+      var AUTO_HOLD_MS = 2200; /* v119 fix 13 — slower draw, use the spare time */
       /* Per-group time guarantee: a run (a whole group in Auto, or
          one batch of 10 / 20 / All) is aimed at GROUP_TARGET_MS —
          4:30, leaving 30 s spare under the 5-minute allotment.
@@ -4092,7 +4625,7 @@
          next 10, next 20, or a whole group — still lands inside
          5 minutes. At the standard pace a full group is already
          ≈ 3:30, so the scaling is a safety net, not the norm. */
-      var GROUP_BUDGET_MS = 5 * 60 * 1000, GROUP_TARGET_MS = GROUP_BUDGET_MS - 30000;
+      var GROUP_BUDGET_MS = 5 * 60 * 1000, GROUP_TARGET_MS = GROUP_BUDGET_MS - 10000 /* v119 fix 13 — target 4:50, not 4:30, so the slower pace is not scaled back */;
       function cycleTimings(planned){
         var t = { spin: SPIN_MS, gap: GAP_MS, hold: AUTO_HOLD_MS };
         var cycle = t.spin + 30 + t.gap + t.hold;
@@ -4162,8 +4695,8 @@
         current: null,         // person being drawn right now
         pool: [],              // numbers on the wheel for the current spin / group
         rotation: 0,
-        mode: "manual",        // manual | auto (legacy, mirrors selected group's setting)
-        autoGroups: { g1:false, g2:false, g3:false }, // per-group spin mode: false = Manual, true = Auto
+        mode: "auto",        // manual | auto (legacy, mirrors selected group's setting)
+        autoGroups: { g1:true, g2:true, g3:true }, // per-group spin mode: false = Manual, true = Auto
         autoRunning: false,
         sound: true,
         volume: 0.8,           // operator-only volume, 0..1
@@ -4173,6 +4706,7 @@
         searchQuery: "",       // Screen 2 name search (local to each window)
         timerStartedAt: null,  // legacy single-clock field, still written to saves for compatibility; the live clocks are groupTimers
         groupTimers: { g1:null, g2:null, g3:null }, // per-group 5-min countdowns: epoch ms of that group's FIRST spin; null = not started; cleared only by Reset
+        groupFinishedAt: { g1:null, g2:null, g3:null }, // per-group finish times: epoch ms when that group's last name was drawn; null = not finished; cleared only by Reset
         batchSize: null,       // last batch size picked: 10 | 20 | "all" (persisted like the other state)
         batchRemaining: 0,     // draws left in the running batch (0 = no batch)
         batchActive: false,    // a batch is auto-drawing right now
@@ -4341,6 +4875,12 @@
           GROUPS.forEach(function(g){ var v = srcObj.groupTimers[g.id]; gt[g.id] = (typeof v === "number" && v > 0) ? v : null; });
         }
         S.groupTimers = gt;
+        /* v119 fix 6 — same for the finish timestamps (frozen completion times). */
+        var gf = { g1:null, g2:null, g3:null };
+        if (srcObj && srcObj.groupFinishedAt){
+          GROUPS.forEach(function(g){ var v = srcObj.groupFinishedAt[g.id]; gf[g.id] = (typeof v === "number" && v > 0) ? v : null; });
+        }
+        S.groupFinishedAt = gf;
       }
       function fmtClockMs(ms){
         var neg = ms < 0, a = Math.abs(Math.round(ms / 1000));
@@ -4365,7 +4905,20 @@
         var startedAt = groupTimerStart(gid);
         if (!startedAt) return out;
         out.started = true;
-        out.elapsed = Date.now() - startedAt;
+        /* v119 fix 6 — once a batch is complete, the elapsed time freezes at
+           the moment its last name was drawn. Without this the
+           "Finished" time and the clock keep counting after the
+           batch ends, so a finished batch looks longer than it
+           really was. A batch that completed before this fix
+           recorded finish times has none stored, so it freezes
+           the first time the clock notices it is complete. */
+        var finishedAt = (S.groupFinishedAt && typeof S.groupFinishedAt[gid] === "number" && S.groupFinishedAt[gid] > 0) ? S.groupFinishedAt[gid] : null;
+        if (out.complete && !finishedAt){
+          if (!S.groupFinishedAt) S.groupFinishedAt = { g1:null, g2:null, g3:null };
+          S.groupFinishedAt[gid] = Date.now();
+          finishedAt = S.groupFinishedAt[gid];
+        }
+        out.elapsed = (out.complete && finishedAt) ? finishedAt - startedAt : Date.now() - startedAt;
         out.left = TOTAL_DRAW_MS - out.elapsed;
         out.diffMs = total ? drawn * (TOTAL_DRAW_MS / total) - out.elapsed : 0;
         out.ahead = out.diffMs > PACE_TOL_MS;
@@ -4406,7 +4959,7 @@
          No button press is ever needed; the manual backup below is only
          an extra file copy. All access is try/catch guarded so a browser
          that blocks storage simply falls back to the manual backup. */
-      var AUTO_KEY = "cgc-xmas-draw-autosave-v118preview";
+      var AUTO_KEY = "cgc-xmas-draw-autosave-v119preview";
       var AUTO_KEY_BAK = AUTO_KEY + "-bak";
       /* The v1 and v2 auto-saves belonged to the old demo rosters
          (40 names, then 5 per group / 15 total), and v3 belonged to
@@ -4444,7 +4997,7 @@
           savedAt: new Date().toISOString(),
           people: S.people, queues: slimQueues(), drawn: S.drawn, rev: S.rev,
           selectedGroup: S.selectedGroup, mode: S.mode, autoGroups: S.autoGroups, sound: S.sound, theme: S.theme, volume: S.volume,
-          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
+          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
           spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1)
         };
@@ -4523,13 +5076,11 @@
         S.drawn = data.drawn;
         if (typeof data.rev === "number" && data.rev >= 0) S.rev = data.rev;   /* v116 */
         S.selectedGroup = groupById(data.selectedGroup).id;
-        S.mode = "manual";
+        S.mode = "auto";
         /* Per-group spin modes are restored as SETTINGS only — auto
            never resumes running on its own after a reload; the
            operator presses Auto again to start it. */
-        if (data.autoGroups){
-          GROUPS.forEach(function(g){ S.autoGroups[g.id] = !!data.autoGroups[g.id]; });
-        }
+        S.autoGroups = { g1:true, g2:true, g3:true }; /* v119 fix 7 — Auto only; a saved Manual setting is ignored. */
         S.autoRunning = false;
         /* Countdown + batch size + warning setting are restored like
            the rest — but a batch never resumes RUNNING on its own
@@ -5585,8 +6136,7 @@
           b.type = "button";
           var gc = groupColor(g.id);
           b.setAttribute("aria-pressed", S.selectedGroup === g.id ? "true" : "false");
-          b.innerHTML = '<span class="gk-top"><span class="lamp' + (S.selectedGroup === g.id ? " on" : "") + '" style="--lampc:' + gc.main + '"></span>' + esc(g.short) + (S.autoGroups[g.id] ? ' <span class="auto-tag">AUTO</span>' : "") + '</span>' +
-            '<span class="gk-cat">' + esc(g.category) + '</span>';
+          b.innerHTML = '<span class="gk-top"><span class="lamp' + (S.selectedGroup === g.id ? " on" : "") + '" style="--lampc:' + gc.main + '"></span>' + esc(g.short) + "" /* v119 fix 7 — no AUTO tag; everything is Auto */ + '</span>' ; /* v119 fix 11 — category line removed (placeholders, unreadable, redundant) */
           if (S.selectedGroup === g.id){
             b.style.background = gc.deep; b.style.borderColor = gc.deep; b.style.color = "#ffffff";
           } else {
@@ -5595,7 +6145,9 @@
             b.style.background = "linear-gradient(180deg," + hexRgba(gc.main, .14) + "," + hexRgba(gc.main, .30) + ")";
             b.style.borderColor = hexRgba(gc.main, .55);
           }
-          b.disabled = isDisplay || S.phase === "spinning" || S.phase === "landed";
+          var locked = !isGroupUnlocked(g.id); /* v119 fix 3 */
+          b.disabled = isDisplay || S.phase === "spinning" || S.phase === "landed" || locked;
+          if (locked) b.title = "Complete " + (g.id === "g2" ? "Batch 1" : "Batch 2") + " first";
           b.addEventListener("click", function(){ selectGroup(g.id); });
           els.groupSeg.appendChild(b);
         });
@@ -5730,6 +6282,24 @@
         var drawn = S.drawn.filter(function(d){ return d.group === gid; }).length;
         return { total: total, drawn: drawn, complete: total > 0 && drawn >= total };
       }
+      /* v119 fix 3 — strict batch sequence: Batch 2 unlocks only when
+         Batch 1 is complete, Batch 3 only when Batch 2 is complete.
+         Batch 1 is always open. */
+      function isGroupUnlocked(id){
+        if (id === "g1") return true;
+        if (id === "g2") return groupStats("g1").complete;
+        if (id === "g3") return groupStats("g2").complete;
+        return true;
+      }
+      /* First batch that is both unlocked and not yet complete (the one
+         the operator should be on); falls back to g1 when all are done. */
+      function firstOpenGroup(){
+        var ids = ["g1", "g2", "g3"];
+        for (var k = 0; k < ids.length; k++){
+          if (isGroupUnlocked(ids[k]) && !groupStats(ids[k]).complete) return ids[k];
+        }
+        return "g1";
+      }
       /* PDF records, simplified: one quiet row of plain text links —
          one per group with its drawn count — above the two combined
          downloads in the section markup. No cards, no paragraphs. */
@@ -5793,7 +6363,7 @@
         var stateEl = document.getElementById("timerState");
         if (stateEl){
           stateEl.textContent = !p.started ? "Not started — first spin starts the 5 min"
-            : p.complete ? "Drawn in " + fmtClockMs(p.elapsed) + " — inside 5 min"
+            : p.complete ? "Drawn in " + fmtClockMs(p.elapsed) + (p.elapsed <= TOTAL_DRAW_MS ? " — inside 5 min" : " — over 5 min by " + fmtClockMs(p.elapsed - TOTAL_DRAW_MS))
             : p.left >= 0 ? "Running — pauses only on Reset"
             : "Over 5 min — finish fast";
         }
@@ -5811,7 +6381,7 @@
         }
         if (detail){
           detail.textContent = !p.started ? "Drawn vs time used"
-            : p.complete ? "Finished with " + fmtClockMs(p.left) + " to spare"
+            : p.complete ? (p.left >= 0 ? "Finished with " + fmtClockMs(p.left) + " to spare" : "Finished " + fmtClockMs(-p.left) + " over")
             : "≈ " + Math.min(p.total, Math.max(0, Math.round(p.elapsed / TOTAL_DRAW_MS * p.total))) + " names expected by now";
         }
         if (guide){
@@ -5827,6 +6397,7 @@
           fill.classList.toggle("is-behind", p.started && p.behind);
         }
         if (marker) marker.style.left = (p.total ? p.drawn / p.total * 100 : 0) + "%";
+        var bezel = document.querySelector(".spin-bezel"); if (bezel){ bezel.style.setProperty("--drawn-deg", ((p.total ? p.drawn / p.total * 100 : 0) * 3.6) + "deg"); }
         if (proj){
           proj.textContent = !p.started ? "Finish —"
             : p.complete ? "Finished " + fmtClockMs(p.elapsed)
@@ -6000,7 +6571,7 @@
             return '<div class="lt-group' + (isActive ? " is-active" : "") + (st.complete ? " is-done" : "") + '">' +
               '<div class="lt-head"><span class="lt-name">' + esc(g.short) + '</span>' +
               '<span class="lt-state">' + stateTxt + '</span>' +
-              (S.autoGroups[g.id] && !st.complete ? '<span class="lt-state">AUTO-SPIN ON</span>' : '') +
+              '' /* v119 fix 7 */ +
               '<span class="lt-count">' + st.total + ' members</span></div>' +
               segBar(peopleSorted, c.main, false) + '</div>';
           }).join("");
@@ -6045,7 +6616,9 @@
            count appears on the control screen. Time left now lives
            in the countdown row under the status line. */
         var lcEl = document.getElementById("lcdCount");
-        if (lcEl) lcEl.textContent = S.drawn.length + " / " + totalPeople();
+        if (lcEl){ var bst = groupStats(S.selectedGroup); lcEl.textContent = bst.drawn + " / " + bst.total; } /* v119 fix 5 — LCD count is the current batch */
+        var lcSub = document.getElementById("lcdCountSub");
+        if (lcSub) lcSub.textContent = "Overall " + S.drawn.length + " / " + totalPeople();
         /* Batch row: buttons disabled while any run is going or the
            group is done; the status line says how many are left in
            the batch (never the drawn count — that stays above). */
@@ -6125,6 +6698,14 @@
       }
 
       function renderAll(){
+        /* v119 fix 3 — if the selected batch is locked (e.g. restored
+           from a save made before the sequence rule), fall back to the
+           first open batch. Never mid-spin/landed, when the batch is
+           being drawn. */
+        if (S.phase !== "spinning" && S.phase !== "landed" && !isGroupUnlocked(S.selectedGroup)){
+          S.selectedGroup = firstOpenGroup();
+          applyTheme();
+        }
         renderGroups(); renderWheel(); renderWheelMeta(); renderResults(); renderOperator(); renderPhotoList();
         updateGroupClock();
         jollyTick();
@@ -6147,7 +6728,7 @@
           justCompletedGroup: S.justCompletedGroup,
           current: S.current ? { name:S.current.name, number:S.current.number, group:S.current.group, cg:S.current.cg || "", type:S.current.type || "", photo:S.current.photo || null } : null,
           drawn: S.drawn, rotation: S.rotation, pool: S.pool,
-          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, paceWarn: S.paceWarn !== false,
+          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, paceWarn: S.paceWarn !== false,
           jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
           sound: !!S.sound, volume: (typeof S.volume === "number" ? S.volume : 0.8),
@@ -7175,6 +7756,7 @@
 
       function selectGroup(id){
         if (S.phase === "spinning" || S.phase === "landed") return;
+        if (!isGroupUnlocked(id)) return; /* v119 fix 3 — strict sequence */
         S.selectedGroup = id;
         applyTheme();
         if (spinMusicTimer) startSpinMusic(id);   /* group changed — switch the track too */
@@ -7189,9 +7771,9 @@
            the group it was started in, so switching cancels it. */
         clearTimeout(autoTimer);
         S.batchActive = false; S.batchRemaining = 0;
-        S.autoRunning = !!S.autoGroups[id];
+        S.autoRunning = false; /* v119 fix 7 — switching batches never starts a run; the operator presses SPIN. */
         renderAll(); broadcast("state"); saveAuto();
-        if (S.autoRunning) scheduleAuto(400);
+        
       }
 
       function spin(){
@@ -7229,7 +7811,7 @@
            another group's, and nothing pauses it. It starts only
            once a real draw is certain (below the no-target guard),
            so a stray press on a finished group starts no clock. */
-        if (!S.groupTimers) S.groupTimers = { g1:null, g2:null, g3:null };
+        if (!S.groupTimers) S.groupTimers = { g1:null, g2:null, g3:null }; if (!S.groupFinishedAt) S.groupFinishedAt = { g1:null, g2:null, g3:null };
         if (!S.groupTimers[S.selectedGroup]) S.groupTimers[S.selectedGroup] = Date.now();
         if (!S.timerStartedAt) S.timerStartedAt = S.groupTimers[S.selectedGroup];
         /* The ONLY place spin music starts on the console: a real
@@ -7286,6 +7868,10 @@
         var groupTotal = S.people.filter(function(p){ return p.group === gid; }).length;
         var groupDrawn = S.drawn.filter(function(d){ return d.group === gid; }).length;
         S.justCompletedGroup = (groupDrawn >= groupTotal && groupTotal > 0) ? gid : null;
+        if (S.justCompletedGroup){ /* v119 fix 6 — freeze the clock at completion */
+          if (!S.groupFinishedAt) S.groupFinishedAt = { g1:null, g2:null, g3:null };
+          if (!S.groupFinishedAt[S.justCompletedGroup]) S.groupFinishedAt[S.justCompletedGroup] = Date.now();
+        }
         /* This reveal finished a group: Muse's bubble line for
            this draw becomes that group's completion announcement
            (Group 3's is the raffle-complete finale). It is set
@@ -7381,6 +7967,7 @@
          this group's run straight away; Manual stops it at once
          (a spin already turning still lands and reveals). */
       function setGroupMode(auto){
+        if (!auto) return; /* v119 fix 7 — Manual is removed; Auto only. */
         var gid = S.selectedGroup;
         /* Switching mode by hand ends any batch limit: Manual stops
            everything at once, Auto runs the group without a limit. */
@@ -7405,7 +7992,7 @@
            cancelled) — a spin already turning still lands and
            reveals, then nothing more is scheduled. */
         if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
-        audio(); spin();
+        audio(); startAuto(); /* v119 fix 7 — SPIN starts the Auto run */
       });
       /* Batch buttons: Draw next 10 / 20 / All remaining (this group).
          Scoped to [data-batch] so Reset all — which shares the
@@ -7589,7 +8176,7 @@
             if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
             if (S.phase === "spinning" || S.phase === "landed") return;
             if (!nextInQueue(S.selectedGroup)) return;
-            if (!S.autoGroups[S.selectedGroup]){ audio(); spin(); }
+            { audio(); startAuto(); } /* v119 fix 7 */
           }
         }
       });
@@ -7628,7 +8215,7 @@
         /* Reset is the ONLY thing that stops the countdown: back to
            a full 5:00 for every group, none started, ready for the next first spin.
            The warning on/off setting is kept, like sound/volume. */
-        S.timerStartedAt = null; S.groupTimers = { g1:null, g2:null, g3:null }; S.batchActive = false; S.batchRemaining = 0;
+        S.timerStartedAt = null; S.groupTimers = { g1:null, g2:null, g3:null }; S.groupFinishedAt = { g1:null, g2:null, g3:null }; S.batchActive = false; S.batchRemaining = 0;
         S.selectedGroup = "g1";
         applyTheme();
         if (els.rosterText) els.rosterText.value = rosterToText();
@@ -7996,7 +8583,7 @@
           savedAt: new Date().toISOString(),
           people: S.people, queues: S.queues, drawn: S.drawn,
           selectedGroup: S.selectedGroup, mode: S.mode, theme: S.theme,
-          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false
+          timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false
         };
         downloadBlob(JSON.stringify(data, null, 2), "application/json", versionedFile("christmas-draw-progress", "json"));
         var m = $("dlMsg");
@@ -8016,7 +8603,7 @@
             S.queues = data.queues;
             S.drawn = data.drawn;
             S.selectedGroup = groupById(data.selectedGroup).id;
-            S.mode = "manual";
+            S.mode = "auto";
             applyTheme();
             S.current = S.drawn.length ? S.drawn[S.drawn.length - 1] : null;
             S.phase = S.drawn.length ? "revealed" : "idle";
