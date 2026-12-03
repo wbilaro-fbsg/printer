@@ -4739,6 +4739,7 @@
           var t = b.querySelector(".sw-state");
           if (t) t.textContent = deviceSoundsOn ? "On" : "Off";
         }
+        updateIdleMusic(); /* v119 fix 14 — apply the toggle to the music right now */
       }
       /* Funny Tagalog lines — BATCH-SPECIFIC since v97: the 36
          original lines are partitioned into three sets of 12,
@@ -5634,6 +5635,7 @@
       function updateIdleMusic(){
         if (S.bgState === "playing"){
           if (bgAllowed()) startIdleMusic();
+          else if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} } /* v119 fix 14 — device sounds OFF pauses music already playing */
         } else if (S.bgState === "paused"){
           if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} }
         } else {
