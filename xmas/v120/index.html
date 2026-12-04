@@ -4353,10 +4353,45 @@
          banner and (on Screen 2) the dancer are hidden while it is
          up. It disappears the moment the first grand spin starts
          (the reel takes over). */
+      /* v120 fix 9 — FULL BLEED (user 4 Dec 11:49, end-to-end
+         test): on Screen 2 the interstitial rendered as a narrow
+         centred portrait column (~57% of the window) with wide
+         pale margins — the reveal zone / results grid constrains
+         it, while Screen 1's stage is full-width. The
+         interstitial is now a fixed full-viewport layer
+         (inset:0) with its own stage background (the same linear
+         stage gradient + top glow + vignette as .screen,
+         theme-aware via var(--stage)/var(--stage2)), so it fills
+         the viewport edge-to-edge on BOTH screens regardless of
+         the layout underneath. It is pointer-events:none (a
+         transition screen, nothing to click). The screen chrome
+         that must stay readable is lifted above it (see the
+         z-index:3 rule below). Content, colours and timing
+         unchanged; it still appears only at 138/138 and
+         vanishes when the first grand spin starts. */
       .grand-interstitial{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
         gap:clamp(10px,2.5vh,22px); padding:8px;
       }
+      /* v120 fix 9 — chrome above the fixed interstitial layer.
+         Every direct child of .screen is already position:relative
+         (z-index:2 via .screen > *:not(.glow-canvas)); the
+         interstitial slot / reveal zone sits at the same level but
+         later in the DOM, so without this the fixed layer would
+         cover the headers, the string lights, the Screen 1 title
+         and corner stars, and the Screen 2 footer credit. (The
+         Screen 1 clock is already z-index:6. The beams and glow
+         canvas stay behind the interstitial, as before.) */
+      body.grand-interstitial .screen-tag,
+      body.grand-interstitial .screen-wheel h2,
+      body.grand-interstitial .screen-wheel .parol,
+      body.grand-interstitial .screen-results .brand-credit,
+      body.grand-interstitial .festive-lights{ z-index:3; }
       .grand-interstitial-star{ color:#e9b64f; font-size:clamp(1.4rem,3.4vw,2.2rem); line-height:1; }
       .grand-interstitial-title{
         font-family:Georgia,'Times New Roman',serif; font-weight:700;
