@@ -4693,6 +4693,54 @@
       body[data-view="results"].grand-finale .progress-row{display:none}
       body[data-view="results"].grand-finale .finish-banner{display:none}
       body[data-view="results"].grand-finale .results-group-status{display:none}
+      /* ---- v120 fix 16: centre the settled grand winner on Screen 2
+         (user 4 Dec 16:09, two screenshots — WINNER #49 Vangie / Faith
+         and WINNER #42 Monica / Love, both left-of-centre; fix 15's
+         hold and no-duplication are confirmed working, only the
+         alignment is wrong) ----
+         ROOT CAUSE: the settled winner is renderResults() branch 5
+         (grandMode() && grandLastWinner(), fix 2) — it renders a
+         .reveal-main inside #revealZone in the MIDDLE column of
+         Screen 2's 3-column grid, so it sits left-of-centre with the
+         mascot (Col 1) visible. Fix 12 centred .grand-reveal (the
+         timed clue sequence) and fix 15 centred the finale as fixed
+         full-viewport layers, but the STICKY WINNER never got that
+         treatment. FIX: branch 5's .reveal-main is wrapped in
+         .grand-winner (see the fix-16 replacement in main()) and this
+         (0,3,1) override — same pattern as fix 14/15 — re-asserts
+         position:fixed; inset:0 for it as a reveal-zone child, beating
+         the base "body[data-view=results] .reveal-zone > *" (0,2,1)
+         rule that would otherwise force it back to position:relative
+         in the narrow column. Same stage background as the
+         reveal/interstitial/finale, flex-centred (.reveal-text is
+         already text-align:center and .reveal-main is already a
+         centred flex row, so the winner centres inside the
+         full-viewport layer), chrome lifted above, mascot/winners/
+         progress/banner/chip hidden while it is up. SCOPE: grand
+         winner only — the batch winner (branch 6) keeps its plain
+         .reveal-main in the middle column, untouched. Screen 1 holds
+         the slot reel with the landed number after a grand draw
+         (fix 15), centred already — untouched. Winner content, name
+         animation, reveal timing, reel, music, hold behaviour,
+         finale and interstitial are unchanged. */
+      body[data-view="results"] .reveal-zone > .grand-winner,
+      body[data-view="stage"] .reveal-zone > .grand-winner{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        display:flex; align-items:center; justify-content:center; text-align:center;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-winner .screen-tag,
+      body.grand-winner .screen-results .brand-credit,
+      body.grand-winner .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-winner .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-winner .s2-col-mascot{display:none}
+      body[data-view="results"].grand-winner .s2-col-winners{display:none}
+      body[data-view="results"].grand-winner .progress-row{display:none}
+      body[data-view="results"].grand-winner .finish-banner{display:none}
+      body[data-view="results"].grand-winner .results-group-status{display:none}
 
     </style>
   </head>
@@ -7549,6 +7597,7 @@
         document.body.classList.toggle("grand-reveal", gRev);
         document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
         document.body.classList.toggle("grand-interstitial", isDisplay && grandInterstitialVisible()); /* v120 fix 14 — the class drives screen CSS only; never set it on the console */
+        document.body.classList.toggle("grand-winner", isDisplay && !gRev && grandMode() && grandLastWinner() && grandNextPrize() !== null && S.phase !== "spinning" && !(S.phase === "landed" && S.current)); /* v120 fix 16 — the class drives the centred-winner CSS only; true exactly when renderResults branch 5 renders; display-only, never set it on the console */
         document.body.classList.toggle("grand-finale", isDisplay && S.grand && grandNextPrize() === null); /* v120 fix 15 — the class drives the centred-finale CSS only; display-only, never set it on the console */
         if (gRev){
           zone.innerHTML = grandRevealHtml();
@@ -7588,10 +7637,10 @@
           var last = grandLastWinner();
           var photoHtml = last.photo ? '<img class="reveal-photo pop" src="' + esc(last.photo) + '" alt="Photo of ' + esc(last.name) + '">' : '';
           var cgHtml = last.cg ? '<div class="reveal-cg">' + esc(last.cg) + '</div>' : '';
-          zone.innerHTML = '<div class="reveal-main">' + photoHtml +
+          zone.innerHTML = '<div class="grand-winner"><div class="reveal-main">' + photoHtml +
             '<div class="reveal-text"><div class="reveal-kicker">Winner</div><div class="reveal-number pop"><span class="hash">#</span>' + last.number + '</div>' +
             '<div>' + animatedNameHtml(firstNameOf(last.name)) + '</div>' + cgHtml +
-            '</div></div>';
+            '</div></div></div>'; /* v120 fix 16 — settled grand winner wrapped in .grand-winner so the fix-16 CSS can make it a fixed full-viewport layer (was rendering inside the narrow middle column, off-centre); branch 6 batch winner untouched */
         } else if (S.drawn.length){
           var last = S.drawn[S.drawn.length - 1];
           var photoHtml = last.photo ? '<img class="reveal-photo pop" src="' + esc(last.photo) + '" alt="Photo of ' + esc(last.name) + '">' : '';
