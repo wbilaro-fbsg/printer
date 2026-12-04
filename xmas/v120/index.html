@@ -4273,6 +4273,12 @@
          never leak onto the audience screens (it did, with live Draw
          buttons). */
       body[data-view="wheel"] #grandSection, body[data-view="results"] #grandSection{display:none}
+      /* v120 fix 2: sticky grand mode on Screen 2 — the batch
+         winners table (Col 3) and the batch progress row are not
+         relevant in grand mode, so they stay hidden once a grand
+         draw has happened (until Reset). */
+      body[data-view="results"].grand-mode .s2-col-winners{display:none}
+      body[data-view="results"].grand-mode .progress-row{display:none}
 
     </style>
   </head>
@@ -6228,7 +6234,7 @@
               'transform="rotate('+((along ? mid - 90 : mid).toFixed(1))+' '+tp[0].toFixed(1)+' '+tp[1].toFixed(1)+')">'+pool[i]+'</text>');
           }
           parts.push('<circle cx="260" cy="260" r="243" fill="url(#wheelShade)"/>');
-          if (!(S.grand && S.grand.active)) parts = parts.concat(texts); /* v120 fix 1 — grand wheel: no segment numbers, hub shows the gift no. */
+          if (!grandMode()) parts = parts.concat(texts); /* v120 fix 1+2 — grand wheel: no segment numbers in grand mode, hub shows the gift no. */
           /* Pegs: a small gold pin on the rim at every segment
              boundary, rotating with the wheel. The centre arrow's
              tip reaches exactly this ring, and the spin animation
@@ -6356,6 +6362,21 @@
         for (var i = 0; i < GRAND_PRIZE_ORDER.length; i++){
           if (!S.grand.done[GRAND_PRIZE_ORDER[i]]) return GRAND_PRIZE_ORDER[i];
         }
+        return null;
+      }
+      /* v120 fix 2: grand mode is STICKY. Once a grand draw has
+         happened (or one is in flight), the screens stay in grand
+         mode until Reset — they must not fall back to the batch
+         raffle UI ("The raffle begins soon.", the 138-number wheel,
+         the batch winners table) after a grand draw. */
+      function grandMode(){
+        return !!(S.grand && (S.grand.active || S.grand.done.third || S.grand.done.second || S.grand.done.grand));
+      }
+      function grandLastWinner(){
+        if (!S.grand) return null;
+        if (S.grand.done.grand) return S.grand.winners.grand;
+        if (S.grand.done.second) return S.grand.winners.second;
+        if (S.grand.done.third) return S.grand.winners.third;
         return null;
       }
       function grandRemainingPool(){
@@ -6711,6 +6732,7 @@
            the focus. */
         var gRev = grandRevealVisible();
         document.body.classList.toggle("grand-reveal", gRev);
+        document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
         if (gRev){
           zone.innerHTML = grandRevealHtml();
           if (els.resultsList) els.resultsList.innerHTML = "";
@@ -6737,6 +6759,14 @@
           zone.innerHTML = '<div class="reveal-kicker">The raffle number is</div>' +
             '<div class="reveal-number pop suspense-number"><span class="hash">#</span>' + S.current.number + '</div>' +
             '<div class="reveal-wait">Whose gift number is this?</div>';
+        } else if (grandMode() && grandLastWinner()){ /* v120 fix 2 — after a grand draw, stay in grand mode */
+          var last = grandLastWinner();
+          var photoHtml = last.photo ? '<img class="reveal-photo pop" src="' + esc(last.photo) + '" alt="Photo of ' + esc(last.name) + '">' : '';
+          var cgHtml = last.cg ? '<div class="reveal-cg">' + esc(last.cg) + '</div>' : '';
+          zone.innerHTML = '<div class="reveal-main">' + photoHtml +
+            '<div class="reveal-text"><div class="reveal-kicker">Winner</div><div class="reveal-number pop"><span class="hash">#</span>' + last.number + '</div>' +
+            '<div>' + animatedNameHtml(firstNameOf(last.name)) + '</div>' + cgHtml +
+            '</div></div>';
         } else if (S.drawn.length){
           var last = S.drawn[S.drawn.length - 1];
           var photoHtml = last.photo ? '<img class="reveal-photo pop" src="' + esc(last.photo) + '" alt="Photo of ' + esc(last.name) + '">' : '';
