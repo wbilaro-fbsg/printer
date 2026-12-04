@@ -1437,9 +1437,10 @@
          the group picker: two chunky cream keys, MANUAL lit teal
          when on, AUTO lit coral when on, each with its own lamp.
          The setting is remembered per group; the AUTO lamp breathes
-         while auto is actually running. SPIN becomes STOP while
-         auto runs — always enabled, even mid-spin, so stopping is
-         one press and takes effect after the current reveal. */
+         while auto is actually running. (v120 fix 13: SPIN no
+         longer becomes STOP — it stays SPIN and is disabled while
+         a run is active, so a started batch runs to completion;
+         Reset is the escape hatch.) */
       body[data-view="console"] .cb-main{grid-template-columns:1.5fr 1.02fr .92fr 1.18fr 1.02fr}
       @media (max-width:1320px){ body[data-view="console"] .cb-main{grid-template-columns:repeat(3,1fr)} }
       @media (max-width:1150px){ body[data-view="console"] .cb-main{grid-template-columns:repeat(2,1fr)} }
@@ -2101,9 +2102,9 @@
                     ring so it reads as the deck's main control;
            right  — Reset as a proper pill in the same chunky slate
                     family, with the keyboard hint under it.
-         Same ids, same behaviour — SPIN still becomes a pulsing
-         STOP during Auto / batch, Reset still arms before it
-         clears. Placed last so it wins over every earlier bay rule. */
+         Same ids, same behaviour — SPIN stays SPIN (disabled)
+         during Auto / batch (v120 fix 13, no STOP), Reset still
+         arms before it clears. Placed last so it wins over every earlier bay rule. */
       body[data-view="console"] .cb-main{grid-template-columns:1.55fr 1fr}
       body[data-view="console"] .bay-draw{
         grid-column:1 / -1;
@@ -2170,7 +2171,7 @@
       }
       body[data-view="console"] .controlbar .btn-spin.btn-spin-long{font-size:.82rem}
       body[data-view="console"] .controlbar .btn-spin:focus-visible{outline:3px solid #e3ac3f; outline-offset:3px}
-      /* STOP during Auto / batch: gold pulse instead of the old coral */
+      /* v120 fix 13: the STOP state was removed, so .is-stop is never applied now; the rule is kept as a harmless fallback */
       body[data-view="console"] .controlbar .btn-spin.is-stop{animation:goldStopPulse 1.6s ease-in-out infinite}
       @keyframes goldStopPulse{
         0%,100%{box-shadow:0 5px 0 #57430c, 0 12px 22px rgba(10,16,20,.5), 0 0 0 0 rgba(227,172,63,.5), inset 0 3px 6px rgba(255,255,255,.35), inset 0 -10px 16px rgba(0,0,0,.75)}
@@ -4062,7 +4063,8 @@
          white text. Gold stays in the design as the dial's progress ring:
          the filled arc is now gold (it was purple, which would blend into
          the purple button), the unfilled track stays light. The STOP pulse
-         glow is redefined purple to match the button. The standby disabled
+         glow is redefined purple to match the button (v120 fix 13:
+         STOP removed, .is-stop unused now). The standby disabled
          state (light grey) is untouched.
          (2) Member Progress ("Padding across"): the section is
          .operator.quiet-section, and the winning base rule gives it
@@ -4168,6 +4170,578 @@
       body[data-view="console"] .brand-footer{color:#3a4056; opacity:1}
       body[data-view="console"] .controlbar .seg button:disabled{opacity:.75}
 
+    
+      /* ================= v120 grand raffle: operator console + Screen 2 reveal ==
+         Console section: light theme, matching the v119 console (white rounded
+         cards, purple/blue accent). Screen 2 reveal: the clue sequence and the
+         gold celebration. The batch game, the wheel and the mascots are untouched.
+         ------------------------------------------------------------------ */
+
+      /* ---- Console: Grand Raffle section (below the batch controls) ---- */
+      body[data-view="console"] .grand-block{
+        background:#ffffff; border:1px solid #e6eaf7; border-radius:18px;
+        box-shadow:0 6px 18px rgba(90,100,180,.08);
+        padding:12px 14px;
+      }
+      body[data-view="console"] .grand-block h3{color:#1f2433; margin:0 0 4px; font-size:1rem}
+      body[data-view="console"] .grand-note{color:#6d7386; font-size:.82rem; margin:0 0 10px}
+      body[data-view="console"] .grand-prizes{display:flex; flex-direction:column; gap:8px}
+      body[data-view="console"] .grand-prize{display:flex; align-items:center; gap:8px}
+      body[data-view="console"] .grand-prize-order{
+        flex:none; width:48px; font-weight:800; font-size:.85rem; color:#4338ca; text-align:center;
+        background:#f2f0ff; border:1px solid #dfe3f2; border-radius:99px; padding:7px 0;
+      }
+      body[data-view="console"] .grand-name{
+        flex:1 1 auto; min-width:0; height:44px; padding:0 12px;
+        background:#ffffff; border:1px solid #d5daf0; border-radius:10px; color:#1f2433;
+        font-size:.95rem; font-weight:600;
+        box-shadow:inset 0 1px 3px rgba(90,100,180,.12);
+      }
+      body[data-view="console"] .grand-name:focus{outline:2px solid #7c6cf8; outline-offset:1px; border-color:#7c6cf8}
+      body[data-view="console"] .grand-name:disabled{background:#f1f3fa; color:#9aa0b5}
+      body[data-view="console"] .grand-draw{
+        flex:none; min-width:88px;
+        background:linear-gradient(135deg,#7c6cf8,#5b4ee0); border-color:transparent; color:#ffffff;
+      }
+      body[data-view="console"] .grand-draw:disabled{
+        opacity:.45; background:#f1f3fa; color:#9aa0b5; box-shadow:none; border-color:#d5daf0;
+      }
+      body[data-view="console"] .grand-winners{margin-top:10px; display:flex; flex-direction:column; gap:4px}
+      body[data-view="console"] .grand-winner-row{
+        display:flex; justify-content:space-between; gap:8px; font-size:.88rem;
+        padding:6px 8px; background:#f8f9ff; border:1px solid #e6eaf7; border-radius:10px;
+      }
+      body[data-view="console"] .grand-winner-prize{font-weight:700; color:#4338ca}
+      body[data-view="console"] .grand-winner-name{color:#1f2433; font-weight:600}
+      body[data-view="console"] .grand-status{color:#5d6376; font-size:.85rem; margin:8px 0 0}
+      body[data-view="console"] .grand-block.is-locked{opacity:.75}
+      body[data-view="console"] .grand-block.is-locked .grand-prize-order{background:#f1f3fa; color:#9aa0b5; border-color:#d5daf0}
+
+      /* ---- Screen 2: the grand reveal (clues accumulating) ---- */
+      body[data-view="results"] .grand-reveal{
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        gap:clamp(10px,2.5vh,22px); text-align:center; padding:8px;
+        position:relative; overflow:hidden; border-radius:24px;
+      }
+      body[data-view="results"] .grand-clues{
+        display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.8vh,16px);
+      }
+      body[data-view="results"] .grand-clue{display:flex; flex-direction:column; align-items:center; gap:2px}
+      body[data-view="results"] .grand-clue-label{
+        font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--stage-soft);
+      }
+      /* v120 fix 7 — conversational reveal: the lead-in ("First
+         name starts with…") reads as part of the sentence — same
+         size and colour as the line, NOT small-caps label
+         styling. (The old .grand-clue-label rule above is now
+         unused by the grand reveal; it stays as a dead rule.) */
+      body[data-view="results"] .grand-clue-lead{
+        font-size:clamp(1.3rem,3.2vw,2rem); font-weight:700; color:var(--stage-ink);
+      }
+      body[data-view="results"] .grand-clue-value{
+        font-size:clamp(1.3rem,3.2vw,2rem); font-weight:700; color:var(--stage-ink);
+      }
+      body[data-view="results"] .grand-clue-value.grand-letter{
+        font-family:var(--font-display); font-size:clamp(3.4rem,8vw,5.5rem); line-height:1; font-weight:800;
+        background:linear-gradient(180deg,#fdf3cf 0%,#f0cd72 55%,#d9a441 100%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+      }
+      body[data-view="results"] .grand-clue-value.grand-name{
+        font-family:var(--font-display); font-size:clamp(2.6rem,6.5vw,4.5rem); line-height:1.05; font-weight:800; color:#fdf3cf;
+      }
+      body[data-view="results"] .grand-final .grand-clue-value.grand-name{
+        font-size:clamp(3.6rem,9vw,6.5rem);
+        background:linear-gradient(180deg,#fff8d6 0%,#f7dc82 45%,#d9a441 100%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        text-shadow:0 0 32px rgba(247,220,130,.35);
+      }
+      body[data-view="results"] .grand-number{
+        font-size:clamp(1.1rem,2.4vw,1.6rem); font-weight:800; letter-spacing:.08em; color:var(--gold-bright);
+      }
+      /* Celebration: gold radial glow behind the reveal + falling gold confetti. */
+      body[data-view="results"] .grand-celebrate{
+        background:radial-gradient(ellipse at 50% 55%, rgba(247,220,130,.22) 0%, rgba(247,220,130,.07) 45%, transparent 70%);
+      }
+      body[data-view="results"] .grand-confetti{
+        position:absolute; top:-12px; width:9px; height:15px; border-radius:2px;
+        background:linear-gradient(180deg,#f7dc82,#d9a441);
+        opacity:0; animation:grandConfettiFall 3.2s ease-in forwards;
+      }
+      body[data-view="results"] .grand-confetti:nth-child(odd){
+        background:linear-gradient(180deg,#fdf3cf,#e8b64c); width:7px; height:12px;
+      }
+      @keyframes grandConfettiFall{
+        0%{transform:translateY(0) rotate(0deg); opacity:0}
+        8%{opacity:1}
+        100%{transform:translateY(46vh) rotate(540deg); opacity:0}
+      }
+      /* While a grand reveal is live, the grand reveal is the focus:
+         the batch winners list (Col 3) and the finish banner are hidden. */
+      body[data-view="results"].grand-reveal .s2-col-winners{display:none}
+      body[data-view="results"].grand-reveal .finish-banner{display:none}
+      /* v120 fix 1: the Grand Raffle panel is console-only — it must
+         never leak onto the audience screens (it did, with live Draw
+         buttons). */
+      body[data-view="wheel"] #grandSection, body[data-view="results"] #grandSection{display:none}
+      /* v120 fix 2: sticky grand mode on Screen 2 — the batch
+         winners table (Col 3) and the batch progress row are not
+         relevant in grand mode, so they stay hidden once a grand
+         draw has happened (until Reset). */
+      body[data-view="results"].grand-mode .s2-col-winners{display:none}
+      body[data-view="results"].grand-mode .progress-row{display:none}
+      /* ---- v120 fix 3: Grand Raffle slot reel ----
+         Church-appropriate, NOT a casino machine: no handle/lever,
+         no jackpot banner, no fruit/BAR/7 symbols, no flashing
+         lights. Cream/ivory reels, deep-green digits, a gold frame,
+         the prize name in an elegant serif above, one small gold
+         star. Same deep-green + gold + cream as the stage.
+         The reel replaces the circular wheel for grand draws only
+         (both screens show the same reel while it spins). */
+      .grand-reel{
+        display:flex; flex-direction:column; align-items:center; text-align:center;
+        width:min(520px,94%); margin:0 auto; gap:clamp(8px,1.6vh,14px);
+      }
+      .grand-reel-star{ color:#e9b64f; font-size:clamp(1.1rem,2.6vw,1.6rem); line-height:1; }
+      .grand-reel-title{
+        font-family:Georgia,'Times New Roman',serif; font-weight:700;
+        color:#f7dc82; font-size:clamp(1.5rem,4vw,2.4rem); letter-spacing:.02em; line-height:1.1;
+      }
+      .grand-reel-frame{
+        display:flex; gap:clamp(8px,1.6vw,14px); padding:clamp(10px,2vw,16px);
+        background:linear-gradient(180deg,#f7ead0,#e9d5a8);
+        border:3px solid #d9a441; border-radius:18px;
+        box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.55);
+      }
+      .grand-reel-window{
+        width:clamp(72px,15vw,108px); height:1.05em; overflow:hidden;
+        background:#fffdf6; border:2px solid #b9822e; border-radius:10px;
+        font-size:clamp(3rem,9vw,5.25rem);
+        box-shadow:inset 0 3px 8px rgba(0,0,0,.18);
+      }
+      .grand-reel-strip{ display:flex; flex-direction:column; will-change:transform; }
+      .grand-reel-digit{
+        height:1.05em; line-height:1.05; display:flex; align-items:center; justify-content:center;
+        font-weight:800; color:#14532d;
+      }
+      .grand-reel-caption{
+        color:#d8c690; font-size:clamp(.8rem,2vw,1rem); letter-spacing:.22em; text-transform:uppercase;
+      }
+      /* Screen 1: the reel lives in its own slot inside the wheel
+         zone. Hidden by default; in grand mode it takes the wheel's
+         place (wheel SVG, hub, pointer, gloss and wreath backdrop
+         all hide) and the reel is centred in the zone. */
+      #grandReelSlot{ display:none; }
+      body.grand-mode .wheel-zone #wheelSvg,
+      body.grand-mode .wheel-zone .hub,
+      body.grand-mode .wheel-zone #wheelPointer,
+      body.grand-mode .wheel-zone .wheel-gloss,
+      body.grand-mode .wheel-zone .wheel-backdrop{ display:none; }
+      body.grand-mode .wheel-zone #grandReelSlot{
+        display:flex; align-items:center; justify-content:center;
+        position:absolute; inset:0;
+      }
+      /* Screen 2: the reel sits in the reveal zone (Col 2) while
+         the grand spin is in flight. The zone is a flex column, so
+         the reel centres itself. */
+      body[data-view="results"] .reveal-zone .grand-reel{ width:min(480px,96%); }
+      /* ---- v120 fix 5: the bridge to the Grand Raffle (interstitial) ----
+         After Batch 3 completes (138/138) and before the first grand
+         draw, BOTH screens show ONE clean transition screen —
+         "Grand Raffle" + "Three grand prizes" — instead of sitting
+         on the Batch 3 completion ("All raffle gifts drawn!" + the
+         winners table). Same content on both screens (duplicate,
+         like the reel). Deep green + gold + serif, matching the
+         stage. The batch winners table, the progress row, the finish
+         banner and (on Screen 2) the dancer are hidden while it is
+         up. It disappears the moment the first grand spin starts
+         (the reel takes over). */
+      /* v120 fix 9 — FULL BLEED (user 4 Dec 11:49, end-to-end
+         test): on Screen 2 the interstitial rendered as a narrow
+         centred portrait column (~57% of the window) with wide
+         pale margins — the reveal zone / results grid constrains
+         it, while Screen 1's stage is full-width. The
+         interstitial is now a fixed full-viewport layer
+         (inset:0) with its own stage background (the same linear
+         stage gradient + top glow + vignette as .screen,
+         theme-aware via var(--stage)/var(--stage2)), so it fills
+         the viewport edge-to-edge on BOTH screens regardless of
+         the layout underneath. It is pointer-events:none (a
+         transition screen, nothing to click). The screen chrome
+         that must stay readable is lifted above it (see the
+         z-index:3 rule below). Content, colours and timing
+         unchanged; it still appears only at 138/138 and
+         vanishes when the first grand spin starts. */
+      .grand-interstitial{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+        display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+        gap:clamp(10px,2.5vh,22px); padding:8px;
+      }
+      /* v120 fix 9 — chrome above the fixed interstitial layer.
+         Every direct child of .screen is already position:relative
+         (z-index:2 via .screen > *:not(.glow-canvas)); the
+         interstitial slot / reveal zone sits at the same level but
+         later in the DOM, so without this the fixed layer would
+         cover the headers, the string lights, the Screen 1 title
+         and corner stars, and the Screen 2 footer credit. (The
+         Screen 1 clock is already z-index:6. The beams and glow
+         canvas stay behind the interstitial, as before.) */
+      body.grand-interstitial .screen-tag,
+      body.grand-interstitial .screen-wheel h2,
+      body.grand-interstitial .screen-wheel .parol,
+      body.grand-interstitial .screen-results .brand-credit,
+      body.grand-interstitial .festive-lights{ z-index:3; }
+      .grand-interstitial-star{ color:#e9b64f; font-size:clamp(1.4rem,3.4vw,2.2rem); line-height:1; }
+      .grand-interstitial-title{
+        font-family:Georgia,'Times New Roman',serif; font-weight:700;
+        color:#f7dc82; font-size:clamp(2.6rem,7vw,4.8rem); line-height:1.05; letter-spacing:.02em;
+      }
+      .grand-interstitial-line{
+        color:#d8c690; font-size:clamp(1.1rem,2.6vw,1.7rem); letter-spacing:.14em; text-transform:uppercase; font-weight:600;
+      }
+      /* v120 fix 10 — the all-3-done finale's thank-you line (user
+         4 Dec 11:52). Same serif family as the "All raffle gifts
+         drawn!" title, smaller, warm gold, so it reads as the
+         closing line under the title on the projector. */
+      .grand-finale-thanks{
+        font-family:Georgia,'Times New Roman',serif;
+        color:#f7dc82; font-size:clamp(1.05rem,2.2vw,1.55rem); line-height:1.4;
+        margin-top:.7em; max-width:36ch;
+      }
+      /* v120 fix 11 — Screen 1 headline removed, wheel bigger (user
+         4 Dec 13:01: "screen 1, remove the headline christmas
+         raffle so we can increase the wheel a bit more"). The big
+         "Christmas Raffle" h2 (#wheelTitle) is hidden on Screen 1
+         only — display:none, so it takes no space and the freed
+         ~80px goes to the wheel. The h2 is never written by JS
+         (only collected in the els object, never used), so hiding
+         it is safe; it stays in the DOM. The small "SCREEN 1 ·
+         THE RAFFLE" tag, the corner parols and the fairy lights
+         are untouched, and Screen 2's headlines (.idle-title /
+         .reveal-name) are different elements, NOT touched. The
+         fullscreen wheel grows into the freed space: the height
+         reserve drops 300px -> 200px (the title is gone) and the
+         diameter cap rises 66dvh -> 78dvh, so on a 1080p projector
+         the wheel goes ~713px -> ~842px (+18% diameter, +39%
+         area) and stays centred by the zone's auto top/bottom
+         margins; the column still fits (tag + group line + wheel
+         + caption < 100dvh at 720p and up). This overrides the
+         v80 rule (same specificity, later in the file); the v80
+         rule itself is left in place. The grand reel in the same
+         zone grows with it on Screen 1 only (reel cap 520px ->
+         640px, digit/window caps up ~19%) — Screen 2's reel is
+         untouched, and the console preview keeps its 470px
+         split-stage wheel. */
+      .screen-wheel #wheelTitle{display:none}
+      body[data-view="wheel"] .wheel-zone{width:min(calc(100dvh - 200px),78dvh,92vw)}
+      body[data-view="wheel"] .grand-reel{width:min(640px,94%)}
+      body[data-view="wheel"] .grand-reel-window{width:clamp(72px,15vw,128px); font-size:clamp(3rem,9vw,6.25rem)}
+      /* Screen 1: the interstitial lives in its own slot in the
+         wheel zone, taking the wheel's place (wheel SVG, hub,
+         pointer, gloss and wreath backdrop hide), centred in the
+         zone — same pattern as the reel slot. */
+      #grandInterstitialSlot{ display:none; }
+      body.grand-interstitial .wheel-zone #wheelSvg,
+      body.grand-interstitial .wheel-zone .hub,
+      body.grand-interstitial .wheel-zone #wheelPointer,
+      body.grand-interstitial .wheel-zone .wheel-gloss,
+      body.grand-interstitial .wheel-zone .wheel-backdrop{ display:none; }
+      body.grand-interstitial .wheel-zone #grandInterstitialSlot{
+        display:flex; align-items:center; justify-content:center;
+        position:absolute; inset:0;
+      }
+      /* Screen 2: the interstitial is the Col 2 content. The dancer
+         (Col 1), the batch winners table (Col 3), the progress row
+         and the finish banner are hidden while it is up, and the
+         3-column grid collapses to a single column so the
+         interstitial is centred full-width (without the override
+         the remaining column would sit in the narrow left track). */
+      body[data-view="results"].grand-interstitial .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-interstitial .s2-col-mascot{display:none}
+      body[data-view="results"].grand-interstitial .s2-col-winners{display:none}
+      body[data-view="results"].grand-interstitial .progress-row{display:none}
+      body[data-view="results"].grand-interstitial .finish-banner{display:none}
+      /* ---- v120 fix 12: Screen 2 grand reveal centred + full-bleed,
+         "Waiting for console…" removed (user 4 Dec 13:06,
+         screenshots) ----
+         (a) The REVEAL is a different state from the INTERSTITIAL
+         (fix 9 only covered the interstitial): it renders into
+         #revealZone in the MIDDLE column of Screen 2's 3-column
+         results grid, so the clues sat off-centre in a narrow
+         column with the dancer on the left. While body.grand-reveal,
+         the reveal div itself is now a fixed full-viewport layer
+         (same pattern as the fix-9 interstitial) with its own
+         stage background, so the conversational clues and the gold
+         celebration are centred on the whole screen, edge to edge.
+         The flex centring (column, align/justify center) comes
+         from the base .grand-reveal rule above; this override only
+         changes position, size, background and radius. The
+         celebration's gold radial glow is re-applied on top for
+         the celebrating state, otherwise the stage background
+         would cover it. Chrome (header tag, string lights, footer
+         credit) is lifted above the layer, same stacking reason
+         as fix 9: the reveal div lives inside .s2-cols, a
+         z-index:2 stacking context, so without the lift it would
+         cover them. While the reveal is live the dancer, the
+         winners table, the top progress row and the group-status
+         chip hide and the grid collapses to one column (the
+         finish banner and winners list were already hidden during
+         the reveal). Content, timing and the conversational
+         reveal are unchanged; the reveal still ends when the
+         prize completes and the zone re-renders.
+         (b) Screen 1 grand headline: VERIFIED, no new rule — the
+         "Christmas Raffle" headline is the same #wheelTitle h2
+         fix 11 already hides; there is no separate grand-mode
+         headline element, and no JS ever writes it. The 13:06
+         screenshots showing it are the pre-fix-11 version.
+         (c) "Waiting for console…" is never displayed on the two
+         display views (the JS connection logic is untouched — the
+         .show toggle still runs, the lines are just never shown).
+         The console has no .waiting element. */
+      body[data-view="results"].grand-reveal .grand-reveal{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        border-radius:0;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body[data-view="results"].grand-reveal .grand-reveal.grand-celebrate{
+        background:
+          radial-gradient(ellipse at 50% 55%, rgba(247,220,130,.22) 0%, rgba(247,220,130,.07) 45%, transparent 70%),
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-reveal .screen-tag,
+      body.grand-reveal .screen-results .brand-credit,
+      body.grand-reveal .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-reveal .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-reveal .s2-col-mascot{display:none}
+      body[data-view="results"].grand-reveal .progress-row{display:none}
+      body[data-view="results"].grand-reveal .results-group-status{display:none}
+      body[data-view="wheel"] .waiting,
+      body[data-view="results"] .waiting,
+      body[data-view="wheel"] .waiting.show,
+      body[data-view="results"] .waiting.show{display:none}
+      /* ---- v120 fix 13: console scroll + SPIN/STOP + "on pace"
+         + SPIN/batch layout, Screen 2 top progress (user 4 Dec
+         13:02–13:11) ----
+         (a) CONSOLE SCROLL (URGENT): the console page would not
+         scroll, so the Grand Raffle section (below Member
+         Progress) was cut off and its Draw buttons unreachable;
+         zooming out did not reveal more sections. Force the
+         console document to scroll normally — explicit
+         overflow-y:auto + height:auto on the console body and an
+         unconstrained .wrap. Scoped to body[data-view="console"]
+         only; the projector screens keep their fixed
+         one-viewport layout (their overflow:hidden lives on the
+         .screen / wheel / results containers, untouched).
+         (d) SPIN + BATCH BUTTONS, ONE SECTION: the Step 2 batch
+         block is moved from .cb-main into .live-row (see the
+         markup move in main()). The live-row becomes a 2-column
+         grid: row 1 = SPIN (left) + batch buttons (right), row 2
+         = the two preview monitors side by side. .cb-main (now
+         only the Draw-mode block) becomes a single column. At
+         <=1150px everything stacks to one column. These rules
+         come after all base CSS (V120_CSS is appended before
+         the closing style tag), so they win over the base live-row / cb-main
+         grids at equal specificity; the live-row selectors here
+         are also more specific than the base .bay-group span
+         rules, so the moved block takes its new grid placement.
+         (e) SCREEN 2 TOP PROGRESS: hide the progress bar and
+         the "x of 46 drawn" count text from the top of Screen 2
+         — the same count + bar are already in the Col 3 winners
+         box header on the right. The Screen 2 clock and the
+         name-search icon stay (they are not batch progress).
+         Scoped to body[data-view="results"] .progress-row so no
+         other view is touched. */
+      body[data-view="console"]{overflow-y:auto !important; overflow-x:hidden; height:auto !important; min-height:100%;}
+      body[data-view="console"] .wrap{overflow:visible !important; height:auto !important; max-height:none !important;}
+      body[data-view="console"] .live-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+      body[data-view="console"] .live-row .bay-draw{grid-column:1; grid-row:1;}
+      body[data-view="console"] .live-row .bay-group{grid-column:2; grid-row:1;}
+      body[data-view="console"] .live-row .preview-mon{grid-row:2;}
+      body[data-view="console"] .cb-main{grid-template-columns:1fr;}
+      @media (max-width:1150px){
+        body[data-view="console"] .live-row{grid-template-columns:1fr;}
+        body[data-view="console"] .live-row .bay-draw,
+        body[data-view="console"] .live-row .bay-group,
+        body[data-view="console"] .live-row .preview-mon{grid-column:auto; grid-row:auto;}
+      }
+      body[data-view="results"] .progress-row .progress-track,
+      body[data-view="results"] .progress-row .progress-txt{display:none}
+      /* ---- v120 fix 14: Screen 2 interstitial full-bleed +
+         console clickable after Batch 3 (user 4 Dec 14:38,
+         browser test 4 Dec ~15:01, full 3-batch run) ----
+         FAULT 1 — Screen 2 interstitial STILL narrow at
+         138/138 (measured 526px wide, centred, on a 1920px
+         viewport) even though the fix-9 base rule is
+         position:fixed; inset:0. ROOT CAUSE is specificity,
+         not a missing rule: the base rule
+         "body[data-view=results] .reveal-zone > *,
+         body[data-view=stage] .reveal-zone > *
+         {position:relative; z-index:1}" (specificity 0,2,1)
+         beats the plain ".grand-interstitial" rule (0,1,0),
+         so on Screen 2 the interstitial div is forced back
+         to position:relative and renders as an in-flow flex
+         item of the reveal zone — shrink-to-fit width (the
+         "Grand Raffle" title's max-content, ~526px at 1920px)
+         centred by the zone. The reveal escapes only because
+         its fix-12 rule is (0,3,1); Screen 1 escapes because
+         its interstitial lives in the wheel-zone slot, never
+         a reveal-zone child. FIX: a (0,3,1) override (same
+         pattern as the fix-12 reveal) re-asserts
+         position:fixed; inset:0 for the interstitial as a
+         reveal-zone child on the results and stage views, so
+         it is genuinely edge-to-edge. Background, content,
+         timing and the chrome lift are unchanged (they come
+         from the fix-9 base rule).
+         FAULT 2 — console pointer-blocked from Batch 3
+         completing until a grand draw starts (mouse clicks
+         refused as covered, scroll-up / scroll-to-top fail;
+         keyboard still works; the block lifts the moment a
+         grand draw starts). Exhaustive check found NO
+         rendered covering element on the console in the code:
+         the only two fixed layers are pointer-events:none
+         and live inside the stage, which is display:none on
+         the console; no sticky, no overlay, no JS scroll
+         code, no dynamically created element. But two
+         genuine defects ride the same 138/138 window: (a)
+         the interstitial SLOT is a positioned full-zone
+         layer with NO pointer-events:none (its child div
+         has it, the slot itself does not), so wherever the
+         slot renders it intercepts pointer events; (b) the
+         interstitial is injected into the console's own DOM
+         (hidden stage) and the body.grand-interstitial
+         class is set on the console, although no console
+         CSS uses either. FIX: the slot is made
+         pointer-transparent below, and the JS (see the
+         fix-14 replacements in main()) only injects the
+         interstitial and only sets the body class on display
+         views, so at 138/138 the console's DOM and body
+         classes are exactly as before Batch 3 and nothing
+         can cover its controls. Console layout, draw flow
+         and the screens are untouched. Needs browser
+         verification (reload, run to 138/138, click + scroll
+         on the console, check Screen 2 full-bleed). */
+      body[data-view="results"] .reveal-zone > .grand-interstitial,
+      body[data-view="stage"] .reveal-zone > .grand-interstitial{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+      }
+      body.grand-interstitial .wheel-zone #grandInterstitialSlot{pointer-events:none}
+      /* ---- v120 fix 15: hold the grand winner reveal; finale only
+         at all-3-done; no duplicate "All raffle gifts drawn!";
+         centred finale (user 4 Dec 15:49, screenshot of Screen 2
+         after a grand draw — Winner #15 Liezel, Hope) ----
+         ROOT CAUSES (traced, not guessed):
+         (1) "All raffle gifts drawn!" after grand draws 1 & 2 is
+         the FINISH BANNER, not the zone finale. Its condition
+         (fix 1) is "(138/138) OR (grand complete)" — and 138/138
+         is true for the WHOLE grand raffle, so the banner pops
+         up the moment each grand reveal ends (its CSS hide lifts
+         when the grand-reveal class comes off), while the zone
+         correctly holds the sticky winner (fix 2, branch 5).
+         The zone finale's gate (grandNextPrize() === null) is
+         CORRECT and cannot fire early — grandCompletePrize sets
+         exactly one done flag per prize. So the fix gates the
+         banner (see the fix-15 replacement in main()): it must
+         never show while the grand raffle is in play; the zone
+         finale carries the message at the true end.
+         (2) DUPLICATION at the true end is the same banner:
+         at all-3-done both the zone finale (branch 1, correct)
+         and the banner show the line. The banner gate (1)
+         removes it; the CSS hide below is belt-and-braces.
+         (3) FINALE NOT CENTRED: it renders inside #revealZone
+         in the MIDDLE column of Screen 2's 3-column grid, so
+         it sits left-of-centre with the mascot (Col 1) visible
+         — the fix-12 reveal and fix-9/14 interstitial were made
+         fixed full-viewport layers, but the finale never got
+         that treatment. FIX: wrapped in .grand-finale (see the
+         fix-15 replacement in main()) and this (0,3,1) override
+         — same pattern as fix 14 — re-asserts position:fixed;
+         inset:0 for it as a reveal-zone child, beating the base
+         "body[data-view=results] .reveal-zone > *" (0,2,1)
+         rule that would otherwise force it back to
+         position:relative in the narrow column. Same stage
+         background as the reveal/interstitial, flex-centred,
+         chrome lifted above, mascot/winners/progress/banner/
+         chip hidden while it is up. Screen 1 has NO finale
+         text at all-3-done (renderWheel keeps showing the slot
+         reel holding the last winner's number), so there is
+         nothing to centre or duplicate there — untouched.
+         Wording, reveal content/timing, reel, music, batch
+         flow, interstitial and fixes 1–14 are unchanged. */
+      body[data-view="results"] .reveal-zone > .grand-finale,
+      body[data-view="stage"] .reveal-zone > .grand-finale{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-finale .screen-tag,
+      body.grand-finale .screen-results .brand-credit,
+      body.grand-finale .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-finale .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-finale .s2-col-mascot{display:none}
+      body[data-view="results"].grand-finale .s2-col-winners{display:none}
+      body[data-view="results"].grand-finale .progress-row{display:none}
+      body[data-view="results"].grand-finale .finish-banner{display:none}
+      body[data-view="results"].grand-finale .results-group-status{display:none}
+      /* ---- v120 fix 16: centre the settled grand winner on Screen 2
+         (user 4 Dec 16:09, two screenshots — WINNER #49 Vangie / Faith
+         and WINNER #42 Monica / Love, both left-of-centre; fix 15's
+         hold and no-duplication are confirmed working, only the
+         alignment is wrong) ----
+         ROOT CAUSE: the settled winner is renderResults() branch 5
+         (grandMode() && grandLastWinner(), fix 2) — it renders a
+         .reveal-main inside #revealZone in the MIDDLE column of
+         Screen 2's 3-column grid, so it sits left-of-centre with the
+         mascot (Col 1) visible. Fix 12 centred .grand-reveal (the
+         timed clue sequence) and fix 15 centred the finale as fixed
+         full-viewport layers, but the STICKY WINNER never got that
+         treatment. FIX: branch 5's .reveal-main is wrapped in
+         .grand-winner (see the fix-16 replacement in main()) and this
+         (0,3,1) override — same pattern as fix 14/15 — re-asserts
+         position:fixed; inset:0 for it as a reveal-zone child, beating
+         the base "body[data-view=results] .reveal-zone > *" (0,2,1)
+         rule that would otherwise force it back to position:relative
+         in the narrow column. Same stage background as the
+         reveal/interstitial/finale, flex-centred (.reveal-text is
+         already text-align:center and .reveal-main is already a
+         centred flex row, so the winner centres inside the
+         full-viewport layer), chrome lifted above, mascot/winners/
+         progress/banner/chip hidden while it is up. SCOPE: grand
+         winner only — the batch winner (branch 6) keeps its plain
+         .reveal-main in the middle column, untouched. Screen 1 holds
+         the slot reel with the landed number after a grand draw
+         (fix 15), centred already — untouched. Winner content, name
+         animation, reveal timing, reel, music, hold behaviour,
+         finale and interstitial are unchanged. */
+      body[data-view="results"] .reveal-zone > .grand-winner,
+      body[data-view="stage"] .reveal-zone > .grand-winner{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        display:flex; align-items:center; justify-content:center; text-align:center;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-winner .screen-tag,
+      body.grand-winner .screen-results .brand-credit,
+      body.grand-winner .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-winner .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-winner .s2-col-mascot{display:none}
+      body[data-view="results"].grand-winner .s2-col-winners{display:none}
+      body[data-view="results"].grand-winner .progress-row{display:none}
+      body[data-view="results"].grand-winner .finish-banner{display:none}
+      body[data-view="results"].grand-winner .results-group-status{display:none}
+
     </style>
   </head>
   <body data-view="console">
@@ -4236,6 +4810,10 @@
               
             </div></div>
           </div>
+          <div class="ctl-block cb-group bay-group">
+            <span class="cb-label" id="groupLabel"><span class="step-tag">Step 2</span> · Pick a batch</span>
+            <div class="ctl-content"><div class="seg" role="group" aria-labelledby="groupLabel" id="groupSeg"></div></div>
+          </div>
           <div class="preview-mon">
             <span class="preview-tag">Screen 1 · Preview</span>
             <div class="pv-wheel-flex">
@@ -4253,10 +4831,6 @@
           </div>
         </div>
         <div class="cb-main">
-          <div class="ctl-block cb-group bay-group">
-            <span class="cb-label" id="groupLabel"><span class="step-tag">Step 2</span> · Pick a batch</span>
-            <div class="ctl-content"><div class="seg" role="group" aria-labelledby="groupLabel" id="groupSeg"></div></div>
-          </div>
           <div class="ctl-block bay-mode">
             <span class="cb-label" id="modeLabel"><span class="step-tag">Step 3</span> · Draw mode · <span id="modeGroupName">Batch 1</span></span>
             <div class="ctl-content"><div class="mode-toggle" role="group" aria-labelledby="modeLabel">
@@ -4378,6 +4952,8 @@
               <span class="hub-small" id="hubSmall">Next gift</span>
               <span class="hub-big" id="hubBig">?</span>
             </div>
+            <div class="grand-reel-slot" id="grandReelSlot" aria-hidden="true"></div>
+            <div class="grand-interstitial-slot" id="grandInterstitialSlot" aria-hidden="true"></div>
           </div>
           <p class="waiting" id="waitingWheel">Waiting for console… Open the console view on the operator laptop.</p>
           <!-- No mascot on Screen 1: the penguins were removed
@@ -4475,6 +5051,31 @@
         <div id="groupCounts" class="live-tracker"></div>
         <p class="msg" id="opMsg" role="status"></p>
       </section>
+      <section class="ctl-block grand-block" id="grandSection" aria-label="Grand Raffle">
+        <h3>Grand Raffle</h3>
+        <p class="grand-note" id="grandNote">Unlocks after Batch 3.</p>
+        <div class="grand-prizes">
+          <div class="grand-prize" data-prize="third">
+            <span class="grand-prize-order">3rd</span>
+            <input type="text" class="grand-name" id="grandNameThird" value="3rd Prize" maxlength="40" aria-label="3rd prize name">
+            <button type="button" class="batch-btn grand-draw" id="grandDrawThird">Draw</button>
+          </div>
+          <div class="grand-prize" data-prize="second">
+            <span class="grand-prize-order">2nd</span>
+            <input type="text" class="grand-name" id="grandNameSecond" value="2nd Prize" maxlength="40" aria-label="2nd prize name">
+            <button type="button" class="batch-btn grand-draw" id="grandDrawSecond">Draw</button>
+          </div>
+          <div class="grand-prize" data-prize="grand">
+            <span class="grand-prize-order">Grand</span>
+            <input type="text" class="grand-name" id="grandNameGrand" value="Grand Prize" maxlength="40" aria-label="Grand prize name">
+            <button type="button" class="batch-btn grand-draw" id="grandDrawGrand">Draw</button>
+          </div>
+        </div>
+        <div class="grand-winners" id="grandWinners"></div>
+        <p class="msg grand-status" id="grandStatus" role="status"></p>
+      </section>
+      <!-- v120 grand raffle section: locked until 138/138, then three prize rows in strict order -->
+
       <!-- The below-deck panels (downloads, file delivery,
            PDF records) and the two draw-order buttons that used
            to sit under Member progress were REMOVED entirely
@@ -4503,7 +5104,7 @@
          downloaded standalone copy carries this same value inside
          it, so files it hands out keep the same version name.
          Bump this by one with each published build. */
-      var GAME_VERSION = "v119";
+      var GAME_VERSION = "v120";
       function versionedFile(base, ext){
         return base + "-" + GAME_VERSION + "." + ext;
       }
@@ -4717,7 +5318,8 @@
         bgState: "stopped",    // background music transport (v95): "stopped" | "playing" | "paused" — driven ONLY by the Play / Pause / Stop buttons in Step 1; nothing auto-plays on load or on other taps. SEPARATE from Sound (spin / reveal sounds). See the background music engine below.
         idleTrack: "pasko",    // the background song — the real Pasko Na Naman Medley recording (see IDLE_TRACKS); shown as a plain list in Step 1, no picker since v95
         spinPhrase: "",        // Tagalog quote for the current draw — carried in Muse's speech bubble on Screen 2, never in the centre of Screen 2 (picked per spin)
-        spinPhraseIdx: -1      // index of the current spinPhrase, so the next spin never repeats it straight away
+        spinPhraseIdx: -1,     // index of the current spinPhrase, so the next spin never repeats it straight away
+        grand: { names: { third: "3rd Prize", second: "2nd Prize", grand: "Grand Prize" }, winners: { third: null, second: null, grand: null }, done: { third: false, second: false, grand: false }, current: null, step: 0, winner: null, active: false }, // v120 Grand Raffle: prize names (editable), winners, completion, and the live reveal (current prize / step / winner)
       };
       /* v116: "Sounds on this device" — per-device, NOT synced.
          The laptop stays wired to the PA and is the sound source in
@@ -4960,7 +5562,7 @@
          No button press is ever needed; the manual backup below is only
          an extra file copy. All access is try/catch guarded so a browser
          that blocks storage simply falls back to the manual backup. */
-      var AUTO_KEY = "cgc-xmas-draw-autosave-v119preview";
+      var AUTO_KEY = "cgc-xmas-draw-autosave-v120preview";
       var AUTO_KEY_BAK = AUTO_KEY + "-bak";
       /* The v1 and v2 auto-saves belonged to the old demo rosters
          (40 names, then 5 per group / 15 total), and v3 belonged to
@@ -5000,7 +5602,8 @@
           selectedGroup: S.selectedGroup, mode: S.mode, autoGroups: S.autoGroups, sound: S.sound, theme: S.theme, volume: S.volume,
           timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
-          spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1)
+          spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1),
+          grand: S.grand /* v120 Grand Raffle */
         };
         var saved = false, payload = null;
         try { payload = JSON.stringify(data); window.localStorage.setItem(AUTO_KEY, payload); saved = true; }
@@ -5014,7 +5617,8 @@
               selectedGroup: data.selectedGroup, mode: data.mode, autoGroups: data.autoGroups, sound: data.sound, theme: data.theme, volume: data.volume,
               timerStartedAt: data.timerStartedAt || null, groupTimers: data.groupTimers || null, batchSize: data.batchSize || null, paceWarn: data.paceWarn !== false, jolly: data.jolly === true, igorot: data.igorot !== false,
               idleMusic: data.idleMusic !== false, bgState: data.bgState || "stopped", idleTrack: data.idleTrack || "pasko",
-              spinPhrase: data.spinPhrase || "", spinPhraseIdx: (typeof data.spinPhraseIdx === "number" ? data.spinPhraseIdx : -1)
+              spinPhrase: data.spinPhrase || "", spinPhraseIdx: (typeof data.spinPhraseIdx === "number" ? data.spinPhraseIdx : -1),
+              grand: data.grand /* v120 Grand Raffle */
             };
             payload = JSON.stringify(slimData);
             window.localStorage.setItem(AUTO_KEY, payload); saved = true;
@@ -5099,6 +5703,7 @@
         syncIdleUi();
         if (typeof data.spinPhrase === "string" && data.spinPhrase) S.spinPhrase = data.spinPhrase;
         if (typeof data.spinPhraseIdx === "number") S.spinPhraseIdx = data.spinPhraseIdx;
+        restoreGrand(data, true); /* v120 Grand Raffle — console restore: a mid-reveal prize keeps its winner, the reveal restarts */
         if (typeof data.volume === "number" && data.volume >= 0 && data.volume <= 1){
           S.volume = data.volume;
           var vs = document.getElementById("volSlider");
@@ -5480,7 +6085,7 @@
       function syncIdleVolume(){
         if (!idleEl) return;
         var v = (typeof S.volume === "number" ? S.volume : 0.8);
-        idleEl.volume = Math.max(0, Math.min(1, v * (bgDucked() ? 0.12 : 0.5)));
+        idleEl.volume = Math.max(0, Math.min(1, v * (bgDucked() ? 0.12 : 0.5) * ((typeof grandMusicLevel === "function") ? grandMusicLevel() : 1))); /* v120 fix 10 — grand prize track at half level while grandMusicPlaying */
       }
       /* The one gate every background start passes through
          (v95): the transport state must be "playing" (set ONLY
@@ -5589,6 +6194,7 @@
          settings, so the projector windows follow. */
       function bgMirror(){ S.idleMusic = (S.bgState !== "stopped"); }
       function playBgMusic(){
+        if (typeof grandMusicClearFade === "function") grandMusicClearFade(); /* v120 fix 8 — a manual Play during a grand fade-out cancels the fade */
         /* Called synchronously from the Play button's click
            handler, and play() on the in-markup <audio> element
            is the FIRST thing it does — no await, no timer, no
@@ -5633,6 +6239,14 @@
          with the transport stopped or paused this just holds
          the player paused (and, for Stop, rewound). */
       function updateIdleMusic(){
+        /* v120 fix 8 — while a grand prize track is fading out, leave the element alone: do not pause it, do not restart it, do not reset its volume — the fade owns it until it completes (see grandMusicFadeOut). The 500ms tick and renderAll both come through here, so this guard is what keeps the fade alive. */
+        if (typeof grandFading !== "undefined" && grandFading){ syncBgUi(); return; }
+        /* v120 fix 5 — during the grand raffle (a grand draw has happened or is in flight, and prizes remain), the background/idle music is suppressed: only the prize's dedicated track plays, and only while its reveal is running (grandMusicPlaying). Between prizes and during spins the room is silent. Once all three prizes are drawn, the background may resume. */
+        if (typeof grandMode === "function" && grandMode() && grandNextPrize() !== null && !grandMusicPlaying){
+          if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} }
+          syncBgUi();
+          return;
+        }
         if (S.bgState === "playing"){
           if (bgAllowed()) startIdleMusic();
           else if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} } /* v119 fix 14 — device sounds OFF pauses music already playing */
@@ -6038,6 +6652,23 @@
          .wheel-gloss / .wheel-backdrop) stay fixed, like real light
          and a real frame. */
       function renderWheel(){
+        /* v120 fix 3 — grand draws show the slot reel, not the circular wheel. */
+        /* v120 fix 5 — the bridge to the Grand Raffle: after Batch 3, before the first grand draw, Screen 1 shows the same clean transition screen as Screen 2 (not the wheel, not the Batch 3 completion). The reel takes over when the first grand spin starts. */
+        var interSlot = document.getElementById("grandInterstitialSlot");
+        if (isDisplay && grandInterstitialVisible() && interSlot){ /* v120 fix 14 — interstitial is display-only; the console never fills its (hidden) slot */
+          if (!interSlot.querySelector(".grand-interstitial")) interSlot.innerHTML = grandInterstitialHtml();
+          return;
+        }
+        if (interSlot) interSlot.innerHTML = "";
+        var reelSlot = document.getElementById("grandReelSlot");
+        if (grandMode() && reelSlot){
+          var rk = grandReelKey();
+          var cur = reelSlot.querySelector(".grand-reel");
+          if (!cur || cur.getAttribute("data-reel-key") !== rk) reelSlot.innerHTML = grandReelHtml();
+          if (S.phase !== "spinning") grandReelSnapToFinal();
+          return;
+        }
+        if (reelSlot) reelSlot.innerHTML = "";
         var pool = S.pool.length ? S.pool : remainingPool(S.selectedGroup);
         var svg = els.wheelSvg;
         var cx = 260, cy = 260, R = 243;
@@ -6093,7 +6724,7 @@
               'transform="rotate('+((along ? mid - 90 : mid).toFixed(1))+' '+tp[0].toFixed(1)+' '+tp[1].toFixed(1)+')">'+pool[i]+'</text>');
           }
           parts.push('<circle cx="260" cy="260" r="243" fill="url(#wheelShade)"/>');
-          parts = parts.concat(texts);
+          if (!grandMode()) parts = parts.concat(texts); /* v120 fix 1+2 — grand wheel: no segment numbers in grand mode, hub shows the gift no. */
           /* Pegs: a small gold pin on the rim at every segment
              boundary, rotating with the wheel. The centre arrow's
              tip reaches exactly this ring, and the spin animation
@@ -6127,6 +6758,785 @@
            first name is normalised here. Full names in the roster,
            CSV and PDF records are untouched. */
         return first.split("-").map(function(w){ return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }).join("-");
+      }
+
+
+      /* ================= v120 Grand Raffle =================
+         (Full design in the build script docstring — see build-v120.py.)
+         Pool: all 138 again. Order: 3rd -> 2nd -> Grand. Unlocks at
+         138/138. Staged reveal: type, CG, first letter, last letter,
+         first name, last name + celebration. Music rotates: 3rd
+         pasko, 2nd fun, Grand pasko (GRAND_PRIZE_TRACKS). Batch game untouched.
+         ---------------------------------------------------------- */
+      var GRAND_SPIN_MS = 6000; /* slow dramatic reel spin per prize — v120 fix 10 (was 4000): first digit fast (~1.8s), second slower (~3.6s), third slowest with suspense (6s) */
+      /* Pause AFTER each clue is shown, before the next one appears.
+         The last clue's pause is the celebration hold. v120 fix 7 —
+         the last-name letter clue is GONE; the last
+         name appears SHORTLY AFTER the first name (the firstName
+         pause is now 1500ms — that IS the gap before the last name
+         appears), then the celebration holds (lastName 8000ms) so
+         the full name stays gold long enough to shout. Total per
+         prize: spin 6s + 3+3+4+1.5+8 = ~25.5s; all three ~1.3 min.
+         (Single-name winners: 3+3+4+8 = 18s + 4s spin = 22s.) */
+      var GRAND_CLUE_MS = { type: 3000, cg: 3000, firstLetter: 4000, firstName: 1500, lastName: 8000 };
+      var GRAND_PRIZE_ORDER = ["third", "second", "grand"];
+      /* Celebration music per prize (IDLE_TRACKS keys). The tracks
+         ROTATE per prize (user 4 Dec 10:51, v120 fix 5): 3rd Pasko
+         Na Naman, 2nd Fun Xmas, Grand back to Pasko Na Naman. */
+      var GRAND_PRIZE_TRACKS = { third: "pasko", second: "fun", grand: "pasko" };
+      var grandTimer = null; /* the reveal-step timer (controller only) */
+      var grandPrevBg = null; /* {track, state} saved while celebration music plays */
+      var grandMusicPlaying = false; /* v120 fix 5 — true while a grand prize's dedicated track is playing (reveal + celebration) */
+      var GRAND_MUSIC_LEVEL = 0.5; /* v120 fix 10 — the grand prize track plays at HALF its normal level (0.4 -> 0.2, via syncIdleVolume below), so the reel numbers are clearly heard without the music overpowering them. The operator's background (restored after all 3 are done) is unaffected — grandMusicPlaying is false then, so the factor is 1. */
+      function grandMusicLevel(){ return grandMusicPlaying ? GRAND_MUSIC_LEVEL : 1; }
+
+      /* Title-Case, mirroring firstNameOf(): first letter upper, rest
+         lower, hyphen-aware, applied word by word. */
+      function grandTitleCase(str){
+        return String(str || "").trim().split(/\s+/).filter(Boolean).map(function(w){
+          return w.split("-").map(function(p){ return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : p; }).join("-");
+        }).join(" ");
+      }
+      /* Parse a roster name into {first, last} for the staged reveal.
+         Comma format ("Surname, First"): before-comma is the last
+         name, after-comma is the first name(s). No comma ("First
+         Last"): first word is the first name, last word is the last
+         name. Single word: first name only, last = "" (the last-name
+         steps are skipped and the celebration happens on the full
+         first name). A single-letter last word is a middle initial,
+         not a surname ("Carla E" -> first "Carla", no last name).
+         The first name reuses firstNameOf() so it is Title-Cased
+         exactly like the batch displays; the last name is Title-Cased
+         the same way. If the first name somehow came out empty, fall
+         back to the raw name so the reveal never shows a blank. */
+      function parseGrandName(fullName){
+        var raw = String(fullName || "").trim();
+        var first = firstNameOf(raw);
+        var last = "";
+        if (raw.indexOf(",") !== -1){
+          last = grandTitleCase(raw.split(",")[0]);
+        } else {
+          var words = raw.replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/).filter(Boolean);
+          while (words.length > 1 && ["ate", "tito", "tita", "kuya"].indexOf(words[0].toLowerCase()) !== -1) words.shift();
+          if (words.length >= 2){
+            last = words[words.length - 1];
+            if (last.length === 1) last = ""; /* middle initial, not a surname */
+            else last = grandTitleCase(last);
+          }
+        }
+        if (!first) first = grandTitleCase(raw) || raw;
+        return { first: first, last: last };
+      }
+      /* The member type as a conversational phrase (v120 fix 7).
+         The three roster Type values, phrased the way the reveal
+         says them: Regular -> "a Regular Member", Non-Regular/
+         Newcomer -> "a Newcomer", First Timer -> "a First Timer". */
+      function grandTypePhrase(type){
+        var t = String(type || "").trim().toLowerCase();
+        if (t === "regular") return "a Regular Member";
+        if (t === "non-regular/newcomer" || t === "non-regular" || t === "newcomer") return "a Newcomer";
+        if (t === "first timer" || t === "first-timer") return "a First Timer";
+        return "a " + grandTitleCase(type || "Member") + " Member";
+      }
+      /* The clue list for a winner, in reveal order. v120 fix 7 —
+         CONVERSATIONAL, not label:value. The reveal reads like a
+         sentence being spoken, accumulating line by line: the
+         winner IS a Regular Member, from Hope Group, first name
+         starts with… K — then the full first name (the exciting
+         reveal) and, shortly after, the last name, and the
+         celebration fires. The separate last-name letter clue is
+         GONE (user 4 Dec 11:09: no more suspense
+         needed for the surname — most of the time it is unique;
+         the first name creates the excitement, the last name
+         arriving shortly after creates the shouting). Each clue
+         has a lead (conversational lead-in, may be empty), a
+         value (the payoff), a display class and the pause after
+         it is shown (ms). The last clue carries celebrate:true.
+         The pause after the FIRST NAME is short (firstName ms,
+         1500) — that is the gap before the last name appears.
+         The last clue's pause is the celebration hold (lastName
+         ms, 8000) so the full name stays gold long enough to
+         shout. A winner with no last name skips the last-name
+         step and celebrates on the full first name instead (its
+         pause is the 8s celebration hold). */
+      function grandClueList(winner){
+        var parsed = parseGrandName(winner.name);
+        var clues = [];
+        clues.push({ kind: "type", lead: "", value: grandTypePhrase(winner.type), ms: GRAND_CLUE_MS.type, cls: "" });
+        clues.push({ kind: "cg", lead: "", value: "from " + (winner.cg || "—") + " Group", ms: GRAND_CLUE_MS.cg, cls: "" });
+        clues.push({ kind: "firstLetter", lead: "First name starts with…", value: parsed.first.charAt(0).toUpperCase(), ms: GRAND_CLUE_MS.firstLetter, cls: "grand-letter" });
+        if (parsed.last){
+          clues.push({ kind: "firstName", lead: "", value: parsed.first, ms: GRAND_CLUE_MS.firstName, cls: "grand-name" });
+          clues.push({ kind: "lastName", lead: "", value: parsed.last, ms: GRAND_CLUE_MS.lastName, cls: "grand-name grand-big", celebrate: true });
+        } else {
+          clues.push({ kind: "firstName", lead: "", value: parsed.first, ms: GRAND_CLUE_MS.lastName, cls: "grand-name grand-big", celebrate: true });
+        }
+        return clues;
+      }
+      /* v120 test unlock: ?grand=test opens the grand raffle for
+         testing without waiting for 138/138 (user 4 Dec 08:56).
+         Normal party use has no parameter, so the 138/138 rule
+         still applies. The test parameter only affects this
+         page load; it does not change saved state. */
+      var grandTestUnlock = false;
+      try { grandTestUnlock = new URLSearchParams(window.location.search).get("grand") === "test"; } catch(e){}
+      function grandUnlocked(){ if (grandTestUnlock) return true; return totalPeople() > 0 && S.drawn.length >= totalPeople(); }
+      function grandNextPrize(){
+        for (var i = 0; i < GRAND_PRIZE_ORDER.length; i++){
+          if (!S.grand.done[GRAND_PRIZE_ORDER[i]]) return GRAND_PRIZE_ORDER[i];
+        }
+        return null;
+      }
+      /* v120 fix 2: grand mode is STICKY. Once a grand draw has
+         happened (or one is in flight), the screens stay in grand
+         mode until Reset — they must not fall back to the batch
+         raffle UI ("The raffle begins soon.", the 138-number wheel,
+         the batch winners table) after a grand draw. */
+      function grandMode(){
+        return !!(S.grand && (S.grand.active || S.grand.done.third || S.grand.done.second || S.grand.done.grand));
+      }
+      function grandLastWinner(){
+        if (!S.grand) return null;
+        if (S.grand.done.grand) return S.grand.winners.grand;
+        if (S.grand.done.second) return S.grand.winners.second;
+        if (S.grand.done.third) return S.grand.winners.third;
+        return null;
+      }
+      function grandLastPrizeKey(){
+        if (!S.grand) return null;
+        if (S.grand.done.grand) return "grand";
+        if (S.grand.done.second) return "second";
+        if (S.grand.done.third) return "third";
+        return null;
+      }
+      /* v120 fix 5: the bridge between Batch 3 and the Grand Raffle.
+         Once Batch 3 is complete (138/138, grand unlocked) and before
+         the first grand draw starts, both screens show ONE clean
+         transition screen instead of the Batch 3 completion ("All
+         raffle gifts drawn!" + the winners table). It disappears the
+         moment the first grand spin starts (the reel takes over — a
+         grand draw sets grandMode(), so this goes false). It never
+         appears before Batch 3 is complete: the ?grand=test unlock
+         alone does not trigger it (the drawn>=total check is
+         separate from grandUnlocked()). */
+      function grandInterstitialVisible(){
+        if (!S.grand) return false;
+        if (!grandUnlocked()) return false;
+        if (S.drawn.length < totalPeople()) return false;
+        if (grandMode()) return false;
+        return true;
+      }
+      function grandInterstitialHtml(){
+        return '<div class="grand-interstitial">' +
+          '<div class="grand-interstitial-star" aria-hidden="true">&#10022;</div>' +
+          '<div class="grand-interstitial-title serif">Grand Raffle</div>' +
+          '<div class="grand-interstitial-line">Three grand prizes</div>' +
+          '</div>';
+      }
+      /* ---- v120 fix 3: Grand Raffle slot reel ----
+         The gift number is 3 digits, so 3 reels, one per digit,
+         padded with leading zeros (#83 -> "083"). The prize name
+         sits on top of the reel (the operator's editable name).
+         Church-appropriate: no handle, no jackpot, no fruit/BAR/7,
+         no flashing lights — cream reels, deep-green digits, a gold
+         frame, one small gold star. The reel replaces the circular
+         wheel for grand draws only; batch draws keep the wheel.
+         Each reel strip holds 0-9 four times (40 digits) plus the
+         target digit at index 40, so the spin scrolls through four
+         full cycles and lands on the target. Reels land
+         left-to-right with a stagger; the last lands at
+         GRAND_SPIN_MS (6000ms, v120 fix 10 — was 4000ms; the stagger is now 1800/3600/6000ms so the first digit lands fast, the second slower, and the third with a real pause for suspense). */
+      var reelAnimFor = ""; /* "prize:number" the reel animation last started for */
+      function grandReelKey(){
+        if (!S.grand) return "";
+        var pk = S.grand.current || grandLastPrizeKey() || "third";
+        var w = S.grand.winner || grandLastWinner();
+        var n = w ? w.number : (S.current ? S.current.number : 0);
+        return pk + ":" + n;
+      }
+      function grandReelHtml(){
+        var pk = (S.grand && S.grand.current) || grandLastPrizeKey() || "third";
+        var name = (S.grand && S.grand.names && S.grand.names[pk]) || "Grand Prize";
+        var w = (S.grand && S.grand.winner) || grandLastWinner();
+        var num = w ? w.number : (S.current ? S.current.number : 0);
+        var ds = ("00" + num).slice(-3).split("");
+        var durs = [GRAND_SPIN_MS - 4200, GRAND_SPIN_MS - 2400, GRAND_SPIN_MS]; /* v120 fix 10 — slower stagger: 1800/3600/6000ms (was 2400/3200/4000ms) */
+        var html = '<div class="grand-reel" data-reel-key="' + pk + ':' + num + '">';
+        html += '<div class="grand-reel-star" aria-hidden="true">&#10022;</div>';
+        html += '<div class="grand-reel-title serif">' + esc(name) + '</div>';
+        html += '<div class="grand-reel-frame">';
+        for (var r = 0; r < 3; r++){
+          html += '<div class="grand-reel-window"><div class="grand-reel-strip" data-target="' + ds[r] + '" data-dur="' + durs[r] + '" style="transform:translateY(0)">';
+          for (var c = 0; c < 4; c++){
+            for (var d = 0; d <= 9; d++){
+              html += '<div class="grand-reel-digit">' + d + '</div>';
+            }
+          }
+          html += '<div class="grand-reel-digit">' + ds[r] + '</div>';
+          html += '</div></div>';
+        }
+        html += '</div>';
+        html += '<div class="grand-reel-caption">Gift No.</div>';
+        html += '</div>';
+        return html;
+      }
+      /* Snap every reel strip on this page to its final (landed)
+         digit at once, no animation — for a display that loads
+         after the spin is over, so it shows the landed number
+         instead of "000". Harmless on a hidden element (its
+         digits measure 0 and are skipped).
+         v120 fix 5 — the snap must land EXACTLY where the spin was
+         heading. It used to re-measure with first.offsetHeight, an
+         INTEGER, while a digit is 1.05em (e.g. 88.2px): the ~0.2px
+         rounding error, times the 40 digits the strip scrolls past,
+         lands the strip up to ~8px (a fifth of a digit) off — the
+         "cut off / halfway" digits on Screen 1. Now it reuses the
+         animation's own measurement (data-dh, stored by
+         animateReelTo) when this strip was animated, and otherwise
+         measures FRACTIONALLY with getBoundingClientRect().height,
+         so the landed digit is centred in its window. */
+      function grandReelSnapToFinal(){
+        var strips = document.querySelectorAll(".grand-reel-strip");
+        for (var i = 0; i < strips.length; i++){
+          var strip = strips[i];
+          var first = strip.children[0];
+          if (!first) continue;
+          var digitH = parseFloat(strip.getAttribute("data-dh") || "0");
+          if (!digitH && first.getBoundingClientRect) digitH = first.getBoundingClientRect().height;
+          if (!digitH) digitH = first.offsetHeight;
+          if (!digitH) continue;
+          strip.style.transition = "none";
+          strip.style.transform = "translateY(" + (-40 * digitH) + "px)";
+        }
+      }
+      /* Animate every reel strip on this page to its target digit.
+         Staggered landings (left to right) via per-reel durations.
+         Idempotent per spin: reelAnimFor records the spin it last
+         ran for, so repeat renders during the same spin do not
+         restart it. Pass force=true for a fresh Draw (re-reveal
+         of the same prize + number). The wheel tick keeps sounding
+         through animateWheelTo during the spin, as before.
+         v120 fix 5 — measure the digit height FRACTIONALLY with
+         getBoundingClientRect().height, NOT offsetHeight (an
+         integer): a digit is 1.05em, e.g. 88.2px, and the rounding
+         error times 40 digits lands the strip visibly off-centre.
+         The measurement is stored on the strip (data-dh) so
+         grandReelSnapToFinal reuses the animation's own value. */
+      function animateReelTo(force){
+        var key = grandReelKey();
+        if (!key) return;
+        if (!force && reelAnimFor === key) return;
+        reelAnimFor = key;
+        var strips = document.querySelectorAll(".grand-reel-strip");
+        for (var i = 0; i < strips.length; i++){
+          (function(strip){
+            var first = strip.children[0];
+            if (!first) return;
+            var digitH = first.getBoundingClientRect ? first.getBoundingClientRect().height : 0;
+            if (!digitH) digitH = first.offsetHeight;
+            if (!digitH) return;
+            strip.setAttribute("data-dh", String(digitH));
+            var dur = parseInt(strip.getAttribute("data-dur") || "6000", 10); /* v120 fix 10 — fallback matches GRAND_SPIN_MS */
+            strip.style.transition = "none";
+            strip.style.transform = "translateY(0)";
+            void strip.offsetHeight; /* force reflow so the transition triggers */
+            strip.style.transition = "transform " + dur + "ms cubic-bezier(.12,.8,.2,1)";
+            strip.style.transform = "translateY(" + (-40 * digitH) + "px)";
+          })(strips[i]);
+        }
+        grandReelScheduleLandSounds(); /* v120 fix 6 — one lock-in blip per reel as it lands */
+      }
+      /* v120 fix 6 — per-reel landing sounds (user 4 Dec 11:03:
+         "add sound effects on rolling numbers individually").
+         One short music-box lock-in blip as EACH of the three
+         reels lands (left to right, at the reel durations
+         1800/3600/6000ms — v120 fix 10, was 2400/3200/4000ms), rising in pitch (C6, E6, G6 — the top
+         of the celebration fanfare's C-major arpeggio) so the
+         audience hears the progression. Short (0.5s) and soft,
+         and it ends before the prize's dedicated track starts at
+         grandLand(), so nothing clashes.
+         ROUTING: console views only (!isDisplay). The laptop is
+         the sound source — same-browser, the laptop console plays
+         it once and the screens (display views) stay silent;
+         remote, the iPad controller has "Sounds on this device"
+         OFF so audio() is null and it stays silent, while the
+         laptop LISTENER console (a console view, Sounds ON) plays
+         it to the PA when it applies the spin-start snapshot.
+         blip() itself gates on audio() (Sound + deviceSoundsOn
+         + unlock). No new <audio>, no new file — the existing
+         WebAudio music-box. Grand reel only: batch (circular
+         wheel) draws never call animateReelTo.
+         v120 fix 7 — WHY THE FIX-6 BLIPS WERE "DELAYED OR NOT
+         THERE" (user 4 Dec 11:09): (a) gain 0.05 was too quiet
+         to hear clearly over laptop speakers / the PA — a single
+         0.5s sine at 5% is easy to miss (the fanfare is the same
+         gain but six notes over ~1.4s, so it reads louder).
+         Raised to 0.12. (b) The blips were scheduled with
+         setTimeout on the console tab — but the operator watches
+         the SCREENS, so the console tab sits in the background,
+         and background-tab setTimeout timers are throttled
+         (clamped to ~1s), so the blips fired late and bunched
+         up. FIX: schedule on the WebAudio clock instead —
+         blip()'s `when` parameter (seconds from now, on
+         ac.currentTime) is NOT throttled, so each blip lands
+         exactly when its reel lands. The fanfare already uses
+         `when` the same way. Trade-off, noted: a blip scheduled
+         on the audio clock cannot be cancelled, so a Reset in
+         the middle of a 4s spin leaves at most one soft blip
+         sounding afterwards (rare; Reset is pressed between
+         tests, not mid-spin). grandReelClearLandTimers() is kept
+         as a harmless no-op for the Reset path.
+         Idempotency: animateReelTo is guarded by reelAnimFor,
+         so a re-render during the same spin does not re-schedule
+         (no double blips).
+         v120 fix 8 — the fix-7 blips were STILL "not clear"
+         (user 4 Dec 11:22), so grandReelLandBlip is now a layered
+         lock-in "ding" (loud sine 0.25 + triangle 0.12 + short
+         octave-up ping 0.10) instead of a single sine at 0.12.
+         Pitches, stagger and the audio-clock scheduling are
+         unchanged. */
+      var grandReelLandTimers = [];
+      function grandReelClearLandTimers(){
+        for (var i = 0; i < grandReelLandTimers.length; i++){ try { clearTimeout(grandReelLandTimers[i]); } catch(e){} }
+        grandReelLandTimers = [];
+      }
+      function grandReelLandBlip(i, when){
+        if (isDisplay) return; /* v120 fix 6 — displays never play landing sounds */
+        var freqs = [1046.5, 1318.5, 1567.98]; /* C6, E6, G6 — rising, one per reel left to right */
+        var f = freqs[i] || 1046.5;
+        /* v120 fix 8 — LOUDER and CLEARER (user 4 Dec 11:22: the
+           fix-7 blips were still "not clear"). A single soft sine
+           at 0.12 gets lost over laptop speakers / the PA, so the
+           lock-in is now a layered "ding": a loud sine main note,
+           a triangle at the same pitch for body and brightness,
+           and a short octave-up ping for the sharp attack. All
+           three are scheduled on the WebAudio clock with the same
+           `when`, so they land together exactly when the reel
+           lands. The fanfare and the wheel tick keep their own
+           blip() calls and are untouched.
+           v120 fix 10 — VOLUME REBALANCE (user 4 Dec 11:51: "i
+           need to increase the volume to clearly hear it [the
+           number roll effect] but the background music becomes
+           way too loud"). The blips were still too quiet RELATIVE
+           to the music, so the gains go up again AND the grand
+           prize track goes down (GRAND_MUSIC_LEVEL, applied in
+           syncIdleVolume below): sine 0.25 -> 0.45, triangle
+           0.12 -> 0.22, ping 0.10 -> 0.18. At one comfortable
+           laptop/PA volume the numbers are now clearly heard and
+           the music sits behind them instead of overpowering them. */
+        blip(f, 0.5, "sine", 0.45, when || 0);
+        blip(f, 0.35, "triangle", 0.22, when || 0);
+        blip(f * 2, 0.18, "sine", 0.18, when || 0);
+      }
+      function grandReelScheduleLandSounds(){
+        grandReelClearLandTimers();
+        if (isDisplay) return; /* v120 fix 6 — console only; the console is the sound source */
+        var durs = [GRAND_SPIN_MS - 4200, GRAND_SPIN_MS - 2400, GRAND_SPIN_MS]; /* v120 fix 10 — same stagger as the reel strips in grandReelHtml: 1800/3600/6000ms */
+        for (var i = 0; i < durs.length; i++){
+          /* v120 fix 7 — schedule on the WebAudio clock (blip's
+             `when`, seconds from now), NOT via setTimeout: a
+             backgrounded console tab throttles setTimeout, but
+             the audio clock is not throttled. */
+          grandReelLandBlip(i, durs[i] / 1000);
+        }
+      }
+      function grandRemainingPool(){
+        var won = {};
+        GRAND_PRIZE_ORDER.forEach(function(k){ var w = S.grand.winners[k]; if (w) won[w.number] = true; });
+        return S.people.filter(function(p){ return !won[p.number]; });
+      }
+      /* Final wheel angle for a grand spin: mirrors finalRotationFor
+         but with 3 full turns instead of 5 — the grand spin is slow
+         and stately (~6s for three turns — v120 fix 10), easing to a stop on the
+         winner's number. */
+      function grandFinalRotationFor(pool, targetNumber){
+        var idx = pool.indexOf(targetNumber);
+        var seg = 360 / pool.length;
+        var center = idx * seg + seg / 2;
+        var currentMod = ((S.rotation % 360) + 360) % 360;
+        var wantMod = ((360 - center) % 360 + 360) % 360;
+        var deltaMod = ((wantMod - currentMod) + 360) % 360;
+        return S.rotation + 3 * 360 + deltaMod + Math.random() * seg * 0.3;
+      }
+      /* A grand reveal is live on Screen 2 when a prize is being
+         revealed (step >= 1) with a winner. During the wheel spin
+         (step 0) the normal "spinning" render shows instead. */
+      function grandRevealVisible(){
+        return !!(S.grand && S.grand.active && S.grand.step >= 1 && S.grand.winner);
+      }
+      function grandClearTimer(){ if (grandTimer){ clearTimeout(grandTimer); grandTimer = null; } }
+      /* Reset the grand mode (called from fullReset): clears the
+         draws and any reveal in flight, but KEEPS the prize names
+         the operator typed — like sound/volume, they are setup, not
+         draws, and retyping real prize names after a reset would be
+         a needless loss. */
+      function grandResetState(){
+        grandClearTimer();
+        grandReelClearLandTimers(); /* v120 fix 6 — a Reset mid-spin must not leave landing blips queued */
+        grandMusicStop(true); /* v120 fix 5 — a full Reset restores the operator's background at once */
+        if (S.grand){
+          S.grand.winners = { third: null, second: null, grand: null };
+          S.grand.done = { third: false, second: false, grand: false };
+          S.grand.current = null; S.grand.step = 0; S.grand.winner = null; S.grand.active = false;
+        }
+      }
+      /* Single funnel for restoring grand state (autosave, snapshot,
+         broadcast) — mirrors restoreGroupTimers. Guards against
+         saves made before v120 (no grand field) and partial data.
+         On a CONSOLE restore (reload), a mid-reveal prize keeps its
+         winner but the reveal itself restarts (current/step/winner/
+         active reset) — the operator presses Draw again and the same
+         winner is re-revealed. On a live mirror (display / listener)
+         the reveal in progress is copied as-is. */
+      function restoreGrand(srcObj, isConsoleRestore){
+        var g = { names: { third: "3rd Prize", second: "2nd Prize", grand: "Grand Prize" }, winners: { third: null, second: null, grand: null }, done: { third: false, second: false, grand: false }, current: null, step: 0, winner: null, active: false };
+        if (srcObj && srcObj.grand){
+          var sg = srcObj.grand;
+          if (sg.names) GRAND_PRIZE_ORDER.forEach(function(k){ if (typeof sg.names[k] === "string" && sg.names[k]) g.names[k] = sg.names[k]; });
+          if (sg.winners) GRAND_PRIZE_ORDER.forEach(function(k){ if (sg.winners[k] && typeof sg.winners[k].number === "number") g.winners[k] = sg.winners[k]; });
+          if (sg.done) GRAND_PRIZE_ORDER.forEach(function(k){ g.done[k] = !!sg.done[k]; });
+          if (!isConsoleRestore){
+            g.current = sg.current || null;
+            g.step = (typeof sg.step === "number" && sg.step > 0) ? sg.step : 0;
+            g.winner = sg.winner || null;
+            g.active = !!sg.active;
+          }
+        }
+        S.grand = g;
+      }
+      /* THE choke point for a grand draw — every grand draw comes
+         through here (Draw buttons only; no keyboard shortcut).
+         Guards: console only, never a standby listener, grand must
+         be unlocked, strictly the next prize in order, no reveal
+         already running, no batch spin/run in flight. If this prize
+         already has a winner (reload mid-reveal), the SAME winner is
+         re-revealed — a new winner is picked only when the prize has
+         none yet. The winner is recorded in S.grand.winners BEFORE
+         the spin, so a reload mid-reveal can never lose them. */
+      function grandStartDraw(prizeKey){
+        if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console never draws. */
+        if (GRAND_PRIZE_ORDER.indexOf(prizeKey) === -1) return;
+        if (!grandUnlocked()) return;
+        if (grandNextPrize() !== prizeKey) return; /* strict order: 3rd, then 2nd, then Grand */
+        if (S.grand.active) return;
+        if (S.phase === "spinning" || S.phase === "landed") return;
+        if (S.autoRunning || S.batchActive) return;
+        var winner = S.grand.winners[prizeKey];
+        if (!winner){
+          var pool = grandRemainingPool();
+          if (!pool.length) return;
+          winner = pool[Math.floor(Math.random() * pool.length)];
+          S.grand.winners[prizeKey] = { name: winner.name, number: winner.number, group: winner.group, cg: winner.cg || "", type: winner.type || "", photo: winner.photo || null };
+        }
+        S.grand.current = prizeKey;
+        S.grand.winner = S.grand.winners[prizeKey];
+        S.grand.step = 0;
+        S.grand.active = true;
+        /* Wheel: the grand pool (all 138 not yet grand winners), slow
+           dramatic spin. Screen 1 shows the number when it lands;
+           the name is never shown there. */
+        S.current = S.grand.winner;
+        S.justCompletedGroup = null;
+        S.pool = grandRemainingPool().map(function(p){ return p.number; }).sort(function(a, b){ return a - b; });
+        pickSpinPhrase(); /* the mascots keep their Tagalog bubble, as-is */
+        S.phase = "spinning";
+        var fin = grandFinalRotationFor(S.pool, S.current.number);
+        reelAnimFor = ""; /* v120 fix 3 — fresh Draw re-spins the reel even for the same prize + number */
+        renderAll();
+        broadcast("spin-start", { pool: S.pool, finalRotation: fin, duration: GRAND_SPIN_MS, grand: true });
+        saveAuto();
+        wheelTicking = true; /* the wheel tick sounds; no batch spin music for a grand spin */
+        animateWheelTo(fin, GRAND_SPIN_MS);
+        setTimeout(function(){
+          stopWheelSound();
+          grandLand();
+        }, GRAND_SPIN_MS + 30);
+      }
+      /* The wheel has landed on the winner's number. The reveal
+         sequence starts: step 1 (member type) shows now; the timer
+         advances the rest. S.phase is "revealed" (not "landed") so
+         the hub shows the number and the reveal — not the batch
+         "Whose gift number is this?" — is what Screen 2 shows.
+         v120 fix 5 — the prize's dedicated track starts HERE, when
+         the clues begin (after the spin), and plays through the
+         reveal + celebration. It used to start only at the
+         celebrate step, so most of the reveal was silent (and the
+         background music filled the gap, out of sync). */
+      function grandLand(){
+        S.phase = "revealed";
+        S.grand.step = 1;
+        S.grand.active = true;
+        var clues = grandClueList(S.grand.winner);
+        grandMusicStart(GRAND_PRIZE_TRACKS[S.grand.current] || "pasko"); /* v120 fix 5 — music for the whole reveal, not just the celebration */
+        renderAll(); broadcast("state"); saveAuto();
+        grandTimer = setTimeout(grandAdvanceStep, clues[0].ms);
+      }
+      /* Advance one reveal step (controller timer only — displays
+         mirror the step through the snapshot). When the new step is
+         the celebrate step, the music + fanfare start with it. When
+         the last step's time is up, the prize completes. */
+      function grandAdvanceStep(){
+        grandTimer = null;
+        if (!S.grand || !S.grand.active || !S.grand.winner) return;
+        var clues = grandClueList(S.grand.winner);
+        if (S.grand.step >= clues.length){
+          grandCompletePrize(S.grand.current);
+          return;
+        }
+        S.grand.step++;
+        var clue = clues[S.grand.step - 1];
+        if (clue.celebrate) grandCelebrate(S.grand.current);
+        renderAll(); broadcast("state"); saveAuto();
+        grandTimer = setTimeout(grandAdvanceStep, clue.ms);
+      }
+      /* Celebration: the triumphant fanfare. The prize's music is
+         already playing — it started at grandLand, when the clues
+         began (v120 fix 5) — so this step only adds the fanfare. */
+      function grandCelebrate(prizeKey){
+        grandFanfare();
+      }
+      /* The celebration hold is over: mark the prize complete, stop
+         the prize's music, and unlock the next prize. The wheel
+         falls back to the batch remaining pool ("All drawn" after
+         138/138); the hub keeps showing the winner's number (S.current
+         is left as the grand winner).
+         v120 fix 5 — the prize is marked done BEFORE grandMusicStop,
+         so its "all three done?" check is correct: for the 3rd/2nd
+         prize the music simply stops (the room stays silent until
+         the next prize's reveal); only after the Grand prize does
+         the operator's background track/state come back. */
+      function grandCompletePrize(prizeKey){
+        grandClearTimer();
+        if (S.grand){
+          S.grand.done[prizeKey] = true;
+          S.grand.current = null;
+          S.grand.step = 0;
+          S.grand.winner = null;
+          S.grand.active = false;
+          S.pool = [];
+        }
+        grandMusicStop();
+        renderAll(); broadcast("state"); saveAuto();
+      }
+      /* Triumphant major-chord arpeggio on the existing WebAudio
+         music-box (blip), so it goes through the same PA chain and
+         the same Sound / deviceSoundsOn gates as every other reveal
+         sound. C major rising, then a bright top note that rings out. */
+      function grandFanfare(){
+        var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach(function(f, i){ blip(f, 0.9, "sine", 0.05, i * 0.12); });
+        blip(1567.98, 1.4, "sine", 0.05, 0.6);
+        blip(1046.5, 1.2, "sine", 0.04, 0.72);
+      }
+      /* Grand prize music: the prize's real track, played through the
+         SAME <audio> element as the background music (remote 96k
+         file when ready, embedded Opus fallback) — no new audio is
+         embedded. Gated on Sound + "Sounds on this device" + the
+         audio unlock, exactly like background music, so the iPad /
+         standby stays silent and the laptop PA is the sound source.
+         v120 fix 5 — the operator's background track/state is saved
+         only the FIRST time (entering the grand raffle). Between
+         prizes the saved background is kept, so the next prize's
+         start does not overwrite it with the previous prize's track.
+         The flag grandMusicPlaying tells updateIdleMusic that the
+         grand track (not the background) is the one playing. If the
+         prize track is the same one already playing, it restarts
+         from the top so the reveal feels like a fresh start. */
+      /* v120 fix 8 — gradual fade-out for the prize track (user
+         4 Dec 11:22: "the background music after name reveal stops
+         abruptly, try gradual volume down"). The prize track plays
+         through the <audio> element (bgAudio), NOT through the
+         WebAudio graph, so the fade ramps el.volume itself.
+         Wall-clock anchored (Date.now()): the fade interval is
+         100ms, but a backgrounded console tab throttles timers
+         to ~1s, so each step recomputes from elapsed time — the
+         fade still finishes in ~1.8s of wall time, just with
+         coarser steps, never stretched to 12s. While a fade runs,
+         grandFading is true and the fix-8 guard at the top of
+         updateIdleMusic leaves the element alone (the 500ms tick
+         and renderAll both come through there, and without the
+         guard the fix-5 suppression would pause the element the
+         instant grandMusicPlaying went false). At the end the
+         element is paused and syncIdleVolume() restores the
+         proper level, so the next prize's track starts at full
+         volume — never left at 0. grandMusicClearFade() is called
+         by grandMusicStart (a new draw), by the forceRestore path
+         of grandMusicStop (a full Reset stops at once, no fade),
+         and by playBgMusic (a manual Play during a fade), so no
+         stale fade can pause a new track. */
+      var grandFadeTimer = null;
+      var grandFading = false;
+      var GRAND_FADE_MS = 1800; /* ~1.8s gentle ramp to silence */
+      function grandMusicClearFade(){
+        if (grandFadeTimer){ clearInterval(grandFadeTimer); grandFadeTimer = null; }
+        grandFading = false;
+      }
+      function grandMusicFadeOut(){
+        var el = idlePlayer();
+        if (!el || el.paused){ grandFading = false; return; } /* nothing sounding — nothing to fade */
+        grandMusicClearFade(); /* no double-fade */
+        grandFading = true;
+        var startVol = el.volume;
+        var startAt = Date.now();
+        function fadeStep(){
+          var p = (Date.now() - startAt) / GRAND_FADE_MS;
+          if (p >= 1){
+            grandMusicClearFade();
+            stopIdleMusic(); /* pause now that the ramp is done */
+            syncIdleVolume(); /* restore the proper level for the next start — never leave the element at 0 */
+            grandFading = false;
+            updateIdleMusic(); /* settle: the all-3-done case restarts the background here; between prizes bgState is "paused" so the room stays silent */
+            return;
+          }
+          try { el.volume = Math.max(0, startVol * (1 - p)); } catch(e){}
+        }
+        fadeStep();
+        grandFadeTimer = setInterval(fadeStep, 100);
+      }
+      function grandMusicStart(track){
+        grandMusicClearFade(); /* v120 fix 8 — a new prize's track must never be caught by a stale fade (no volume left at 0, no pausing the new track) */
+        if (!S.sound || !deviceSoundsOn || !audioUnlocked) return;
+        if (!IDLE_TRACKS[track]) track = "pasko";
+        if (!grandPrevBg) grandPrevBg = { track: S.idleTrack, state: S.bgState };
+        stopIdleMusic(); /* pause so startIdleMusic can swap the src */
+        var el = idlePlayer();
+        if (el){ try { el.currentTime = 0; } catch(e){} }
+        S.idleTrack = track; S.bgState = "playing";
+        grandMusicPlaying = true; /* v120 fix 5 */
+        updateIdleMusic();
+      }
+      /* Stop the prize's track. The operator's background track/state
+         comes back ONLY when all three grand prizes are drawn (or on
+         a full Reset, via forceRestore) — between prizes the room
+         stays silent and the saved background is kept for the next
+         prize (see grandMusicStart). S.bgState is set to "paused"
+         between prizes so updateIdleMusic cannot restart anything. */
+      function grandMusicStop(forceRestore){
+        if (!grandPrevBg && !grandMusicPlaying) return;
+        var wasPlaying = grandMusicPlaying;
+        grandMusicPlaying = false; /* v120 fix 5 */
+        if (forceRestore || !S.grand || grandNextPrize() === null){
+          if (grandPrevBg){ S.idleTrack = grandPrevBg.track; S.bgState = grandPrevBg.state; grandPrevBg = null; }
+        } else {
+          S.bgState = "paused";
+        }
+        if (forceRestore){
+          /* v120 fix 8 — a full Reset stops the track at once (no
+             fade); clear any fade in flight and restore the level. */
+          grandMusicClearFade();
+          syncIdleVolume();
+          stopIdleMusic();
+        } else if (wasPlaying){
+          /* v120 fix 8 — the normal end-of-celebration stop fades
+             the prize track out gradually (~1.8s) instead of cutting
+             it off abruptly. updateIdleMusic() below must not touch
+             the element while the fade runs — see the fix-8 guard at
+             the top of updateIdleMusic. */
+          grandMusicFadeOut();
+        } else {
+          stopIdleMusic();
+        }
+        updateIdleMusic();
+      }
+      /* Screen 2 grand reveal HTML: the prize name as the kicker,
+         then the clues so far, accumulating (each new clue appears
+         below the previous ones). Only the newest clue pops in.
+         v120 fix 7 — conversational, not label:value: each clue
+         is a lead-in (sentence text, shown only when present) plus
+         the payoff value; there is no small-caps label. At the
+         celebrate step the full name is big gold and gold confetti
+         falls. The gift number is NOT shown here (v120 fix 7) —
+         it is already on Screen 1 (the reel), so Screen 2 does
+         not repeat it. */
+      function grandRevealHtml(){
+        var w = S.grand.winner;
+        var prizeKey = S.grand.current;
+        var clues = grandClueList(w);
+        var step = S.grand.step;
+        var celebrating = step >= clues.length;
+        var html = '<div class="grand-reveal' + (celebrating ? ' grand-celebrate' : '') + '">';
+        html += '<div class="grand-clues">';
+        for (var i = 0; i < step && i < clues.length; i++){
+          var c = clues[i];
+          var isLast = (i === step - 1);
+          html += '<div class="grand-clue' + (c.celebrate ? ' grand-final' : '') + (isLast ? ' pop' : '') + '">' +
+            (c.lead ? '<span class="grand-clue-lead">' + esc(c.lead) + '</span>' : '') +
+            '<span class="grand-clue-value ' + c.cls + '">' + esc(c.value) + '</span></div>';
+        }
+        html += '</div>';
+        if (celebrating){
+          for (var k = 0; k < 12; k++){
+            html += '<span class="grand-confetti" style="left:' + (4 + k * 8) + '%;animation-delay:' + (k * 0.18).toFixed(2) + 's"></span>';
+          }
+        }
+        html += '</div>';
+        return html;
+      }
+      /* Console Grand Raffle section. Runs on every renderAll (via
+         renderAll -> renderGrand); returns early on displays. The
+         name inputs are never clobbered while the operator is typing
+         in them (activeElement guard) — renderAll also fires on
+         batch draws. */
+      function grandCap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+      function renderGrand(){
+        if (isDisplay) return;
+        var sec = document.getElementById("grandSection");
+        if (!sec) return;
+        var unlocked = grandUnlocked();
+        var next = grandNextPrize();
+        var isListener = remoteOn && remoteIsListener();
+        var running = !!(S.grand && S.grand.active);
+        var note = document.getElementById("grandNote");
+        if (note) note.textContent = !unlocked ? "Unlocks after Batch 3." : (next ? "Draw in order: 3rd, then 2nd, then Grand." : "All three grand prizes drawn.");
+        sec.classList.toggle("is-locked", !unlocked);
+        GRAND_PRIZE_ORDER.forEach(function(k){
+          var input = document.getElementById("grandName" + grandCap(k));
+          var btn = document.getElementById("grandDraw" + grandCap(k));
+          if (input){
+            var want = (S.grand.names && S.grand.names[k]) || "";
+            if (document.activeElement !== input && input.value !== want) input.value = want;
+            input.disabled = !unlocked || isListener;
+          }
+          if (btn){
+            btn.disabled = !unlocked || isListener || running || (next !== k) || S.phase === "spinning" || S.phase === "landed" || S.autoRunning || S.batchActive;
+            btn.textContent = S.grand.done[k] ? "Drawn" : (S.grand.current === k ? "Drawing…" : "Draw");
+          }
+        });
+        var wl = document.getElementById("grandWinners");
+        if (wl){
+          wl.innerHTML = GRAND_PRIZE_ORDER.map(function(k){
+            var w = S.grand.winners[k];
+            var pname = (S.grand.names && S.grand.names[k]) || "";
+            if (!w) return '<div class="grand-winner-row"><span class="grand-winner-prize">' + esc(pname) + '</span><span class="grand-winner-name">—</span></div>';
+            return '<div class="grand-winner-row"><span class="grand-winner-prize">' + esc(pname) + '</span><span class="grand-winner-name">' + esc(firstNameOf(w.name)) + (w.cg ? ' · ' + esc(w.cg) : '') + '</span></div>';
+          }).join("");
+        }
+        var st = document.getElementById("grandStatus");
+        if (st){
+          if (!unlocked) st.textContent = "";
+          else if (S.grand.current){
+            var cw = S.grand.winner;
+            st.textContent = "Drawing " + ((S.grand.names && S.grand.names[S.grand.current]) || "") + (cw ? " — Gift No. " + cw.number : "") + "…";
+          } else if (!next) st.textContent = "Grand Raffle complete — all three prizes drawn.";
+          else st.textContent = "";
+        }
+      }
+      /* Wire the grand Draw buttons + name inputs (called once at boot).
+         Typing a prize name saves + syncs it immediately; pressing Draw
+         starts that prize (audio() unlocks the audio context so the
+         fanfare + celebration music can play later). */
+      function bindGrandUi(){
+        GRAND_PRIZE_ORDER.forEach(function(k){
+          var input = document.getElementById("grandName" + grandCap(k));
+          if (input) input.addEventListener("input", function(){
+            if (!S.grand.names) S.grand.names = {};
+            S.grand.names[k] = input.value;
+            saveAuto(); broadcast("state");
+          });
+          var btn = document.getElementById("grandDraw" + grandCap(k));
+          if (btn) btn.addEventListener("click", function(){ audio(); grandStartDraw(k); });
+        });
       }
 
       function renderGroups(){
@@ -6178,6 +7588,22 @@
 
       function renderResults(){
         var zone = els.revealZone;
+        /* v120 Grand Raffle: while a grand reveal is live, Screen 2
+           shows the clue sequence — not the batch winners. The batch
+           winners list (Col 3) and the finish banner are hidden for
+           the duration (body.grand-reveal), so the grand reveal is
+           the focus. */
+        var gRev = grandRevealVisible();
+        document.body.classList.toggle("grand-reveal", gRev);
+        document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
+        document.body.classList.toggle("grand-interstitial", isDisplay && grandInterstitialVisible()); /* v120 fix 14 — the class drives screen CSS only; never set it on the console */
+        document.body.classList.toggle("grand-winner", isDisplay && !gRev && grandMode() && grandLastWinner() && grandNextPrize() !== null && S.phase !== "spinning" && !(S.phase === "landed" && S.current)); /* v120 fix 16 — the class drives the centred-winner CSS only; true exactly when renderResults branch 5 renders; display-only, never set it on the console */
+        document.body.classList.toggle("grand-finale", isDisplay && S.grand && grandNextPrize() === null); /* v120 fix 15 — the class drives the centred-finale CSS only; display-only, never set it on the console */
+        if (gRev){
+          zone.innerHTML = grandRevealHtml();
+          if (els.resultsList) els.resultsList.innerHTML = "";
+          return;
+        }
         /* Screen 2 is three columns (v95): Col 1 the Igorot
            dancer, Col 2 this reveal (big latest number + name),
            Col 3 the winners of the CURRENT batch only. */
@@ -6187,16 +7613,34 @@
            pre-arranged. Group details live in Main Control only.
            The centre of the zone is left to the phrase, the
            number and the name alone. */
-        if (S.phase === "spinning"){
+        if (S.grand && grandNextPrize() === null){ /* v120 fix 1 — grand complete: the finale, not "begins soon" */
+          zone.innerHTML = '<div class="grand-finale"><div class="idle-title serif">All raffle gifts drawn!</div><div class="grand-finale-thanks serif">Thank you so much for joining our Christmas party</div></div>'; /* v120 fix 15 — finale wrapped in .grand-finale so the fix-15 CSS can make it a fixed full-viewport layer (was rendering inside the narrow middle column, off-centre) */
+        } else if (isDisplay && grandInterstitialVisible()){ /* v120 fix 14 — interstitial is display-only; on the console this falls through to the last-winner branch (hidden stage) */
+          zone.innerHTML = grandInterstitialHtml();
+        } else if (S.phase === "spinning"){
           /* The Tagalog quote is NOT here any more: it moved to
              Muse's speech bubble (jollyTick drives it from
              S.spinPhrase, in sync with this draw and the reveal).
              The centre just says what is happening. */
+          if (S.grand && S.grand.active){ /* v120 fix 3 — grand spin: both screens show the same slot reel */
+          var rk2 = grandReelKey();
+          var cur2 = zone.querySelector(".grand-reel");
+          if (!cur2 || cur2.getAttribute("data-reel-key") !== rk2) zone.innerHTML = grandReelHtml();
+        } else {
           zone.innerHTML = '<div class="reveal-wait">Drawing a gift number<span class="dots"></span></div>';
+        }
         } else if (S.phase === "landed" && S.current){
           zone.innerHTML = '<div class="reveal-kicker">The raffle number is</div>' +
             '<div class="reveal-number pop suspense-number"><span class="hash">#</span>' + S.current.number + '</div>' +
             '<div class="reveal-wait">Whose gift number is this?</div>';
+        } else if (grandMode() && grandLastWinner()){ /* v120 fix 2 — after a grand draw, stay in grand mode */
+          var last = grandLastWinner();
+          var photoHtml = last.photo ? '<img class="reveal-photo pop" src="' + esc(last.photo) + '" alt="Photo of ' + esc(last.name) + '">' : '';
+          var cgHtml = last.cg ? '<div class="reveal-cg">' + esc(last.cg) + '</div>' : '';
+          zone.innerHTML = '<div class="grand-winner"><div class="reveal-main">' + photoHtml +
+            '<div class="reveal-text"><div class="reveal-kicker">Winner</div><div class="reveal-number pop"><span class="hash">#</span>' + last.number + '</div>' +
+            '<div>' + animatedNameHtml(firstNameOf(last.name)) + '</div>' + cgHtml +
+            '</div></div></div>'; /* v120 fix 16 — settled grand winner wrapped in .grand-winner so the fix-16 CSS can make it a fixed full-viewport layer (was rendering inside the narrow middle column, off-centre); branch 6 batch winner untouched */
         } else if (S.drawn.length){
           var last = S.drawn[S.drawn.length - 1];
           var photoHtml = last.photo ? '<img class="reveal-photo pop" src="' + esc(last.photo) + '" alt="Photo of ' + esc(last.name) + '">' : '';
@@ -6267,7 +7711,7 @@
         var pct = st.total ? Math.round(st.drawn / st.total * 100) : 0;
         els.progressFill.style.width = pct + "%";
         els.progressTxt.textContent = st.drawn + " of " + st.total + " drawn";
-        els.finishBanner.className = "finish-banner serif" + (S.drawn.length && S.drawn.length === totalPeople() ? " show" : "");
+        els.finishBanner.className = "finish-banner serif" + ((S.drawn.length && S.drawn.length === totalPeople() && !grandMode() && !grandInterstitialVisible()) ? " show" : ""); /* v120 fix 15 — the banner must NEVER show during the grand raffle: 138/138 is true for the whole grand raffle, so the old (138/138 OR grand-complete) condition leaked "All raffle gifts drawn!" after every grand draw and duplicated the zone finale at the true end. The old grand-complete disjunct is dropped — at all-3-done grandMode() is true, so it could never show under this gate, and the zone finale carries the message there. */
         /* No group-complete banner on Screen 2 (v80): the
            "Group N complete — every name in Gift Category X has
            been drawn!" line is gone from the projector.
@@ -6391,7 +7835,7 @@
             : p.complete ? "Done."
             : p.ahead ? "Ahead — relax, slow down."
             : p.behind ? "Behind — speed up or use Auto."
-            : "On pace.";
+            : ""; /* v120 fix 13 — the pill already says ON PACE; the guide no longer repeats it */
           guide.className = "pace-guide" + (p.started && !p.complete && p.ahead ? " is-ahead" : "") + (p.started && !p.complete && p.behind ? " is-behind" : "");
         }
         if (fill){
@@ -6608,7 +8052,7 @@
         if (lcdM) lcdM.textContent = selAuto ? "AUTO" : "MANUAL";
         var lcdS = document.getElementById("modeLcdSub");
         if (lcdS) lcdS.textContent = groupStats(S.selectedGroup).complete ? "Nothing left"
-          : S.autoRunning ? "Running — SPIN = STOP"
+          : S.autoRunning ? "Running"
           : selAuto ? "Press SPIN to run all"
           : "Press SPIN each draw";
         /* Mode bay centre pill mirrors the big LCD's mode. */
@@ -6646,17 +8090,17 @@
         var busy = S.phase === "spinning" || S.phase === "landed";
         var brt = document.getElementById("btnResetTop");
         if (brt) brt.disabled = busy || (remoteOn && remoteIsListener());
-        /* While auto or a batch runs, SPIN becomes STOP — never
-           disabled, even mid-spin, so one press stops the run (the
-           current spin still lands and reveals, then nothing more
-           is scheduled). */
+        /* v120 fix 13 — no STOP: while auto or a batch runs,
+           SPIN stays SPIN and is disabled, so a run cannot be
+           stopped mid-batch; a started batch runs to completion.
+           Reset remains the escape hatch. */
         var oneLeft = !busy && !S.autoRunning && !S.batchActive && !!nextInQueue(S.selectedGroup) && remainingPool(S.selectedGroup).length === 1;
         if (S.autoRunning || S.batchActive){
-          els.btnSpin.disabled = false;
-          els.btnSpin.textContent = "STOP";
-          els.btnSpin.classList.add("is-stop");
+          els.btnSpin.disabled = true;
+          els.btnSpin.textContent = "SPIN";
+          els.btnSpin.classList.remove("is-stop");
           els.btnSpin.classList.remove("btn-spin-long");
-        } else {
+        } else { /* v120 fix 13 — no STOP */
           els.btnSpin.disabled = busy || !nextInQueue(S.selectedGroup);
           els.btnSpin.textContent = oneLeft ? "REVEAL LAST ONE" : "SPIN";
           els.btnSpin.classList.remove("is-stop");
@@ -6677,8 +8121,8 @@
         var dsEl = document.getElementById("drawState");
         if (dsEl){
           var dsTxt;
-          if (S.batchActive) dsTxt = "Batch running — SPIN to stop.";
-          else if (S.autoRunning) dsTxt = "Auto running — SPIN to stop.";
+          if (S.batchActive) dsTxt = "Batch running…"; /* v120 fix 13 — no STOP */
+          else if (S.autoRunning) dsTxt = "Auto running…";
           else if (S.phase === "spinning") dsTxt = "Spinning…";
           else if (S.phase === "landed") dsTxt = "Landed — revealing…";
           else if (oneLeft) dsTxt = "Last name in " + groupById(S.selectedGroup).short + ".";
@@ -6690,8 +8134,8 @@
         var dsLamp = document.getElementById("drawLamp");
         if (dsLamp) dsLamp.classList.toggle("on", busy || S.autoRunning || S.batchActive);
 
-        if (S.batchActive) els.status.innerHTML = "<strong>Run · " + S.batchRemaining + " left.</strong> SPIN = STOP.";
-        else if (S.autoRunning) els.status.innerHTML = "<strong>Auto running.</strong> SPIN = STOP.";
+        if (S.batchActive) els.status.innerHTML = "<strong>Run · " + S.batchRemaining + " left.</strong>"; /* v120 fix 13 — no STOP */
+        else if (S.autoRunning) els.status.innerHTML = "<strong>Auto running.</strong>";
         else if (S.phase === "spinning") els.status.innerHTML = "<strong>Spinning…</strong>";
         else if (S.phase === "landed") els.status.innerHTML = "<strong>Landed #" + (S.current ? S.current.number : "") + ".</strong> Revealing…";
         else if (oneLeft) els.status.innerHTML = "<strong>One left in " + esc(groupById(S.selectedGroup).short) + ".</strong> Press REVEAL LAST ONE.";
@@ -6708,7 +8152,8 @@
           S.selectedGroup = firstOpenGroup();
           applyTheme();
         }
-        renderGroups(); renderWheel(); renderWheelMeta(); renderResults(); renderOperator(); renderPhotoList();
+        renderGroups(); renderWheel(); renderWheelMeta(); renderResults(); renderOperator(); renderGrand(); renderPhotoList(); /* v120 Grand Raffle — renderGrand() after renderOperator() */
+        if (S.phase === "spinning" && S.grand && S.grand.active) animateReelTo(); /* v120 fix 3 — start the reel animation once per spin */
         updateGroupClock();
         jollyTick();
         updateIdleMusic();
@@ -6736,6 +8181,7 @@
           sound: !!S.sound, volume: (typeof S.volume === "number" ? S.volume : 0.8),
           spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1),
           autoRunning: !!S.autoRunning, batchActive: !!S.batchActive,
+          grand: S.grand, /* v120 Grand Raffle: names, winners, done, current, step, winner, active */
           peopleCount: totalPeople(),
           remainingPools: { g1: remainingPool("g1"), g2: remainingPool("g2"), g3: remainingPool("g3") }
         };
@@ -6746,7 +8192,7 @@
            revision, so listeners can tell new state from a re-send.
            Answers to request-state and local relays re-send the
            current state as-is: no bump, no remote re-publish. */
-        if (remoteIsController() && !opts.noBump) S.rev = (S.rev || 0) + 1;
+        if ((!isDisplay || remoteIsController()) && !opts.noBump) S.rev = (S.rev || 0) + 1; /* v120 fix 4 — local console is the controller too; rev must rise or local sync is dead */
         var msg = { type: type || "state", snap: snapshot() };
         if (extra) for (var k in extra) msg[k] = extra[k];
         if (bc){ try { bc.postMessage(msg); } catch(e){} }
@@ -6797,6 +8243,7 @@
         /* So the projector windows also play Auto music at the
            subtle level, and know a run is continuous. */
         S.autoRunning = !!snap.autoRunning; S.batchActive = !!snap.batchActive;
+        restoreGrand(snap); /* v120 Grand Raffle */
         S.connected = true;
         /* rebuild minimal people counts for progress text */
         renderAll();
@@ -6847,9 +8294,11 @@
             applyTheme();
             S.pool = msg.pool; S.current = msg.snap.current; S.phase = "spinning";
             S.drawn = msg.snap.drawn || [];
+            restoreGrand(msg.snap); /* v120 fix 3 — the display needs S.grand at spin start so it renders the reel */
+            reelAnimFor = ""; /* v120 fix 3 — fresh spin-start re-spins the reel */
             renderAll();
             wheelTicking = true;
-            startSpinMusic(msg.snap.selectedGroup);
+            if (!msg.grand) startSpinMusic(msg.snap.selectedGroup); /* v120 — grand spin has no batch spin music, just the wheel tick */
             animateWheelTo(msg.finalRotation, msg.duration);
           }
           if (isDisplay && msg.type === "spin-end" && msg.snap){
@@ -7583,6 +9032,7 @@
           if (snap.theme && THEMES[snap.theme]){ S.theme = snap.theme; applyTheme(); }
           S.pool = msg.pool; S.current = snap.current; S.phase = "spinning";
           S.drawn = snap.drawn || [];
+          restoreGrand(snap); /* v120 Grand Raffle — mirror the grand reveal on a listener console */
           S.rev = snap.rev;
           renderAll();
         } else if (msg.type === "spin-end"){
@@ -7617,7 +9067,7 @@
            sounds toggle and on the audio context being unlocked. */
         if (!deviceSoundsOn || !audioUnlocked) return;
         if (msg.type === "spin-start"){
-          if (prevPhase !== "spinning") startSpinMusic(msg.snap.selectedGroup);
+          if (prevPhase !== "spinning" && !msg.grand) startSpinMusic(msg.snap.selectedGroup); /* v120 */
         } else if (msg.type === "spin-end"){
           stopWheelSound();
           landSound();
@@ -7768,7 +9218,7 @@
         /* Per-group auto: switching groups pauses the old group's
            run (its Auto setting is kept) and starts the new group's
            run only if that group is itself set to Auto. Set before
-           renderAll so the mode bay, STOP button and status all
+           renderAll so the mode bay, SPIN button and status all
            render for the new group in one pass. A batch belongs to
            the group it was started in, so switching cancels it. */
         clearTimeout(autoTimer);
@@ -7956,8 +9406,9 @@
         scheduleBatch(250);
       }
       /* stopAuto ends the run AND clears every group's Auto setting —
-         it is what STOP, Undo, Reset, shuffle and roster changes all
-         funnel through, and after any of those the control should
+         it is what Undo, Reset, shuffle and roster changes all
+         funnel through (v120 fix 13: the STOP button no longer calls
+         it), and after any of those the control should
          read Manual everywhere. (Switching groups does NOT call it:
          that path pauses the run but keeps each group's setting.) */
       function stopAuto(){
@@ -7989,11 +9440,11 @@
       /* ============ controls ============ */
       els.btnSpin.addEventListener("click", function(){
         if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot draw. */
-        /* While auto or a batch runs the button reads STOP: one
-           press ends the run (all groups back to Manual, batch
-           cancelled) — a spin already turning still lands and
-           reveals, then nothing more is scheduled. */
-        if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
+        /* v120 fix 13 — no STOP: while a run is active the button
+           is disabled (see renderOperator), so a click here can
+           only start a run; stopAuto is still used by Reset /
+           Undo / shuffle / roster changes. */
+        if (S.autoRunning || S.batchActive) return;
         audio(); startAuto(); /* v119 fix 7 — SPIN starts the Auto run */
       });
       /* Batch buttons: Draw next 10 / 20 / All remaining (this group).
@@ -8168,14 +9619,14 @@
             if (e.repeat) return;
             /* The shortcut mirrors the SPIN button exactly — it can
                never do anything the button itself would not do.
-               While a run is active the button reads STOP and is
-               never disabled, so the key stops the run, even
-               mid-spin. Otherwise the button is disabled while the
+               While a run is active the button is disabled (v120
+               fix 13, no STOP), so the key is a no-op then, just
+               as it is while the
                wheel is turning / landed and whenever the selected
                group has no names left, so the key is a no-op in
                exactly those states too — in particular it can
                never spin past a finished group into the next one. */
-            if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
+            if (S.autoRunning || S.batchActive) return; /* v120 fix 13 — no STOP: the shortcut mirrors the button */
             if (S.phase === "spinning" || S.phase === "landed") return;
             if (!nextInQueue(S.selectedGroup)) return;
             { audio(); startAuto(); } /* v119 fix 7 */
@@ -8213,6 +9664,7 @@
         S.people = buildRosterPeople();
         buildQueues();
         S.drawn = []; S.current = null; S.phase = "idle"; S.pool = [];
+        grandResetState(); /* v120 Grand Raffle — Reset clears the grand draws too (prize names are kept) */
         S.justCompletedGroup = null; S.rotation = 0;
         /* Reset is the ONLY thing that stops the countdown: back to
            a full 5:00 for every group, none started, ready for the next first spin.
@@ -8936,6 +10388,7 @@
          Screen 2's James 1:17 verse and the greeting wording in
          Screen 2's idle title and finish banner are all gone —
          neither projector view carries them in any phase. */
+      bindGrandUi(); /* v120 Grand Raffle — wire the Draw buttons + name inputs */
       renderAll();
       /* Live clock: the countdown and pace gauge tick on their
          own every 500 ms — the pace verdict must be real time
