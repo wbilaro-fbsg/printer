@@ -4409,6 +4409,34 @@
         color:#f7dc82; font-size:clamp(1.05rem,2.2vw,1.55rem); line-height:1.4;
         margin-top:.7em; max-width:36ch;
       }
+      /* v120 fix 11 — Screen 1 headline removed, wheel bigger (user
+         4 Dec 13:01: "screen 1, remove the headline christmas
+         raffle so we can increase the wheel a bit more"). The big
+         "Christmas Raffle" h2 (#wheelTitle) is hidden on Screen 1
+         only — display:none, so it takes no space and the freed
+         ~80px goes to the wheel. The h2 is never written by JS
+         (only collected in the els object, never used), so hiding
+         it is safe; it stays in the DOM. The small "SCREEN 1 ·
+         THE RAFFLE" tag, the corner parols and the fairy lights
+         are untouched, and Screen 2's headlines (.idle-title /
+         .reveal-name) are different elements, NOT touched. The
+         fullscreen wheel grows into the freed space: the height
+         reserve drops 300px -> 200px (the title is gone) and the
+         diameter cap rises 66dvh -> 78dvh, so on a 1080p projector
+         the wheel goes ~713px -> ~842px (+18% diameter, +39%
+         area) and stays centred by the zone's auto top/bottom
+         margins; the column still fits (tag + group line + wheel
+         + caption < 100dvh at 720p and up). This overrides the
+         v80 rule (same specificity, later in the file); the v80
+         rule itself is left in place. The grand reel in the same
+         zone grows with it on Screen 1 only (reel cap 520px ->
+         640px, digit/window caps up ~19%) — Screen 2's reel is
+         untouched, and the console preview keeps its 470px
+         split-stage wheel. */
+      .screen-wheel #wheelTitle{display:none}
+      body[data-view="wheel"] .wheel-zone{width:min(calc(100dvh - 200px),78dvh,92vw)}
+      body[data-view="wheel"] .grand-reel{width:min(640px,94%)}
+      body[data-view="wheel"] .grand-reel-window{width:clamp(72px,15vw,128px); font-size:clamp(3rem,9vw,6.25rem)}
       /* Screen 1: the interstitial lives in its own slot in the
          wheel zone, taking the wheel's place (wheel SVG, hub,
          pointer, gloss and wreath backdrop hide), centred in the
