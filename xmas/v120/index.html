@@ -4574,6 +4574,65 @@
       }
       body[data-view="results"] .progress-row .progress-track,
       body[data-view="results"] .progress-row .progress-txt{display:none}
+      /* ---- v120 fix 14: Screen 2 interstitial full-bleed +
+         console clickable after Batch 3 (user 4 Dec 14:38,
+         browser test 4 Dec ~15:01, full 3-batch run) ----
+         FAULT 1 — Screen 2 interstitial STILL narrow at
+         138/138 (measured 526px wide, centred, on a 1920px
+         viewport) even though the fix-9 base rule is
+         position:fixed; inset:0. ROOT CAUSE is specificity,
+         not a missing rule: the base rule
+         "body[data-view=results] .reveal-zone > *,
+         body[data-view=stage] .reveal-zone > *
+         {position:relative; z-index:1}" (specificity 0,2,1)
+         beats the plain ".grand-interstitial" rule (0,1,0),
+         so on Screen 2 the interstitial div is forced back
+         to position:relative and renders as an in-flow flex
+         item of the reveal zone — shrink-to-fit width (the
+         "Grand Raffle" title's max-content, ~526px at 1920px)
+         centred by the zone. The reveal escapes only because
+         its fix-12 rule is (0,3,1); Screen 1 escapes because
+         its interstitial lives in the wheel-zone slot, never
+         a reveal-zone child. FIX: a (0,3,1) override (same
+         pattern as the fix-12 reveal) re-asserts
+         position:fixed; inset:0 for the interstitial as a
+         reveal-zone child on the results and stage views, so
+         it is genuinely edge-to-edge. Background, content,
+         timing and the chrome lift are unchanged (they come
+         from the fix-9 base rule).
+         FAULT 2 — console pointer-blocked from Batch 3
+         completing until a grand draw starts (mouse clicks
+         refused as covered, scroll-up / scroll-to-top fail;
+         keyboard still works; the block lifts the moment a
+         grand draw starts). Exhaustive check found NO
+         rendered covering element on the console in the code:
+         the only two fixed layers are pointer-events:none
+         and live inside the stage, which is display:none on
+         the console; no sticky, no overlay, no JS scroll
+         code, no dynamically created element. But two
+         genuine defects ride the same 138/138 window: (a)
+         the interstitial SLOT is a positioned full-zone
+         layer with NO pointer-events:none (its child div
+         has it, the slot itself does not), so wherever the
+         slot renders it intercepts pointer events; (b) the
+         interstitial is injected into the console's own DOM
+         (hidden stage) and the body.grand-interstitial
+         class is set on the console, although no console
+         CSS uses either. FIX: the slot is made
+         pointer-transparent below, and the JS (see the
+         fix-14 replacements in main()) only injects the
+         interstitial and only sets the body class on display
+         views, so at 138/138 the console's DOM and body
+         classes are exactly as before Batch 3 and nothing
+         can cover its controls. Console layout, draw flow
+         and the screens are untouched. Needs browser
+         verification (reload, run to 138/138, click + scroll
+         on the console, check Screen 2 full-bleed). */
+      body[data-view="results"] .reveal-zone > .grand-interstitial,
+      body[data-view="stage"] .reveal-zone > .grand-interstitial{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+      }
+      body.grand-interstitial .wheel-zone #grandInterstitialSlot{pointer-events:none}
 
     </style>
   </head>
@@ -6488,7 +6547,7 @@
         /* v120 fix 3 — grand draws show the slot reel, not the circular wheel. */
         /* v120 fix 5 — the bridge to the Grand Raffle: after Batch 3, before the first grand draw, Screen 1 shows the same clean transition screen as Screen 2 (not the wheel, not the Batch 3 completion). The reel takes over when the first grand spin starts. */
         var interSlot = document.getElementById("grandInterstitialSlot");
-        if (grandInterstitialVisible() && interSlot){
+        if (isDisplay && grandInterstitialVisible() && interSlot){ /* v120 fix 14 — interstitial is display-only; the console never fills its (hidden) slot */
           if (!interSlot.querySelector(".grand-interstitial")) interSlot.innerHTML = grandInterstitialHtml();
           return;
         }
@@ -7429,7 +7488,7 @@
         var gRev = grandRevealVisible();
         document.body.classList.toggle("grand-reveal", gRev);
         document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
-        document.body.classList.toggle("grand-interstitial", grandInterstitialVisible()); /* v120 fix 5 — the bridge screen */
+        document.body.classList.toggle("grand-interstitial", isDisplay && grandInterstitialVisible()); /* v120 fix 14 — the class drives screen CSS only; never set it on the console */
         if (gRev){
           zone.innerHTML = grandRevealHtml();
           if (els.resultsList) els.resultsList.innerHTML = "";
@@ -7446,7 +7505,7 @@
            number and the name alone. */
         if (S.grand && grandNextPrize() === null){ /* v120 fix 1 — grand complete: the finale, not "begins soon" */
           zone.innerHTML = '<div class="idle-title serif">All raffle gifts drawn!</div><div class="grand-finale-thanks serif">Thank you so much for joining our Christmas party</div>';
-        } else if (grandInterstitialVisible()){ /* v120 fix 5 — the bridge to the Grand Raffle (after Batch 3, before the first grand draw) */
+        } else if (isDisplay && grandInterstitialVisible()){ /* v120 fix 14 — interstitial is display-only; on the console this falls through to the last-winner branch (hidden stage) */
           zone.innerHTML = grandInterstitialHtml();
         } else if (S.phase === "spinning"){
           /* The Tagalog quote is NOT here any more: it moved to
