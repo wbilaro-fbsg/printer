@@ -4400,6 +4400,15 @@
       .grand-interstitial-line{
         color:#d8c690; font-size:clamp(1.1rem,2.6vw,1.7rem); letter-spacing:.14em; text-transform:uppercase; font-weight:600;
       }
+      /* v120 fix 10 — the all-3-done finale's thank-you line (user
+         4 Dec 11:52). Same serif family as the "All raffle gifts
+         drawn!" title, smaller, warm gold, so it reads as the
+         closing line under the title on the projector. */
+      .grand-finale-thanks{
+        font-family:Georgia,'Times New Roman',serif;
+        color:#f7dc82; font-size:clamp(1.05rem,2.2vw,1.55rem); line-height:1.4;
+        margin-top:.7em; max-width:36ch;
+      }
       /* Screen 1: the interstitial lives in its own slot in the
          wheel zone, taking the wheel's place (wheel SVG, hub,
          pointer, gloss and wreath backdrop hide), centred in the
@@ -5769,7 +5778,7 @@
       function syncIdleVolume(){
         if (!idleEl) return;
         var v = (typeof S.volume === "number" ? S.volume : 0.8);
-        idleEl.volume = Math.max(0, Math.min(1, v * (bgDucked() ? 0.12 : 0.5)));
+        idleEl.volume = Math.max(0, Math.min(1, v * (bgDucked() ? 0.12 : 0.5) * ((typeof grandMusicLevel === "function") ? grandMusicLevel() : 1))); /* v120 fix 10 — grand prize track at half level while grandMusicPlaying */
       }
       /* The one gate every background start passes through
          (v95): the transport state must be "playing" (set ONLY
@@ -6452,7 +6461,7 @@
          first name, last name + celebration. Music rotates: 3rd
          pasko, 2nd fun, Grand pasko (GRAND_PRIZE_TRACKS). Batch game untouched.
          ---------------------------------------------------------- */
-      var GRAND_SPIN_MS = 4000; /* slow dramatic wheel spin per prize */
+      var GRAND_SPIN_MS = 6000; /* slow dramatic reel spin per prize — v120 fix 10 (was 4000): first digit fast (~1.8s), second slower (~3.6s), third slowest with suspense (6s) */
       /* Pause AFTER each clue is shown, before the next one appears.
          The last clue's pause is the celebration hold. v120 fix 7 —
          the last-name letter clue is GONE; the last
@@ -6460,7 +6469,7 @@
          pause is now 1500ms — that IS the gap before the last name
          appears), then the celebration holds (lastName 8000ms) so
          the full name stays gold long enough to shout. Total per
-         prize: spin 4s + 3+3+4+1.5+8 = ~23.5s; all three ~1.2 min.
+         prize: spin 6s + 3+3+4+1.5+8 = ~25.5s; all three ~1.3 min.
          (Single-name winners: 3+3+4+8 = 18s + 4s spin = 22s.) */
       var GRAND_CLUE_MS = { type: 3000, cg: 3000, firstLetter: 4000, firstName: 1500, lastName: 8000 };
       var GRAND_PRIZE_ORDER = ["third", "second", "grand"];
@@ -6471,6 +6480,8 @@
       var grandTimer = null; /* the reveal-step timer (controller only) */
       var grandPrevBg = null; /* {track, state} saved while celebration music plays */
       var grandMusicPlaying = false; /* v120 fix 5 — true while a grand prize's dedicated track is playing (reveal + celebration) */
+      var GRAND_MUSIC_LEVEL = 0.5; /* v120 fix 10 — the grand prize track plays at HALF its normal level (0.4 -> 0.2, via syncIdleVolume below), so the reel numbers are clearly heard without the music overpowering them. The operator's background (restored after all 3 are done) is unaffected — grandMusicPlaying is false then, so the factor is 1. */
+      function grandMusicLevel(){ return grandMusicPlaying ? GRAND_MUSIC_LEVEL : 1; }
 
       /* Title-Case, mirroring firstNameOf(): first letter upper, rest
          lower, hyphen-aware, applied word by word. */
@@ -6627,7 +6638,7 @@
          target digit at index 40, so the spin scrolls through four
          full cycles and lands on the target. Reels land
          left-to-right with a stagger; the last lands at
-         GRAND_SPIN_MS (4000ms), the same total as the wheel spin. */
+         GRAND_SPIN_MS (6000ms, v120 fix 10 — was 4000ms; the stagger is now 1800/3600/6000ms so the first digit lands fast, the second slower, and the third with a real pause for suspense). */
       var reelAnimFor = ""; /* "prize:number" the reel animation last started for */
       function grandReelKey(){
         if (!S.grand) return "";
@@ -6642,7 +6653,7 @@
         var w = (S.grand && S.grand.winner) || grandLastWinner();
         var num = w ? w.number : (S.current ? S.current.number : 0);
         var ds = ("00" + num).slice(-3).split("");
-        var durs = [GRAND_SPIN_MS - 1600, GRAND_SPIN_MS - 800, GRAND_SPIN_MS];
+        var durs = [GRAND_SPIN_MS - 4200, GRAND_SPIN_MS - 2400, GRAND_SPIN_MS]; /* v120 fix 10 — slower stagger: 1800/3600/6000ms (was 2400/3200/4000ms) */
         var html = '<div class="grand-reel" data-reel-key="' + pk + ':' + num + '">';
         html += '<div class="grand-reel-star" aria-hidden="true">&#10022;</div>';
         html += '<div class="grand-reel-title serif">' + esc(name) + '</div>';
@@ -6718,7 +6729,7 @@
             if (!digitH) digitH = first.offsetHeight;
             if (!digitH) return;
             strip.setAttribute("data-dh", String(digitH));
-            var dur = parseInt(strip.getAttribute("data-dur") || "4000", 10);
+            var dur = parseInt(strip.getAttribute("data-dur") || "6000", 10); /* v120 fix 10 — fallback matches GRAND_SPIN_MS */
             strip.style.transition = "none";
             strip.style.transform = "translateY(0)";
             void strip.offsetHeight; /* force reflow so the transition triggers */
@@ -6732,7 +6743,7 @@
          "add sound effects on rolling numbers individually").
          One short music-box lock-in blip as EACH of the three
          reels lands (left to right, at the reel durations
-         2400/3200/4000ms), rising in pitch (C6, E6, G6 — the top
+         1800/3600/6000ms — v120 fix 10, was 2400/3200/4000ms), rising in pitch (C6, E6, G6 — the top
          of the celebration fanfare's C-major arpeggio) so the
          audience hears the progression. Short (0.5s) and soft,
          and it ends before the prize's dedicated track starts at
@@ -6789,22 +6800,31 @@
         /* v120 fix 8 — LOUDER and CLEARER (user 4 Dec 11:22: the
            fix-7 blips were still "not clear"). A single soft sine
            at 0.12 gets lost over laptop speakers / the PA, so the
-           lock-in is now a layered "ding": a loud sine main note
-           (gain 0.25, up from 0.12), a triangle at the same pitch
-           for body and brightness (0.12), and a short octave-up
-           ping for the sharp attack (0.10, 0.18s). All three are
-           scheduled on the WebAudio clock with the same `when`, so
-           they land together exactly when the reel lands. The
-           fanfare and the wheel tick keep their own blip() calls
-           and are untouched. */
-        blip(f, 0.5, "sine", 0.25, when || 0);
-        blip(f, 0.35, "triangle", 0.12, when || 0);
-        blip(f * 2, 0.18, "sine", 0.10, when || 0);
+           lock-in is now a layered "ding": a loud sine main note,
+           a triangle at the same pitch for body and brightness,
+           and a short octave-up ping for the sharp attack. All
+           three are scheduled on the WebAudio clock with the same
+           `when`, so they land together exactly when the reel
+           lands. The fanfare and the wheel tick keep their own
+           blip() calls and are untouched.
+           v120 fix 10 — VOLUME REBALANCE (user 4 Dec 11:51: "i
+           need to increase the volume to clearly hear it [the
+           number roll effect] but the background music becomes
+           way too loud"). The blips were still too quiet RELATIVE
+           to the music, so the gains go up again AND the grand
+           prize track goes down (GRAND_MUSIC_LEVEL, applied in
+           syncIdleVolume below): sine 0.25 -> 0.45, triangle
+           0.12 -> 0.22, ping 0.10 -> 0.18. At one comfortable
+           laptop/PA volume the numbers are now clearly heard and
+           the music sits behind them instead of overpowering them. */
+        blip(f, 0.5, "sine", 0.45, when || 0);
+        blip(f, 0.35, "triangle", 0.22, when || 0);
+        blip(f * 2, 0.18, "sine", 0.18, when || 0);
       }
       function grandReelScheduleLandSounds(){
         grandReelClearLandTimers();
         if (isDisplay) return; /* v120 fix 6 — console only; the console is the sound source */
-        var durs = [GRAND_SPIN_MS - 1600, GRAND_SPIN_MS - 800, GRAND_SPIN_MS]; /* same stagger as the reel strips in grandReelHtml */
+        var durs = [GRAND_SPIN_MS - 4200, GRAND_SPIN_MS - 2400, GRAND_SPIN_MS]; /* v120 fix 10 — same stagger as the reel strips in grandReelHtml: 1800/3600/6000ms */
         for (var i = 0; i < durs.length; i++){
           /* v120 fix 7 — schedule on the WebAudio clock (blip's
              `when`, seconds from now), NOT via setTimeout: a
@@ -6820,7 +6840,7 @@
       }
       /* Final wheel angle for a grand spin: mirrors finalRotationFor
          but with 3 full turns instead of 5 — the grand spin is slow
-         and stately (~4s for three turns), easing to a stop on the
+         and stately (~6s for three turns — v120 fix 10), easing to a stop on the
          winner's number. */
       function grandFinalRotationFor(pool, targetNumber){
         var idx = pool.indexOf(targetNumber);
@@ -7285,7 +7305,7 @@
            The centre of the zone is left to the phrase, the
            number and the name alone. */
         if (S.grand && grandNextPrize() === null){ /* v120 fix 1 — grand complete: the finale, not "begins soon" */
-          zone.innerHTML = '<div class="idle-title serif">All raffle gifts drawn!</div>';
+          zone.innerHTML = '<div class="idle-title serif">All raffle gifts drawn!</div><div class="grand-finale-thanks serif">Thank you so much for joining our Christmas party</div>';
         } else if (grandInterstitialVisible()){ /* v120 fix 5 — the bridge to the Grand Raffle (after Batch 3, before the first grand draw) */
           zone.innerHTML = grandInterstitialHtml();
         } else if (S.phase === "spinning"){
