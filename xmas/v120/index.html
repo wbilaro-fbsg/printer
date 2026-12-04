@@ -4334,6 +4334,54 @@
          the grand spin is in flight. The zone is a flex column, so
          the reel centres itself. */
       body[data-view="results"] .reveal-zone .grand-reel{ width:min(480px,96%); }
+      /* ---- v120 fix 5: the bridge to the Grand Raffle (interstitial) ----
+         After Batch 3 completes (138/138) and before the first grand
+         draw, BOTH screens show ONE clean transition screen —
+         "Grand Raffle" + "Three grand prizes" — instead of sitting
+         on the Batch 3 completion ("All raffle gifts drawn!" + the
+         winners table). Same content on both screens (duplicate,
+         like the reel). Deep green + gold + serif, matching the
+         stage. The batch winners table, the progress row, the finish
+         banner and (on Screen 2) the dancer are hidden while it is
+         up. It disappears the moment the first grand spin starts
+         (the reel takes over). */
+      .grand-interstitial{
+        display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+        gap:clamp(10px,2.5vh,22px); padding:8px;
+      }
+      .grand-interstitial-star{ color:#e9b64f; font-size:clamp(1.4rem,3.4vw,2.2rem); line-height:1; }
+      .grand-interstitial-title{
+        font-family:Georgia,'Times New Roman',serif; font-weight:700;
+        color:#f7dc82; font-size:clamp(2.6rem,7vw,4.8rem); line-height:1.05; letter-spacing:.02em;
+      }
+      .grand-interstitial-line{
+        color:#d8c690; font-size:clamp(1.1rem,2.6vw,1.7rem); letter-spacing:.14em; text-transform:uppercase; font-weight:600;
+      }
+      /* Screen 1: the interstitial lives in its own slot in the
+         wheel zone, taking the wheel's place (wheel SVG, hub,
+         pointer, gloss and wreath backdrop hide), centred in the
+         zone — same pattern as the reel slot. */
+      #grandInterstitialSlot{ display:none; }
+      body.grand-interstitial .wheel-zone #wheelSvg,
+      body.grand-interstitial .wheel-zone .hub,
+      body.grand-interstitial .wheel-zone #wheelPointer,
+      body.grand-interstitial .wheel-zone .wheel-gloss,
+      body.grand-interstitial .wheel-zone .wheel-backdrop{ display:none; }
+      body.grand-interstitial .wheel-zone #grandInterstitialSlot{
+        display:flex; align-items:center; justify-content:center;
+        position:absolute; inset:0;
+      }
+      /* Screen 2: the interstitial is the Col 2 content. The dancer
+         (Col 1), the batch winners table (Col 3), the progress row
+         and the finish banner are hidden while it is up, and the
+         3-column grid collapses to a single column so the
+         interstitial is centred full-width (without the override
+         the remaining column would sit in the narrow left track). */
+      body[data-view="results"].grand-interstitial .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-interstitial .s2-col-mascot{display:none}
+      body[data-view="results"].grand-interstitial .s2-col-winners{display:none}
+      body[data-view="results"].grand-interstitial .progress-row{display:none}
+      body[data-view="results"].grand-interstitial .finish-banner{display:none}
 
     </style>
   </head>
@@ -4546,6 +4594,7 @@
               <span class="hub-big" id="hubBig">?</span>
             </div>
             <div class="grand-reel-slot" id="grandReelSlot" aria-hidden="true"></div>
+            <div class="grand-interstitial-slot" id="grandInterstitialSlot" aria-hidden="true"></div>
           </div>
           <p class="waiting" id="waitingWheel">Waiting for console… Open the console view on the operator laptop.</p>
           <!-- No mascot on Screen 1: the penguins were removed
@@ -5830,6 +5879,12 @@
          with the transport stopped or paused this just holds
          the player paused (and, for Stop, rewound). */
       function updateIdleMusic(){
+        /* v120 fix 5 — during the grand raffle (a grand draw has happened or is in flight, and prizes remain), the background/idle music is suppressed: only the prize's dedicated track plays, and only while its reveal is running (grandMusicPlaying). Between prizes and during spins the room is silent. Once all three prizes are drawn, the background may resume. */
+        if (typeof grandMode === "function" && grandMode() && grandNextPrize() !== null && !grandMusicPlaying){
+          if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} }
+          syncBgUi();
+          return;
+        }
         if (S.bgState === "playing"){
           if (bgAllowed()) startIdleMusic();
           else if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} } /* v119 fix 14 — device sounds OFF pauses music already playing */
@@ -6236,6 +6291,13 @@
          and a real frame. */
       function renderWheel(){
         /* v120 fix 3 — grand draws show the slot reel, not the circular wheel. */
+        /* v120 fix 5 — the bridge to the Grand Raffle: after Batch 3, before the first grand draw, Screen 1 shows the same clean transition screen as Screen 2 (not the wheel, not the Batch 3 completion). The reel takes over when the first grand spin starts. */
+        var interSlot = document.getElementById("grandInterstitialSlot");
+        if (grandInterstitialVisible() && interSlot){
+          if (!interSlot.querySelector(".grand-interstitial")) interSlot.innerHTML = grandInterstitialHtml();
+          return;
+        }
+        if (interSlot) interSlot.innerHTML = "";
         var reelSlot = document.getElementById("grandReelSlot");
         if (grandMode() && reelSlot){
           var rk = grandReelKey();
@@ -6341,8 +6403,8 @@
          (Full design in the build script docstring — see build-v120.py.)
          Pool: all 138 again. Order: 3rd -> 2nd -> Grand. Unlocks at
          138/138. Staged reveal: type, CG, first letter, last letter,
-         first name, last name + celebration. Music: 3rd fun, 2nd
-         pasko, Grand silent (GRAND_PRIZE_TRACKS). Batch game untouched.
+         first name, last name + celebration. Music rotates: 3rd
+         pasko, 2nd fun, Grand pasko (GRAND_PRIZE_TRACKS). Batch game untouched.
          ---------------------------------------------------------- */
       var GRAND_SPIN_MS = 4000; /* slow dramatic wheel spin per prize */
       /* Pause AFTER each clue is shown, before the next one appears.
@@ -6350,12 +6412,13 @@
          prize: spin 4s + 3+3+4+4+3+8 = ~29s; all three ~1.5 min. */
       var GRAND_CLUE_MS = { type: 3000, cg: 3000, firstLetter: 4000, lastLetter: 4000, firstName: 3000, lastName: 8000 };
       var GRAND_PRIZE_ORDER = ["third", "second", "grand"];
-      /* Celebration music per prize (IDLE_TRACKS keys). NOTE: Grand
-         currently uses Silent Night — swap it if a better track is
-         chosen. 3rd = Fun Xmas, 2nd = Pasko Na Naman. */
-      var GRAND_PRIZE_TRACKS = { third: "fun", second: "pasko", grand: "silent" };
+      /* Celebration music per prize (IDLE_TRACKS keys). The tracks
+         ROTATE per prize (user 4 Dec 10:51, v120 fix 5): 3rd Pasko
+         Na Naman, 2nd Fun Xmas, Grand back to Pasko Na Naman. */
+      var GRAND_PRIZE_TRACKS = { third: "pasko", second: "fun", grand: "pasko" };
       var grandTimer = null; /* the reveal-step timer (controller only) */
       var grandPrevBg = null; /* {track, state} saved while celebration music plays */
+      var grandMusicPlaying = false; /* v120 fix 5 — true while a grand prize's dedicated track is playing (reveal + celebration) */
 
       /* Title-Case, mirroring firstNameOf(): first letter upper, rest
          lower, hyphen-aware, applied word by word. */
@@ -6452,6 +6515,30 @@
         if (S.grand.done.third) return "third";
         return null;
       }
+      /* v120 fix 5: the bridge between Batch 3 and the Grand Raffle.
+         Once Batch 3 is complete (138/138, grand unlocked) and before
+         the first grand draw starts, both screens show ONE clean
+         transition screen instead of the Batch 3 completion ("All
+         raffle gifts drawn!" + the winners table). It disappears the
+         moment the first grand spin starts (the reel takes over — a
+         grand draw sets grandMode(), so this goes false). It never
+         appears before Batch 3 is complete: the ?grand=test unlock
+         alone does not trigger it (the drawn>=total check is
+         separate from grandUnlocked()). */
+      function grandInterstitialVisible(){
+        if (!S.grand) return false;
+        if (!grandUnlocked()) return false;
+        if (S.drawn.length < totalPeople()) return false;
+        if (grandMode()) return false;
+        return true;
+      }
+      function grandInterstitialHtml(){
+        return '<div class="grand-interstitial">' +
+          '<div class="grand-interstitial-star" aria-hidden="true">&#10022;</div>' +
+          '<div class="grand-interstitial-title serif">Grand Raffle</div>' +
+          '<div class="grand-interstitial-line">Three grand prizes</div>' +
+          '</div>';
+      }
       /* ---- v120 fix 3: Grand Raffle slot reel ----
          The gift number is 3 digits, so 3 reels, one per digit,
          padded with leading zeros (#83 -> "083"). The prize name
@@ -6503,14 +6590,26 @@
          digit at once, no animation — for a display that loads
          after the spin is over, so it shows the landed number
          instead of "000". Harmless on a hidden element (its
-         digits measure 0 and are skipped). */
+         digits measure 0 and are skipped).
+         v120 fix 5 — the snap must land EXACTLY where the spin was
+         heading. It used to re-measure with first.offsetHeight, an
+         INTEGER, while a digit is 1.05em (e.g. 88.2px): the ~0.2px
+         rounding error, times the 40 digits the strip scrolls past,
+         lands the strip up to ~8px (a fifth of a digit) off — the
+         "cut off / halfway" digits on Screen 1. Now it reuses the
+         animation's own measurement (data-dh, stored by
+         animateReelTo) when this strip was animated, and otherwise
+         measures FRACTIONALLY with getBoundingClientRect().height,
+         so the landed digit is centred in its window. */
       function grandReelSnapToFinal(){
         var strips = document.querySelectorAll(".grand-reel-strip");
         for (var i = 0; i < strips.length; i++){
           var strip = strips[i];
           var first = strip.children[0];
           if (!first) continue;
-          var digitH = first.offsetHeight;
+          var digitH = parseFloat(strip.getAttribute("data-dh") || "0");
+          if (!digitH && first.getBoundingClientRect) digitH = first.getBoundingClientRect().height;
+          if (!digitH) digitH = first.offsetHeight;
           if (!digitH) continue;
           strip.style.transition = "none";
           strip.style.transform = "translateY(" + (-40 * digitH) + "px)";
@@ -6522,7 +6621,13 @@
          ran for, so repeat renders during the same spin do not
          restart it. Pass force=true for a fresh Draw (re-reveal
          of the same prize + number). The wheel tick keeps sounding
-         through animateWheelTo during the spin, as before. */
+         through animateWheelTo during the spin, as before.
+         v120 fix 5 — measure the digit height FRACTIONALLY with
+         getBoundingClientRect().height, NOT offsetHeight (an
+         integer): a digit is 1.05em, e.g. 88.2px, and the rounding
+         error times 40 digits lands the strip visibly off-centre.
+         The measurement is stored on the strip (data-dh) so
+         grandReelSnapToFinal reuses the animation's own value. */
       function animateReelTo(force){
         var key = grandReelKey();
         if (!key) return;
@@ -6533,8 +6638,10 @@
           (function(strip){
             var first = strip.children[0];
             if (!first) return;
-            var digitH = first.offsetHeight;
+            var digitH = first.getBoundingClientRect ? first.getBoundingClientRect().height : 0;
+            if (!digitH) digitH = first.offsetHeight;
             if (!digitH) return;
+            strip.setAttribute("data-dh", String(digitH));
             var dur = parseInt(strip.getAttribute("data-dur") || "4000", 10);
             strip.style.transition = "none";
             strip.style.transform = "translateY(0)";
@@ -6576,7 +6683,7 @@
          a needless loss. */
       function grandResetState(){
         grandClearTimer();
-        grandMusicStop();
+        grandMusicStop(true); /* v120 fix 5 — a full Reset restores the operator's background at once */
         if (S.grand){
           S.grand.winners = { third: null, second: null, grand: null };
           S.grand.done = { third: false, second: false, grand: false };
@@ -6660,12 +6767,18 @@
          sequence starts: step 1 (member type) shows now; the timer
          advances the rest. S.phase is "revealed" (not "landed") so
          the hub shows the number and the reveal — not the batch
-         "Whose gift number is this?" — is what Screen 2 shows. */
+         "Whose gift number is this?" — is what Screen 2 shows.
+         v120 fix 5 — the prize's dedicated track starts HERE, when
+         the clues begin (after the spin), and plays through the
+         reveal + celebration. It used to start only at the
+         celebrate step, so most of the reveal was silent (and the
+         background music filled the gap, out of sync). */
       function grandLand(){
         S.phase = "revealed";
         S.grand.step = 1;
         S.grand.active = true;
         var clues = grandClueList(S.grand.winner);
+        grandMusicStart(GRAND_PRIZE_TRACKS[S.grand.current] || "pasko"); /* v120 fix 5 — music for the whole reveal, not just the celebration */
         renderAll(); broadcast("state"); saveAuto();
         grandTimer = setTimeout(grandAdvanceStep, clues[0].ms);
       }
@@ -6687,19 +6800,24 @@
         renderAll(); broadcast("state"); saveAuto();
         grandTimer = setTimeout(grandAdvanceStep, clue.ms);
       }
-      /* Celebration: the prize's music + the triumphant fanfare. */
+      /* Celebration: the triumphant fanfare. The prize's music is
+         already playing — it started at grandLand, when the clues
+         began (v120 fix 5) — so this step only adds the fanfare. */
       function grandCelebrate(prizeKey){
         grandFanfare();
-        grandMusicStart(GRAND_PRIZE_TRACKS[prizeKey] || "pasko");
       }
       /* The celebration hold is over: mark the prize complete, stop
-         the celebration music, and unlock the next prize. The wheel
+         the prize's music, and unlock the next prize. The wheel
          falls back to the batch remaining pool ("All drawn" after
          138/138); the hub keeps showing the winner's number (S.current
-         is left as the grand winner). */
+         is left as the grand winner).
+         v120 fix 5 — the prize is marked done BEFORE grandMusicStop,
+         so its "all three done?" check is correct: for the 3rd/2nd
+         prize the music simply stops (the room stays silent until
+         the next prize's reveal); only after the Grand prize does
+         the operator's background track/state come back. */
       function grandCompletePrize(prizeKey){
         grandClearTimer();
-        grandMusicStop();
         if (S.grand){
           S.grand.done[prizeKey] = true;
           S.grand.current = null;
@@ -6708,6 +6826,7 @@
           S.grand.active = false;
           S.pool = [];
         }
+        grandMusicStop();
         renderAll(); broadcast("state"); saveAuto();
       }
       /* Triumphant major-chord arpeggio on the existing WebAudio
@@ -6720,30 +6839,46 @@
         blip(1567.98, 1.4, "sine", 0.05, 0.6);
         blip(1046.5, 1.2, "sine", 0.04, 0.72);
       }
-      /* Celebration music: the prize's real track, played through the
+      /* Grand prize music: the prize's real track, played through the
          SAME <audio> element as the background music (remote 96k
          file when ready, embedded Opus fallback) — no new audio is
          embedded. Gated on Sound + "Sounds on this device" + the
          audio unlock, exactly like background music, so the iPad /
          standby stays silent and the laptop PA is the sound source.
-         Saves the operator's background track/state and restores it
-         when the celebration ends. If the prize track is the same
-         one already playing, it restarts from the top so the
-         celebration feels like a fresh start. */
+         v120 fix 5 — the operator's background track/state is saved
+         only the FIRST time (entering the grand raffle). Between
+         prizes the saved background is kept, so the next prize's
+         start does not overwrite it with the previous prize's track.
+         The flag grandMusicPlaying tells updateIdleMusic that the
+         grand track (not the background) is the one playing. If the
+         prize track is the same one already playing, it restarts
+         from the top so the reveal feels like a fresh start. */
       function grandMusicStart(track){
         if (!S.sound || !deviceSoundsOn || !audioUnlocked) return;
         if (!IDLE_TRACKS[track]) track = "pasko";
-        grandPrevBg = { track: S.idleTrack, state: S.bgState };
+        if (!grandPrevBg) grandPrevBg = { track: S.idleTrack, state: S.bgState };
         stopIdleMusic(); /* pause so startIdleMusic can swap the src */
         var el = idlePlayer();
         if (el){ try { el.currentTime = 0; } catch(e){} }
         S.idleTrack = track; S.bgState = "playing";
+        grandMusicPlaying = true; /* v120 fix 5 */
         updateIdleMusic();
       }
-      function grandMusicStop(){
-        if (!grandPrevBg) return;
-        S.idleTrack = grandPrevBg.track; S.bgState = grandPrevBg.state;
-        grandPrevBg = null;
+      /* Stop the prize's track. The operator's background track/state
+         comes back ONLY when all three grand prizes are drawn (or on
+         a full Reset, via forceRestore) — between prizes the room
+         stays silent and the saved background is kept for the next
+         prize (see grandMusicStart). S.bgState is set to "paused"
+         between prizes so updateIdleMusic cannot restart anything. */
+      function grandMusicStop(forceRestore){
+        if (!grandPrevBg && !grandMusicPlaying) return;
+        grandMusicPlaying = false; /* v120 fix 5 */
+        stopIdleMusic(); /* pause the prize track now */
+        if (forceRestore || !S.grand || grandNextPrize() === null){
+          if (grandPrevBg){ S.idleTrack = grandPrevBg.track; S.bgState = grandPrevBg.state; grandPrevBg = null; }
+        } else {
+          S.bgState = "paused";
+        }
         updateIdleMusic();
       }
       /* Screen 2 grand reveal HTML: the prize name as the kicker,
@@ -6899,6 +7034,7 @@
         var gRev = grandRevealVisible();
         document.body.classList.toggle("grand-reveal", gRev);
         document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
+        document.body.classList.toggle("grand-interstitial", grandInterstitialVisible()); /* v120 fix 5 — the bridge screen */
         if (gRev){
           zone.innerHTML = grandRevealHtml();
           if (els.resultsList) els.resultsList.innerHTML = "";
@@ -6915,6 +7051,8 @@
            number and the name alone. */
         if (S.grand && grandNextPrize() === null){ /* v120 fix 1 — grand complete: the finale, not "begins soon" */
           zone.innerHTML = '<div class="idle-title serif">All raffle gifts drawn!</div>';
+        } else if (grandInterstitialVisible()){ /* v120 fix 5 — the bridge to the Grand Raffle (after Batch 3, before the first grand draw) */
+          zone.innerHTML = grandInterstitialHtml();
         } else if (S.phase === "spinning"){
           /* The Tagalog quote is NOT here any more: it moved to
              Muse's speech bubble (jollyTick drives it from
