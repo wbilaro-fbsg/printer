@@ -6650,6 +6650,53 @@
             strip.style.transform = "translateY(" + (-40 * digitH) + "px)";
           })(strips[i]);
         }
+        grandReelScheduleLandSounds(); /* v120 fix 6 — one lock-in blip per reel as it lands */
+      }
+      /* v120 fix 6 — per-reel landing sounds (user 4 Dec 11:03:
+         "add sound effects on rolling numbers individually").
+         One short music-box lock-in blip as EACH of the three
+         reels lands (left to right, at the reel durations
+         2400/3200/4000ms), rising in pitch (C6, E6, G6 — the top
+         of the celebration fanfare's C-major arpeggio) so the
+         audience hears the progression. Short (0.5s) and soft,
+         and it ends before the prize's dedicated track starts at
+         grandLand(), so nothing clashes.
+         ROUTING: console views only (!isDisplay). The laptop is
+         the sound source — same-browser, the laptop console plays
+         it once and the screens (display views) stay silent;
+         remote, the iPad controller has "Sounds on this device"
+         OFF so audio() is null and it stays silent, while the
+         laptop LISTENER console (a console view, Sounds ON) plays
+         it to the PA when it applies the spin-start snapshot.
+         blip() itself gates on audio() (Sound + deviceSoundsOn
+         + unlock). No new <audio>, no new file — the existing
+         WebAudio music-box. Grand reel only: batch (circular
+         wheel) draws never call animateReelTo.
+         Idempotency: animateReelTo is guarded by reelAnimFor,
+         so a re-render during the same spin does not re-schedule
+         (no double blips); the scheduler clears any pending
+         timers first, so a fresh Draw (force) restarts cleanly.
+         A Reset mid-spin clears the timers via grandResetState,
+         so no blip can sound after the game was reset. */
+      var grandReelLandTimers = [];
+      function grandReelClearLandTimers(){
+        for (var i = 0; i < grandReelLandTimers.length; i++){ try { clearTimeout(grandReelLandTimers[i]); } catch(e){} }
+        grandReelLandTimers = [];
+      }
+      function grandReelLandBlip(i){
+        if (isDisplay) return; /* v120 fix 6 — displays never play landing sounds */
+        var freqs = [1046.5, 1318.5, 1567.98]; /* C6, E6, G6 — rising, one per reel left to right */
+        blip(freqs[i] || 1046.5, 0.5, "sine", 0.05);
+      }
+      function grandReelScheduleLandSounds(){
+        grandReelClearLandTimers();
+        if (isDisplay) return; /* v120 fix 6 — console only; the console is the sound source */
+        var durs = [GRAND_SPIN_MS - 1600, GRAND_SPIN_MS - 800, GRAND_SPIN_MS]; /* same stagger as the reel strips in grandReelHtml */
+        for (var i = 0; i < durs.length; i++){
+          (function(idx, dur){
+            grandReelLandTimers.push(setTimeout(function(){ grandReelLandBlip(idx); }, dur));
+          })(i, durs[i]);
+        }
       }
       function grandRemainingPool(){
         var won = {};
@@ -6683,6 +6730,7 @@
          a needless loss. */
       function grandResetState(){
         grandClearTimer();
+        grandReelClearLandTimers(); /* v120 fix 6 — a Reset mid-spin must not leave landing blips queued */
         grandMusicStop(true); /* v120 fix 5 — a full Reset restores the operator's background at once */
         if (S.grand){
           S.grand.winners = { third: null, second: null, grand: null };
