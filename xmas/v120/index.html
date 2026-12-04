@@ -5843,6 +5843,7 @@
          settings, so the projector windows follow. */
       function bgMirror(){ S.idleMusic = (S.bgState !== "stopped"); }
       function playBgMusic(){
+        if (typeof grandMusicClearFade === "function") grandMusicClearFade(); /* v120 fix 8 — a manual Play during a grand fade-out cancels the fade */
         /* Called synchronously from the Play button's click
            handler, and play() on the in-markup <audio> element
            is the FIRST thing it does — no await, no timer, no
@@ -5887,6 +5888,8 @@
          with the transport stopped or paused this just holds
          the player paused (and, for Stop, rewound). */
       function updateIdleMusic(){
+        /* v120 fix 8 — while a grand prize track is fading out, leave the element alone: do not pause it, do not restart it, do not reset its volume — the fade owns it until it completes (see grandMusicFadeOut). The 500ms tick and renderAll both come through here, so this guard is what keeps the fade alive. */
+        if (typeof grandFading !== "undefined" && grandFading){ syncBgUi(); return; }
         /* v120 fix 5 — during the grand raffle (a grand draw has happened or is in flight, and prizes remain), the background/idle music is suppressed: only the prize's dedicated track plays, and only while its reveal is running (grandMusicPlaying). Between prizes and during spins the room is silent. Once all three prizes are drawn, the background may resume. */
         if (typeof grandMode === "function" && grandMode() && grandNextPrize() !== null && !grandMusicPlaying){
           if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} }
@@ -6732,7 +6735,13 @@
          as a harmless no-op for the Reset path.
          Idempotency: animateReelTo is guarded by reelAnimFor,
          so a re-render during the same spin does not re-schedule
-         (no double blips). */
+         (no double blips).
+         v120 fix 8 — the fix-7 blips were STILL "not clear"
+         (user 4 Dec 11:22), so grandReelLandBlip is now a layered
+         lock-in "ding" (loud sine 0.25 + triangle 0.12 + short
+         octave-up ping 0.10) instead of a single sine at 0.12.
+         Pitches, stagger and the audio-clock scheduling are
+         unchanged. */
       var grandReelLandTimers = [];
       function grandReelClearLandTimers(){
         for (var i = 0; i < grandReelLandTimers.length; i++){ try { clearTimeout(grandReelLandTimers[i]); } catch(e){} }
@@ -6741,7 +6750,21 @@
       function grandReelLandBlip(i, when){
         if (isDisplay) return; /* v120 fix 6 — displays never play landing sounds */
         var freqs = [1046.5, 1318.5, 1567.98]; /* C6, E6, G6 — rising, one per reel left to right */
-        blip(freqs[i] || 1046.5, 0.5, "sine", 0.12, when || 0); /* v120 fix 7 — gain 0.05 -> 0.12 (audible); `when` schedules on the audio clock */
+        var f = freqs[i] || 1046.5;
+        /* v120 fix 8 — LOUDER and CLEARER (user 4 Dec 11:22: the
+           fix-7 blips were still "not clear"). A single soft sine
+           at 0.12 gets lost over laptop speakers / the PA, so the
+           lock-in is now a layered "ding": a loud sine main note
+           (gain 0.25, up from 0.12), a triangle at the same pitch
+           for body and brightness (0.12), and a short octave-up
+           ping for the sharp attack (0.10, 0.18s). All three are
+           scheduled on the WebAudio clock with the same `when`, so
+           they land together exactly when the reel lands. The
+           fanfare and the wheel tick keep their own blip() calls
+           and are untouched. */
+        blip(f, 0.5, "sine", 0.25, when || 0);
+        blip(f, 0.35, "triangle", 0.12, when || 0);
+        blip(f * 2, 0.18, "sine", 0.10, when || 0);
       }
       function grandReelScheduleLandSounds(){
         grandReelClearLandTimers();
@@ -6958,7 +6981,59 @@
          grand track (not the background) is the one playing. If the
          prize track is the same one already playing, it restarts
          from the top so the reveal feels like a fresh start. */
+      /* v120 fix 8 — gradual fade-out for the prize track (user
+         4 Dec 11:22: "the background music after name reveal stops
+         abruptly, try gradual volume down"). The prize track plays
+         through the <audio> element (bgAudio), NOT through the
+         WebAudio graph, so the fade ramps el.volume itself.
+         Wall-clock anchored (Date.now()): the fade interval is
+         100ms, but a backgrounded console tab throttles timers
+         to ~1s, so each step recomputes from elapsed time — the
+         fade still finishes in ~1.8s of wall time, just with
+         coarser steps, never stretched to 12s. While a fade runs,
+         grandFading is true and the fix-8 guard at the top of
+         updateIdleMusic leaves the element alone (the 500ms tick
+         and renderAll both come through there, and without the
+         guard the fix-5 suppression would pause the element the
+         instant grandMusicPlaying went false). At the end the
+         element is paused and syncIdleVolume() restores the
+         proper level, so the next prize's track starts at full
+         volume — never left at 0. grandMusicClearFade() is called
+         by grandMusicStart (a new draw), by the forceRestore path
+         of grandMusicStop (a full Reset stops at once, no fade),
+         and by playBgMusic (a manual Play during a fade), so no
+         stale fade can pause a new track. */
+      var grandFadeTimer = null;
+      var grandFading = false;
+      var GRAND_FADE_MS = 1800; /* ~1.8s gentle ramp to silence */
+      function grandMusicClearFade(){
+        if (grandFadeTimer){ clearInterval(grandFadeTimer); grandFadeTimer = null; }
+        grandFading = false;
+      }
+      function grandMusicFadeOut(){
+        var el = idlePlayer();
+        if (!el || el.paused){ grandFading = false; return; } /* nothing sounding — nothing to fade */
+        grandMusicClearFade(); /* no double-fade */
+        grandFading = true;
+        var startVol = el.volume;
+        var startAt = Date.now();
+        function fadeStep(){
+          var p = (Date.now() - startAt) / GRAND_FADE_MS;
+          if (p >= 1){
+            grandMusicClearFade();
+            stopIdleMusic(); /* pause now that the ramp is done */
+            syncIdleVolume(); /* restore the proper level for the next start — never leave the element at 0 */
+            grandFading = false;
+            updateIdleMusic(); /* settle: the all-3-done case restarts the background here; between prizes bgState is "paused" so the room stays silent */
+            return;
+          }
+          try { el.volume = Math.max(0, startVol * (1 - p)); } catch(e){}
+        }
+        fadeStep();
+        grandFadeTimer = setInterval(fadeStep, 100);
+      }
       function grandMusicStart(track){
+        grandMusicClearFade(); /* v120 fix 8 — a new prize's track must never be caught by a stale fade (no volume left at 0, no pausing the new track) */
         if (!S.sound || !deviceSoundsOn || !audioUnlocked) return;
         if (!IDLE_TRACKS[track]) track = "pasko";
         if (!grandPrevBg) grandPrevBg = { track: S.idleTrack, state: S.bgState };
@@ -6977,12 +7052,28 @@
          between prizes so updateIdleMusic cannot restart anything. */
       function grandMusicStop(forceRestore){
         if (!grandPrevBg && !grandMusicPlaying) return;
+        var wasPlaying = grandMusicPlaying;
         grandMusicPlaying = false; /* v120 fix 5 */
-        stopIdleMusic(); /* pause the prize track now */
         if (forceRestore || !S.grand || grandNextPrize() === null){
           if (grandPrevBg){ S.idleTrack = grandPrevBg.track; S.bgState = grandPrevBg.state; grandPrevBg = null; }
         } else {
           S.bgState = "paused";
+        }
+        if (forceRestore){
+          /* v120 fix 8 — a full Reset stops the track at once (no
+             fade); clear any fade in flight and restore the level. */
+          grandMusicClearFade();
+          syncIdleVolume();
+          stopIdleMusic();
+        } else if (wasPlaying){
+          /* v120 fix 8 — the normal end-of-celebration stop fades
+             the prize track out gradually (~1.8s) instead of cutting
+             it off abruptly. updateIdleMusic() below must not touch
+             the element while the fade runs — see the fix-8 guard at
+             the top of updateIdleMusic. */
+          grandMusicFadeOut();
+        } else {
+          stopIdleMusic();
         }
         updateIdleMusic();
       }
