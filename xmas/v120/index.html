@@ -4269,6 +4269,10 @@
          the batch winners list (Col 3) and the finish banner are hidden. */
       body[data-view="results"].grand-reveal .s2-col-winners{display:none}
       body[data-view="results"].grand-reveal .finish-banner{display:none}
+      /* v120 fix 1: the Grand Raffle panel is console-only — it must
+         never leak onto the audience screens (it did, with live Draw
+         buttons). */
+      body[data-view="wheel"] #grandSection, body[data-view="results"] #grandSection{display:none}
 
     </style>
   </head>
@@ -6224,7 +6228,7 @@
               'transform="rotate('+((along ? mid - 90 : mid).toFixed(1))+' '+tp[0].toFixed(1)+' '+tp[1].toFixed(1)+')">'+pool[i]+'</text>');
           }
           parts.push('<circle cx="260" cy="260" r="243" fill="url(#wheelShade)"/>');
-          parts = parts.concat(texts);
+          if (!(S.grand && S.grand.active)) parts = parts.concat(texts); /* v120 fix 1 — grand wheel: no segment numbers, hub shows the gift no. */
           /* Pegs: a small gold pin on the rim at every segment
              boundary, rotating with the wheel. The centre arrow's
              tip reaches exactly this ring, and the spin animation
@@ -6563,12 +6567,10 @@
       function grandRevealHtml(){
         var w = S.grand.winner;
         var prizeKey = S.grand.current;
-        var name = (S.grand.names && S.grand.names[prizeKey]) || "";
         var clues = grandClueList(w);
         var step = S.grand.step;
         var celebrating = step >= clues.length;
         var html = '<div class="grand-reveal' + (celebrating ? ' grand-celebrate' : '') + '">';
-        html += '<div class="reveal-kicker">' + esc(name) + '</div>';
         html += '<div class="grand-clues">';
         for (var i = 0; i < step && i < clues.length; i++){
           var c = clues[i];
@@ -6723,7 +6725,9 @@
            pre-arranged. Group details live in Main Control only.
            The centre of the zone is left to the phrase, the
            number and the name alone. */
-        if (S.phase === "spinning"){
+        if (S.grand && grandNextPrize() === null){ /* v120 fix 1 — grand complete: the finale, not "begins soon" */
+          zone.innerHTML = '<div class="idle-title serif">All raffle gifts drawn!</div>';
+        } else if (S.phase === "spinning"){
           /* The Tagalog quote is NOT here any more: it moved to
              Muse's speech bubble (jollyTick drives it from
              S.spinPhrase, in sync with this draw and the reveal).
@@ -6803,7 +6807,7 @@
         var pct = st.total ? Math.round(st.drawn / st.total * 100) : 0;
         els.progressFill.style.width = pct + "%";
         els.progressTxt.textContent = st.drawn + " of " + st.total + " drawn";
-        els.finishBanner.className = "finish-banner serif" + (S.drawn.length && S.drawn.length === totalPeople() ? " show" : "");
+        els.finishBanner.className = "finish-banner serif" + ((S.drawn.length && S.drawn.length === totalPeople()) || (S.grand && grandNextPrize() === null) ? " show" : ""); /* v120 fix 1 — banner shows when the grand is complete too */
         /* No group-complete banner on Screen 2 (v80): the
            "Group N complete — every name in Gift Category X has
            been drawn!" line is gone from the projector.
