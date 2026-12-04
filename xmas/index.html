@@ -4741,6 +4741,51 @@
       body[data-view="results"].grand-winner .progress-row{display:none}
       body[data-view="results"].grand-winner .finish-banner{display:none}
       body[data-view="results"].grand-winner .results-group-status{display:none}
+      /* ---- v120 fix 17: centre the grand slot reel on Screen 2
+         during the spin (user 4 Dec 17:18, screenshot "Start of
+         grand draw" — reel centre ~355 on a 1024px screen vs
+         screen centre 512; title/caption likewise left-of-centre;
+         cosmetics only) ----
+         ROOT CAUSE: during a grand spin the reel is rendered into
+         #revealZone (middle column) by renderResults' spinning
+         branch (fix 3), and the base .grand-reel is width
+         min(480px,96%) centred inside that narrow column — it
+         centres within the column, not the viewport. Fix 12
+         centred .grand-reveal (clue sequence), fix 15 the finale
+         and fix 16 the settled winner, but the SPINNING REEL never
+         got the fixed full-viewport treatment. FIX: the zone reel
+         is wrapped in .grand-reel-spin (see the fix-17 replacement
+         in main()) and this (0,3,1) override — same pattern as fix
+         14/15/16 — re-asserts position:fixed; inset:0 for it as a
+         reveal-zone child, beating the base
+         "body[data-view=results] .reveal-zone > *" (0,2,1) rule.
+         Same stage background as the reveal/interstitial/finale/
+         winner, flex-centred (the reel keeps its own 480px width,
+         now centred in the viewport), chrome lifted above,
+         mascot/winners/progress/banner/chip hidden while it is up.
+         SCOPE: Screen 2 spin only — Screen 1's reel lives in
+         #grandReelSlot inside the wheel zone (centred already) and
+         is untouched; the reel itself, prize name, spin timing,
+         landing sounds, music and the reveal that follows are
+         unchanged. */
+      body[data-view="results"] .reveal-zone > .grand-reel-spin,
+      body[data-view="stage"] .reveal-zone > .grand-reel-spin{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        display:flex; align-items:center; justify-content:center; text-align:center;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-reel-spin .screen-tag,
+      body.grand-reel-spin .screen-results .brand-credit,
+      body.grand-reel-spin .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-reel-spin .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-reel-spin .s2-col-mascot{display:none}
+      body[data-view="results"].grand-reel-spin .s2-col-winners{display:none}
+      body[data-view="results"].grand-reel-spin .progress-row{display:none}
+      body[data-view="results"].grand-reel-spin .finish-banner{display:none}
+      body[data-view="results"].grand-reel-spin .results-group-status{display:none}
 
     </style>
   </head>
@@ -7598,6 +7643,7 @@
         document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
         document.body.classList.toggle("grand-interstitial", isDisplay && grandInterstitialVisible()); /* v120 fix 14 — the class drives screen CSS only; never set it on the console */
         document.body.classList.toggle("grand-winner", isDisplay && !gRev && grandMode() && grandLastWinner() && grandNextPrize() !== null && S.phase !== "spinning" && !(S.phase === "landed" && S.current)); /* v120 fix 16 — the class drives the centred-winner CSS only; true exactly when renderResults branch 5 renders; display-only, never set it on the console */
+        document.body.classList.toggle("grand-reel-spin", isDisplay && S.phase === "spinning" && S.grand && S.grand.active); /* v120 fix 17 — the class drives the centred-reel CSS only; true exactly when the Screen 2 zone shows the reel during a grand spin; display-only, never set it on the console */
         document.body.classList.toggle("grand-finale", isDisplay && S.grand && grandNextPrize() === null); /* v120 fix 15 — the class drives the centred-finale CSS only; display-only, never set it on the console */
         if (gRev){
           zone.innerHTML = grandRevealHtml();
@@ -7625,7 +7671,7 @@
           if (S.grand && S.grand.active){ /* v120 fix 3 — grand spin: both screens show the same slot reel */
           var rk2 = grandReelKey();
           var cur2 = zone.querySelector(".grand-reel");
-          if (!cur2 || cur2.getAttribute("data-reel-key") !== rk2) zone.innerHTML = grandReelHtml();
+          if (!cur2 || cur2.getAttribute("data-reel-key") !== rk2) zone.innerHTML = '<div class="grand-reel-spin">' + grandReelHtml() + '</div>'; /* v120 fix 17 - Screen 2 reel wrapped in .grand-reel-spin so the fix-17 CSS can make it a fixed full-viewport layer (was rendering inside the narrow middle column, off-centre); Screen 1 slot reel untouched */
         } else {
           zone.innerHTML = '<div class="reveal-wait">Drawing a gift number<span class="dots"></span></div>';
         }
