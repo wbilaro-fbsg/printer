@@ -6340,7 +6340,14 @@
         }
         return clues;
       }
-      function grandUnlocked(){ return totalPeople() > 0 && S.drawn.length >= totalPeople(); }
+      /* v120 test unlock: ?grand=test opens the grand raffle for
+         testing without waiting for 138/138 (user 4 Dec 08:56).
+         Normal party use has no parameter, so the 138/138 rule
+         still applies. The test parameter only affects this
+         page load; it does not change saved state. */
+      var grandTestUnlock = false;
+      try { grandTestUnlock = new URLSearchParams(window.location.search).get("grand") === "test"; } catch(e){}
+      function grandUnlocked(){ if (grandTestUnlock) return true; return totalPeople() > 0 && S.drawn.length >= totalPeople(); }
       function grandNextPrize(){
         for (var i = 0; i < GRAND_PRIZE_ORDER.length; i++){
           if (!S.grand.done[GRAND_PRIZE_ORDER[i]]) return GRAND_PRIZE_ORDER[i];
