@@ -4633,6 +4633,66 @@
         position:fixed; inset:0; z-index:0; pointer-events:none;
       }
       body.grand-interstitial .wheel-zone #grandInterstitialSlot{pointer-events:none}
+      /* ---- v120 fix 15: hold the grand winner reveal; finale only
+         at all-3-done; no duplicate "All raffle gifts drawn!";
+         centred finale (user 4 Dec 15:49, screenshot of Screen 2
+         after a grand draw — Winner #15 Liezel, Hope) ----
+         ROOT CAUSES (traced, not guessed):
+         (1) "All raffle gifts drawn!" after grand draws 1 & 2 is
+         the FINISH BANNER, not the zone finale. Its condition
+         (fix 1) is "(138/138) OR (grand complete)" — and 138/138
+         is true for the WHOLE grand raffle, so the banner pops
+         up the moment each grand reveal ends (its CSS hide lifts
+         when the grand-reveal class comes off), while the zone
+         correctly holds the sticky winner (fix 2, branch 5).
+         The zone finale's gate (grandNextPrize() === null) is
+         CORRECT and cannot fire early — grandCompletePrize sets
+         exactly one done flag per prize. So the fix gates the
+         banner (see the fix-15 replacement in main()): it must
+         never show while the grand raffle is in play; the zone
+         finale carries the message at the true end.
+         (2) DUPLICATION at the true end is the same banner:
+         at all-3-done both the zone finale (branch 1, correct)
+         and the banner show the line. The banner gate (1)
+         removes it; the CSS hide below is belt-and-braces.
+         (3) FINALE NOT CENTRED: it renders inside #revealZone
+         in the MIDDLE column of Screen 2's 3-column grid, so
+         it sits left-of-centre with the mascot (Col 1) visible
+         — the fix-12 reveal and fix-9/14 interstitial were made
+         fixed full-viewport layers, but the finale never got
+         that treatment. FIX: wrapped in .grand-finale (see the
+         fix-15 replacement in main()) and this (0,3,1) override
+         — same pattern as fix 14 — re-asserts position:fixed;
+         inset:0 for it as a reveal-zone child, beating the base
+         "body[data-view=results] .reveal-zone > *" (0,2,1)
+         rule that would otherwise force it back to
+         position:relative in the narrow column. Same stage
+         background as the reveal/interstitial, flex-centred,
+         chrome lifted above, mascot/winners/progress/banner/
+         chip hidden while it is up. Screen 1 has NO finale
+         text at all-3-done (renderWheel keeps showing the slot
+         reel holding the last winner's number), so there is
+         nothing to centre or duplicate there — untouched.
+         Wording, reveal content/timing, reel, music, batch
+         flow, interstitial and fixes 1–14 are unchanged. */
+      body[data-view="results"] .reveal-zone > .grand-finale,
+      body[data-view="stage"] .reveal-zone > .grand-finale{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-finale .screen-tag,
+      body.grand-finale .screen-results .brand-credit,
+      body.grand-finale .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-finale .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-finale .s2-col-mascot{display:none}
+      body[data-view="results"].grand-finale .s2-col-winners{display:none}
+      body[data-view="results"].grand-finale .progress-row{display:none}
+      body[data-view="results"].grand-finale .finish-banner{display:none}
+      body[data-view="results"].grand-finale .results-group-status{display:none}
 
     </style>
   </head>
@@ -7489,6 +7549,7 @@
         document.body.classList.toggle("grand-reveal", gRev);
         document.body.classList.toggle("grand-mode", grandMode()); /* v120 fix 2 — sticky grand mode */
         document.body.classList.toggle("grand-interstitial", isDisplay && grandInterstitialVisible()); /* v120 fix 14 — the class drives screen CSS only; never set it on the console */
+        document.body.classList.toggle("grand-finale", isDisplay && S.grand && grandNextPrize() === null); /* v120 fix 15 — the class drives the centred-finale CSS only; display-only, never set it on the console */
         if (gRev){
           zone.innerHTML = grandRevealHtml();
           if (els.resultsList) els.resultsList.innerHTML = "";
@@ -7504,7 +7565,7 @@
            The centre of the zone is left to the phrase, the
            number and the name alone. */
         if (S.grand && grandNextPrize() === null){ /* v120 fix 1 — grand complete: the finale, not "begins soon" */
-          zone.innerHTML = '<div class="idle-title serif">All raffle gifts drawn!</div><div class="grand-finale-thanks serif">Thank you so much for joining our Christmas party</div>';
+          zone.innerHTML = '<div class="grand-finale"><div class="idle-title serif">All raffle gifts drawn!</div><div class="grand-finale-thanks serif">Thank you so much for joining our Christmas party</div></div>'; /* v120 fix 15 — finale wrapped in .grand-finale so the fix-15 CSS can make it a fixed full-viewport layer (was rendering inside the narrow middle column, off-centre) */
         } else if (isDisplay && grandInterstitialVisible()){ /* v120 fix 14 — interstitial is display-only; on the console this falls through to the last-winner branch (hidden stage) */
           zone.innerHTML = grandInterstitialHtml();
         } else if (S.phase === "spinning"){
@@ -7601,7 +7662,7 @@
         var pct = st.total ? Math.round(st.drawn / st.total * 100) : 0;
         els.progressFill.style.width = pct + "%";
         els.progressTxt.textContent = st.drawn + " of " + st.total + " drawn";
-        els.finishBanner.className = "finish-banner serif" + ((S.drawn.length && S.drawn.length === totalPeople()) || (S.grand && grandNextPrize() === null) ? " show" : ""); /* v120 fix 1 — banner shows when the grand is complete too */
+        els.finishBanner.className = "finish-banner serif" + ((S.drawn.length && S.drawn.length === totalPeople() && !grandMode() && !grandInterstitialVisible()) ? " show" : ""); /* v120 fix 15 — the banner must NEVER show during the grand raffle: 138/138 is true for the whole grand raffle, so the old (138/138 OR grand-complete) condition leaked "All raffle gifts drawn!" after every grand draw and duplicated the zone finale at the true end. The old grand-complete disjunct is dropped — at all-3-done grandMode() is true, so it could never show under this gate, and the zone finale carries the message there. */
         /* No group-complete banner on Screen 2 (v80): the
            "Group N complete — every name in Gift Category X has
            been drawn!" line is gone from the projector.
