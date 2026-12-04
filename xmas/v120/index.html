@@ -4462,6 +4462,69 @@
       body[data-view="results"].grand-interstitial .s2-col-winners{display:none}
       body[data-view="results"].grand-interstitial .progress-row{display:none}
       body[data-view="results"].grand-interstitial .finish-banner{display:none}
+      /* ---- v120 fix 12: Screen 2 grand reveal centred + full-bleed,
+         "Waiting for console…" removed (user 4 Dec 13:06,
+         screenshots) ----
+         (a) The REVEAL is a different state from the INTERSTITIAL
+         (fix 9 only covered the interstitial): it renders into
+         #revealZone in the MIDDLE column of Screen 2's 3-column
+         results grid, so the clues sat off-centre in a narrow
+         column with the dancer on the left. While body.grand-reveal,
+         the reveal div itself is now a fixed full-viewport layer
+         (same pattern as the fix-9 interstitial) with its own
+         stage background, so the conversational clues and the gold
+         celebration are centred on the whole screen, edge to edge.
+         The flex centring (column, align/justify center) comes
+         from the base .grand-reveal rule above; this override only
+         changes position, size, background and radius. The
+         celebration's gold radial glow is re-applied on top for
+         the celebrating state, otherwise the stage background
+         would cover it. Chrome (header tag, string lights, footer
+         credit) is lifted above the layer, same stacking reason
+         as fix 9: the reveal div lives inside .s2-cols, a
+         z-index:2 stacking context, so without the lift it would
+         cover them. While the reveal is live the dancer, the
+         winners table, the top progress row and the group-status
+         chip hide and the grid collapses to one column (the
+         finish banner and winners list were already hidden during
+         the reveal). Content, timing and the conversational
+         reveal are unchanged; the reveal still ends when the
+         prize completes and the zone re-renders.
+         (b) Screen 1 grand headline: VERIFIED, no new rule — the
+         "Christmas Raffle" headline is the same #wheelTitle h2
+         fix 11 already hides; there is no separate grand-mode
+         headline element, and no JS ever writes it. The 13:06
+         screenshots showing it are the pre-fix-11 version.
+         (c) "Waiting for console…" is never displayed on the two
+         display views (the JS connection logic is untouched — the
+         .show toggle still runs, the lines are just never shown).
+         The console has no .waiting element. */
+      body[data-view="results"].grand-reveal .grand-reveal{
+        position:fixed; inset:0; z-index:0; pointer-events:none;
+        border-radius:0;
+        background:
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body[data-view="results"].grand-reveal .grand-reveal.grand-celebrate{
+        background:
+          radial-gradient(ellipse at 50% 55%, rgba(247,220,130,.22) 0%, rgba(247,220,130,.07) 45%, transparent 70%),
+          radial-gradient(560px 240px at 50% -6%, rgba(227,172,63,.22), rgba(227,172,63,0) 70%),
+          radial-gradient(120% 95% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.30) 100%),
+          linear-gradient(180deg,var(--stage),var(--stage2));
+      }
+      body.grand-reveal .screen-tag,
+      body.grand-reveal .screen-results .brand-credit,
+      body.grand-reveal .festive-lights{ z-index:3; }
+      body[data-view="results"].grand-reveal .s2-cols{ grid-template-columns:minmax(0,1fr); }
+      body[data-view="results"].grand-reveal .s2-col-mascot{display:none}
+      body[data-view="results"].grand-reveal .progress-row{display:none}
+      body[data-view="results"].grand-reveal .results-group-status{display:none}
+      body[data-view="wheel"] .waiting,
+      body[data-view="results"] .waiting,
+      body[data-view="wheel"] .waiting.show,
+      body[data-view="results"] .waiting.show{display:none}
 
     </style>
   </head>
