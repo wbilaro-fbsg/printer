@@ -4279,6 +4279,61 @@
          draw has happened (until Reset). */
       body[data-view="results"].grand-mode .s2-col-winners{display:none}
       body[data-view="results"].grand-mode .progress-row{display:none}
+      /* ---- v120 fix 3: Grand Raffle slot reel ----
+         Church-appropriate, NOT a casino machine: no handle/lever,
+         no jackpot banner, no fruit/BAR/7 symbols, no flashing
+         lights. Cream/ivory reels, deep-green digits, a gold frame,
+         the prize name in an elegant serif above, one small gold
+         star. Same deep-green + gold + cream as the stage.
+         The reel replaces the circular wheel for grand draws only
+         (both screens show the same reel while it spins). */
+      .grand-reel{
+        display:flex; flex-direction:column; align-items:center; text-align:center;
+        width:min(520px,94%); margin:0 auto; gap:clamp(8px,1.6vh,14px);
+      }
+      .grand-reel-star{ color:#e9b64f; font-size:clamp(1.1rem,2.6vw,1.6rem); line-height:1; }
+      .grand-reel-title{
+        font-family:Georgia,'Times New Roman',serif; font-weight:700;
+        color:#f7dc82; font-size:clamp(1.5rem,4vw,2.4rem); letter-spacing:.02em; line-height:1.1;
+      }
+      .grand-reel-frame{
+        display:flex; gap:clamp(8px,1.6vw,14px); padding:clamp(10px,2vw,16px);
+        background:linear-gradient(180deg,#f7ead0,#e9d5a8);
+        border:3px solid #d9a441; border-radius:18px;
+        box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.55);
+      }
+      .grand-reel-window{
+        width:clamp(72px,15vw,108px); height:1.05em; overflow:hidden;
+        background:#fffdf6; border:2px solid #b9822e; border-radius:10px;
+        font-size:clamp(3rem,9vw,5.25rem);
+        box-shadow:inset 0 3px 8px rgba(0,0,0,.18);
+      }
+      .grand-reel-strip{ display:flex; flex-direction:column; will-change:transform; }
+      .grand-reel-digit{
+        height:1.05em; line-height:1.05; display:flex; align-items:center; justify-content:center;
+        font-weight:800; color:#14532d;
+      }
+      .grand-reel-caption{
+        color:#d8c690; font-size:clamp(.8rem,2vw,1rem); letter-spacing:.22em; text-transform:uppercase;
+      }
+      /* Screen 1: the reel lives in its own slot inside the wheel
+         zone. Hidden by default; in grand mode it takes the wheel's
+         place (wheel SVG, hub, pointer, gloss and wreath backdrop
+         all hide) and the reel is centred in the zone. */
+      #grandReelSlot{ display:none; }
+      body.grand-mode .wheel-zone #wheelSvg,
+      body.grand-mode .wheel-zone .hub,
+      body.grand-mode .wheel-zone #wheelPointer,
+      body.grand-mode .wheel-zone .wheel-gloss,
+      body.grand-mode .wheel-zone .wheel-backdrop{ display:none; }
+      body.grand-mode .wheel-zone #grandReelSlot{
+        display:flex; align-items:center; justify-content:center;
+        position:absolute; inset:0;
+      }
+      /* Screen 2: the reel sits in the reveal zone (Col 2) while
+         the grand spin is in flight. The zone is a flex column, so
+         the reel centres itself. */
+      body[data-view="results"] .reveal-zone .grand-reel{ width:min(480px,96%); }
 
     </style>
   </head>
@@ -4490,6 +4545,7 @@
               <span class="hub-small" id="hubSmall">Next gift</span>
               <span class="hub-big" id="hubBig">?</span>
             </div>
+            <div class="grand-reel-slot" id="grandReelSlot" aria-hidden="true"></div>
           </div>
           <p class="waiting" id="waitingWheel">Waiting for console… Open the console view on the operator laptop.</p>
           <!-- No mascot on Screen 1: the penguins were removed
@@ -6179,6 +6235,16 @@
          .wheel-gloss / .wheel-backdrop) stay fixed, like real light
          and a real frame. */
       function renderWheel(){
+        /* v120 fix 3 — grand draws show the slot reel, not the circular wheel. */
+        var reelSlot = document.getElementById("grandReelSlot");
+        if (grandMode() && reelSlot){
+          var rk = grandReelKey();
+          var cur = reelSlot.querySelector(".grand-reel");
+          if (!cur || cur.getAttribute("data-reel-key") !== rk) reelSlot.innerHTML = grandReelHtml();
+          if (S.phase !== "spinning") grandReelSnapToFinal();
+          return;
+        }
+        if (reelSlot) reelSlot.innerHTML = "";
         var pool = S.pool.length ? S.pool : remainingPool(S.selectedGroup);
         var svg = els.wheelSvg;
         var cx = 260, cy = 260, R = 243;
@@ -6379,6 +6445,105 @@
         if (S.grand.done.third) return S.grand.winners.third;
         return null;
       }
+      function grandLastPrizeKey(){
+        if (!S.grand) return null;
+        if (S.grand.done.grand) return "grand";
+        if (S.grand.done.second) return "second";
+        if (S.grand.done.third) return "third";
+        return null;
+      }
+      /* ---- v120 fix 3: Grand Raffle slot reel ----
+         The gift number is 3 digits, so 3 reels, one per digit,
+         padded with leading zeros (#83 -> "083"). The prize name
+         sits on top of the reel (the operator's editable name).
+         Church-appropriate: no handle, no jackpot, no fruit/BAR/7,
+         no flashing lights — cream reels, deep-green digits, a gold
+         frame, one small gold star. The reel replaces the circular
+         wheel for grand draws only; batch draws keep the wheel.
+         Each reel strip holds 0-9 four times (40 digits) plus the
+         target digit at index 40, so the spin scrolls through four
+         full cycles and lands on the target. Reels land
+         left-to-right with a stagger; the last lands at
+         GRAND_SPIN_MS (4000ms), the same total as the wheel spin. */
+      var reelAnimFor = ""; /* "prize:number" the reel animation last started for */
+      function grandReelKey(){
+        if (!S.grand) return "";
+        var pk = S.grand.current || grandLastPrizeKey() || "third";
+        var w = S.grand.winner || grandLastWinner();
+        var n = w ? w.number : (S.current ? S.current.number : 0);
+        return pk + ":" + n;
+      }
+      function grandReelHtml(){
+        var pk = (S.grand && S.grand.current) || grandLastPrizeKey() || "third";
+        var name = (S.grand && S.grand.names && S.grand.names[pk]) || "Grand Prize";
+        var w = (S.grand && S.grand.winner) || grandLastWinner();
+        var num = w ? w.number : (S.current ? S.current.number : 0);
+        var ds = ("00" + num).slice(-3).split("");
+        var durs = [GRAND_SPIN_MS - 1600, GRAND_SPIN_MS - 800, GRAND_SPIN_MS];
+        var html = '<div class="grand-reel" data-reel-key="' + pk + ':' + num + '">';
+        html += '<div class="grand-reel-star" aria-hidden="true">&#10022;</div>';
+        html += '<div class="grand-reel-title serif">' + esc(name) + '</div>';
+        html += '<div class="grand-reel-frame">';
+        for (var r = 0; r < 3; r++){
+          html += '<div class="grand-reel-window"><div class="grand-reel-strip" data-target="' + ds[r] + '" data-dur="' + durs[r] + '" style="transform:translateY(0)">';
+          for (var c = 0; c < 4; c++){
+            for (var d = 0; d <= 9; d++){
+              html += '<div class="grand-reel-digit">' + d + '</div>';
+            }
+          }
+          html += '<div class="grand-reel-digit">' + ds[r] + '</div>';
+          html += '</div></div>';
+        }
+        html += '</div>';
+        html += '<div class="grand-reel-caption">Gift No.</div>';
+        html += '</div>';
+        return html;
+      }
+      /* Snap every reel strip on this page to its final (landed)
+         digit at once, no animation — for a display that loads
+         after the spin is over, so it shows the landed number
+         instead of "000". Harmless on a hidden element (its
+         digits measure 0 and are skipped). */
+      function grandReelSnapToFinal(){
+        var strips = document.querySelectorAll(".grand-reel-strip");
+        for (var i = 0; i < strips.length; i++){
+          var strip = strips[i];
+          var first = strip.children[0];
+          if (!first) continue;
+          var digitH = first.offsetHeight;
+          if (!digitH) continue;
+          strip.style.transition = "none";
+          strip.style.transform = "translateY(" + (-40 * digitH) + "px)";
+        }
+      }
+      /* Animate every reel strip on this page to its target digit.
+         Staggered landings (left to right) via per-reel durations.
+         Idempotent per spin: reelAnimFor records the spin it last
+         ran for, so repeat renders during the same spin do not
+         restart it. Pass force=true for a fresh Draw (re-reveal
+         of the same prize + number). The wheel tick keeps sounding
+         through animateWheelTo during the spin, as before. */
+      function animateReelTo(force){
+        var key = grandReelKey();
+        if (!key) return;
+        if (!force && reelAnimFor === key) return;
+        reelAnimFor = key;
+        var strips = document.querySelectorAll(".grand-reel-strip");
+        for (var i = 0; i < strips.length; i++){
+          (function(strip){
+            var first = strip.children[0];
+            if (!first) return;
+            var digitH = first.offsetHeight;
+            if (!digitH) return;
+            var dur = parseInt(strip.getAttribute("data-dur") || "4000", 10);
+            strip.style.transition = "none";
+            strip.style.transform = "translateY(0)";
+            void strip.offsetHeight; /* force reflow so the transition triggers */
+            strip.style.transition = "transform " + dur + "ms cubic-bezier(.12,.8,.2,1)";
+            strip.style.transform = "translateY(" + (-40 * digitH) + "px)";
+          })(strips[i]);
+        }
+      }
       function grandRemainingPool(){
         var won = {};
         GRAND_PRIZE_ORDER.forEach(function(k){ var w = S.grand.winners[k]; if (w) won[w.number] = true; });
@@ -6480,6 +6645,7 @@
         pickSpinPhrase(); /* the mascots keep their Tagalog bubble, as-is */
         S.phase = "spinning";
         var fin = grandFinalRotationFor(S.pool, S.current.number);
+        reelAnimFor = ""; /* v120 fix 3 — fresh Draw re-spins the reel even for the same prize + number */
         renderAll();
         broadcast("spin-start", { pool: S.pool, finalRotation: fin, duration: GRAND_SPIN_MS, grand: true });
         saveAuto();
@@ -6754,7 +6920,13 @@
              Muse's speech bubble (jollyTick drives it from
              S.spinPhrase, in sync with this draw and the reveal).
              The centre just says what is happening. */
+          if (S.grand && S.grand.active){ /* v120 fix 3 — grand spin: both screens show the same slot reel */
+          var rk2 = grandReelKey();
+          var cur2 = zone.querySelector(".grand-reel");
+          if (!cur2 || cur2.getAttribute("data-reel-key") !== rk2) zone.innerHTML = grandReelHtml();
+        } else {
           zone.innerHTML = '<div class="reveal-wait">Drawing a gift number<span class="dots"></span></div>';
+        }
         } else if (S.phase === "landed" && S.current){
           zone.innerHTML = '<div class="reveal-kicker">The raffle number is</div>' +
             '<div class="reveal-number pop suspense-number"><span class="hash">#</span>' + S.current.number + '</div>' +
@@ -7279,6 +7451,7 @@
           applyTheme();
         }
         renderGroups(); renderWheel(); renderWheelMeta(); renderResults(); renderOperator(); renderGrand(); renderPhotoList(); /* v120 Grand Raffle — renderGrand() after renderOperator() */
+        if (S.phase === "spinning" && S.grand && S.grand.active) animateReelTo(); /* v120 fix 3 — start the reel animation once per spin */
         updateGroupClock();
         jollyTick();
         updateIdleMusic();
@@ -7419,6 +7592,8 @@
             applyTheme();
             S.pool = msg.pool; S.current = msg.snap.current; S.phase = "spinning";
             S.drawn = msg.snap.drawn || [];
+            restoreGrand(msg.snap); /* v120 fix 3 — the display needs S.grand at spin start so it renders the reel */
+            reelAnimFor = ""; /* v120 fix 3 — fresh spin-start re-spins the reel */
             renderAll();
             wheelTicking = true;
             if (!msg.grand) startSpinMusic(msg.snap.selectedGroup); /* v120 — grand spin has no batch spin music, just the wheel tick */
