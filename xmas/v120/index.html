@@ -7490,7 +7490,7 @@
            revision, so listeners can tell new state from a re-send.
            Answers to request-state and local relays re-send the
            current state as-is: no bump, no remote re-publish. */
-        if (remoteIsController() && !opts.noBump) S.rev = (S.rev || 0) + 1;
+        if ((!isDisplay || remoteIsController()) && !opts.noBump) S.rev = (S.rev || 0) + 1; /* v120 fix 4 — local console is the controller too; rev must rise or local sync is dead */
         var msg = { type: type || "state", snap: snapshot() };
         if (extra) for (var k in extra) msg[k] = extra[k];
         if (bc){ try { bc.postMessage(msg); } catch(e){} }
