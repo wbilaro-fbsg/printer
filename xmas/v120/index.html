@@ -1437,9 +1437,10 @@
          the group picker: two chunky cream keys, MANUAL lit teal
          when on, AUTO lit coral when on, each with its own lamp.
          The setting is remembered per group; the AUTO lamp breathes
-         while auto is actually running. SPIN becomes STOP while
-         auto runs — always enabled, even mid-spin, so stopping is
-         one press and takes effect after the current reveal. */
+         while auto is actually running. (v120 fix 13: SPIN no
+         longer becomes STOP — it stays SPIN and is disabled while
+         a run is active, so a started batch runs to completion;
+         Reset is the escape hatch.) */
       body[data-view="console"] .cb-main{grid-template-columns:1.5fr 1.02fr .92fr 1.18fr 1.02fr}
       @media (max-width:1320px){ body[data-view="console"] .cb-main{grid-template-columns:repeat(3,1fr)} }
       @media (max-width:1150px){ body[data-view="console"] .cb-main{grid-template-columns:repeat(2,1fr)} }
@@ -2101,9 +2102,9 @@
                     ring so it reads as the deck's main control;
            right  — Reset as a proper pill in the same chunky slate
                     family, with the keyboard hint under it.
-         Same ids, same behaviour — SPIN still becomes a pulsing
-         STOP during Auto / batch, Reset still arms before it
-         clears. Placed last so it wins over every earlier bay rule. */
+         Same ids, same behaviour — SPIN stays SPIN (disabled)
+         during Auto / batch (v120 fix 13, no STOP), Reset still
+         arms before it clears. Placed last so it wins over every earlier bay rule. */
       body[data-view="console"] .cb-main{grid-template-columns:1.55fr 1fr}
       body[data-view="console"] .bay-draw{
         grid-column:1 / -1;
@@ -2170,7 +2171,7 @@
       }
       body[data-view="console"] .controlbar .btn-spin.btn-spin-long{font-size:.82rem}
       body[data-view="console"] .controlbar .btn-spin:focus-visible{outline:3px solid #e3ac3f; outline-offset:3px}
-      /* STOP during Auto / batch: gold pulse instead of the old coral */
+      /* v120 fix 13: the STOP state was removed, so .is-stop is never applied now; the rule is kept as a harmless fallback */
       body[data-view="console"] .controlbar .btn-spin.is-stop{animation:goldStopPulse 1.6s ease-in-out infinite}
       @keyframes goldStopPulse{
         0%,100%{box-shadow:0 5px 0 #57430c, 0 12px 22px rgba(10,16,20,.5), 0 0 0 0 rgba(227,172,63,.5), inset 0 3px 6px rgba(255,255,255,.35), inset 0 -10px 16px rgba(0,0,0,.75)}
@@ -4062,7 +4063,8 @@
          white text. Gold stays in the design as the dial's progress ring:
          the filled arc is now gold (it was purple, which would blend into
          the purple button), the unfilled track stays light. The STOP pulse
-         glow is redefined purple to match the button. The standby disabled
+         glow is redefined purple to match the button (v120 fix 13:
+         STOP removed, .is-stop unused now). The standby disabled
          state (light grey) is untouched.
          (2) Member Progress ("Padding across"): the section is
          .operator.quiet-section, and the winning base rule gives it
@@ -4525,6 +4527,53 @@
       body[data-view="results"] .waiting,
       body[data-view="wheel"] .waiting.show,
       body[data-view="results"] .waiting.show{display:none}
+      /* ---- v120 fix 13: console scroll + SPIN/STOP + "on pace"
+         + SPIN/batch layout, Screen 2 top progress (user 4 Dec
+         13:02–13:11) ----
+         (a) CONSOLE SCROLL (URGENT): the console page would not
+         scroll, so the Grand Raffle section (below Member
+         Progress) was cut off and its Draw buttons unreachable;
+         zooming out did not reveal more sections. Force the
+         console document to scroll normally — explicit
+         overflow-y:auto + height:auto on the console body and an
+         unconstrained .wrap. Scoped to body[data-view="console"]
+         only; the projector screens keep their fixed
+         one-viewport layout (their overflow:hidden lives on the
+         .screen / wheel / results containers, untouched).
+         (d) SPIN + BATCH BUTTONS, ONE SECTION: the Step 2 batch
+         block is moved from .cb-main into .live-row (see the
+         markup move in main()). The live-row becomes a 2-column
+         grid: row 1 = SPIN (left) + batch buttons (right), row 2
+         = the two preview monitors side by side. .cb-main (now
+         only the Draw-mode block) becomes a single column. At
+         <=1150px everything stacks to one column. These rules
+         come after all base CSS (V120_CSS is appended before
+         </style>), so they win over the base live-row / cb-main
+         grids at equal specificity; the live-row selectors here
+         are also more specific than the base .bay-group span
+         rules, so the moved block takes its new grid placement.
+         (e) SCREEN 2 TOP PROGRESS: hide the progress bar and
+         the "x of 46 drawn" count text from the top of Screen 2
+         — the same count + bar are already in the Col 3 winners
+         box header on the right. The Screen 2 clock and the
+         name-search icon stay (they are not batch progress).
+         Scoped to body[data-view="results"] .progress-row so no
+         other view is touched. */
+      body[data-view="console"]{overflow-y:auto !important; overflow-x:hidden; height:auto !important; min-height:100%;}
+      body[data-view="console"] .wrap{overflow:visible !important; height:auto !important; max-height:none !important;}
+      body[data-view="console"] .live-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+      body[data-view="console"] .live-row .bay-draw{grid-column:1; grid-row:1;}
+      body[data-view="console"] .live-row .bay-group{grid-column:2; grid-row:1;}
+      body[data-view="console"] .live-row .preview-mon{grid-row:2;}
+      body[data-view="console"] .cb-main{grid-template-columns:1fr;}
+      @media (max-width:1150px){
+        body[data-view="console"] .live-row{grid-template-columns:1fr;}
+        body[data-view="console"] .live-row .bay-draw,
+        body[data-view="console"] .live-row .bay-group,
+        body[data-view="console"] .live-row .preview-mon{grid-column:auto; grid-row:auto;}
+      }
+      body[data-view="results"] .progress-row .progress-track,
+      body[data-view="results"] .progress-row .progress-txt{display:none}
 
     </style>
   </head>
@@ -4594,6 +4643,10 @@
               
             </div></div>
           </div>
+          <div class="ctl-block cb-group bay-group">
+            <span class="cb-label" id="groupLabel"><span class="step-tag">Step 2</span> · Pick a batch</span>
+            <div class="ctl-content"><div class="seg" role="group" aria-labelledby="groupLabel" id="groupSeg"></div></div>
+          </div>
           <div class="preview-mon">
             <span class="preview-tag">Screen 1 · Preview</span>
             <div class="pv-wheel-flex">
@@ -4611,10 +4664,6 @@
           </div>
         </div>
         <div class="cb-main">
-          <div class="ctl-block cb-group bay-group">
-            <span class="cb-label" id="groupLabel"><span class="step-tag">Step 2</span> · Pick a batch</span>
-            <div class="ctl-content"><div class="seg" role="group" aria-labelledby="groupLabel" id="groupSeg"></div></div>
-          </div>
           <div class="ctl-block bay-mode">
             <span class="cb-label" id="modeLabel"><span class="step-tag">Step 3</span> · Draw mode · <span id="modeGroupName">Batch 1</span></span>
             <div class="ctl-content"><div class="mode-toggle" role="group" aria-labelledby="modeLabel">
@@ -7617,7 +7666,7 @@
             : p.complete ? "Done."
             : p.ahead ? "Ahead — relax, slow down."
             : p.behind ? "Behind — speed up or use Auto."
-            : "On pace.";
+            : ""; /* v120 fix 13 — the pill already says ON PACE; the guide no longer repeats it */
           guide.className = "pace-guide" + (p.started && !p.complete && p.ahead ? " is-ahead" : "") + (p.started && !p.complete && p.behind ? " is-behind" : "");
         }
         if (fill){
@@ -7834,7 +7883,7 @@
         if (lcdM) lcdM.textContent = selAuto ? "AUTO" : "MANUAL";
         var lcdS = document.getElementById("modeLcdSub");
         if (lcdS) lcdS.textContent = groupStats(S.selectedGroup).complete ? "Nothing left"
-          : S.autoRunning ? "Running — SPIN = STOP"
+          : S.autoRunning ? "Running"
           : selAuto ? "Press SPIN to run all"
           : "Press SPIN each draw";
         /* Mode bay centre pill mirrors the big LCD's mode. */
@@ -7872,17 +7921,17 @@
         var busy = S.phase === "spinning" || S.phase === "landed";
         var brt = document.getElementById("btnResetTop");
         if (brt) brt.disabled = busy || (remoteOn && remoteIsListener());
-        /* While auto or a batch runs, SPIN becomes STOP — never
-           disabled, even mid-spin, so one press stops the run (the
-           current spin still lands and reveals, then nothing more
-           is scheduled). */
+        /* v120 fix 13 — no STOP: while auto or a batch runs,
+           SPIN stays SPIN and is disabled, so a run cannot be
+           stopped mid-batch; a started batch runs to completion.
+           Reset remains the escape hatch. */
         var oneLeft = !busy && !S.autoRunning && !S.batchActive && !!nextInQueue(S.selectedGroup) && remainingPool(S.selectedGroup).length === 1;
         if (S.autoRunning || S.batchActive){
-          els.btnSpin.disabled = false;
-          els.btnSpin.textContent = "STOP";
-          els.btnSpin.classList.add("is-stop");
+          els.btnSpin.disabled = true;
+          els.btnSpin.textContent = "SPIN";
+          els.btnSpin.classList.remove("is-stop");
           els.btnSpin.classList.remove("btn-spin-long");
-        } else {
+        } else { /* v120 fix 13 — no STOP */
           els.btnSpin.disabled = busy || !nextInQueue(S.selectedGroup);
           els.btnSpin.textContent = oneLeft ? "REVEAL LAST ONE" : "SPIN";
           els.btnSpin.classList.remove("is-stop");
@@ -7903,8 +7952,8 @@
         var dsEl = document.getElementById("drawState");
         if (dsEl){
           var dsTxt;
-          if (S.batchActive) dsTxt = "Batch running — SPIN to stop.";
-          else if (S.autoRunning) dsTxt = "Auto running — SPIN to stop.";
+          if (S.batchActive) dsTxt = "Batch running…"; /* v120 fix 13 — no STOP */
+          else if (S.autoRunning) dsTxt = "Auto running…";
           else if (S.phase === "spinning") dsTxt = "Spinning…";
           else if (S.phase === "landed") dsTxt = "Landed — revealing…";
           else if (oneLeft) dsTxt = "Last name in " + groupById(S.selectedGroup).short + ".";
@@ -7916,8 +7965,8 @@
         var dsLamp = document.getElementById("drawLamp");
         if (dsLamp) dsLamp.classList.toggle("on", busy || S.autoRunning || S.batchActive);
 
-        if (S.batchActive) els.status.innerHTML = "<strong>Run · " + S.batchRemaining + " left.</strong> SPIN = STOP.";
-        else if (S.autoRunning) els.status.innerHTML = "<strong>Auto running.</strong> SPIN = STOP.";
+        if (S.batchActive) els.status.innerHTML = "<strong>Run · " + S.batchRemaining + " left.</strong>"; /* v120 fix 13 — no STOP */
+        else if (S.autoRunning) els.status.innerHTML = "<strong>Auto running.</strong>";
         else if (S.phase === "spinning") els.status.innerHTML = "<strong>Spinning…</strong>";
         else if (S.phase === "landed") els.status.innerHTML = "<strong>Landed #" + (S.current ? S.current.number : "") + ".</strong> Revealing…";
         else if (oneLeft) els.status.innerHTML = "<strong>One left in " + esc(groupById(S.selectedGroup).short) + ".</strong> Press REVEAL LAST ONE.";
@@ -9000,7 +9049,7 @@
         /* Per-group auto: switching groups pauses the old group's
            run (its Auto setting is kept) and starts the new group's
            run only if that group is itself set to Auto. Set before
-           renderAll so the mode bay, STOP button and status all
+           renderAll so the mode bay, SPIN button and status all
            render for the new group in one pass. A batch belongs to
            the group it was started in, so switching cancels it. */
         clearTimeout(autoTimer);
@@ -9188,8 +9237,9 @@
         scheduleBatch(250);
       }
       /* stopAuto ends the run AND clears every group's Auto setting —
-         it is what STOP, Undo, Reset, shuffle and roster changes all
-         funnel through, and after any of those the control should
+         it is what Undo, Reset, shuffle and roster changes all
+         funnel through (v120 fix 13: the STOP button no longer calls
+         it), and after any of those the control should
          read Manual everywhere. (Switching groups does NOT call it:
          that path pauses the run but keeps each group's setting.) */
       function stopAuto(){
@@ -9221,11 +9271,11 @@
       /* ============ controls ============ */
       els.btnSpin.addEventListener("click", function(){
         if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot draw. */
-        /* While auto or a batch runs the button reads STOP: one
-           press ends the run (all groups back to Manual, batch
-           cancelled) — a spin already turning still lands and
-           reveals, then nothing more is scheduled. */
-        if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
+        /* v120 fix 13 — no STOP: while a run is active the button
+           is disabled (see renderOperator), so a click here can
+           only start a run; stopAuto is still used by Reset /
+           Undo / shuffle / roster changes. */
+        if (S.autoRunning || S.batchActive) return;
         audio(); startAuto(); /* v119 fix 7 — SPIN starts the Auto run */
       });
       /* Batch buttons: Draw next 10 / 20 / All remaining (this group).
@@ -9400,14 +9450,14 @@
             if (e.repeat) return;
             /* The shortcut mirrors the SPIN button exactly — it can
                never do anything the button itself would not do.
-               While a run is active the button reads STOP and is
-               never disabled, so the key stops the run, even
-               mid-spin. Otherwise the button is disabled while the
+               While a run is active the button is disabled (v120
+               fix 13, no STOP), so the key is a no-op then, just
+               as it is while the
                wheel is turning / landed and whenever the selected
                group has no names left, so the key is a no-op in
                exactly those states too — in particular it can
                never spin past a finished group into the next one. */
-            if (S.autoRunning || S.batchActive){ stopAuto(); renderAll(); saveAuto(); return; }
+            if (S.autoRunning || S.batchActive) return; /* v120 fix 13 — no STOP: the shortcut mirrors the button */
             if (S.phase === "spinning" || S.phase === "landed") return;
             if (!nextInQueue(S.selectedGroup)) return;
             { audio(); startAuto(); } /* v119 fix 7 */
