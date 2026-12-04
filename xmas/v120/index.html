@@ -4228,6 +4228,14 @@
       body[data-view="results"] .grand-clue-label{
         font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--stage-soft);
       }
+      /* v120 fix 7 — conversational reveal: the lead-in ("First
+         name starts with…") reads as part of the sentence — same
+         size and colour as the line, NOT small-caps label
+         styling. (The old .grand-clue-label rule above is now
+         unused by the grand reveal; it stays as a dead rule.) */
+      body[data-view="results"] .grand-clue-lead{
+        font-size:clamp(1.3rem,3.2vw,2rem); font-weight:700; color:var(--stage-ink);
+      }
       body[data-view="results"] .grand-clue-value{
         font-size:clamp(1.3rem,3.2vw,2rem); font-weight:700; color:var(--stage-ink);
       }
@@ -6408,9 +6416,15 @@
          ---------------------------------------------------------- */
       var GRAND_SPIN_MS = 4000; /* slow dramatic wheel spin per prize */
       /* Pause AFTER each clue is shown, before the next one appears.
-         The last clue's pause is the celebration hold. Total per
-         prize: spin 4s + 3+3+4+4+3+8 = ~29s; all three ~1.5 min. */
-      var GRAND_CLUE_MS = { type: 3000, cg: 3000, firstLetter: 4000, lastLetter: 4000, firstName: 3000, lastName: 8000 };
+         The last clue's pause is the celebration hold. v120 fix 7 —
+         the last-name letter clue is GONE; the last
+         name appears SHORTLY AFTER the first name (the firstName
+         pause is now 1500ms — that IS the gap before the last name
+         appears), then the celebration holds (lastName 8000ms) so
+         the full name stays gold long enough to shout. Total per
+         prize: spin 4s + 3+3+4+1.5+8 = ~23.5s; all three ~1.2 min.
+         (Single-name winners: 3+3+4+8 = 18s + 4s spin = 22s.) */
+      var GRAND_CLUE_MS = { type: 3000, cg: 3000, firstLetter: 4000, firstName: 1500, lastName: 8000 };
       var GRAND_PRIZE_ORDER = ["third", "second", "grand"];
       /* Celebration music per prize (IDLE_TRACKS keys). The tracks
          ROTATE per prize (user 4 Dec 10:51, v120 fix 5): 3rd Pasko
@@ -6457,25 +6471,49 @@
         if (!first) first = grandTitleCase(raw) || raw;
         return { first: first, last: last };
       }
-      /* The clue list for a winner, in reveal order. Each clue has a
-         label, a value, a display class and the pause after it is
-         shown (ms). The last clue carries celebrate:true — it is the
-         moment the music + fanfare + gold celebration start. A winner
-         with no last name skips the last-name steps and celebrates
-         on the full first name instead (its pause is the 8s
-         celebration hold). */
+      /* The member type as a conversational phrase (v120 fix 7).
+         The three roster Type values, phrased the way the reveal
+         says them: Regular -> "a Regular Member", Non-Regular/
+         Newcomer -> "a Newcomer", First Timer -> "a First Timer". */
+      function grandTypePhrase(type){
+        var t = String(type || "").trim().toLowerCase();
+        if (t === "regular") return "a Regular Member";
+        if (t === "non-regular/newcomer" || t === "non-regular" || t === "newcomer") return "a Newcomer";
+        if (t === "first timer" || t === "first-timer") return "a First Timer";
+        return "a " + grandTitleCase(type || "Member") + " Member";
+      }
+      /* The clue list for a winner, in reveal order. v120 fix 7 —
+         CONVERSATIONAL, not label:value. The reveal reads like a
+         sentence being spoken, accumulating line by line: the
+         winner IS a Regular Member, from Hope Group, first name
+         starts with… K — then the full first name (the exciting
+         reveal) and, shortly after, the last name, and the
+         celebration fires. The separate last-name letter clue is
+         GONE (user 4 Dec 11:09: no more suspense
+         needed for the surname — most of the time it is unique;
+         the first name creates the excitement, the last name
+         arriving shortly after creates the shouting). Each clue
+         has a lead (conversational lead-in, may be empty), a
+         value (the payoff), a display class and the pause after
+         it is shown (ms). The last clue carries celebrate:true.
+         The pause after the FIRST NAME is short (firstName ms,
+         1500) — that is the gap before the last name appears.
+         The last clue's pause is the celebration hold (lastName
+         ms, 8000) so the full name stays gold long enough to
+         shout. A winner with no last name skips the last-name
+         step and celebrates on the full first name instead (its
+         pause is the 8s celebration hold). */
       function grandClueList(winner){
         var parsed = parseGrandName(winner.name);
         var clues = [];
-        clues.push({ kind: "type", label: "Member type", value: winner.type || "—", ms: GRAND_CLUE_MS.type, cls: "" });
-        clues.push({ kind: "cg", label: "Group", value: winner.cg || "—", ms: GRAND_CLUE_MS.cg, cls: "" });
-        clues.push({ kind: "firstLetter", label: "First name starts with", value: parsed.first.charAt(0).toUpperCase(), ms: GRAND_CLUE_MS.firstLetter, cls: "grand-letter" });
+        clues.push({ kind: "type", lead: "", value: grandTypePhrase(winner.type), ms: GRAND_CLUE_MS.type, cls: "" });
+        clues.push({ kind: "cg", lead: "", value: "from " + (winner.cg || "—") + " Group", ms: GRAND_CLUE_MS.cg, cls: "" });
+        clues.push({ kind: "firstLetter", lead: "First name starts with…", value: parsed.first.charAt(0).toUpperCase(), ms: GRAND_CLUE_MS.firstLetter, cls: "grand-letter" });
         if (parsed.last){
-          clues.push({ kind: "lastLetter", label: "Last name starts with", value: parsed.last.charAt(0).toUpperCase(), ms: GRAND_CLUE_MS.lastLetter, cls: "grand-letter" });
-          clues.push({ kind: "firstName", label: "First name", value: parsed.first, ms: GRAND_CLUE_MS.firstName, cls: "grand-name" });
-          clues.push({ kind: "lastName", label: "Last name", value: parsed.last, ms: GRAND_CLUE_MS.lastName, cls: "grand-name grand-big", celebrate: true });
+          clues.push({ kind: "firstName", lead: "", value: parsed.first, ms: GRAND_CLUE_MS.firstName, cls: "grand-name" });
+          clues.push({ kind: "lastName", lead: "", value: parsed.last, ms: GRAND_CLUE_MS.lastName, cls: "grand-name grand-big", celebrate: true });
         } else {
-          clues.push({ kind: "firstName", label: "First name", value: parsed.first, ms: GRAND_CLUE_MS.lastName, cls: "grand-name grand-big", celebrate: true });
+          clues.push({ kind: "firstName", lead: "", value: parsed.first, ms: GRAND_CLUE_MS.lastName, cls: "grand-name grand-big", celebrate: true });
         }
         return clues;
       }
@@ -6672,30 +6710,49 @@
          + unlock). No new <audio>, no new file — the existing
          WebAudio music-box. Grand reel only: batch (circular
          wheel) draws never call animateReelTo.
+         v120 fix 7 — WHY THE FIX-6 BLIPS WERE "DELAYED OR NOT
+         THERE" (user 4 Dec 11:09): (a) gain 0.05 was too quiet
+         to hear clearly over laptop speakers / the PA — a single
+         0.5s sine at 5% is easy to miss (the fanfare is the same
+         gain but six notes over ~1.4s, so it reads louder).
+         Raised to 0.12. (b) The blips were scheduled with
+         setTimeout on the console tab — but the operator watches
+         the SCREENS, so the console tab sits in the background,
+         and background-tab setTimeout timers are throttled
+         (clamped to ~1s), so the blips fired late and bunched
+         up. FIX: schedule on the WebAudio clock instead —
+         blip()'s `when` parameter (seconds from now, on
+         ac.currentTime) is NOT throttled, so each blip lands
+         exactly when its reel lands. The fanfare already uses
+         `when` the same way. Trade-off, noted: a blip scheduled
+         on the audio clock cannot be cancelled, so a Reset in
+         the middle of a 4s spin leaves at most one soft blip
+         sounding afterwards (rare; Reset is pressed between
+         tests, not mid-spin). grandReelClearLandTimers() is kept
+         as a harmless no-op for the Reset path.
          Idempotency: animateReelTo is guarded by reelAnimFor,
          so a re-render during the same spin does not re-schedule
-         (no double blips); the scheduler clears any pending
-         timers first, so a fresh Draw (force) restarts cleanly.
-         A Reset mid-spin clears the timers via grandResetState,
-         so no blip can sound after the game was reset. */
+         (no double blips). */
       var grandReelLandTimers = [];
       function grandReelClearLandTimers(){
         for (var i = 0; i < grandReelLandTimers.length; i++){ try { clearTimeout(grandReelLandTimers[i]); } catch(e){} }
         grandReelLandTimers = [];
       }
-      function grandReelLandBlip(i){
+      function grandReelLandBlip(i, when){
         if (isDisplay) return; /* v120 fix 6 — displays never play landing sounds */
         var freqs = [1046.5, 1318.5, 1567.98]; /* C6, E6, G6 — rising, one per reel left to right */
-        blip(freqs[i] || 1046.5, 0.5, "sine", 0.05);
+        blip(freqs[i] || 1046.5, 0.5, "sine", 0.12, when || 0); /* v120 fix 7 — gain 0.05 -> 0.12 (audible); `when` schedules on the audio clock */
       }
       function grandReelScheduleLandSounds(){
         grandReelClearLandTimers();
         if (isDisplay) return; /* v120 fix 6 — console only; the console is the sound source */
         var durs = [GRAND_SPIN_MS - 1600, GRAND_SPIN_MS - 800, GRAND_SPIN_MS]; /* same stagger as the reel strips in grandReelHtml */
         for (var i = 0; i < durs.length; i++){
-          (function(idx, dur){
-            grandReelLandTimers.push(setTimeout(function(){ grandReelLandBlip(idx); }, dur));
-          })(i, durs[i]);
+          /* v120 fix 7 — schedule on the WebAudio clock (blip's
+             `when`, seconds from now), NOT via setTimeout: a
+             backgrounded console tab throttles setTimeout, but
+             the audio clock is not throttled. */
+          grandReelLandBlip(i, durs[i] / 1000);
         }
       }
       function grandRemainingPool(){
@@ -6932,8 +6989,13 @@
       /* Screen 2 grand reveal HTML: the prize name as the kicker,
          then the clues so far, accumulating (each new clue appears
          below the previous ones). Only the newest clue pops in.
-         At the celebrate step the full name is big gold, the gift
-         number shows, and gold confetti falls. */
+         v120 fix 7 — conversational, not label:value: each clue
+         is a lead-in (sentence text, shown only when present) plus
+         the payoff value; there is no small-caps label. At the
+         celebrate step the full name is big gold and gold confetti
+         falls. The gift number is NOT shown here (v120 fix 7) —
+         it is already on Screen 1 (the reel), so Screen 2 does
+         not repeat it. */
       function grandRevealHtml(){
         var w = S.grand.winner;
         var prizeKey = S.grand.current;
@@ -6946,12 +7008,11 @@
           var c = clues[i];
           var isLast = (i === step - 1);
           html += '<div class="grand-clue' + (c.celebrate ? ' grand-final' : '') + (isLast ? ' pop' : '') + '">' +
-            '<span class="grand-clue-label">' + esc(c.label) + '</span>' +
+            (c.lead ? '<span class="grand-clue-lead">' + esc(c.lead) + '</span>' : '') +
             '<span class="grand-clue-value ' + c.cls + '">' + esc(c.value) + '</span></div>';
         }
         html += '</div>';
         if (celebrating){
-          html += '<div class="grand-number">Gift No. ' + w.number + '</div>';
           for (var k = 0; k < 12; k++){
             html += '<span class="grand-confetti" style="left:' + (4 + k * 8) + '%;animation-delay:' + (k * 0.18).toFixed(2) + 's"></span>';
           }
