@@ -4223,6 +4223,22 @@
         gap:clamp(10px,2.5vh,22px); text-align:center; padding:8px;
         position:relative; overflow:hidden; border-radius:24px;
       }
+      /* v120 fix 18 — the current prize's name at the top of the
+         grand clue reveal (user 5 Dec: prize names editable before
+         the raffle; shown on the screens only during that prize's
+         draw; "only controller sees all 3 prizes" — the screens
+         never show all three together, only the single current
+         prize name, during its spin (reel title, already there)
+         and its reveal (this line). Same elegant serif/gold as
+         the reel title, large enough to read from the back row.
+         It lives inside .grand-reveal, so it appears only while
+         a reveal is in progress and vanishes when the draw
+         settles (sticky winner) or finishes (finale) — never on
+         the interstitial, never a list, never the other prizes. */
+      body[data-view="results"] .grand-reveal-prize{
+        font-family:Georgia,'Times New Roman',serif; font-weight:700;
+        color:#f7dc82; font-size:clamp(1.6rem,4.2vw,2.6rem); letter-spacing:.02em; line-height:1.1;
+      }
       body[data-view="results"] .grand-clues{
         display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.8vh,16px);
       }
@@ -7501,6 +7517,7 @@
         var step = S.grand.step;
         var celebrating = step >= clues.length;
         var html = '<div class="grand-reveal' + (celebrating ? ' grand-celebrate' : '') + '">';
+        html += '<div class="grand-reveal-prize serif">' + esc((S.grand.names && S.grand.names[prizeKey]) || "Grand Prize") + '</div>'; /* v120 fix 18 — the current prize's name alone at the top of the reveal (Screen 2 only; Screen 1 holds the landed reel, whose title already shows it). Only this prize's name — never the other two, never a list, never the other names as context. Live from S.grand.names; falls back to "Grand Prize" if blank. */
         html += '<div class="grand-clues">';
         for (var i = 0; i < step && i < clues.length; i++){
           var c = clues[i];
@@ -7541,7 +7558,7 @@
           if (input){
             var want = (S.grand.names && S.grand.names[k]) || "";
             if (document.activeElement !== input && input.value !== want) input.value = want;
-            input.disabled = !unlocked || isListener;
+            input.disabled = isListener; /* v120 fix 18 — prize-name inputs are editable from the start, before the raffle unlocks: the old "!unlocked ||" gate disabled them until 138/138, so the operator could not type the prize names before the party. A standby listener still cannot edit (isListener); the Draw buttons keep their own unlock gate below, and a drawn prize's name is NOT locked (same as before — no new lock). */
           }
           if (btn){
             btn.disabled = !unlocked || isListener || running || (next !== k) || S.phase === "spinning" || S.phase === "landed" || S.autoRunning || S.batchActive;
