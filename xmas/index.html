@@ -4185,6 +4185,16 @@
       }
       body[data-view="console"] .grand-block h3{color:#1f2433; margin:0 0 4px; font-size:1rem}
       body[data-view="console"] .grand-note{color:#6d7386; font-size:.82rem; margin:0 0 10px}
+      /* v120 fix 20 — the prize-count selector (console only): how
+         many grand prizes, 4 (default) or 5. Locked once the first
+         grand prize is drawn (renderGrand disables it). */
+      body[data-view="console"] .grand-count-row{display:flex; align-items:center; gap:8px; margin:0 0 10px}
+      body[data-view="console"] .grand-count-row label{font-weight:700; font-size:.85rem; color:#4338ca}
+      body[data-view="console"] .grand-count-row select{
+        height:40px; padding:0 10px; background:#ffffff; border:1px solid #d5daf0; border-radius:10px;
+        color:#1f2433; font-size:.9rem; font-weight:600;
+      }
+      body[data-view="console"] .grand-count-row select:disabled{background:#f1f3fa; color:#9aa0b5}
       body[data-view="console"] .grand-prizes{display:flex; flex-direction:column; gap:8px}
       body[data-view="console"] .grand-prize{display:flex; align-items:center; gap:8px}
       body[data-view="console"] .grand-prize-order{
@@ -4227,7 +4237,7 @@
          grand clue reveal (user 5 Dec: prize names editable before
          the raffle; shown on the screens only during that prize's
          draw; "only controller sees all 3 prizes" — the screens
-         never show all three together, only the single current
+         never show all of them together, only the single current
          prize name, during its spin (reel title, already there)
          and its reveal (this line). Same elegant serif/gold as
          the reel title, large enough to read from the back row.
@@ -4363,7 +4373,7 @@
       /* ---- v120 fix 5: the bridge to the Grand Raffle (interstitial) ----
          After Batch 3 completes (138/138) and before the first grand
          draw, BOTH screens show ONE clean transition screen —
-         "Grand Raffle" + "Three grand prizes" — instead of sitting
+         "Grand Raffle" + "Four grand prizes" (or "Five") — instead of sitting
          on the Batch 3 completion ("All raffle gifts drawn!" + the
          winners table). Same content on both screens (duplicate,
          like the reel). Deep green + gold + serif, matching the
@@ -5115,7 +5125,24 @@
       <section class="ctl-block grand-block" id="grandSection" aria-label="Grand Raffle">
         <h3>Grand Raffle</h3>
         <p class="grand-note" id="grandNote">Unlocks after Batch 3.</p>
+        <div class="grand-count-row">
+          <label for="grandCount">Grand prizes</label>
+          <select id="grandCount" aria-label="Number of grand prizes">
+            <option value="4">4 prizes</option>
+            <option value="5">5 prizes</option>
+          </select>
+        </div>
         <div class="grand-prizes">
+          <div class="grand-prize" data-prize="fifth">
+            <span class="grand-prize-order">5th</span>
+            <input type="text" class="grand-name" id="grandNameFifth" value="5th Prize" maxlength="40" aria-label="5th prize name">
+            <button type="button" class="batch-btn grand-draw" id="grandDrawFifth">Draw</button>
+          </div>
+          <div class="grand-prize" data-prize="fourth">
+            <span class="grand-prize-order">4th</span>
+            <input type="text" class="grand-name" id="grandNameFourth" value="4th Prize" maxlength="40" aria-label="4th prize name">
+            <button type="button" class="batch-btn grand-draw" id="grandDrawFourth">Draw</button>
+          </div>
           <div class="grand-prize" data-prize="third">
             <span class="grand-prize-order">3rd</span>
             <input type="text" class="grand-name" id="grandNameThird" value="3rd Prize" maxlength="40" aria-label="3rd prize name">
@@ -5380,7 +5407,7 @@
         idleTrack: "pasko",    // the background song — the real Pasko Na Naman Medley recording (see IDLE_TRACKS); shown as a plain list in Step 1, no picker since v95
         spinPhrase: "",        // Tagalog quote for the current draw — carried in Muse's speech bubble on Screen 2, never in the centre of Screen 2 (picked per spin)
         spinPhraseIdx: -1,     // index of the current spinPhrase, so the next spin never repeats it straight away
-        grand: { names: { third: "3rd Prize", second: "2nd Prize", grand: "Grand Prize" }, winners: { third: null, second: null, grand: null }, done: { third: false, second: false, grand: false }, current: null, step: 0, winner: null, active: false }, // v120 Grand Raffle: prize names (editable), winners, completion, and the live reveal (current prize / step / winner)
+        grand: { count: 4, names: { fifth: "5th Prize", fourth: "4th Prize", third: "3rd Prize", second: "2nd Prize", grand: "Grand Prize" }, winners: { fifth: null, fourth: null, third: null, second: null, grand: null }, done: { fifth: false, fourth: false, third: false, second: false, grand: false }, current: null, step: 0, winner: null, active: false }, // v120 Grand Raffle: prize count (default 4, v120 fix 20), names (editable), winners, completion, and the live reveal (current prize / step / winner)
       };
       /* v116: "Sounds on this device" — per-device, NOT synced.
          The laptop stays wired to the PA and is the sound source in
@@ -6302,7 +6329,7 @@
       function updateIdleMusic(){
         /* v120 fix 8 — while a grand prize track is fading out, leave the element alone: do not pause it, do not restart it, do not reset its volume — the fade owns it until it completes (see grandMusicFadeOut). The 500ms tick and renderAll both come through here, so this guard is what keeps the fade alive. */
         if (typeof grandFading !== "undefined" && grandFading){ syncBgUi(); return; }
-        /* v120 fix 5 — during the grand raffle (a grand draw has happened or is in flight, and prizes remain), the background/idle music is suppressed: only the prize's dedicated track plays, and only while its reveal is running (grandMusicPlaying). Between prizes and during spins the room is silent. Once all three prizes are drawn, the background may resume. */
+        /* v120 fix 5 — during the grand raffle (a grand draw has happened or is in flight, and prizes remain), the background/idle music is suppressed: only the prize's dedicated track plays, and only while its reveal is running (grandMusicPlaying). Between prizes and during spins the room is silent. Once all grand prizes are drawn, the background may resume. */
         if (typeof grandMode === "function" && grandMode() && grandNextPrize() !== null && !grandMusicPlaying){
           if (idleEl && !idleEl.paused){ try { idleEl.pause(); } catch(e){} }
           syncBgUi();
@@ -6824,10 +6851,14 @@
 
       /* ================= v120 Grand Raffle =================
          (Full design in the build script docstring — see build-v120.py.)
-         Pool: all 138 again. Order: 3rd -> 2nd -> Grand. Unlocks at
-         138/138. Staged reveal: type, CG, first letter, last letter,
-         first name, last name + celebration. Music rotates: 3rd
-         pasko, 2nd fun, Grand pasko (GRAND_PRIZE_TRACKS). Batch game untouched.
+         Pool: all 138 again. Order: lowest first, Grand last —
+         4 prizes: 4th -> 3rd -> 2nd -> Grand; 5 prizes: 5th -> 4th
+         -> 3rd -> 2nd -> Grand (count set in the console, default
+         4, locked once the first grand prize is drawn — v120 fix
+         20). Unlocks at 138/138. Staged reveal: type, CG, first
+         letter, last letter, first name, last name + celebration.
+         Music rotates: 5th pasko, 4th fun, 3rd pasko, 2nd fun,
+         Grand pasko (GRAND_PRIZE_TRACKS). Batch game untouched.
          ---------------------------------------------------------- */
       var GRAND_SPIN_MS = 6000; /* slow dramatic reel spin per prize — v120 fix 10 (was 4000): first digit fast (~1.8s), second slower (~3.6s), third slowest with suspense (6s) */
       /* Pause AFTER each clue is shown, before the next one appears.
@@ -6837,14 +6868,52 @@
          pause is now 1500ms — that IS the gap before the last name
          appears), then the celebration holds (lastName 8000ms) so
          the full name stays gold long enough to shout. Total per
-         prize: spin 6s + 3+3+4+1.5+8 = ~25.5s; all three ~1.3 min.
+         prize: spin 6s + 3+3+4+1.5+8 = ~25.5s; four prizes ~1.7 min,
+         five ~2.1 min.
          (Single-name winners: 3+3+4+8 = 18s + 4s spin = 22s.) */
       var GRAND_CLUE_MS = { type: 3000, cg: 3000, firstLetter: 4000, firstName: 1500, lastName: 8000 };
-      var GRAND_PRIZE_ORDER = ["third", "second", "grand"];
+      /* v120 fix 20 — the Grand Raffle has 4 prizes (possibly 5):
+         the count is set in the console (S.grand.count, default 4,
+         locked once the first grand prize is drawn) and the order
+         is derived from it — lowest first, Grand always last:
+         4 -> ["fourth", "third", "second", "grand"],
+         5 -> ["fifth", "fourth", "third", "second", "grand"].
+         Every use of the order goes through grandPrizeOrder(), so
+         a count change (before any draw) re-derives everything.
+         Existing saved state (no count stored) reads as 4.
+         GRAND_PRIZE_KEYS is every possible key (used by
+         restoreGrand/bindGrandUi, which must cover all five even
+         when the current count is 4). */
+      function grandPrizeCount(){
+        var c = (S.grand && typeof S.grand.count === "number") ? S.grand.count : 4;
+        return (c === 5) ? 5 : 4;
+      }
+      function grandPrizeOrder(){
+        return grandPrizeCount() === 5 ? ["fifth", "fourth", "third", "second", "grand"] : ["fourth", "third", "second", "grand"];
+      }
+      var GRAND_PRIZE_KEYS = ["fifth", "fourth", "third", "second", "grand"];
+      function grandAnyDone(){
+        if (!S.grand || !S.grand.done) return false;
+        var order = grandPrizeOrder();
+        for (var i = 0; i < order.length; i++){ if (S.grand.done[order[i]]) return true; }
+        return false;
+      }
+      /* v120 fix 20 — the console note reflects the prize count
+         and draw order (lowest first, Grand last). */
+      function grandOrderNote(){
+        var labels = { fifth: "5th", fourth: "4th", third: "3rd", second: "2nd", grand: "Grand" };
+        return "Draw in order: " + grandPrizeOrder().map(function(k){ return labels[k]; }).join(", then ") + ".";
+      }
+      function grandAllDoneNote(){
+        return "All " + (grandPrizeCount() === 5 ? "five" : "four") + " grand prizes drawn.";
+      }
       /* Celebration music per prize (IDLE_TRACKS keys). The tracks
-         ROTATE per prize (user 4 Dec 10:51, v120 fix 5): 3rd Pasko
-         Na Naman, 2nd Fun Xmas, Grand back to Pasko Na Naman. */
-      var GRAND_PRIZE_TRACKS = { third: "pasko", second: "fun", grand: "pasko" };
+         ROTATE per prize (user 4 Dec 10:51, v120 fix 5; v120 fix 20
+         extends the rotation to the 4th/5th prizes, alternating so
+         Grand is always Pasko): 5th Pasko, 4th Fun Xmas, 3rd Pasko
+         Na Naman, 2nd Fun Xmas, Grand back to Pasko Na Naman. The
+         existing 3rd/2nd/Grand tracks are UNCHANGED. */
+      var GRAND_PRIZE_TRACKS = { fifth: "pasko", fourth: "fun", third: "pasko", second: "fun", grand: "pasko" };
       var grandTimer = null; /* the reveal-step timer (controller only) */
       var grandPrevBg = null; /* {track, state} saved while celebration music plays */
       var grandMusicPlaying = false; /* v120 fix 5 — true while a grand prize's dedicated track is playing (reveal + celebration) */
@@ -6943,8 +7012,9 @@
       try { grandTestUnlock = new URLSearchParams(window.location.search).get("grand") === "test"; } catch(e){}
       function grandUnlocked(){ if (grandTestUnlock) return true; return totalPeople() > 0 && S.drawn.length >= totalPeople(); }
       function grandNextPrize(){
-        for (var i = 0; i < GRAND_PRIZE_ORDER.length; i++){
-          if (!S.grand.done[GRAND_PRIZE_ORDER[i]]) return GRAND_PRIZE_ORDER[i];
+        var order = grandPrizeOrder();
+        for (var i = 0; i < order.length; i++){
+          if (!S.grand.done[order[i]]) return order[i];
         }
         return null;
       }
@@ -6954,20 +7024,22 @@
          raffle UI ("The raffle begins soon.", the 138-number wheel,
          the batch winners table) after a grand draw. */
       function grandMode(){
-        return !!(S.grand && (S.grand.active || S.grand.done.third || S.grand.done.second || S.grand.done.grand));
+        return !!(S.grand && (S.grand.active || grandAnyDone()));
       }
       function grandLastWinner(){
         if (!S.grand) return null;
-        if (S.grand.done.grand) return S.grand.winners.grand;
-        if (S.grand.done.second) return S.grand.winners.second;
-        if (S.grand.done.third) return S.grand.winners.third;
+        var order = grandPrizeOrder().slice().reverse();
+        for (var i = 0; i < order.length; i++){
+          if (S.grand.done[order[i]]) return S.grand.winners[order[i]];
+        }
         return null;
       }
       function grandLastPrizeKey(){
         if (!S.grand) return null;
-        if (S.grand.done.grand) return "grand";
-        if (S.grand.done.second) return "second";
-        if (S.grand.done.third) return "third";
+        var order = grandPrizeOrder().slice().reverse();
+        for (var i = 0; i < order.length; i++){
+          if (S.grand.done[order[i]]) return order[i];
+        }
         return null;
       }
       /* v120 fix 5: the bridge between Batch 3 and the Grand Raffle.
@@ -6988,10 +7060,11 @@
         return true;
       }
       function grandInterstitialHtml(){
+        var n = grandPrizeCount();
         return '<div class="grand-interstitial">' +
           '<div class="grand-interstitial-star" aria-hidden="true">&#10022;</div>' +
           '<div class="grand-interstitial-title serif">Grand Raffle</div>' +
-          '<div class="grand-interstitial-line">Three grand prizes</div>' +
+          '<div class="grand-interstitial-line">' + (n === 5 ? "Five grand prizes" : "Four grand prizes") + '</div>' + /* v120 fix 20 — the interstitial line reflects the prize count (default 4); it still shows NO prize names (fix 18) — only the count, never a list. */
           '</div>';
       }
       /* ---- v120 fix 3: Grand Raffle slot reel ----
@@ -7010,13 +7083,13 @@
       var reelAnimFor = ""; /* "prize:number" the reel animation last started for */
       function grandReelKey(){
         if (!S.grand) return "";
-        var pk = S.grand.current || grandLastPrizeKey() || "third";
+        var pk = S.grand.current || grandLastPrizeKey() || grandPrizeOrder()[0];
         var w = S.grand.winner || grandLastWinner();
         var n = w ? w.number : (S.current ? S.current.number : 0);
         return pk + ":" + n;
       }
       function grandReelHtml(){
-        var pk = (S.grand && S.grand.current) || grandLastPrizeKey() || "third";
+        var pk = (S.grand && S.grand.current) || grandLastPrizeKey() || grandPrizeOrder()[0];
         var name = (S.grand && S.grand.names && S.grand.names[pk]) || "Grand Prize";
         var w = (S.grand && S.grand.winner) || grandLastWinner();
         var num = w ? w.number : (S.current ? S.current.number : 0);
@@ -7203,7 +7276,7 @@
       }
       function grandRemainingPool(){
         var won = {};
-        GRAND_PRIZE_ORDER.forEach(function(k){ var w = S.grand.winners[k]; if (w) won[w.number] = true; });
+        grandPrizeOrder().forEach(function(k){ var w = S.grand.winners[k]; if (w) won[w.number] = true; });
         return S.people.filter(function(p){ return !won[p.number]; });
       }
       /* Final wheel angle for a grand spin: mirrors finalRotationFor
@@ -7227,7 +7300,8 @@
       }
       function grandClearTimer(){ if (grandTimer){ clearTimeout(grandTimer); grandTimer = null; } }
       /* Reset the grand mode (called from fullReset): clears the
-         draws and any reveal in flight, but KEEPS the prize names
+         draws and any reveal in flight, and resets the prize count
+         to the default 4 (v120 fix 20) — but KEEPS the prize names
          the operator typed — like sound/volume, they are setup, not
          draws, and retyping real prize names after a reset would be
          a needless loss. */
@@ -7236,8 +7310,9 @@
         grandReelClearLandTimers(); /* v120 fix 6 — a Reset mid-spin must not leave landing blips queued */
         grandMusicStop(true); /* v120 fix 5 — a full Reset restores the operator's background at once */
         if (S.grand){
-          S.grand.winners = { third: null, second: null, grand: null };
-          S.grand.done = { third: false, second: false, grand: false };
+          S.grand.winners = { fifth: null, fourth: null, third: null, second: null, grand: null };
+          S.grand.done = { fifth: false, fourth: false, third: false, second: false, grand: false };
+          S.grand.count = 4; /* v120 fix 20 — a Reset clears the count back to the default 4 (prize names are kept, as now) */
           S.grand.current = null; S.grand.step = 0; S.grand.winner = null; S.grand.active = false;
         }
       }
@@ -7250,12 +7325,13 @@
          winner is re-revealed. On a live mirror (display / listener)
          the reveal in progress is copied as-is. */
       function restoreGrand(srcObj, isConsoleRestore){
-        var g = { names: { third: "3rd Prize", second: "2nd Prize", grand: "Grand Prize" }, winners: { third: null, second: null, grand: null }, done: { third: false, second: false, grand: false }, current: null, step: 0, winner: null, active: false };
+        var g = { count: 4, names: { fifth: "5th Prize", fourth: "4th Prize", third: "3rd Prize", second: "2nd Prize", grand: "Grand Prize" }, winners: { fifth: null, fourth: null, third: null, second: null, grand: null }, done: { fifth: false, fourth: false, third: false, second: false, grand: false }, current: null, step: 0, winner: null, active: false };
         if (srcObj && srcObj.grand){
           var sg = srcObj.grand;
-          if (sg.names) GRAND_PRIZE_ORDER.forEach(function(k){ if (typeof sg.names[k] === "string" && sg.names[k]) g.names[k] = sg.names[k]; });
-          if (sg.winners) GRAND_PRIZE_ORDER.forEach(function(k){ if (sg.winners[k] && typeof sg.winners[k].number === "number") g.winners[k] = sg.winners[k]; });
-          if (sg.done) GRAND_PRIZE_ORDER.forEach(function(k){ g.done[k] = !!sg.done[k]; });
+          if (typeof sg.count === "number" && (sg.count === 4 || sg.count === 5)) g.count = sg.count; /* v120 fix 20 — existing saved state has no count, so it reads as the default 4 (NOT 3 — the user now has 4 prizes). */
+          if (sg.names) GRAND_PRIZE_KEYS.forEach(function(k){ if (typeof sg.names[k] === "string" && sg.names[k]) g.names[k] = sg.names[k]; });
+          if (sg.winners) GRAND_PRIZE_KEYS.forEach(function(k){ if (sg.winners[k] && typeof sg.winners[k].number === "number") g.winners[k] = sg.winners[k]; });
+          if (sg.done) GRAND_PRIZE_KEYS.forEach(function(k){ g.done[k] = !!sg.done[k]; });
           if (!isConsoleRestore){
             g.current = sg.current || null;
             g.step = (typeof sg.step === "number" && sg.step > 0) ? sg.step : 0;
@@ -7277,9 +7353,9 @@
       function grandStartDraw(prizeKey){
         if (isDisplay) return;
         if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console never draws. */
-        if (GRAND_PRIZE_ORDER.indexOf(prizeKey) === -1) return;
+        if (grandPrizeOrder().indexOf(prizeKey) === -1) return;
         if (!grandUnlocked()) return;
-        if (grandNextPrize() !== prizeKey) return; /* strict order: 3rd, then 2nd, then Grand */
+        if (grandNextPrize() !== prizeKey) return; /* strict order: lowest first, then Grand (v120 fix 20: 4th, then 3rd, then 2nd, then Grand; 5th first when the count is 5) */
         if (S.grand.active) return;
         if (S.phase === "spinning" || S.phase === "landed") return;
         if (S.autoRunning || S.batchActive) return;
@@ -7363,7 +7439,7 @@
          138/138); the hub keeps showing the winner's number (S.current
          is left as the grand winner).
          v120 fix 5 — the prize is marked done BEFORE grandMusicStop,
-         so its "all three done?" check is correct: for the 3rd/2nd
+         so its "all done?" check is correct: for the 4th/3rd/2nd
          prize the music simply stops (the room stays silent until
          the next prize's reveal); only after the Grand prize does
          the operator's background track/state come back. */
@@ -7468,7 +7544,7 @@
         updateIdleMusic();
       }
       /* Stop the prize's track. The operator's background track/state
-         comes back ONLY when all three grand prizes are drawn (or on
+         comes back ONLY when all grand prizes are drawn (or on
          a full Reset, via forceRestore) — between prizes the room
          stays silent and the saved background is kept for the next
          prize (see grandMusicStart). S.bgState is set to "paused"
@@ -7550,9 +7626,24 @@
         var isListener = remoteOn && remoteIsListener();
         var running = !!(S.grand && S.grand.active);
         var note = document.getElementById("grandNote");
-        if (note) note.textContent = !unlocked ? "Unlocks after Batch 3." : (next ? "Draw in order: 3rd, then 2nd, then Grand." : "All three grand prizes drawn.");
+        if (note) note.textContent = !unlocked ? "Unlocks after Batch 3." : (next ? grandOrderNote() : grandAllDoneNote());
         sec.classList.toggle("is-locked", !unlocked);
-        GRAND_PRIZE_ORDER.forEach(function(k){
+        /* v120 fix 20 — the prize-count selector: shows the stored
+           count (default 4), and locks once the first grand prize
+           is drawn so the count cannot change mid-raffle. A standby
+           listener cannot change it either. */
+        var countSel = document.getElementById("grandCount");
+        if (countSel){
+          var wantCount = String(grandPrizeCount());
+          if (countSel.value !== wantCount) countSel.value = wantCount;
+          countSel.disabled = isListener || running || grandAnyDone();
+        }
+        /* v120 fix 20 — the 5th prize row is hidden when the count
+           is 4 (it is not used); all five rows show when the count
+           is 5. The 4th row always shows (the count is 4 or 5). */
+        var fifthRow = document.querySelector('.grand-prize[data-prize="fifth"]');
+        if (fifthRow) fifthRow.style.display = (grandPrizeCount() === 5) ? "" : "none";
+        grandPrizeOrder().forEach(function(k){
           var input = document.getElementById("grandName" + grandCap(k));
           var btn = document.getElementById("grandDraw" + grandCap(k));
           if (input){
@@ -7567,7 +7658,7 @@
         });
         var wl = document.getElementById("grandWinners");
         if (wl){
-          wl.innerHTML = GRAND_PRIZE_ORDER.map(function(k){
+          wl.innerHTML = grandPrizeOrder().map(function(k){
             var w = S.grand.winners[k];
             var pname = (S.grand.names && S.grand.names[k]) || "";
             if (!w) return '<div class="grand-winner-row"><span class="grand-winner-prize">' + esc(pname) + '</span><span class="grand-winner-name">—</span></div>';
@@ -7580,7 +7671,7 @@
           else if (S.grand.current){
             var cw = S.grand.winner;
             st.textContent = "Drawing " + ((S.grand.names && S.grand.names[S.grand.current]) || "") + (cw ? " — Gift No. " + cw.number : "") + "…";
-          } else if (!next) st.textContent = "Grand Raffle complete — all three prizes drawn.";
+          } else if (!next) st.textContent = "Grand Raffle complete — all " + (grandPrizeCount() === 5 ? "five" : "four") + " prizes drawn.";
           else st.textContent = "";
         }
       }
@@ -7589,7 +7680,7 @@
          starts that prize (audio() unlocks the audio context so the
          fanfare + celebration music can play later). */
       function bindGrandUi(){
-        GRAND_PRIZE_ORDER.forEach(function(k){
+        GRAND_PRIZE_KEYS.forEach(function(k){
           var input = document.getElementById("grandName" + grandCap(k));
           if (input) input.addEventListener("input", function(){
             if (!S.grand.names) S.grand.names = {};
@@ -7598,6 +7689,22 @@
           });
           var btn = document.getElementById("grandDraw" + grandCap(k));
           if (btn) btn.addEventListener("click", function(){ audio(); grandStartDraw(k); });
+        });
+        /* v120 fix 20 — the prize-count selector: changing it
+           re-derives the order and the visible rows (renderGrand),
+           and saves + syncs immediately (the count is part of
+           S.grand, so it persists in autosave and syncs via
+           Firebase to the screens). It is locked (disabled) once
+           the first grand prize is drawn — see renderGrand — so
+           the count cannot change mid-raffle. */
+        var countSel = document.getElementById("grandCount");
+        if (countSel) countSel.addEventListener("change", function(){
+          var v = parseInt(countSel.value, 10);
+          if (v !== 4 && v !== 5) v = 4;
+          if (!S.grand) return;
+          S.grand.count = v;
+          saveAuto(); broadcast("state");
+          renderAll();
         });
       }
 
