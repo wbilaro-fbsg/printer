@@ -7303,11 +7303,11 @@
       }
       function grandClearTimer(){ if (grandTimer){ clearTimeout(grandTimer); grandTimer = null; } }
       /* Reset the grand mode (called from fullReset): clears the
-         draws and any reveal in flight, and resets the prize count
-         to the default 4 (v120 fix 20) — but KEEPS the prize names
-         the operator typed — like sound/volume, they are setup, not
-         draws, and retyping real prize names after a reset would be
-         a needless loss. */
+         draws and any reveal in flight, resets the prize count
+         to the default 4 (v120 fix 20), and restores the prize
+         names to the fix-22 defaults (v120 fix 23 — the old
+         "names are kept" rule let stale saved names survive a
+         Reset and mask the defaults). */
       function grandResetState(){
         grandClearTimer();
         grandReelClearLandTimers(); /* v120 fix 6 — a Reset mid-spin must not leave landing blips queued */
@@ -7315,7 +7315,8 @@
         if (S.grand){
           S.grand.winners = { fifth: null, fourth: null, third: null, second: null, grand: null };
           S.grand.done = { fifth: false, fourth: false, third: false, second: false, grand: false };
-          S.grand.count = 4; /* v120 fix 20 — a Reset clears the count back to the default 4 (prize names are kept, as now) */
+          S.grand.count = 4; /* v120 fix 20 — a Reset clears the count back to the default 4 */
+          S.grand.names = { fifth: "5th Prize", fourth: "3rd 🥉", third: "2nd 🥈", second: "1st 🥇", grand: "Grand Prize 🏆 - Hotel voucher ($100)" }; /* v120 fix 23 — Reset restores the prize names to the fix-22 defaults (user 6 Dec 07:25): stored names otherwise override the defaults forever, since restoreGrand() prefers saved names */
           S.grand.current = null; S.grand.step = 0; S.grand.winner = null; S.grand.active = false;
         }
       }
@@ -9837,7 +9838,7 @@
         S.people = buildRosterPeople();
         buildQueues();
         S.drawn = []; S.current = null; S.phase = "idle"; S.pool = [];
-        grandResetState(); /* v120 Grand Raffle — Reset clears the grand draws too (prize names are kept) */
+        grandResetState(); /* v120 Grand Raffle — Reset clears the grand draws too and restores the prize names to the fix-22 defaults (v120 fix 23) */
         S.justCompletedGroup = null; S.rotation = 0;
         /* Reset is the ONLY thing that stops the countdown: back to
            a full 5:00 for every group, none started, ready for the next first spin.
