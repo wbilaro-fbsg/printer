@@ -7274,10 +7274,12 @@
           grandReelLandBlip(i, durs[i] / 1000);
         }
       }
+      /* v120 fix 21 — TWO lists (user 5 Dec 20:33): the batch roster (all 138) is untouched; grand draws pick ONLY from GRAND_POOL, the 26 selected names (COC, Workers & Volunteers), in sync with the Excel Grand column. A grand winner leaves this pool; a batch win does not. */
+      var GRAND_POOL = [9, 10, 12, 15, 17, 19, 22, 27, 30, 31, 32, 35, 36, 37, 39, 42, 53, 55, 56, 60, 63, 65, 71, 74, 75, 87]; /* v120 fix 21 — gift numbers of the 26 grand-eligible names, ascending */
       function grandRemainingPool(){
         var won = {};
         grandPrizeOrder().forEach(function(k){ var w = S.grand.winners[k]; if (w) won[w.number] = true; });
-        return S.people.filter(function(p){ return !won[p.number]; });
+        return S.people.filter(function(p){ return GRAND_POOL.indexOf(p.number) !== -1 && !won[p.number]; }); /* v120 fix 21 — grand pool is the 26 selected names only, minus grand winners */
       }
       /* Final wheel angle for a grand spin: mirrors finalRotationFor
          but with 3 full turns instead of 5 — the grand spin is slow
@@ -7370,7 +7372,7 @@
         S.grand.winner = S.grand.winners[prizeKey];
         S.grand.step = 0;
         S.grand.active = true;
-        /* Wheel: the grand pool (all 138 not yet grand winners), slow
+        /* Wheel: the grand pool (the 26 selected names not yet grand winners), slow
            dramatic spin. Screen 1 shows the number when it lands;
            the name is never shown there. */
         S.current = S.grand.winner;
