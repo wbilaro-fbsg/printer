@@ -4258,12 +4258,12 @@
         font-size:clamp(1.3rem,3.2vw,2rem); font-weight:700; color:var(--stage-ink);
       }
       body[data-view="results"] .grand-clue-value.grand-letter{
-        font-family:var(--font-display); font-size:clamp(3.4rem,8vw,5.5rem); line-height:1; font-weight:800;
+        font-family:var(--font-display); font-size:clamp(3.4rem,8vw,5.5rem); line-height:1.15; padding-bottom:.1em; overflow:visible; /* v120 fix 19 — descender room: Playfair Display J drops below the baseline; with line-height:1 + background-clip:text the descender got no gradient and read as I */ font-weight:800;
         background:linear-gradient(180deg,#fdf3cf 0%,#f0cd72 55%,#d9a441 100%);
         -webkit-background-clip:text; background-clip:text; color:transparent;
       }
       body[data-view="results"] .grand-clue-value.grand-name{
-        font-family:var(--font-display); font-size:clamp(2.6rem,6.5vw,4.5rem); line-height:1.05; font-weight:800; color:#fdf3cf;
+        font-family:var(--font-display); font-size:clamp(2.6rem,6.5vw,4.5rem); line-height:1.15; padding-bottom:.08em; /* v120 fix 19 — descender room for names with g/j/p/q/y (Joy, Jovelyn, Greg); the celebrating .grand-final name inherits this line-height and padding */ font-weight:800; color:#fdf3cf;
       }
       body[data-view="results"] .grand-final .grand-clue-value.grand-name{
         font-size:clamp(3.6rem,9vw,6.5rem);
