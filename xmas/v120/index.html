@@ -4812,6 +4812,17 @@
       body[data-view="results"].grand-reel-spin .progress-row{display:none}
       body[data-view="results"].grand-reel-spin .finish-banner{display:none}
       body[data-view="results"].grand-reel-spin .results-group-status{display:none}
+      /* ---- v120 fix 25: PAUSE button (party day, 6 Dec) ----
+         Amber/gold so it is easy to find next to SPIN; the shared
+         .batch-btn:disabled rule greys it out whenever no run is
+         active. Scoped to the console (the button only exists
+         there); the remote console is the same page, so the iPad
+         gets it too. */
+      body[data-view="console"] .draw-actions .btn-pause{
+        color:#2b1c00; background:linear-gradient(180deg,#ffd76a,#e8a91c);
+        border-color:#ffdf8a; font-size:.72rem; padding:7px 16px;
+      }
+      body[data-view="console"] .draw-actions .btn-pause:hover{border-color:#ffe9ad; color:#000;}
 
     </style>
   </head>
@@ -4875,6 +4886,7 @@
               <div class="draw-actions">
                 <!-- v119 fix 8: Next 10 / Next 20 removed (Auto-only; they do not work once a batch is beyond 5 min) -->
                 <!-- v119 fix 10: Draw all removed — SPIN starts the Auto run for all remaining names -->
+                <button type="button" class="batch-btn btn-pause" id="btnPause">PAUSE</button> <!-- v120 fix 25 — PAUSE: freezes the Auto run after the current reveal; SPIN resumes it -->
                 <button type="button" class="batch-btn btn-reset-pill" id="btnResetTop"><span class="rst-txt">Reset all</span></button>
                 <span class="batch-status" id="batchStatus"></span>
               </div>
@@ -5609,7 +5621,11 @@
           S.groupFinishedAt[gid] = Date.now();
           finishedAt = S.groupFinishedAt[gid];
         }
-        out.elapsed = (out.complete && finishedAt) ? finishedAt - startedAt : Date.now() - startedAt;
+        /* v120 fix 25 — PAUSE freezes the clock: the 5-minute countdown counts only the time the run was actually going. pausedMs is per-group (a pause only ever happens during that group run); the pause in progress is added live from pauseStartedAt, so the display holds still while paused. */
+        var pausedMs = 0;
+        if (S.pausedMs && typeof S.pausedMs[gid] === "number") pausedMs = S.pausedMs[gid];
+        if (S.paused && S.pauseStartedAt) pausedMs += Date.now() - S.pauseStartedAt;
+        out.elapsed = (out.complete && finishedAt) ? finishedAt - startedAt - pausedMs : Date.now() - startedAt - pausedMs;
         out.left = TOTAL_DRAW_MS - out.elapsed;
         out.diffMs = total ? drawn * (TOTAL_DRAW_MS / total) - out.elapsed : 0;
         out.ahead = out.diffMs > PACE_TOL_MS;
@@ -5691,7 +5707,8 @@
           timerStartedAt: S.timerStartedAt || null, groupTimers: S.groupTimers || null, groupFinishedAt: S.groupFinishedAt || null, batchSize: S.batchSize || null, paceWarn: S.paceWarn !== false, jolly: S.jolly === true, igorot: S.igorot !== false,
           idleMusic: S.idleMusic !== false, bgState: S.bgState || "stopped", idleTrack: S.idleTrack || "pasko",
           spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1),
-          grand: S.grand /* v120 Grand Raffle */
+          grand: S.grand, /* v120 Grand Raffle */
+          paused: !!S.paused, pausedMs: S.pausedMs || { g1:0, g2:0, g3:0 }, pauseStartedAt: S.pauseStartedAt || null /* v120 fix 25 — PAUSE: the pause is recorded in the autosave (a reload starts unpaused — runs never survive a reload — but the accumulated paused time survives, so the clock stays right) */
         };
         var saved = false, payload = null;
         try { payload = JSON.stringify(data); window.localStorage.setItem(AUTO_KEY, payload); saved = true; }
@@ -5706,7 +5723,8 @@
               timerStartedAt: data.timerStartedAt || null, groupTimers: data.groupTimers || null, batchSize: data.batchSize || null, paceWarn: data.paceWarn !== false, jolly: data.jolly === true, igorot: data.igorot !== false,
               idleMusic: data.idleMusic !== false, bgState: data.bgState || "stopped", idleTrack: data.idleTrack || "pasko",
               spinPhrase: data.spinPhrase || "", spinPhraseIdx: (typeof data.spinPhraseIdx === "number" ? data.spinPhraseIdx : -1),
-              grand: data.grand /* v120 Grand Raffle */
+              grand: data.grand, /* v120 Grand Raffle */
+              paused: data.paused, pausedMs: data.pausedMs || null, pauseStartedAt: data.pauseStartedAt || null /* v120 fix 25 — PAUSE */
             };
             payload = JSON.stringify(slimData);
             window.localStorage.setItem(AUTO_KEY, payload); saved = true;
@@ -5783,6 +5801,9 @@
         restoreGroupTimers(data);
         S.batchSize = (data.batchSize === 10 || data.batchSize === 20 || data.batchSize === "all") ? data.batchSize : null;
         S.batchActive = false; S.batchRemaining = 0;
+        /* v120 fix 25 — PAUSE: a reload never resumes a run (same as batchActive above), so a restored pause is cleared — but the accumulated paused time IS restored, so the clock still excludes the pauses. */
+        S.paused = false; S.pauseStartedAt = null; S.pauseGroup = null;
+        if (data.pausedMs) S.pausedMs = { g1: data.pausedMs.g1 || 0, g2: data.pausedMs.g2 || 0, g3: data.pausedMs.g3 || 0 };
         S.paceWarn = data.paceWarn !== false;
         S.jolly = data.jolly === true; S.igorot = data.igorot !== false;
         S.idleMusic = data.idleMusic !== false;
@@ -6916,6 +6937,7 @@
          existing 3rd/2nd/Grand tracks are UNCHANGED. */
       var GRAND_PRIZE_TRACKS = { fifth: "pasko", fourth: "fun", third: "pasko", second: "fun", grand: "pasko" };
       var grandTimer = null; /* the reveal-step timer (controller only) */
+      var grandLanded = false; /* v120 fix 25 — PAUSE: the grand wheel has landed, so a resume after a pause during the spin can start the reveal */
       var grandPrevBg = null; /* {track, state} saved while celebration music plays */
       var grandMusicPlaying = false; /* v120 fix 5 — true while a grand prize's dedicated track is playing (reveal + celebration) */
       var GRAND_MUSIC_LEVEL = 0.5; /* v120 fix 10 — the grand prize track plays at HALF its normal level (0.4 -> 0.2, via syncIdleVolume below), so the reel numbers are clearly heard without the music overpowering them. The operator's background (restored after all 3 are done) is unaffected — grandMusicPlaying is false then, so the factor is 1. */
@@ -7374,6 +7396,7 @@
         S.grand.winner = S.grand.winners[prizeKey];
         S.grand.step = 0;
         S.grand.active = true;
+        grandLanded = false; /* v120 fix 25 — PAUSE: a fresh grand spin has not landed yet */
         /* Wheel: the grand pool (the 29 selected names not yet grand winners), slow
            dramatic spin. Screen 1 shows the number when it lands;
            the name is never shown there. */
@@ -7391,6 +7414,7 @@
         animateWheelTo(fin, GRAND_SPIN_MS);
         setTimeout(function(){
           stopWheelSound();
+          grandLanded = true; /* v120 fix 25 — PAUSE: the wheel has landed, so a resume after a pause during the spin can start the reveal */
           grandLand();
         }, GRAND_SPIN_MS + 30);
       }
@@ -7405,6 +7429,7 @@
          celebrate step, so most of the reveal was silent (and the
          background music filled the gap, out of sync). */
       function grandLand(){
+        if (S.paused) return; /* v120 fix 25 — PAUSE: a pause during the grand wheel spin defers the reveal until resume */
         S.phase = "revealed";
         S.grand.step = 1;
         S.grand.active = true;
@@ -7419,6 +7444,7 @@
          the last step's time is up, the prize completes. */
       function grandAdvanceStep(){
         grandTimer = null;
+        if (S.paused) return; /* v120 fix 25 — PAUSE: a pause between clue steps stalls the reveal until resume re-schedules it */
         if (!S.grand || !S.grand.active || !S.grand.winner) return;
         var clues = grandClueList(S.grand.winner);
         if (S.grand.step >= clues.length){
@@ -8226,7 +8252,7 @@
         if (lcdM) lcdM.textContent = selAuto ? "AUTO" : "MANUAL";
         var lcdS = document.getElementById("modeLcdSub");
         if (lcdS) lcdS.textContent = groupStats(S.selectedGroup).complete ? "Nothing left"
-          : S.autoRunning ? "Running"
+          : (S.paused && S.autoRunning) ? "Paused — SPIN to resume" : S.autoRunning ? "Running" /* v120 fix 25 — PAUSE */
           : selAuto ? "Press SPIN to run all"
           : "Press SPIN each draw";
         /* Mode bay centre pill mirrors the big LCD's mode. */
@@ -8269,7 +8295,13 @@
            stopped mid-batch; a started batch runs to completion.
            Reset remains the escape hatch. */
         var oneLeft = !busy && !S.autoRunning && !S.batchActive && !!nextInQueue(S.selectedGroup) && remainingPool(S.selectedGroup).length === 1;
-        if (S.autoRunning || S.batchActive){
+        if (S.paused && (S.autoRunning || S.batchActive || (S.grand && S.grand.active))){
+          /* v120 fix 25 — PAUSE: SPIN becomes RESUME while a run is paused (a standby listener override below still greys it out). */
+          els.btnSpin.disabled = false;
+          els.btnSpin.textContent = "RESUME";
+          els.btnSpin.classList.remove("is-stop");
+          els.btnSpin.classList.remove("btn-spin-long");
+        } else if (S.autoRunning || S.batchActive){
           els.btnSpin.disabled = true;
           els.btnSpin.textContent = "SPIN";
           els.btnSpin.classList.remove("is-stop");
@@ -8290,12 +8322,21 @@
           els.btnSpin.classList.remove("btn-spin-long");
         }
 
+        /* v120 fix 25 — PAUSE button: enabled only while a run is active (batch Auto, batch, or a grand reveal) and not already paused; a standby listener can never pause (only Take control). While paused it reads PAUSED, so the state is visible at a glance. */
+        var btnPause = document.getElementById("btnPause");
+        if (btnPause){
+          var runNow = !!(S.autoRunning || S.batchActive || (S.grand && S.grand.active));
+          btnPause.disabled = !runNow || !!S.paused || (remoteOn && remoteIsListener());
+          btnPause.textContent = S.paused ? "PAUSED" : "PAUSE";
+        }
+
         /* Step 4 transport deck: lamp + one short state line beside
            SPIN, updated with the same state as the button itself. */
         var dsEl = document.getElementById("drawState");
         if (dsEl){
           var dsTxt;
-          if (S.batchActive) dsTxt = "Batch running…"; /* v120 fix 13 — no STOP */
+          if (S.paused && (S.batchActive || S.autoRunning || (S.grand && S.grand.active))) dsTxt = "Paused — SPIN to resume."; /* v120 fix 25 — PAUSE */
+          else if (S.batchActive) dsTxt = "Batch running…"; /* v120 fix 13 — no STOP */
           else if (S.autoRunning) dsTxt = "Auto running…";
           else if (S.phase === "spinning") dsTxt = "Spinning…";
           else if (S.phase === "landed") dsTxt = "Landed — revealing…";
@@ -8308,7 +8349,8 @@
         var dsLamp = document.getElementById("drawLamp");
         if (dsLamp) dsLamp.classList.toggle("on", busy || S.autoRunning || S.batchActive);
 
-        if (S.batchActive) els.status.innerHTML = "<strong>Run · " + S.batchRemaining + " left.</strong>"; /* v120 fix 13 — no STOP */
+        if (S.paused && (S.batchActive || S.autoRunning || (S.grand && S.grand.active))) els.status.innerHTML = "<strong>Paused.</strong> SPIN to resume."; /* v120 fix 25 — PAUSE */
+        else if (S.batchActive) els.status.innerHTML = "<strong>Run · " + S.batchRemaining + " left.</strong>"; /* v120 fix 13 — no STOP */
         else if (S.autoRunning) els.status.innerHTML = "<strong>Auto running.</strong>";
         else if (S.phase === "spinning") els.status.innerHTML = "<strong>Spinning…</strong>";
         else if (S.phase === "landed") els.status.innerHTML = "<strong>Landed #" + (S.current ? S.current.number : "") + ".</strong> Revealing…";
@@ -8356,6 +8398,7 @@
           spinPhrase: S.spinPhrase || "", spinPhraseIdx: (typeof S.spinPhraseIdx === "number" ? S.spinPhraseIdx : -1),
           autoRunning: !!S.autoRunning, batchActive: !!S.batchActive,
           grand: S.grand, /* v120 Grand Raffle: names, winners, done, current, step, winner, active */
+          paused: !!S.paused, pausedMs: S.pausedMs || { g1:0, g2:0, g3:0 }, pauseStartedAt: S.pauseStartedAt || null, /* v120 fix 25 — PAUSE: the pause rides the snapshot so screens and the listener console freeze with the controller */
           peopleCount: totalPeople(),
           remainingPools: { g1: remainingPool("g1"), g2: remainingPool("g2"), g3: remainingPool("g3") }
         };
@@ -8417,6 +8460,9 @@
         /* So the projector windows also play Auto music at the
            subtle level, and know a run is continuous. */
         S.autoRunning = !!snap.autoRunning; S.batchActive = !!snap.batchActive;
+        S.paused = !!snap.paused; /* v120 fix 25 — PAUSE: a snapshot from the controller carries the pause, so screens and the listener freeze with it */
+        if (snap.pausedMs) S.pausedMs = { g1: snap.pausedMs.g1 || 0, g2: snap.pausedMs.g2 || 0, g3: snap.pausedMs.g3 || 0 };
+        S.pauseStartedAt = (typeof snap.pauseStartedAt === "number" && snap.pauseStartedAt > 0) ? snap.pauseStartedAt : null;
         restoreGrand(snap); /* v120 Grand Raffle */
         S.connected = true;
         /* rebuild minimal people counts for progress text */
@@ -9398,6 +9444,7 @@
         clearTimeout(autoTimer);
         S.batchActive = false; S.batchRemaining = 0;
         S.autoRunning = false; /* v119 fix 7 — switching batches never starts a run; the operator presses SPIN. */
+        clearPause(); /* v120 fix 25 — PAUSE: switching batches abandons the run, so the pause ends with it */
         renderAll(); broadcast("state"); saveAuto();
         
       }
@@ -9528,13 +9575,14 @@
           if (S.batchRemaining <= 0){ S.batchActive = false; batchDone = true; }
         }
         if (S.justCompletedGroup && S.autoRunning){ stopAuto(); renderAll(); saveAuto(); }
-        else if (S.justCompletedGroup && S.batchActive){ S.batchActive = false; S.batchRemaining = 0; renderAll(); saveAuto(); }
+        else if (S.justCompletedGroup && S.batchActive){ S.batchActive = false; S.batchRemaining = 0; clearPause(); renderAll(); saveAuto(); } /* v120 fix 25 — PAUSE: the run is over, so the pause must not linger */
         else if (batchDone){
           if (S.autoRunning){ S.autoRunning = false; clearTimeout(autoTimer); }
+          clearPause(); /* v120 fix 25 — PAUSE: the batch is done, the pause ends with it */
           renderAll(); saveAuto();
         }
-        else if (S.autoRunning) scheduleAuto(cycleTimings(plannedRunDraws()).hold);
-        else if (S.batchActive) scheduleBatch(cycleTimings(plannedRunDraws()).hold);
+        else if (S.autoRunning && !S.paused) scheduleAuto(cycleTimings(plannedRunDraws()).hold); /* v120 fix 25 — PAUSE: a reveal while paused schedules nothing */
+        else if (S.batchActive && !S.paused) scheduleBatch(cycleTimings(plannedRunDraws()).hold); /* v120 fix 25 — PAUSE: a reveal while paused schedules nothing */
         /* v116: a takeover that arrived mid-spin waits until this
            reveal has published, then hands over. */
         if (remoteDemotePending){ remoteDemotePending = false; remoteDemoteNow(); }
@@ -9543,12 +9591,13 @@
       function scheduleAuto(delay){
         clearTimeout(autoTimer);
         autoTimer = setTimeout(function(){
-          if (!S.autoRunning) return;
+          if (!S.autoRunning || S.paused) return; /* v120 fix 25 — PAUSE: a timer that fires after the pause does nothing */
           if (!nextInQueue(S.selectedGroup)){ stopAuto(); renderAll(); saveAuto(); return; }
           spin();
         }, delay);
       }
       function startAuto(){
+        clearPause(); /* v120 fix 25 — PAUSE: a fresh run starts unpaused */
         S.autoRunning = true; renderAll(); broadcast("state");
         if (S.phase !== "spinning" && S.phase !== "landed") scheduleAuto(250);
       }
@@ -9560,7 +9609,7 @@
       function scheduleBatch(delay){
         clearTimeout(autoTimer);
         autoTimer = setTimeout(function(){
-          if (!S.batchActive) return;
+          if (!S.batchActive || S.paused) return; /* v120 fix 25 — PAUSE: a timer that fires after the pause does nothing */
           if (S.batchRemaining <= 0){ S.batchActive = false; renderAll(); saveAuto(); return; }
           if (!nextInQueue(S.selectedGroup)){ S.batchActive = false; S.batchRemaining = 0; renderAll(); saveAuto(); return; }
           spin();
@@ -9571,6 +9620,7 @@
         if (remoteOn && remoteIsListener()) return; /* v118 fix 1 */
         if (S.phase === "spinning" || S.phase === "landed") return;
         if (S.autoRunning || S.batchActive) return;
+        clearPause(); /* v120 fix 25 — PAUSE: a fresh run starts unpaused */
         var leftInGroup = remainingPool(S.selectedGroup).length;
         if (!leftInGroup || !nextInQueue(S.selectedGroup)) { renderAll(); return; }
         S.batchSize = size;
@@ -9589,7 +9639,73 @@
         S.autoRunning = false; clearTimeout(autoTimer);
         S.autoGroups = { g1:false, g2:false, g3:false };
         S.batchActive = false; S.batchRemaining = 0;
+        clearPause(); /* v120 fix 25 — PAUSE: the run is over, so the pause must not linger */
       }
+      /* v120 fix 25 — PAUSE (party day, 6 Dec): the Auto run had
+         no stop (fix 13 removed STOP), so a started batch ran to
+         completion. pauseRun() freezes the run in place: it clears
+         the pending Auto timers (a spin already turning still lands
+         and reveals, then nothing more is scheduled) and keeps
+         batchRemaining and the grand reveal step, so resumeRun()
+         continues from exactly where it stopped — never from the
+         start. The batch clock freezes too (see computePace). */
+      function runActive(){ return !!(S.autoRunning || S.batchActive || (S.grand && S.grand.active)); }
+      function foldPauseIntoClock(){
+        /* Fold the pause that is ending into this group paused
+           total, so its 5-minute clock keeps excluding paused time
+           after the resume (and in its frozen finish time). The
+           pause belongs to the group it started in (pauseGroup),
+           not the group selected now — a group switch ends the run
+           but must not credit the pause to the new group. */
+        if (S.paused && S.pauseStartedAt){
+          if (!S.pausedMs) S.pausedMs = { g1:0, g2:0, g3:0 };
+          var gid = S.pauseGroup || S.selectedGroup;
+          S.pausedMs[gid] = (S.pausedMs[gid] || 0) + (Date.now() - S.pauseStartedAt);
+        }
+        S.pauseStartedAt = null; S.pauseGroup = null;
+      }
+      function clearPause(){
+        /* A run is ending or a fresh one is starting: the pause
+           flag must not outlive the run, or a later grand reveal
+           would stall on it (grandLand guards on paused). */
+        foldPauseIntoClock();
+        S.paused = false;
+      }
+      function pauseRun(){
+        if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console never draws. */
+        if (!runActive() || S.paused) return;
+        clearTimeout(autoTimer);
+        grandClearTimer();
+        S.paused = true;
+        S.pauseGroup = S.selectedGroup;
+        if (!S.pausedMs) S.pausedMs = { g1:0, g2:0, g3:0 };
+        S.pauseStartedAt = Date.now();
+        renderAll(); broadcast("state"); saveAuto();
+      }
+      function resumeRun(){
+        if (isDisplay) return;
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1 */
+        if (!S.paused) return;
+        foldPauseIntoClock();
+        S.paused = false;
+        /* A grand wheel that landed during the pause never started
+           its reveal (grandLand deferred it): start it now. A wheel
+           still turning starts it on its own when it lands. */
+        if (S.grand && S.grand.active && S.grand.step === 0 && grandLanded){ grandLand(); renderAll(); broadcast("state"); saveAuto(); return; }
+        /* A spin already turning lands and reveals on its own; its
+           reveal tail schedules the next name now that paused is
+           clear, so nothing more is needed here. */
+        if (S.phase === "spinning" || S.phase === "landed"){ renderAll(); broadcast("state"); saveAuto(); return; }
+        if (S.grand && S.grand.active){
+          if (S.grand.step === 0){ if (grandLanded) grandLand(); }
+          else { var clues = grandClueList(S.grand.winner); grandTimer = setTimeout(grandAdvanceStep, clues[S.grand.step - 1].ms); }
+        }
+        else if (S.autoRunning) scheduleAuto(250);
+        else if (S.batchActive) scheduleBatch(250);
+        renderAll(); broadcast("state"); saveAuto();
+      }
+
       /* The Manual / Auto keys for the selected group. Auto starts
          this group's run straight away; Manual stops it at once
          (a spin already turning still lands and reveals). */
@@ -9618,8 +9734,15 @@
            is disabled (see renderOperator), so a click here can
            only start a run; stopAuto is still used by Reset /
            Undo / shuffle / roster changes. */
+        /* v120 fix 25 — PAUSE/RESUME: while a run is paused, SPIN resumes it from the next remaining name (or the next grand step) — never from the start. */
+        if (S.paused && (S.autoRunning || S.batchActive || (S.grand && S.grand.active))){ audio(); resumeRun(); return; }
         if (S.autoRunning || S.batchActive) return;
         audio(); startAuto(); /* v119 fix 7 — SPIN starts the Auto run */
+      });
+      /* v120 fix 25 — PAUSE button: freezes the run after the current reveal; SPIN resumes it. */
+      if ($("btnPause")) $("btnPause").addEventListener("click", function(){
+        if (remoteOn && remoteIsListener()) return; /* v118 fix 1: a standby console cannot draw. */
+        pauseRun();
       });
       /* Batch buttons: Draw next 10 / 20 / All remaining (this group).
          Scoped to [data-batch] so Reset all — which shares the
@@ -9800,6 +9923,7 @@
                group has no names left, so the key is a no-op in
                exactly those states too — in particular it can
                never spin past a finished group into the next one. */
+            if (S.paused && (S.autoRunning || S.batchActive || (S.grand && S.grand.active))){ audio(); resumeRun(); return; } /* v120 fix 25 — Space/Enter resumes a paused run, like the SPIN button */
             if (S.autoRunning || S.batchActive) return; /* v120 fix 13 — no STOP: the shortcut mirrors the button */
             if (S.phase === "spinning" || S.phase === "landed") return;
             if (!nextInQueue(S.selectedGroup)) return;
@@ -9843,7 +9967,7 @@
         /* Reset is the ONLY thing that stops the countdown: back to
            a full 5:00 for every group, none started, ready for the next first spin.
            The warning on/off setting is kept, like sound/volume. */
-        S.timerStartedAt = null; S.groupTimers = { g1:null, g2:null, g3:null }; S.groupFinishedAt = { g1:null, g2:null, g3:null }; S.batchActive = false; S.batchRemaining = 0;
+        S.timerStartedAt = null; S.groupTimers = { g1:null, g2:null, g3:null }; S.groupFinishedAt = { g1:null, g2:null, g3:null }; S.batchActive = false; S.batchRemaining = 0; S.pausedMs = { g1:0, g2:0, g3:0 }; /* v120 fix 25 — PAUSE: a Reset restores a full 5:00 per group, so the accumulated paused time resets too */
         S.selectedGroup = "g1";
         applyTheme();
         if (els.rosterText) els.rosterText.value = rosterToText();
