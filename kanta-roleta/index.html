@@ -196,6 +196,25 @@
   .score-grid button{border:1px solid var(--border); background:var(--surface-2); color:#fff; border-radius:18px;
     font-size:clamp(1.6rem,4vw,2.4rem); font-weight:800; min-height:4.6rem}
   .score-grid button:hover,.score-grid button:focus-visible{background:var(--gold); color:#2a1e00}
+  /* ---------- song library / test songs (phone only) ---------- */
+  .library-wrap{width:100%; max-width:56rem; margin-top:1.4rem; text-align:left}
+  .library-search{width:100%; min-height:3.25rem; border-radius:14px; border:1px solid var(--border);
+    background:var(--surface-2); color:#fff; padding:0 1rem; font-size:1.1rem; font-family:var(--font-display)}
+  .library-search::placeholder{color:var(--dim)}
+  .library-list{display:flex; flex-direction:column; gap:.55rem; margin-top:1rem}
+  .lib-row{display:flex; align-items:center; gap:.8rem; width:100%; text-align:left;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:.75rem .9rem; color:#fff}
+  .lib-row:hover{border-color:var(--teal)}
+  .lib-main{flex:1; min-width:0}
+  .lib-title{font-weight:800; font-size:1.05rem; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .lib-artist{color:var(--dim); font-size:.92rem; margin-top:.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .lib-meta{display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.35rem}
+  .lib-tag{font-size:.72rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--border); border-radius:999px; padding:.15rem .55rem; color:var(--dim)}
+  .lib-tag.sung{color:#06251f; background:var(--gold); border-color:transparent}
+  .lib-play{flex-shrink:0; border:0; border-radius:999px; background:var(--teal); color:#06251f; font-weight:800; padding:.55rem 1rem; min-height:2.75rem}
+  .test-banner{display:inline-flex; align-items:center; gap:.5rem; border:1.5px solid var(--gold); color:var(--gold);
+    border-radius:999px; padding:.45rem 1rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem}
+  .library-open-btn{margin-top:1rem}
   /* ---------- corner controls / connection ---------- */
   .corner{position:fixed; top:12px; right:12px; z-index:30; display:flex; gap:.5rem; align-items:center}
   .corner button{min-height:2.75rem; border-radius:999px; border:1px solid var(--border);
@@ -590,7 +609,7 @@ function emptyGame(){
   var used = (typeof S !== "undefined" && S && S.usedSongIds) ? S.usedSongIds.slice() : [];
   return { stage:"lobby", players:[], groups:[], schedule:[], turnIndex:0,
     current:null, usedSongIds:used, lastScore:null, timerSeconds:75, endsAt:null,
-    gameMaster:null, gameMasterSings:false, mode:"normal", rev:0 };
+    gameMaster:null, gameMasterSings:false, mode:"normal", rev:0, testReturnStage:null };
 }
 function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pickRandom(a){ return a.length ? a[Math.floor(Math.random()*a.length)] : undefined; }
@@ -836,6 +855,47 @@ var stateRef = null, lastRev = -1, connError = "";
 var fbDb = null, isConnected = false, hasState = false;
 var listenersAttached = false, infoAttached = false, connRetryTimer = null;
 var setup = { names: DEFAULT_ROSTER.slice(), groupCount: 3, timerSeconds: 75, gm: "", gmSings: false, mode: "normal", error: "" };
+/* Song Library / Test Songs — phone-local browsing state. Browsing is
+   local to the host phone (no sync, TV stays where it was); only
+   tapping Play writes to the shared state, as stage "testing".
+   A test play never touches usedSongIds, turnIndex, scores or the
+   schedule — it is a check only, not a turn. */
+var libraryState = { open:false, query:"", category:"all" };
+function openLibrary(){ libraryState.open = true; render(); }
+function closeLibrary(){ libraryState.open = false; render(); }
+function startTestSong(songId){
+  var song = songById(songId); if(!song) return;
+  if(!S) S = emptyGame();
+  /* Remember where to go back to — never overwrite it with
+     "testing" itself if a second test is started from the first. */
+  if(S.stage !== "testing") S.testReturnStage = S.stage || "lobby";
+  S.stage = "testing";
+  S.current = { kind:"test", groupIdx:0, singerIdxs:[], songId:song.id, pickedAt:Date.now() };
+  S.endsAt = null;
+  libraryState.open = false;
+  save(); render();
+}
+function stopTestSong(){
+  if(!S) return;
+  var ret = S.testReturnStage;
+  if(!ret || ret === "testing") ret = (S.players && S.players.length) ? "idle" : "lobby";
+  /* If the game had already finished, going back to "idle" would be
+     wrong when there is no schedule left — fall back safely. */
+  if(ret === "idle" && (!S.schedule || !S.schedule.length)) ret = "lobby";
+  S.stage = ret;
+  S.current = null;
+  S.endsAt = null;
+  S.testReturnStage = null;
+  save(); render();
+}
+function wireLibraryButton(){
+  var b = document.getElementById("libraryBtn");
+  if(b) b.addEventListener("click", function(){ ac(); openLibrary(); });
+}
+function libraryButtonHTML(){
+  return '<button type="button" class="ghostbtn library-open-btn" id="libraryBtn" style="border-color:var(--teal);color:var(--teal)">&#127925; Song Library — Test Songs</button>'
+    + '<p class="hint" style="margin-top:.5rem">Check any of the '+SONGS.length+' songs on the TV without spinning — testing does not count as a turn, score, or sung song.</p>';
+}
 function suggestedGroupCount(count){ if(count<4) return null; if(count<=8) return 2; if(count<=24) return 3; return 4; }
 
 function resolveDbUrl(){
@@ -867,6 +927,7 @@ function normalize(s){
     if(typeof s.current.relayPos !== "number") s.current.relayPos = 0;
   }
   if(s.mode !== "relay") s.mode = "normal";
+  if(s.testReturnStage === undefined) s.testReturnStage = null;
   if(s.lastScore === undefined) s.lastScore = null;
   if(s.endsAt === undefined) s.endsAt = null;
   if(s.current === undefined) s.current = null;
@@ -1163,6 +1224,7 @@ function renderSetup(){
     : '<p>Normal mode: one spin, one singer (or a duet / group song), one score per turn.</p>';
   h += '</section>';
   h += '<button type="button" class="cta" id="startBtn" data-primary '+(singerCount<minNames?'disabled':'')+'>Shuffle the groups!</button>';
+  h += libraryButtonHTML();
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '<p class="hint">The TV updates the moment you tap.</p>';
   h += '</div>';
@@ -1188,6 +1250,7 @@ function renderSetup(){
     S = buildGame(setup.names, setup.groupCount, setup.timerSeconds, gm||null, setup.gmSings, setup.mode);
     save(); render();
   });
+  wireLibraryButton();
   focusPrimary();
 }
 
@@ -1249,9 +1312,11 @@ function renderGroupsPhone(){
   h += groupsHTML();
   h += '<p class="lede" style="margin-top:1rem">'+(S.mode==="relay" ? 'Relay Mode — each group sings one song together, members taking turns line by line' : 'Normal Mode — one singer per turn')+'</p>';
   h += '<button type="button" class="cta" id="goBtn" data-primary style="max-width:34rem">Start Round 1</button>';
+  h += libraryButtonHTML();
   h += '<p class="hint">Groups and the Game Master stay locked for the whole game. The TV is showing these groups now.</p></div>';
   app.innerHTML = h;
   document.getElementById("goBtn").addEventListener("click", function(){ ac(); S.stage="idle"; save(); render(); });
+  wireLibraryButton();
   wireReset();
   focusPrimary();
 }
@@ -1281,10 +1346,12 @@ function renderIdlePhone(){
   var h = '<div class="screen stage-glow">' + idleHeadHTML();
   h += '<button type="button" class="cta" id="spinBtn" data-primary style="max-width:34rem;font-size:clamp(1.8rem,4vw,2.8rem)">SPIN</button>';
   h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem"><button type="button" class="ghostbtn" id="endBtn">End game &amp; show winners</button></div>';
+  h += libraryButtonHTML();
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("spinBtn").addEventListener("click", function(){ ac(); S = spinTurn(S); save(); render(); });
   document.getElementById("endBtn").addEventListener("click", function(){ S.stage="finished"; save(); render(); });
+  wireLibraryButton();
   wireReset();
   focusPrimary();
 }
@@ -1373,6 +1440,134 @@ function renderPickedPhone(){
   var rs=document.getElementById("rescueBtn"); if(rs) rs.addEventListener("click", function(){ S=rescueSinger(S); save(); render(); });
   document.getElementById("skipBtn").addEventListener("click", function(){ S=skipTurn(S); save(); render(); });
   wireReset();
+  focusPrimary();
+}
+
+/* ---------- Song Library / Test Songs (phone) ---------- */
+function renderLibraryPhone(){
+  clearTimers();
+  var sorted = SONGS.slice().sort(function(a,b){
+    var t = a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+    return t !== 0 ? t : a.artist.toLowerCase().localeCompare(b.artist.toLowerCase());
+  });
+  var cats = [["all","All"],["solo","Solo"],["challenge","Challenge"],["duet","Duet"],["dance","Dance"],["group","Group"]];
+  var h = '<div class="screen stage-glow" style="justify-content:flex-start">';
+  h += '<p class="kicker">Phone Controller</p><h2 class="big" style="font-size:clamp(2rem,6vw,3.4rem)">Song Library</h2>';
+  h += '<p class="lede">Test any song on the TV — no spin needed. Testing only: it will not count as a turn, will not score, and will not mark the song as sung.</p>';
+  h += '<div class="library-wrap">';
+  h += '<input id="libSearch" class="library-search" type="search" placeholder="Search by title or artist\u2026" aria-label="Search songs by title or artist" autocomplete="off" value="'+esc(libraryState.query)+'" />';
+  h += '<div class="segrow" role="group" aria-label="Filter by category">';
+  cats.forEach(function(c){
+    h += '<button type="button" class="seg" data-libcat="'+c[0]+'" aria-pressed="'+(libraryState.category===c[0])+'">'+c[1]+'</button>';
+  });
+  h += '</div>';
+  h += '<p class="dim" id="libCount" style="margin-top:.9rem"></p>';
+  h += '<div class="library-list" id="libList">';
+  sorted.forEach(function(s){
+    var sung = S && S.usedSongIds && S.usedSongIds.indexOf(s.id) >= 0;
+    var hay = (s.title+" "+s.artist).toLowerCase();
+    h += '<div class="lib-row" data-lib-row data-hay="'+esc(hay)+'" data-cat="'+esc(s.category)+'">'
+      + '<div class="lib-main"><div class="lib-title">'+esc(s.title)+'</div><div class="lib-artist">'+esc(s.artist)+'</div>'
+      + '<div class="lib-meta"><span class="lib-tag">'+esc(CATEGORY_LABEL[s.category]||s.category)+'</span>'
+      + (sung ? '<span class="lib-tag sung">Sung tonight</span>' : '')
+      + '</div></div>'
+      + '<button type="button" class="lib-play" data-test-song="'+s.id+'">Test &#9654;</button></div>';
+  });
+  h += '</div>';
+  h += '<div style="display:flex;justify-content:center;margin-top:1.4rem"><button type="button" class="ghostbtn" id="libBackBtn">Back</button></div>';
+  h += '</div></div>';
+  app.innerHTML = h;
+  var searchEl = document.getElementById("libSearch");
+  var countEl = document.getElementById("libCount");
+  function applyFilter(){
+    var q = (libraryState.query||"").trim().toLowerCase();
+    var cat = libraryState.category;
+    var shown = 0;
+    app.querySelectorAll("[data-lib-row]").forEach(function(row){
+      var okQ = !q || row.getAttribute("data-hay").indexOf(q) >= 0;
+      var okC = cat === "all" || row.getAttribute("data-cat") === cat;
+      var show = okQ && okC;
+      row.style.display = show ? "" : "none";
+      if(show) shown++;
+    });
+    if(countEl) countEl.textContent = "Showing "+shown+" of "+SONGS.length+" songs — tap Test to play it on the TV.";
+  }
+  if(searchEl) searchEl.addEventListener("input", function(){
+    libraryState.query = searchEl.value;
+    applyFilter();
+  });
+  app.querySelectorAll("[data-libcat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      libraryState.category = b.getAttribute("data-libcat");
+      app.querySelectorAll("[data-libcat]").forEach(function(x){ x.setAttribute("aria-pressed", String(x===b)); });
+      applyFilter();
+    });
+  });
+  app.querySelectorAll("[data-test-song]").forEach(function(b){
+    b.addEventListener("click", function(){ ac(); startTestSong(parseInt(b.getAttribute("data-test-song"),10)); });
+  });
+  document.getElementById("libBackBtn").addEventListener("click", function(){ closeLibrary(); });
+  applyFilter();
+}
+/* ---------- Test playback (stage "testing") ---------- */
+function renderTestingTV(){
+  clearTimers();
+  var turn = S.current, song = songById(turn.songId);
+  var h = '<div class="playing-wrap stage-glow">';
+  h += '<div style="display:flex;justify-content:center;margin-bottom:.5rem"><span class="test-banner">Test playback — not part of the game</span></div>';
+  h += '<div class="play-head"><div><p class="singer">'+esc(song?song.title:"No song")+'</p>';
+  h += '<p class="songline">'+esc(song?song.artist:"")+' &middot; checking that this video loads and plays</p></div>';
+  h += '<div class="timer"><div class="t" style="font-size:clamp(1.6rem,3.5vw,2.6rem);color:var(--gold)">TEST</div><div class="cap">no timer &middot; no score</div></div></div>';
+  h += '<div class="video-box">';
+  if(song && song.youtubeId){
+    h += '<div id="ytMount" style="position:absolute;inset:0"></div>';
+    h += '<div class="video-modal" id="videoModal" hidden><div class="vm-card">';
+    h += '<p style="font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin:0">This video won\u2019t play here</p>';
+    h += '<p class="dim" style="margin:.6rem 0 0;font-size:clamp(1rem,1.8vw,1.25rem)">'+esc(song.title)+' — '+esc(song.artist)+'<br/>This is only a test — open it on YouTube, try again, or search for another karaoke version. Nothing is scored or marked as sung.</p>';
+    if(window.location && window.location.protocol === "file:"){
+      h += '<p style="color:var(--gold);margin:.8rem 0 0;font-size:clamp(.95rem,1.6vw,1.1rem)">This page is open as a downloaded file, and YouTube blocks some videos that way. Open the game at its web address instead — printer-phi-two.vercel.app/kanta-roleta/ — and videos like this one play.</p>';
+    }
+    h += '<div class="vm-actions">';
+    h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer" style="font-size:1.15rem;padding:.7rem 1.6rem">Open in YouTube</a>';
+    h += '<button type="button" class="ghostbtn" id="vmRetryBtn">Try again</button>';
+    h += '<a class="ghostbtn" href="https://www.youtube.com/results?search_query='+encodeURIComponent(song.title+" "+song.artist+" karaoke")+'" target="_blank" rel="noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Search karaoke versions</a>';
+    h += '<button type="button" class="ghostbtn" id="vmCloseBtn">Close</button>';
+    h += '</div></div></div>';
+  } else {
+    h += '<div class="video-fallback"><p style="font-size:1.8rem;font-weight:800;margin:0">No video for this song</p><p class="dim" style="margin:0">This pick has no video link.</p></div>';
+  }
+  h += '</div>';
+  h += '<div class="play-foot"><span class="meta">Test only — this does not use a turn, add points, or mark the song as sung. Stop the test from the phone when you are done.</span>';
+  if(song && song.youtubeId) h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer">Open in YouTube</a>';
+  h += '</div></div>';
+  app.innerHTML = h;
+  if(song && song.youtubeId) initTvPlayer(song.youtubeId, song.backupId);
+}
+function renderTestingPhone(){
+  clearTimers();
+  var turn = S.current, song = songById(turn.songId);
+  var h = '<div class="screen stage-glow">';
+  h += '<span class="test-banner">Testing on the TV</span>';
+  h += '<h2 class="big">'+esc(song?song.title:"No song")+'</h2>';
+  h += '<p class="lede">'+esc(song?song.artist:"")+(song ? ' &middot; '+esc(CATEGORY_LABEL[song.category]||song.category) : '')+'</p>';
+  h += '<p class="lede" style="margin-top:.8rem">Watch the TV — if the karaoke video loads and plays, this song is good. If it will not play, the TV tries its backup version first, then shows options to open it on YouTube or search for another version.</p>';
+  h += '<p class="hint">This is a check only — no turn used, no score, and the song is <strong style="color:#fff">not</strong> marked as sung.</p>';
+  h += '<button type="button" class="cta" id="stopTestBtn" data-primary style="max-width:34rem">Stop test — back</button>';
+  h += '<button type="button" class="ghostbtn library-open-btn" id="testLibraryBtn" style="border-color:var(--teal);color:var(--teal)">Test another song</button>';
+  h += '</div>';
+  app.innerHTML = h;
+  document.getElementById("stopTestBtn").addEventListener("click", function(){ stopTestSong(); });
+  document.getElementById("testLibraryBtn").addEventListener("click", function(){
+    /* Stop the current test first (back to where the game was),
+       then open the library locally so the host can pick the next
+       song to check — the TV leaves test playback right away. */
+    var ret = S.testReturnStage;
+    if(!ret || ret === "testing") ret = (S.players && S.players.length) ? "idle" : "lobby";
+    if(ret === "idle" && (!S.schedule || !S.schedule.length)) ret = "lobby";
+    S.stage = ret; S.current = null; S.endsAt = null; S.testReturnStage = null;
+    libraryState.open = true;
+    save(); render();
+  });
   focusPrimary();
 }
 
@@ -1711,9 +1906,11 @@ function renderFinishedPhone(){
   revealTimers.push(setTimeout(playLoseBoing, 4000));
   var h = '<div class="screen stage-glow">' + winnersHTML();
   h += '<button type="button" class="cta" id="againBtn" data-primary style="max-width:34rem">New game (reset)</button>';
+  h += libraryButtonHTML();
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("againBtn").addEventListener("click", function(){ S = emptyGame(); save(); render(); });
+  wireLibraryButton();
   focusPrimary();
 }
 
@@ -1731,7 +1928,8 @@ function render(){
   if(!S) S = emptyGame();
   var st = S.stage;
   if(MODE === "tv"){
-    if(st==="groups") renderGroupsTV();
+    if(st==="testing" && S.current) renderTestingTV();
+    else if(st==="groups") renderGroupsTV();
     else if(st==="idle") renderIdleTV();
     else if(st==="picked" && S.current) renderPickedTV();
     else if(st==="playing" && S.current) renderPlayingTV();
@@ -1739,7 +1937,9 @@ function render(){
     else if(st==="finished") renderFinishedTV();
     else renderTvLobby();
   } else {
-    if(st==="groups") renderGroupsPhone();
+    if(st==="testing" && S.current) renderTestingPhone();
+    else if(libraryState.open) renderLibraryPhone();
+    else if(st==="groups") renderGroupsPhone();
     else if(st==="idle") renderIdlePhone();
     else if(st==="picked" && S.current) renderPickedPhone();
     else if(st==="playing" && S.current) renderPlayingPhone();
