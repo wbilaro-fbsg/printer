@@ -1090,8 +1090,7 @@ function renderTvLobby(){
   var h = '<div class="screen stage-glow">';
   h += '<p class="kicker">Videoke Night</p><h1 class="title">Kanta Roleta</h1>';
   h += teamPillsHTML();
-  h += '<p class="lede kg-pulse-soft" style="margin-top:2.4rem">Waiting for the host to start the game\u2026</p>';
-  h += '<p class="hint">The host sets up the players and shuffles the groups on the phone — everything appears here on its own. Tap anywhere on this screen once to enable the sound effects.</p>';
+  h += '<p class="lede kg-pulse-soft" style="margin-top:2.4rem">Waiting for '+(S.gameMaster ? esc(S.gameMaster) : 'the host')+' to start the game\u2026</p>';
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '</div>';
   app.innerHTML = h;
@@ -1213,7 +1212,7 @@ function idleHeadHTML(){
 function renderIdleTV(){
   clearTimers();
   app.innerHTML = '<div class="screen stage-glow">' + idleHeadHTML() +
-    '<p class="hint kg-pulse-soft">The host spins from the phone\u2026</p></div>';
+    '<p class="hint kg-pulse-soft">'+(S.gameMaster ? esc(S.gameMaster)+' spins' : 'The host spins')+' from the phone\u2026</p></div>';
 }
 function renderIdlePhone(){
   clearTimers();
