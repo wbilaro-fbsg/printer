@@ -266,7 +266,7 @@ var SONGS = [{"id": 1, "title": "Ikaw", "artist": "Yeng Constantino", "category"
 {"id": 124, "title": "Good as Hell", "artist": "Lizzo", "category": "solo", "youtubeId": "DaHLqP-CTac"},
 {"id": 125, "title": "As It Was", "artist": "Harry Styles", "category": "solo", "youtubeId": "JyKfmLkq3BU"},
 {"id": 126, "title": "Save Your Tears", "artist": "The Weeknd", "category": "solo", "youtubeId": "n4dG93qt0B8"},
-{"id": 127, "title": "Dancing Queen", "artist": "ABBA", "category": "group", "youtubeId": "WHayJZ3eMcE"},
+{"id": 127, "title": "Dancing Queen", "artist": "ABBA", "category": "group", "youtubeId": "WHayJZ3eMcE", "backupId": "ceB-AHw2o1M"},
 {"id": 128, "title": "Don't Stop Me Now", "artist": "Queen", "category": "group", "youtubeId": "G962z-4OL9E"},
 {"id": 129, "title": "Walking on Sunshine", "artist": "Katrina and the Waves", "category": "group", "youtubeId": "f76Ue9ki3_U"},
 {"id": 130, "title": "Girls Just Want to Have Fun", "artist": "Cyndi Lauper", "category": "group", "youtubeId": "-Fg7m1ZqkxI"},
@@ -285,7 +285,7 @@ var SONGS = [{"id": 1, "title": "Ikaw", "artist": "Yeng Constantino", "category"
 {"id": 143, "title": "Rather Be", "artist": "Clean Bandit ft. Jess Glynne", "category": "dance", "youtubeId": "-3SieHmYLb4"},
 {"id": 144, "title": "Adventure of a Lifetime", "artist": "Coldplay", "category": "dance", "youtubeId": "uHpMliyhAVs"},
 {"id": 145, "title": "Live While We're Young", "artist": "One Direction", "category": "group", "youtubeId": "rKrWfymxj5o"},
-{"id": 146, "title": "Best Song Ever", "artist": "One Direction", "category": "group", "youtubeId": "ReUUpDpLlhA"},
+{"id": 146, "title": "Best Song Ever", "artist": "One Direction", "category": "group", "youtubeId": "ReUUpDpLlhA", "backupId": "pxv8AQjPl5E"},
 {"id": 147, "title": "Come Alive", "artist": "The Greatest Showman Cast", "category": "group", "youtubeId": "O1CB--Snlnw"},
 {"id": 148, "title": "How Far I'll Go", "artist": "Auli'i Cravalho", "category": "solo", "youtubeId": "a5LOjg1EiAk"}];
 
@@ -781,8 +781,13 @@ function applyScore(state, value){
     return state;
   }
   if(turn.kind==="group"){
-    if(state.groups[turn.groupIdx]) state.groups[turn.groupIdx].points += value*2;
-    singers.forEach(function(p){ p.points += value; });
+    /* Every singer earns the score once, and their group earns it
+       once per singer — the same rule the solo and duet branches
+       below use. This branch used to add value*2 to the group no
+       matter how many people sang, so in a one-member group turn a
+       singer's 10 landed as 20 group points while the singer showed
+       10 — group totals ran at exactly double the singers'. */
+    singers.forEach(function(p){ p.points += value; if(state.groups[p.group]) state.groups[p.group].points += value; });
   } else if(turn.kind==="duet"){
     var half = value/2;
     singers.forEach(function(p){ p.points += half; if(state.groups[p.group]) state.groups[p.group].points += half; });
@@ -1340,9 +1345,18 @@ function startTick(onExpire){
         with the referrerpolicy stamped on it and the page origin
         named in the embed URL, listening for the player's own
         "playing" message;
-     3. for a song whose main upload is genuinely dead (Wherever You
-        Will Go), a different karaoke upload of the same song
-        (backupId in the catalogue);
+     3. for a song whose main upload cannot be embedded at all, a
+        different karaoke upload of the same song (backupId in the
+        catalogue). This is the Sing King pattern: the channel (or
+        the rights holder) has switched embedding OFF on some of its
+        uploads — Best Song Ever (ReUUpDpLlhA) and Dancing Queen
+        (WHayJZ3eMcE) are two. YouTube's own oEmbed endpoint answers
+        401 for both IDs while ordinary videos answer 200, and the
+        embedded player reports error 101/150 ("embedding disabled
+        by the video owner"); the same videos play fine on
+        youtube.com itself. No player code can override that switch,
+        so those songs carry an embeddable backup from another
+        karaoke channel and stage 3 is what saves them;
      4. the modal — Open in YouTube, retry, or search YouTube for
         another karaoke version — timer still running.
    One case no embed code can fix: the page opened as a downloaded
