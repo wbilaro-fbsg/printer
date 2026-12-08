@@ -101,6 +101,13 @@
   .ghostbtn{border:1px solid var(--border); background:var(--surface); color:#fff; border-radius:14px;
     padding:.7rem 1.3rem; font-weight:700; font-size:1.05rem}
   .ghostbtn:disabled{opacity:.4; cursor:not-allowed}
+  /* Reset lives in its own zone under a dashed divider at the bottom
+     of every phone screen while a game is running, so the host can
+     always find it — mid-turn included, not just between rounds. */
+  .reset-zone{width:100%; max-width:34rem; margin-top:1.6rem; padding-top:1.1rem; border-top:1px dashed var(--border); display:flex; justify-content:center}
+  .resetbtn{border:1.5px solid var(--coral); background:transparent; color:var(--coral); border-radius:14px;
+    padding:.7rem 1.5rem; font-weight:800; font-size:1.05rem}
+  .resetbtn.armed{background:var(--coral); color:#fff}
   .hint{margin-top:1.4rem; color:var(--dim); font-size:clamp(.9rem,1.4vw,1.05rem); max-width:46rem; line-height:1.5}
   .err{color:var(--coral); font-weight:600; margin-top:.6rem; min-height:1.4em}
   /* ---------- groups ---------- */
@@ -1194,6 +1201,47 @@ function renderGroupsTV(){
   h += '<p class="hint kg-pulse-soft">The host will start Round 1 from the phone\u2026</p></div>';
   app.innerHTML = h;
 }
+/* ---------- Reset (phone controller only) ----------
+   The reset used to exist only on the between-rounds screen, as a
+   small ghost button under SPIN — the moment a turn started
+   (reveal, playing, scoring) it was gone, and there was no way to
+   bail out of a stuck or wrong turn without playing it through.
+   wireReset() is now called by every phone screen while a game is
+   running: it finds the reset button or appends one in a reset
+   zone at the bottom of the screen. First tap arms it, second tap
+   within a few seconds actually resets, so a stray tap can't wipe
+   the scores mid-party. */
+var resetArmed = false, resetArmTimer = null;
+function wireReset(){
+  resetArmed = false;
+  var btn = document.getElementById("resetBtn");
+  if(!btn){
+    var scr = app.querySelector(".screen");
+    if(!scr) return;
+    var zone = document.createElement("div");
+    zone.className = "reset-zone";
+    zone.innerHTML = '<button type="button" class="resetbtn" id="resetBtn">Reset game</button>';
+    scr.appendChild(zone);
+    btn = zone.querySelector("button");
+  }
+  btn.addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      btn.textContent = "Tap again to reset — all scores will be cleared";
+      btn.classList.add("armed");
+      if(resetArmTimer) clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(function(){
+        resetArmed = false;
+        btn.textContent = "Reset game";
+        btn.classList.remove("armed");
+      }, 4000);
+      return;
+    }
+    if(resetArmTimer) clearTimeout(resetArmTimer);
+    resetArmed = false;
+    S = emptyGame(); save(); render();
+  });
+}
 function renderGroupsPhone(){
   clearTimers();
   var h = '<div class="screen stage-glow"><h2 class="big">The groups are locked in!</h2>';
@@ -1204,6 +1252,7 @@ function renderGroupsPhone(){
   h += '<p class="hint">Groups and the Game Master stay locked for the whole game. The TV is showing these groups now.</p></div>';
   app.innerHTML = h;
   document.getElementById("goBtn").addEventListener("click", function(){ ac(); S.stage="idle"; save(); render(); });
+  wireReset();
   focusPrimary();
 }
 
@@ -1231,12 +1280,12 @@ function renderIdlePhone(){
   clearTimers();
   var h = '<div class="screen stage-glow">' + idleHeadHTML();
   h += '<button type="button" class="cta" id="spinBtn" data-primary style="max-width:34rem;font-size:clamp(1.8rem,4vw,2.8rem)">SPIN</button>';
-  h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem"><button type="button" class="ghostbtn" id="endBtn">End game &amp; show winners</button><button type="button" class="ghostbtn" id="resetBtn">New game (reset)</button></div>';
+  h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem"><button type="button" class="ghostbtn" id="endBtn">End game &amp; show winners</button></div>';
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("spinBtn").addEventListener("click", function(){ ac(); S = spinTurn(S); save(); render(); });
   document.getElementById("endBtn").addEventListener("click", function(){ S.stage="finished"; save(); render(); });
-  document.getElementById("resetBtn").addEventListener("click", function(){ S = emptyGame(); save(); render(); });
+  wireReset();
   focusPrimary();
 }
 /* ---------- Picked / reveal ---------- */
@@ -1323,6 +1372,7 @@ function renderPickedPhone(){
   var sw=document.getElementById("swapBtn"); if(sw) sw.addEventListener("click", function(){ S=swapSong(S); save(); render(); });
   var rs=document.getElementById("rescueBtn"); if(rs) rs.addEventListener("click", function(){ S=rescueSinger(S); save(); render(); });
   document.getElementById("skipBtn").addEventListener("click", function(){ S=skipTurn(S); save(); render(); });
+  wireReset();
   focusPrimary();
 }
 
@@ -1564,6 +1614,7 @@ function renderPlayingPhone(){
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("endSongBtn").addEventListener("click", function(){ S.stage="scoring"; S.endsAt=null; save(); render(); });
+  wireReset();
   var nsb = document.getElementById("nextSingerBtn");
   if(nsb) nsb.addEventListener("click", function(){
     var t = S.current; if(!t || t.kind!=="relay") return;
@@ -1602,6 +1653,7 @@ function renderScoringPhone(){
   app.innerHTML = h;
   app.querySelectorAll("[data-score]").forEach(function(b){ b.addEventListener("click", function(){ ding(); S=applyScore(S, parseInt(b.getAttribute("data-score"),10)); save(); render(); }); });
   document.getElementById("skipScoreBtn").addEventListener("click", function(){ S=skipTurn(S); save(); render(); });
+  wireReset();
   var first = app.querySelector("[data-score]"); if(first) first.focus({preventScroll:true});
 }
 
@@ -1658,7 +1710,7 @@ function renderFinishedPhone(){
   loseBoingDone = false;
   revealTimers.push(setTimeout(playLoseBoing, 4000));
   var h = '<div class="screen stage-glow">' + winnersHTML();
-  h += '<button type="button" class="cta" id="againBtn" data-primary style="max-width:34rem">New game</button>';
+  h += '<button type="button" class="cta" id="againBtn" data-primary style="max-width:34rem">New game (reset)</button>';
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("againBtn").addEventListener("click", function(){ S = emptyGame(); save(); render(); });
