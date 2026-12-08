@@ -129,6 +129,21 @@
   .test-tv{background:#08061a;border:2px solid var(--line);border-radius:18px;padding:10px;margin-bottom:14px;overflow:hidden}
   .test-tv .tv-big{font-size:clamp(1.6rem,5vw,2.6rem)} .test-tv .tv-timer{font-size:clamp(2.2rem,7vw,3.6rem)} .test-tv .tv-answer{font-size:clamp(1.8rem,6vw,3rem)} .test-tv .tv-q{font-size:clamp(1.3rem,4vw,2rem)}
 
+  /* ---------- QR JOIN ---------- */
+  .qr-join{background:#fff;color:#17102e;border-radius:16px;padding:14px 12px 12px;text-align:center;margin-top:10px}
+  .qr-join img{width:180px;height:180px;display:block;margin:0 auto;background:#fff}
+  .qr-join strong{display:block;font-family:"Baloo 2",sans-serif;font-size:1.05rem;line-height:1.15;margin-top:8px;color:#17102e}
+  .qr-join span{display:block;font-size:.72rem;font-weight:800;color:#3d365e;word-break:break-all;margin-top:4px;line-height:1.35}
+  .tv{position:relative}
+  .tv-qr-corner{position:absolute;right:16px;bottom:16px;background:#fff;color:#111;border-radius:16px;padding:10px;text-align:center;width:204px;z-index:20;box-shadow:0 10px 32px rgba(0,0,0,.5)}
+  .tv-qr-corner img{width:180px;height:180px;display:block;margin:0 auto;background:#fff}
+  .tv-qr-label{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:.98rem;line-height:1.1;margin-top:7px;color:#111}
+  .tv-qr-url{font-size:.62rem;font-weight:800;color:#333;word-break:break-all;line-height:1.3;margin-top:3px}
+  @media(max-width:640px){.tv-qr-corner{position:static;margin:14px auto 4px}}
+  html[data-hatch-target="tv"] .tv-qr-corner{right:52px;bottom:28px;width:200px;padding:8px}
+  html[data-hatch-target="tv"] .tv-qr-corner img{width:180px;height:180px}
+  html[data-hatch-target="tv"] .tv-qr-label{font-size:.9rem;margin-top:5px}
+
   /* TV target: fit 960x540, no scroll, overscan margin */
   html[data-hatch-target="tv"] body{overflow:hidden}
   html[data-hatch-target="tv"] .tv{padding:28px 52px;height:100vh;display:flex;flex-direction:column}
@@ -170,6 +185,11 @@
       <h2>🙋 Audience Player</h2>
       <p>Everyone joins on their own phone with their name. Answerers answer Oo / Hindi / Pwede, and everybody votes in Judgmental.</p>
       <button class="btn-aud" id="btn-mode-aud">Join as Player</button>
+      <div class="qr-join">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180" loading="lazy">
+        <strong>Scan to join as Player</strong>
+        <span>https://printer-phi-two.vercel.app/pinoy-henyo/?mode=audience</span>
+      </div>
     </div>
     <div class="mode-card">
       <h2>🧪 Test Mode</h2>
@@ -197,6 +217,11 @@
     </div>
     <div class="tv-stage" id="tv-stage"></div>
     <div id="tv-scores"></div>
+    <div class="tv-qr-corner" aria-label="QR code to join as Player">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180">
+      <div class="tv-qr-label">Scan to join as Player</div>
+      <div class="tv-qr-url">https://printer-phi-two.vercel.app/pinoy-henyo/?mode=audience</div>
+    </div>
   </div>
 </section>
 
@@ -396,6 +421,7 @@ var JUDGE_QS = [
   "Sino ang pinaka-energetic sa party games?",
   "Sino ang Reyna o Hari ng Christmas Party?"
 ];
+var JOIN_URL = "https://printer-phi-two.vercel.app/pinoy-henyo/?mode=audience";
 var DB_URL = "https://pinoy-henyo-70363-default-rtdb.asia-southeast1.firebasedatabase.app/";
 var DB_PATH = "pinoy-henyo-judgmental/state";
 
@@ -548,7 +574,7 @@ function stageHTML(){
   }
   /* lobby */
   return '<div class="tv-kicker">🎄 Christmas Party Game Night 🎄</div><div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
-    + '<p class="pair-names">Players, join on your phones with your name — everybody plays, every round! 🙋</p>'
+    + '<p class="pair-names">Players — scan the QR code to join as Player, then tap your name. Everybody plays, every round! 🙋</p>'
     + '<p class="muted" style="font-size:1.15rem;font-weight:800">'+S.roster.length+' players ready</p>'+scoresHTML(8);
 }
 function renderTVStages(){
@@ -708,8 +734,33 @@ document.getElementById("t-judge-next").onclick=function(){ judgeNext(); };
 document.getElementById("t-champion").onclick=function(){ S.phase="champion"; renderAll(); };
 document.getElementById("t-reset").onclick=function(){ resetGame(); };
 
+/* Deep link: ?mode=audience / #mode=aud / #audience / #aud -> Audience Player straight away */
+function getRequestedMode(){
+  try{
+    var q=new URLSearchParams(window.location.search||"");
+    var qm=(q.get("mode")||"").toLowerCase();
+    if(qm==="audience"||qm==="aud"||qm==="player") return "aud";
+    if(qm==="tv") return "tv";
+    if(qm==="host") return "host";
+    var rawHash=(window.location.hash||"").replace(/^#\/?/,"");
+    if(rawHash){
+      var low=rawHash.toLowerCase();
+      if(low==="audience"||low==="aud"||low==="player") return "aud";
+      var hp=new URLSearchParams(rawHash);
+      var hm=(hp.get("mode")||"").toLowerCase();
+      if(hm==="audience"||hm==="aud"||hm==="player") return "aud";
+      if(hm==="tv") return "tv";
+      if(hm==="host") return "host";
+    }
+  }catch(e){}
+  return "";
+}
+var requestedMode=getRequestedMode();
+if(requestedMode==="aud"){ show("aud"); }
+else if(requestedMode==="tv"){ show("tv"); }
+else if(requestedMode==="host"){ show("host"); }
 /* TV: start focused for D-pad */
-if(document.documentElement.dataset.hatchTarget==="tv"){ show("tv"); var st=document.getElementById("tv-stage"); st.setAttribute("tabindex","-1"); st.focus({preventScroll:true}); }
+else if(document.documentElement.dataset.hatchTarget==="tv"){ show("tv"); var st=document.getElementById("tv-stage"); if(st){ st.setAttribute("tabindex","-1"); st.focus({preventScroll:true}); } }
 renderAll();
 </script>
 </body>
