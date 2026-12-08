@@ -592,6 +592,10 @@ function songById(id){ for(var i=0;i<SONGS.length;i++) if(SONGS[i].id===id) retu
 
 function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode){
   var singers = (gm && !gmSings) ? names.filter(function(n){ return n!==gm; }) : names.slice();
+  /* Never more groups than singers — an empty group could never
+     sing, and a Relay turn for it would end the game on the spot.
+     A 2-singer test game simply runs with 2 groups. */
+  if(singers.length) groupCount = Math.max(1, Math.min(groupCount, singers.length));
   var shuffled = shuffle(singers);
   var groups = [], players = [], i;
   for(i=0;i<groupCount;i++) groups.push({ name:GROUP_NAMES[i], points:0, rescueLeft:1 });
@@ -1099,7 +1103,10 @@ function renderSetup(){
   var gm = setup.names.indexOf(setup.gm)>=0 ? setup.gm : "";
   var singerCount = setup.names.length - ((gm && !setup.gmSings) ? 1 : 0);
   var sugg = suggestedGroupCount(singerCount);
-  var minNames = Math.max(4, setup.groupCount+1);
+  /* Two singers is enough to start — even a small test game should
+     be playable. buildGame clamps the group count to the number of
+     singers, so a small roster never leaves a group empty. */
+  var minNames = 2;
   var h = '<div class="screen stage-glow">';
   h += '<p class="kicker">Phone Controller</p><h1 class="title" style="font-size:clamp(2.4rem,7vw,4.5rem)">Kanta Roleta</h1>';
   h += '<p class="lede">You run the game from here — the TV follows everything instantly. Set up the players, then shuffle the groups.</p>';
@@ -1111,7 +1118,8 @@ function renderSetup(){
     }).join("") + '</div>';
   h += '<div class="addrow"><input id="nameInput" type="text" placeholder="Type a name\u2026" aria-label="Player name" autocomplete="off" /><button type="button" class="ghostbtn" id="addBtn" style="background:var(--coral);border-color:transparent">Add</button></div>';
   if(setup.error) h += '<p class="err" role="alert">'+esc(setup.error)+'</p>';
-  h += '<p style="margin-top:.9rem">'+singerCount+' singer'+(singerCount===1?'':'s')+(gm&&!setup.gmSings ? ', plus '+esc(gm)+' running the game' : '')+' — need at least '+minNames+' singers.</p>';
+  h += '<p style="margin-top:.9rem">'+singerCount+' singer'+(singerCount===1?'':'s')+(gm&&!setup.gmSings ? ', plus '+esc(gm)+' running the game' : '')+(singerCount>=minNames ? ' — ready to shuffle.' : ' — need at least '+minNames+' singers to start.')+'</p>';
+  if(singerCount>=minNames && setup.groupCount>singerCount) h += '<p>With only '+singerCount+' singers, this game will use '+singerCount+' groups.</p>';
   h += '<h3 style="margin-top:1.6rem">Game Master</h3><p>One person runs the game. Pick them, then choose whether they also sing.</p>';
   h += '<div class="addrow"><select id="gmSelect" aria-label="Game Master" style="flex:1;min-height:3.25rem;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:#fff;padding:0 1rem;font-size:1.1rem;font-family:var(--font-display)"><option value="">No Game Master — everyone just plays</option>';
   setup.names.forEach(function(n){ h += '<option value="'+esc(n)+'"'+(n===gm?' selected':'')+'>'+esc(n)+'</option>'; });
