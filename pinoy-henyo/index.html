@@ -56,7 +56,7 @@
   .mode-card h2{margin:0;font-family:"Baloo 2",sans-serif;font-size:1.6rem}
   .mode-card p{margin:0;color:var(--muted);font-weight:700;line-height:1.45}
   .mode-card button{margin-top:auto;border:0;border-radius:14px;padding:16px 18px;font-weight:900;font-size:1.1rem;min-height:56px;color:#17102e}
-  .btn-tv{background:var(--gold)} .btn-host{background:var(--cyan)} .btn-aud{background:var(--pink);color:#fff!important} .btn-test{background:var(--green)}
+  .btn-tv{background:var(--gold)}
   .how{margin-top:26px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left}
   .how h3{margin:0 0 8px;font-family:"Baloo 2",sans-serif}
   .how li{margin:6px 0;color:var(--muted);font-weight:700;line-height:1.45}
@@ -114,9 +114,9 @@
   .confetti{font-size:2rem;letter-spacing:.4em}
 
   /* ---------- AUDIENCE ---------- */
-  .name-grid,.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(min-width:640px){.vote-grid{grid-template-columns:1fr 1fr 1fr}}
-  .name-grid button,.vote-grid button{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);border-radius:14px;padding:16px 10px;font-weight:900;font-size:1.05rem;min-height:58px}
+  .vote-grid button{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);border-radius:14px;padding:16px 10px;font-weight:900;font-size:1.05rem;min-height:58px}
   .vote-grid button.picked{background:var(--pink);border-color:#fff;color:#fff}
   .ynp{display:grid;grid-template-columns:1fr;gap:12px}
   @media(min-width:560px){.ynp{grid-template-columns:1fr 1fr 1fr}}
@@ -125,20 +125,14 @@
   .myscore{text-align:center;font-weight:900;font-size:1.1rem}
   .myscore b{color:var(--gold);font-size:1.5rem}
 
-  /* ---------- TEST ---------- */
-  .test-tv{background:#08061a;border:2px solid var(--line);border-radius:18px;padding:10px;margin-bottom:14px;overflow:hidden}
-  .test-tv .tv-big{font-size:clamp(1.6rem,5vw,2.6rem)} .test-tv .tv-timer{font-size:clamp(2.2rem,7vw,3.6rem)} .test-tv .tv-answer{font-size:clamp(1.8rem,6vw,3rem)} .test-tv .tv-q{font-size:clamp(1.3rem,4vw,2rem)}
-
   /* ---------- QR JOIN ---------- */
   .qr-join{background:#fff;color:#17102e;border-radius:16px;padding:14px 12px 12px;text-align:center;margin-top:10px}
   .qr-join img{width:180px;height:180px;display:block;margin:0 auto;background:#fff}
   .qr-join strong{display:block;font-family:"Baloo 2",sans-serif;font-size:1.05rem;line-height:1.15;margin-top:8px;color:#17102e}
-  .qr-join span{display:block;font-size:.72rem;font-weight:800;color:#3d365e;word-break:break-all;margin-top:4px;line-height:1.35}
   .tv{position:relative}
   .tv-qr-corner{position:absolute;right:16px;bottom:16px;background:#fff;color:#111;border-radius:16px;padding:10px;text-align:center;width:204px;z-index:20;box-shadow:0 10px 32px rgba(0,0,0,.5)}
   .tv-qr-corner img{width:180px;height:180px;display:block;margin:0 auto;background:#fff}
   .tv-qr-label{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:.98rem;line-height:1.1;margin-top:7px;color:#111}
-  .tv-qr-url{font-size:.62rem;font-weight:800;color:#333;word-break:break-all;line-height:1.3;margin-top:3px}
   @media(max-width:640px){.tv-qr-corner{position:static;margin:14px auto 4px}}
   html[data-hatch-target="tv"] .tv-qr-corner{right:52px;bottom:28px;width:200px;padding:8px}
   html[data-hatch-target="tv"] .tv-qr-corner img{width:180px;height:180px}
@@ -177,24 +171,12 @@
       <button class="btn-tv" id="btn-mode-tv">Open TV Display</button>
     </div>
     <div class="mode-card">
-      <h2>🎛️ Host Controller</h2>
-      <p>Host runs everything from this phone: pick the Henyo pair, start the timer, reveal Judgmental winners, and manage scores.</p>
-      <button class="btn-host" id="btn-mode-host">Open Host Controller</button>
-    </div>
-    <div class="mode-card">
       <h2>🙋 Audience Player</h2>
-      <p>Everyone joins on their own phone with their name. Answerers answer Oo / Hindi / Pwede, and everybody votes in Judgmental.</p>
-      <button class="btn-aud" id="btn-mode-aud">Join as Player</button>
+      <p>Everyone joins on their own phone by scanning the QR code and typing their name. Answerers answer Oo / Hindi / Pwede, and everybody votes in Judgmental.</p>
       <div class="qr-join">
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180" loading="lazy">
         <strong>Scan to join as Player</strong>
-        <span>https://printer-phi-two.vercel.app/pinoy-henyo/?mode=audience</span>
       </div>
-    </div>
-    <div class="mode-card">
-      <h2>🧪 Test Mode</h2>
-      <p>No TV handy? Test the whole game alone on one device — TV preview, host controls and a pretend player, all on this screen.</p>
-      <button class="btn-test" id="btn-mode-test">Start Test Mode</button>
     </div>
   </div>
 
@@ -220,7 +202,6 @@
     <div class="tv-qr-corner" aria-label="QR code to join as Player">
       <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180">
       <div class="tv-qr-label">Scan to join as Player</div>
-      <div class="tv-qr-url">https://printer-phi-two.vercel.app/pinoy-henyo/?mode=audience</div>
     </div>
   </div>
 </section>
@@ -326,54 +307,25 @@
 <section id="view-aud" class="hidden">
   <div class="topbar">
     <div class="brand">🙋 Player</div>
-    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home>← Modes</button></div>
+    <span class="conn linking" data-conn>Linking…</span>
   </div>
   <div class="wrap">
     <div id="aud-join" class="card">
       <h2>What's your name?</h2>
-      <p class="muted">Tap your name to join. This phone is yours for the whole game.</p>
-      <div class="name-grid" id="aud-names"></div>
+      <p class="muted">Type your own name to join — check the spelling so you don't join as someone else. This phone is yours for the whole game.</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+        <input type="text" id="aud-name-input" placeholder="Type your name" autocomplete="name" autocapitalize="words" maxlength="30" style="font-size:1.2rem;padding:16px;text-align:center;width:100%">
+        <p id="aud-join-error" class="hidden" style="color:var(--red);font-weight:800;text-align:center;margin:0">Please type your name — at least 2 letters.</p>
+        <button class="bigbtn btn-pink" id="btn-aud-join" style="font-size:1.2rem;min-height:60px;width:100%">Join</button>
+      </div>
     </div>
     <div id="aud-play" class="hidden">
-      <div class="card myscore">You are <span id="aud-me" style="color:var(--cyan)"></span> · Your score: <b id="aud-score">0</b> pts</div>
+      <div class="card myscore">You are <span id="aud-me" style="color:var(--cyan)"></span> · Your score: <b id="aud-score">0</b> pts <span id="aud-change-wrap"></span></div>
       <div id="aud-main"></div>
     </div>
   </div>
 </section>
 
-<!-- ============ TEST ============ -->
-<section id="view-test" class="hidden">
-  <div class="topbar">
-    <div class="brand">🧪 Test Mode <span class="muted" style="font-size:.85rem">— one device, no TV needed</span></div>
-    <button class="backbtn" data-home>← Modes</button>
-  </div>
-  <div class="wrap">
-    <div class="test-tv"><div class="tv-stage" id="test-stage" style="padding:4px"></div><div id="test-scores"></div></div>
-    <div class="card">
-      <h3>🎛️ Host controls</h3>
-      <div class="row">
-        <button class="bigbtn btn-gold" id="t-random-pair">🎲 Spin Pair</button>
-        <button class="bigbtn btn-green" id="t-henyo-start">▶ Henyo Round</button>
-        <button class="bigbtn btn-cyan" id="t-henyo-next">🔀 Next Word</button>
-        <button class="bigbtn btn-gold" id="t-henyo-guessed">✅ Guessed +5</button>
-        <button class="bigbtn btn-red" id="t-henyo-pass">⏭ Pass</button>
-      </div>
-      <p class="muted" id="t-word-info"></p>
-      <div class="row" style="margin-top:8px">
-        <button class="bigbtn btn-pink" id="t-judge-start">⚖️ Ask Judgmental Q</button>
-        <button class="bigbtn btn-gold" id="t-judge-reveal">🏆 Reveal Winner</button>
-        <button class="bigbtn btn-green" id="t-judge-next">Next Q →</button>
-        <button class="bigbtn btn-ghost" id="t-champion">👑 Champion</button>
-        <button class="bigbtn btn-red" id="t-reset">↺ Reset</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>🙋 Pretend player</h3>
-      <div class="row"><label style="font-weight:900">I am: <select id="t-me"></select></label></div>
-      <div id="t-player" style="margin-top:12px"></div>
-    </div>
-  </div>
-</section>
 
 <script>
 "use strict";
@@ -430,8 +382,7 @@ function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", 
 function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", showVotes:true, scored:false}; }
 function defaultState(){ return { phase:"lobby", roster:DEFAULT_ROSTER.slice(), gm:"", gmPlays:true, scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{} }; }
 var S = defaultState();
-var view = "entry";           // entry | tv | host | aud | test
-var isTest = false;
+var view = "entry";           // entry | tv | host | aud
 var myName = "";
 var dbRef = null, dbReady = false, connState = "linking";
 var timerInt = null, lastTickWrite = 0;
@@ -459,11 +410,11 @@ function initFirebase(){
     setTimeout(function(){ if(!dbReady) setConn("offline"); }, 6000);
   }catch(e){ setConn("offline"); }
 }
-function dbSet(path,val){ if(isTest||!dbRef) return; try{ dbRef.child(path).set(val); }catch(e){} }
-function dbUpdate(obj){ if(isTest||!dbRef) return; try{ dbRef.update(obj); }catch(e){} }
-function pushAll(){ if(isTest){ renderAll(); return; } if(!dbRef){ renderAll(); return; } try{ dbRef.set(S); }catch(e){} renderAll(); }
+function dbSet(path,val){ if(!dbRef) return; try{ dbRef.child(path).set(val); }catch(e){} }
+function dbUpdate(obj){ if(!dbRef) return; try{ dbRef.update(obj); }catch(e){} }
+function pushAll(){ if(!dbRef){ renderAll(); return; } try{ dbRef.set(S); }catch(e){} renderAll(); }
 
-/* ================= GAME ACTIONS (host / test) ================= */
+/* ================= GAME ACTIONS (host) ================= */
 function nextWord(){
   var used = S.henyo.usedWords||[]; if(used.length>=HENYO_WORDS.length) used=[];
   var idx; do{ idx=Math.floor(Math.random()*HENYO_WORDS.length); }while(used.indexOf(idx)>=0 && used.length<HENYO_WORDS.length);
@@ -519,13 +470,11 @@ function resetGame(){ stopTimer(); var roster=S.roster, gm=S.gm, gmp=S.gmPlays; 
 /* audience actions */
 function castVote(choice){
   if(!myName) return;
-  if(isTest){ S.judgmental.votes[myName]=choice; renderAll(); return; }
   if(S.judgmental.revealed) return;
   S.judgmental.votes[myName]=choice; dbSet("judgmental/votes/"+myName, choice); renderAll();
 }
 function sendAnswer(ans){
   if(!myName) return;
-  if(isTest){ S.henyo.lastAnswer=ans; renderAll(); return; }
   S.henyo.lastAnswer=ans; dbSet("henyo/lastAnswer", ans); renderAll();
 }
 
@@ -574,13 +523,12 @@ function stageHTML(){
   }
   /* lobby */
   return '<div class="tv-kicker">🎄 Christmas Party Game Night 🎄</div><div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
-    + '<p class="pair-names">Players — scan the QR code to join as Player, then tap your name. Everybody plays, every round! 🙋</p>'
+    + '<p class="pair-names">Players — scan the QR code to join as Player, then type your name. Everybody plays, every round! 🙋</p>'
     + '<p class="muted" style="font-size:1.15rem;font-weight:800">'+S.roster.length+' players ready</p>'+scoresHTML(8);
 }
 function renderTVStages(){
   var tv=document.getElementById("tv-stage"); if(tv && view==="tv") tv.innerHTML=stageHTML();
   var ts=document.getElementById("tv-scores"); if(ts && view==="tv") ts.innerHTML="";
-  var tt=document.getElementById("test-stage"); if(tt && view==="test") tt.innerHTML=stageHTML();
 }
 function renderHost(){
   if(view!=="host") return;
@@ -627,47 +575,36 @@ function audienceMainHTML(name){
 function renderAudience(){
   if(view!=="aud") return;
   var join=document.getElementById("aud-join"), play=document.getElementById("aud-play");
-  if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden");
-    document.getElementById("aud-names").innerHTML=S.roster.map(function(n){ return '<button data-join="'+esc(n)+'">'+esc(n)+'</button>'; }).join("");
-    return;
-  }
+  if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden"); return; }
   join.classList.add("hidden"); play.classList.remove("hidden");
   document.getElementById("aud-me").textContent=myName;
   document.getElementById("aud-score").textContent=S.scores[myName]||0;
+  var cw=document.getElementById("aud-change-wrap");
+  if(cw){
+    if(S.phase==="lobby"){ cw.innerHTML=' · <button id="btn-change-name" style="background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem">Change name</button>';
+      var cb=document.getElementById("btn-change-name"); if(cb) cb.onclick=function(){ myName=""; var inp=document.getElementById("aud-name-input"); if(inp) inp.value=""; renderAll(); setTimeout(function(){ var i2=document.getElementById("aud-name-input"); if(i2) i2.focus(); },50); };
+    } else { cw.innerHTML=""; }
+  }
   document.getElementById("aud-main").innerHTML=audienceMainHTML(myName);
   bindPlayButtons(document.getElementById("aud-main"));
-}
-function renderTest(){
-  if(view!=="test") return;
-  renderTVStages();
-  document.getElementById("t-word-info").textContent="Host view — Word: "+(S.henyo.word||"—")+" · Category: "+(S.henyo.category||"—")+" · Pair: "+(S.henyo.guesser||"—")+" / "+(S.henyo.answerer||"—")+" · Judgmental Q"+(S.judgmental.qIdx+1)+": "+(JUDGE_QS[S.judgmental.qIdx]||"");
-  var sel=document.getElementById("t-me"); var cur=sel.value||myName;
-  sel.innerHTML=S.roster.map(function(n){return '<option '+(cur===n?"selected":"")+' value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
-  if(!myName){ myName=sel.value; }
-  var tp=document.getElementById("t-player");
-  tp.innerHTML='<p class="myscore">Playing as <span style="color:var(--cyan)">'+esc(myName)+'</span> · '+(S.scores[myName]||0)+' pts</p>'+audienceMainHTML(myName);
-  bindPlayButtons(tp);
 }
 function bindPlayButtons(root){
   if(!root) return;
   root.querySelectorAll("[data-vote]").forEach(function(b){ b.onclick=function(){ castVote(b.getAttribute("data-vote")); }; });
   root.querySelectorAll("[data-ans]").forEach(function(b){ b.onclick=function(){ sendAnswer(b.getAttribute("data-ans")); }; });
 }
-function renderAll(){ renderTVStages(); renderHost(); renderAudience(); renderTest(); }
+function renderAll(){ renderTVStages(); renderHost(); renderAudience(); }
 
 /* ================= NAVIGATION ================= */
 function show(v){
-  view=v; isTest=(v==="test");
-  ["entry","tv","host","aud","test"].forEach(function(k){ var el=document.getElementById("view-"+(k==="aud"?"aud":k)); if(el) el.classList.toggle("hidden", k!==v); });
+  view=v;
+  ["entry","tv","host","aud"].forEach(function(k){ var el=document.getElementById("view-"+k); if(el) el.classList.toggle("hidden", k!==v); });
   if(v==="tv"||v==="host"||v==="aud"){ if(!dbRef) initFirebase(); else setConn(connState); }
   if(v==="tv"){ var b=document.querySelector("#view-tv .conn"); }
   window.scrollTo(0,0); renderAll();
-  if(v==="tv"){ var tvBtn=document.querySelector("#view-tv"); }
+  if(v==="aud" && !myName){ setTimeout(function(){ var inp=document.getElementById("aud-name-input"); if(inp) inp.focus(); },80); }
 }
 document.getElementById("btn-mode-tv").onclick=function(){ show("tv"); };
-document.getElementById("btn-mode-host").onclick=function(){ show("host"); };
-document.getElementById("btn-mode-aud").onclick=function(){ show("aud"); };
-document.getElementById("btn-mode-test").onclick=function(){ S=defaultState(); myName=""; show("test"); };
 document.querySelectorAll("[data-home]").forEach(function(b){ b.onclick=function(){ show("entry"); }; });
 
 /* host tabs */
@@ -714,25 +651,20 @@ document.getElementById("btn-champion").onclick=function(){ S.phase="champion"; 
 document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; dbSet("phase","scoreboard"); renderAll(); };
 document.getElementById("btn-reset").onclick=function(){ resetGame(); };
 
-/* audience join */
-document.getElementById("aud-names").addEventListener("click",function(e){
-  var b=e.target.closest("[data-join]"); if(!b) return; myName=b.getAttribute("data-join");
-  if(!isTest && dbRef) dbSet("joined/"+myName, true);
+/* audience join — type your own name */
+function joinWithTypedName(){
+  var inp=document.getElementById("aud-name-input"), err=document.getElementById("aud-join-error");
+  var raw=(inp?inp.value:"").trim().replace(/\s+/g," ");
+  if(raw.length<2){ if(err) err.classList.remove("hidden"); if(inp) inp.focus(); return; }
+  if(err) err.classList.add("hidden");
+  var match=""; (S.roster||[]).forEach(function(n){ if(n.toLowerCase()===raw.toLowerCase()) match=n; });
+  myName = match || raw;
+  if(dbRef) dbSet("joined/"+myName, true);
   renderAll();
-});
-
-/* test controls */
-document.getElementById("t-me").onchange=function(e){ myName=e.target.value; renderAll(); };
-document.getElementById("t-random-pair").onclick=function(){ randomPair(); if(!S.henyo.word) nextWord(); renderAll(); };
-document.getElementById("t-henyo-start").onclick=function(){ startHenyo(); };
-document.getElementById("t-henyo-next").onclick=function(){ nextWord(); S.phase="henyo"; renderAll(); };
-document.getElementById("t-henyo-guessed").onclick=function(){ henyoGuessed(); };
-document.getElementById("t-henyo-pass").onclick=function(){ henyoPass(); };
-document.getElementById("t-judge-start").onclick=function(){ judgeAsk(); };
-document.getElementById("t-judge-reveal").onclick=function(){ judgeReveal(); };
-document.getElementById("t-judge-next").onclick=function(){ judgeNext(); };
-document.getElementById("t-champion").onclick=function(){ S.phase="champion"; renderAll(); };
-document.getElementById("t-reset").onclick=function(){ resetGame(); };
+}
+document.getElementById("btn-aud-join").onclick=function(){ joinWithTypedName(); };
+document.getElementById("aud-name-input").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); joinWithTypedName(); } });
+document.getElementById("aud-name-input").addEventListener("input",function(){ var err=document.getElementById("aud-join-error"); if(err) err.classList.add("hidden"); });
 
 /* Deep link: ?mode=audience / #mode=aud / #audience / #aud -> Audience Player straight away */
 function getRequestedMode(){
