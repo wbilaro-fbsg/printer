@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Pinoy Henyo + Bawal Judgmental</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root{
+    --bg:#0d0a24; --bg2:#171036; --panel:#1e1848; --panel2:#261d5c;
+    --ink:#fff8e6; --muted:#c9c2f2; --gold:#ffd93d; --pink:#ff2e88; --cyan:#00e5ff;
+    --green:#2eff8f; --red:#ff4757; --orange:#ff9f1a; --line:rgba(255,255,255,.14);
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:radial-gradient(1000px 600px at 20% -10%, #3b1d7a 0, transparent 60%),radial-gradient(900px 500px at 90% 0%, #7a103f 0, transparent 55%),var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;min-height:100vh}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,input,select{font-family:inherit}
+  button{cursor:pointer}
+  .display{font-family:"Baloo 2","Nunito",sans-serif}
+  .hidden{display:none!important}
+
+  /* ---------- ENTRY ---------- */
+  .entry{max-width:980px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+  .entry h1{font-family:"Baloo 2",sans-serif;font-size:clamp(2.2rem,6vw,4.2rem);line-height:.95;margin:.2em 0 .1em;font-weight:800}
+  .entry h1 .a{color:var(--gold)} .entry h1 .b{color:var(--pink)} .entry h1 .c{color:var(--cyan)}
+  .entry p.sub{color:var(--muted);font-size:clamp(1rem,2.5vw,1.25rem);font-weight:700;max-width:640px;margin:10px auto 6px}
+  .lights{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
+  .lights i{width:14px;height:14px;border-radius:50%;display:block}
+  .mode-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:26px;text-align:left}
+  @media(min-width:700px){.mode-grid{grid-template-columns:1fr 1fr}}
+  .mode-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .mode-card h2{margin:0;font-family:"Baloo 2",sans-serif;font-size:1.6rem}
+  .mode-card p{margin:0;color:var(--muted);font-weight:700;line-height:1.45}
+  .mode-card button{margin-top:auto;border:0;border-radius:14px;padding:16px 18px;font-weight:900;font-size:1.1rem;min-height:56px;color:#17102e}
+  .btn-tv{background:var(--gold)} .btn-host{background:var(--cyan)} .btn-aud{background:var(--pink);color:#fff!important} .btn-test{background:var(--green)}
+  .how{margin-top:26px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left}
+  .how h3{margin:0 0 8px;font-family:"Baloo 2",sans-serif}
+  .how li{margin:6px 0;color:var(--muted);font-weight:700;line-height:1.45}
+  .how b{color:var(--ink)}
+
+  /* ---------- SHARED ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;flex-wrap:wrap}
+  .brand{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.15rem}
+  .brand span{color:var(--gold)}
+  .conn{font-weight:900;font-size:.85rem;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+  .conn.live{color:var(--green);border-color:var(--green)}
+  .conn.linking{color:var(--gold);border-color:var(--gold)}
+  .conn.offline{color:var(--red);border-color:var(--red)}
+  .backbtn{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:900;min-height:44px}
+  .wrap{max-width:1060px;margin:0 auto;padding:6px 14px 36px}
+  .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .card h2,.card h3{font-family:"Baloo 2",sans-serif;margin:.1em 0 .5em}
+  .muted{color:var(--muted);font-weight:700}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .bigbtn{border:0;border-radius:14px;padding:14px 16px;font-weight:900;font-size:1.05rem;min-height:54px}
+  .btn-gold{background:var(--gold);color:#17102e}.btn-cyan{background:var(--cyan);color:#17102e}.btn-pink{background:var(--pink);color:#fff}.btn-green{background:var(--green);color:#17102e}.btn-ghost{background:rgba(255,255,255,.09);color:var(--ink);border:1px solid var(--line)}.btn-red{background:var(--red);color:#fff}
+  select,input[type=text]{background:#0f0b2c;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:800;font-size:1rem;min-height:48px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:999px;padding:12px 16px;font-weight:900;min-height:48px}
+  .tabs button.on{background:var(--gold);color:#17102e;border-color:var(--gold)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:9px 8px 9px 13px;font-weight:800;display:inline-flex;gap:8px;align-items:center;min-height:40px}
+  .chip button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:28px;height:28px;font-weight:900}
+  table.scores{width:100%;border-collapse:collapse}
+  table.scores td,table.scores th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;font-weight:800}
+  table.scores td.pts{text-align:right;color:var(--gold);font-size:1.1rem}
+
+  /* ---------- TV ---------- */
+  .tv{padding:10px 18px 22px;max-width:1500px;margin:0 auto}
+  .tv-stage{text-align:center;padding:10px 6px}
+  .tv-kicker{letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:900;font-size:clamp(.85rem,2vw,1.1rem)}
+  .tv-big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(2.4rem,7vw,5.2rem);line-height:1.02;margin:.15em 0}
+  .tv-q{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(1.9rem,5.2vw,3.8rem);line-height:1.12;margin:.2em auto;max-width:1000px}
+  .tv-timer{font-family:"Baloo 2",sans-serif;font-size:clamp(3.4rem,10vw,7.5rem);font-weight:800;color:var(--gold);line-height:1}
+  .tv-timer.danger{color:var(--red);animation:pulse .5s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+  .tv-answer{font-family:"Baloo 2",sans-serif;font-size:clamp(3rem,11vw,8rem);font-weight:800;line-height:1;padding:18px;border-radius:24px;margin:14px auto;max-width:760px}
+  .ans-OO{background:var(--green);color:#062b18}.ans-HINDI{background:var(--red);color:#fff}.ans-PWEDE{background:var(--orange);color:#2b1600}.ans-none{background:rgba(255,255,255,.06);color:var(--muted);font-size:clamp(1.4rem,4vw,2.4rem)}
+  .pair-names{font-size:clamp(1.2rem,3vw,2rem);font-weight:900}
+  .pair-names b{color:var(--cyan)} .pair-names em{color:var(--pink);font-style:normal}
+  .bar-row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;max-width:820px;margin:10px auto;text-align:left}
+  .bar-track{background:rgba(255,255,255,.09);border-radius:999px;height:30px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--orange));border-radius:999px;transition:width .6s ease;min-width:6px}
+  .bar-row .nm{font-weight:900;font-size:1.05rem}
+  .bar-row .ct{font-weight:900;color:var(--gold)}
+  .tv-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:1000px;margin:16px auto 0}
+  .tv-score{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .tv-score .n{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tv-score .p{color:var(--gold);font-family:"Baloo 2",sans-serif;font-size:1.5rem}
+  .confetti{font-size:2rem;letter-spacing:.4em}
+
+  /* ---------- AUDIENCE ---------- */
+  .name-grid,.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(min-width:640px){.vote-grid{grid-template-columns:1fr 1fr 1fr}}
+  .name-grid button,.vote-grid button{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);border-radius:14px;padding:16px 10px;font-weight:900;font-size:1.05rem;min-height:58px}
+  .vote-grid button.picked{background:var(--pink);border-color:#fff;color:#fff}
+  .ynp{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:560px){.ynp{grid-template-columns:1fr 1fr 1fr}}
+  .ynp button{border:0;border-radius:18px;padding:22px 10px;font-family:"Baloo 2",sans-serif;font-size:1.7rem;font-weight:800;min-height:84px}
+  .secret-word{font-family:"Baloo 2",sans-serif;font-size:clamp(2rem,8vw,3.2rem);color:var(--gold);text-align:center;padding:16px;border:2px dashed var(--gold);border-radius:18px;margin:10px 0}
+  .myscore{text-align:center;font-weight:900;font-size:1.1rem}
+  .myscore b{color:var(--gold);font-size:1.5rem}
+
+  /* ---------- TEST ---------- */
+  .test-tv{background:#08061a;border:2px solid var(--line);border-radius:18px;padding:10px;margin-bottom:14px;overflow:hidden}
+  .test-tv .tv-big{font-size:clamp(1.6rem,5vw,2.6rem)} .test-tv .tv-timer{font-size:clamp(2.2rem,7vw,3.6rem)} .test-tv .tv-answer{font-size:clamp(1.8rem,6vw,3rem)} .test-tv .tv-q{font-size:clamp(1.3rem,4vw,2rem)}
+
+  /* TV target: fit 960x540, no scroll, overscan margin */
+  html[data-hatch-target="tv"] body{overflow:hidden}
+  html[data-hatch-target="tv"] .tv{padding:28px 52px;height:100vh;display:flex;flex-direction:column}
+  html[data-hatch-target="tv"] .tv-stage{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+  html[data-hatch-target="tv"] .tv-big{font-size:2.7rem;margin:.08em 0}
+  html[data-hatch-target="tv"] .tv-q{font-size:2.1rem}
+  html[data-hatch-target="tv"] .tv-timer{font-size:3.6rem}
+  html[data-hatch-target="tv"] .tv-answer{font-size:3rem;padding:10px;margin:8px auto}
+  html[data-hatch-target="tv"] .pair-names{font-size:1.15rem;margin:.3em 0}
+  html[data-hatch-target="tv"] .tv-scores{margin-top:8px;gap:6px}
+  html[data-hatch-target="tv"] .tv-score{padding:6px 8px}
+  html[data-hatch-target="tv"] .tv-score .p{font-size:1.1rem}
+  html[data-hatch-target="tv"] .confetti{font-size:1.2rem}
+  html[data-hatch-target="tv"] .topbar{padding:4px 0}
+  html[data-hatch-target="tv"] .entry,html[data-hatch-target="tv"] .wrap{zoom:1}
+  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid var(--cyan);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRY ============ -->
+<section id="view-entry" class="entry">
+  <div class="lights" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--gold)"></i><i style="background:var(--green)"></i><i style="background:var(--cyan)"></i><i style="background:var(--pink)"></i><i style="background:var(--gold)"></i><i style="background:var(--red)"></i></div>
+  <h1><span class="a">Pinoy Henyo</span><br><span class="b">+</span> <span class="c">Bawal Judgmental</span></h1>
+  <p class="sub">Christmas Edition — the Eat Bulaga double-header. Henyo gets a pair up guessing, Judgmental gets <b>every single person</b> voting, every round.</p>
+
+  <div class="mode-grid">
+    <div class="mode-card">
+      <h2>📺 TV Display</h2>
+      <p>Open this on the TV or laptop. Display only — big words, big timer, live votes and the scoreboard. No controls, no login.</p>
+      <button class="btn-tv" id="btn-mode-tv">Open TV Display</button>
+    </div>
+    <div class="mode-card">
+      <h2>🎛️ Host Controller</h2>
+      <p>Host runs everything from this phone: pick the Henyo pair, start the timer, reveal Judgmental winners, and manage scores.</p>
+      <button class="btn-host" id="btn-mode-host">Open Host Controller</button>
+    </div>
+    <div class="mode-card">
+      <h2>🙋 Audience Player</h2>
+      <p>Everyone joins on their own phone with their name. Answerers answer Oo / Hindi / Pwede, and everybody votes in Judgmental.</p>
+      <button class="btn-aud" id="btn-mode-aud">Join as Player</button>
+    </div>
+    <div class="mode-card">
+      <h2>🧪 Test Mode</h2>
+      <p>No TV handy? Test the whole game alone on one device — TV preview, host controls and a pretend player, all on this screen.</p>
+      <button class="btn-test" id="btn-mode-test">Start Test Mode</button>
+    </div>
+  </div>
+
+  <div class="how">
+    <h3>How a round works</h3>
+    <ul>
+      <li><b>Pinoy Henyo:</b> the Answerer's phone privately shows the secret Christmas word. The Guesser asks out loud — the Answerer taps <b>Oo / Hindi / Pwede</b> and it flashes huge on TV. 2 minutes on the clock!</li>
+      <li><b>Bawal Judgmental:</b> a friendly question appears — <i>“Sino ang pinaka-maagang mag-decorate?”</i> Everyone votes for one person on their phone. Most-voted wins points, and everyone who voted for the winner scores too.</li>
+      <li><b>No elimination.</b> One shared scoreboard across both games — everyone plays every round, champion crowned at the end.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ TV ============ -->
+<section id="view-tv" class="hidden">
+  <div class="tv">
+    <div class="topbar">
+      <div class="brand">PINOY HENYO <span>+</span> BAWAL JUDGMENTAL</div>
+      <div class="conn linking" data-conn>Linking…</div>
+    </div>
+    <div class="tv-stage" id="tv-stage"></div>
+    <div id="tv-scores"></div>
+  </div>
+</section>
+
+<!-- ============ HOST ============ -->
+<section id="view-host" class="hidden">
+  <div class="topbar">
+    <div class="brand">🎛️ Host Controller</div>
+    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home>← Modes</button></div>
+  </div>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button data-tab="setup" class="on">👥 Players</button>
+      <button data-tab="henyo">🤔 Henyo</button>
+      <button data-tab="judge">⚖️ Judgmental</button>
+      <button data-tab="scores">🏆 Scores</button>
+    </div>
+
+    <div id="tab-setup">
+      <div class="card">
+        <h2>Players (<span id="roster-count">0</span>)</h2>
+        <p class="muted">Edit the list before the game. Tap ✕ to remove someone.</p>
+        <div class="chips" id="roster-chips"></div>
+        <div class="row" style="margin-top:14px">
+          <input type="text" id="add-name" placeholder="Add a name…" style="flex:1;min-width:160px">
+          <button class="bigbtn btn-gold" id="btn-add-name">＋ Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Game Master (optional)</h3>
+        <p class="muted">The Game Master runs the game. If “also plays” is off, they're removed from pairs and voting lists.</p>
+        <div class="row">
+          <select id="gm-select" style="flex:1;min-width:180px"></select>
+          <label style="font-weight:800;display:flex;gap:8px;align-items:center;padding:10px"><input type="checkbox" id="gm-plays" style="width:22px;height:22px"> GM also plays</label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Game flow</h3>
+        <div class="row">
+          <button class="bigbtn btn-cyan" id="btn-goto-henyo">Start with Henyo →</button>
+          <button class="bigbtn btn-pink" id="btn-goto-judge">Start with Judgmental →</button>
+          <button class="bigbtn btn-ghost" id="btn-show-lobby">Show Lobby on TV</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-henyo" class="hidden">
+      <div class="card">
+        <h2>🤔 Pinoy Henyo — Christmas Edition</h2>
+        <div class="row">
+          <label style="font-weight:900">Guesser<br><select id="sel-guesser"></select></label>
+          <label style="font-weight:900">Answerer<br><select id="sel-answerer"></select></label>
+          <button class="bigbtn btn-gold" id="btn-random-pair">🎲 Spin a Pair</button>
+        </div>
+        <p class="muted" style="margin-top:12px">Secret word (host only — the Answerer sees it privately on their phone):</p>
+        <div class="secret-word" id="host-word">—</div>
+        <p class="muted" id="host-cat" style="text-align:center">Category: —</p>
+        <div class="row" style="justify-content:center">
+          <button class="bigbtn btn-green" id="btn-henyo-start">▶ Start Round (2:00)</button>
+          <button class="bigbtn btn-cyan" id="btn-henyo-nextword">🔀 Next Word</button>
+          <button class="bigbtn btn-ghost" id="btn-henyo-reveal">👁 Reveal Word on TV</button>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <button class="bigbtn btn-gold" id="btn-henyo-guessed">✅ Guessed! +5 each</button>
+          <button class="bigbtn btn-red" id="btn-henyo-pass">⏭ Pass</button>
+          <button class="bigbtn btn-ghost" id="btn-guess-plus">Guess count ＋ (<span id="guess-count">0</span>)</button>
+        </div>
+        <p class="muted" id="henyo-status" style="text-align:center"></p>
+      </div>
+    </div>
+
+    <div id="tab-judge" class="hidden">
+      <div class="card">
+        <h2>⚖️ Bawal Judgmental — Pasko Version</h2>
+        <p class="muted">Question <span id="judge-num">1</span> of 18</p>
+        <div class="secret-word" id="host-question" style="font-size:1.5rem;border-color:var(--pink);color:var(--ink)">—</div>
+        <p class="muted" id="judge-votes-info" style="text-align:center">0 votes in</p>
+        <div class="row" style="justify-content:center">
+          <button class="bigbtn btn-pink" id="btn-judge-start">▶ Ask this Question</button>
+          <button class="bigbtn btn-cyan" id="btn-judge-togglevotes">📊 Show / Hide Live Votes</button>
+          <button class="bigbtn btn-gold" id="btn-judge-reveal">🏆 Reveal Winner</button>
+          <button class="bigbtn btn-green" id="btn-judge-next">Next Question →</button>
+        </div>
+        <p class="muted" style="text-align:center">Winner gets +3 pts · everyone who voted for the winner gets +1 pt.</p>
+      </div>
+    </div>
+
+    <div id="tab-scores" class="hidden">
+      <div class="card">
+        <h2>🏆 Scoreboard</h2>
+        <div id="host-scores"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="bigbtn btn-gold" id="btn-champion">👑 Crown the Champion on TV</button>
+          <button class="bigbtn btn-ghost" id="btn-show-scores">Show Scoreboard on TV</button>
+          <button class="bigbtn btn-red" id="btn-reset">↺ Reset Whole Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUDIENCE ============ -->
+<section id="view-aud" class="hidden">
+  <div class="topbar">
+    <div class="brand">🙋 Player</div>
+    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home>← Modes</button></div>
+  </div>
+  <div class="wrap">
+    <div id="aud-join" class="card">
+      <h2>What's your name?</h2>
+      <p class="muted">Tap your name to join. This phone is yours for the whole game.</p>
+      <div class="name-grid" id="aud-names"></div>
+    </div>
+    <div id="aud-play" class="hidden">
+      <div class="card myscore">You are <span id="aud-me" style="color:var(--cyan)"></span> · Your score: <b id="aud-score">0</b> pts</div>
+      <div id="aud-main"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEST ============ -->
+<section id="view-test" class="hidden">
+  <div class="topbar">
+    <div class="brand">🧪 Test Mode <span class="muted" style="font-size:.85rem">— one device, no TV needed</span></div>
+    <button class="backbtn" data-home>← Modes</button>
+  </div>
+  <div class="wrap">
+    <div class="test-tv"><div class="tv-stage" id="test-stage" style="padding:4px"></div><div id="test-scores"></div></div>
+    <div class="card">
+      <h3>🎛️ Host controls</h3>
+      <div class="row">
+        <button class="bigbtn btn-gold" id="t-random-pair">🎲 Spin Pair</button>
+        <button class="bigbtn btn-green" id="t-henyo-start">▶ Henyo Round</button>
+        <button class="bigbtn btn-cyan" id="t-henyo-next">🔀 Next Word</button>
+        <button class="bigbtn btn-gold" id="t-henyo-guessed">✅ Guessed +5</button>
+        <button class="bigbtn btn-red" id="t-henyo-pass">⏭ Pass</button>
+      </div>
+      <p class="muted" id="t-word-info"></p>
+      <div class="row" style="margin-top:8px">
+        <button class="bigbtn btn-pink" id="t-judge-start">⚖️ Ask Judgmental Q</button>
+        <button class="bigbtn btn-gold" id="t-judge-reveal">🏆 Reveal Winner</button>
+        <button class="bigbtn btn-green" id="t-judge-next">Next Q →</button>
+        <button class="bigbtn btn-ghost" id="t-champion">👑 Champion</button>
+        <button class="bigbtn btn-red" id="t-reset">↺ Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🙋 Pretend player</h3>
+      <div class="row"><label style="font-weight:900">I am: <select id="t-me"></select></label></div>
+      <div id="t-player" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+var DEFAULT_ROSTER = ["Ana","Emer","Jen","Pao","Ches","Sofia","Sheila","Will","Weng","Adrian","John","Sha","Tere","Ai","Mischie","Malyn","Vic","Rene","Kath","Cristy","Joy"];
+var HENYO_WORDS = [
+  {w:"Bibingka",c:"Christmas Food / Noche Buena"},{w:"Puto Bumbong",c:"Christmas Food / Noche Buena"},
+  {w:"Hamon",c:"Christmas Food / Noche Buena"},{w:"Queso de Bola",c:"Christmas Food / Noche Buena"},
+  {w:"Lechon",c:"Christmas Food / Noche Buena"},{w:"Fruit Salad",c:"Christmas Food / Noche Buena"},
+  {w:"Leche Flan",c:"Christmas Food / Noche Buena"},{w:"Buko Salad",c:"Christmas Food / Noche Buena"},
+  {w:"Morcon",c:"Christmas Food / Noche Buena"},
+  {w:"Ang Pasko Ay Sumapit",c:"Christmas Song"},{w:"Jingle Bells",c:"Christmas Song"},
+  {w:"Pasko Na Naman",c:"Christmas Song"},{w:"Christmas in Our Hearts",c:"Christmas Song"},
+  {w:"Sa Maybahay Ang Aming Bati",c:"Christmas Song"},{w:"Star ng Pasko",c:"Christmas Song"},
+  {w:"Kumukutikutitap",c:"Christmas Song"},{w:"Pasko Na Sinta Ko",c:"Christmas Song"},
+  {w:"Mano Po Ninong",c:"Christmas Song"},
+  {w:"Santa Claus",c:"Christmas Character / Person"},{w:"Jose Mari Chan",c:"Christmas Character / Person"},
+  {w:"Rudolph",c:"Christmas Character / Person"},{w:"Frosty the Snowman",c:"Christmas Character / Person"},
+  {w:"Baby Jesus",c:"Christmas Character / Person"},{w:"Tatlong Hari",c:"Christmas Character / Person"},
+  {w:"Carolers",c:"Christmas Character / Person"},{w:"Reindeer",c:"Christmas Character / Person"},
+  {w:"Angel",c:"Christmas Character / Person"},
+  {w:"Parol",c:"Christmas Object / Tradition"},{w:"Simbang Gabi",c:"Christmas Object / Tradition"},
+  {w:"Noche Buena",c:"Christmas Object / Tradition"},{w:"Belen",c:"Christmas Object / Tradition"},
+  {w:"Christmas Tree",c:"Christmas Object / Tradition"},{w:"Christmas Lights",c:"Christmas Object / Tradition"},
+  {w:"Aguinaldo",c:"Christmas Object / Tradition"},{w:"Monito Monita",c:"Christmas Object / Tradition"},
+  {w:"Videoke",c:"Christmas Object / Tradition"}
+];
+var JUDGE_QS = [
+  "Sino ang pinaka-maagang mag-decorate ng Christmas tree?",
+  "Sino ang pinaka-malakas kumanta ng videoke?",
+  "Sino ang pinaka-mahilig sa Noche Buena?",
+  "Sino ang pinaka-generous magbigay ng aguinaldo?",
+  "Sino ang pinaka-mahilig magbalot ng regalo?",
+  "Sino ang laging unang dumating sa party?",
+  "Sino ang pinaka-magaling sumayaw?",
+  "Sino ang pinaka-mahilig sa lechon?",
+  "Sino ang pinaka-excited sa exchange gift?",
+  "Sino ang pinaka-mahilig mag-picture?",
+  "Sino ang pinaka-mahilig sa Christmas songs?",
+  "Sino ang pinaka-mabilis makaubos ng fruit salad?",
+  "Sino ang pinaka-mahusay magluto?",
+  "Sino ang pinaka-mahilig mag-Simbang Gabi?",
+  "Sino ang pinaka-cheerful tuwing Pasko?",
+  "Sino ang pinaka-mahilig sa Monito Monita?",
+  "Sino ang pinaka-energetic sa party games?",
+  "Sino ang Reyna o Hari ng Christmas Party?"
+];
+var DB_URL = "https://pinoy-henyo-70363-default-rtdb.asia-southeast1.firebasedatabase.app/";
+var DB_PATH = "pinoy-henyo-judgmental/state";
+
+/* ================= STATE ================= */
+function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", answerer:"", timeLeft:120, running:false, lastAnswer:"", guessCount:0, revealed:false, wordIdx:-1, usedWords:[]}; }
+function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", showVotes:true, scored:false}; }
+function defaultState(){ return { phase:"lobby", roster:DEFAULT_ROSTER.slice(), gm:"", gmPlays:true, scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{} }; }
+var S = defaultState();
+var view = "entry";           // entry | tv | host | aud | test
+var isTest = false;
+var myName = "";
+var dbRef = null, dbReady = false, connState = "linking";
+var timerInt = null, lastTickWrite = 0;
+
+function playableRoster(){ return S.roster.filter(function(n){ return !(S.gm && !S.gmPlays && n===S.gm); }); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmtTime(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+function sortedScores(){ return Object.keys(S.scores||{}).map(function(n){return {n:n,p:S.scores[n]||0};}).sort(function(a,b){return b.p-a.p;}); }
+function voteCounts(){ var v=(S.judgmental&&S.judgmental.votes)||{}, out={}; Object.keys(v).forEach(function(k){ out[v[k]]=(out[v[k]]||0)+1; }); return out; }
+function voteTotal(){ return Object.keys((S.judgmental&&S.judgmental.votes)||{}).length; }
+
+/* ================= FIREBASE ================= */
+function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){ el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking"); el.textContent = st==="live"?"● Live":st==="offline"?"● Offline":"Linking…"; }); }
+function initFirebase(){
+  try{
+    if(!window.firebase || !firebase.database) throw new Error("no sdk");
+    if(!firebase.apps.length) firebase.initializeApp({databaseURL:DB_URL});
+    dbRef = firebase.database().ref(DB_PATH);
+    firebase.database().ref(".info/connected").on("value",function(snap){ setConn(snap.val()?"live":"offline"); });
+    dbRef.on("value",function(snap){
+      var v = snap.val();
+      if(v){ S = Object.assign(defaultState(), v); S.henyo=Object.assign(freshHenyo(),v.henyo||{}); S.judgmental=Object.assign(freshJudge(),v.judgmental||{}); if(!Array.isArray(S.roster)) S.roster=DEFAULT_ROSTER.slice(); }
+      dbReady = true; setConn("live"); renderAll();
+    }, function(){ setConn("offline"); });
+    setTimeout(function(){ if(!dbReady) setConn("offline"); }, 6000);
+  }catch(e){ setConn("offline"); }
+}
+function dbSet(path,val){ if(isTest||!dbRef) return; try{ dbRef.child(path).set(val); }catch(e){} }
+function dbUpdate(obj){ if(isTest||!dbRef) return; try{ dbRef.update(obj); }catch(e){} }
+function pushAll(){ if(isTest){ renderAll(); return; } if(!dbRef){ renderAll(); return; } try{ dbRef.set(S); }catch(e){} renderAll(); }
+
+/* ================= GAME ACTIONS (host / test) ================= */
+function nextWord(){
+  var used = S.henyo.usedWords||[]; if(used.length>=HENYO_WORDS.length) used=[];
+  var idx; do{ idx=Math.floor(Math.random()*HENYO_WORDS.length); }while(used.indexOf(idx)>=0 && used.length<HENYO_WORDS.length);
+  used.push(idx);
+  S.henyo.wordIdx=idx; S.henyo.word=HENYO_WORDS[idx].w; S.henyo.category=HENYO_WORDS[idx].c; S.henyo.usedWords=used;
+  S.henyo.lastAnswer=""; S.henyo.guessCount=0; S.henyo.revealed=false;
+}
+function randomPair(){
+  var pool=playableRoster(); if(pool.length<2) return;
+  var a=pool[Math.floor(Math.random()*pool.length)], b; do{ b=pool[Math.floor(Math.random()*pool.length)]; }while(b===a);
+  S.henyo.guesser=a; S.henyo.answerer=b;
+}
+function startHenyo(){
+  if(!S.henyo.word) nextWord();
+  if(!S.henyo.guesser||!S.henyo.answerer) randomPair();
+  S.phase="henyo"; S.henyo.status="playing"; S.henyo.timeLeft=120; S.henyo.running=true; S.henyo.revealed=false; S.henyo.lastAnswer="";
+  pushAll(); startTimer();
+}
+function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } S.henyo.running=false; }
+function startTimer(){
+  stopTimer(); S.henyo.running=true;
+  var endAt = Date.now()+ (S.henyo.timeLeft||120)*1000;
+  timerInt=setInterval(function(){
+    var left=Math.max(0,(endAt-Date.now())/1000); S.henyo.timeLeft=left;
+    if(left<=0){ stopTimer(); S.henyo.status="timeup"; pushAll(); return; }
+    var now=Date.now(); if(now-lastTickWrite>950){ lastTickWrite=now; dbSet("henyo/timeLeft",left); }
+    renderTVStages();
+  },200);
+}
+function henyoGuessed(){
+  stopTimer(); S.henyo.status="guessed"; S.henyo.revealed=true;
+  S.scores[S.henyo.guesser]=(S.scores[S.henyo.guesser]||0)+5;
+  S.scores[S.henyo.answerer]=(S.scores[S.henyo.answerer]||0)+5;
+  pushAll();
+}
+function henyoPass(){ stopTimer(); S.henyo.status="passed"; S.henyo.revealed=true; pushAll(); }
+
+function judgeAsk(){ S.phase="judgmental"; S.judgmental.active=true; S.judgmental.revealed=false; S.judgmental.winner=""; S.judgmental.scored=false; S.judgmental.votes={}; pushAll(); }
+function judgeReveal(){
+  var j=S.judgmental; if(j.revealed) return;
+  var counts=voteCounts(), winner="", best=-1;
+  Object.keys(counts).forEach(function(n){ if(counts[n]>best){best=counts[n];winner=n;} });
+  j.winner=winner; j.revealed=true;
+  if(winner && !j.scored){
+    j.scored=true; S.scores[winner]=(S.scores[winner]||0)+3;
+    Object.keys(j.votes||{}).forEach(function(voter){ if(j.votes[voter]===winner) S.scores[voter]=(S.scores[voter]||0)+1; });
+  }
+  pushAll();
+}
+function judgeNext(){ var j=S.judgmental; j.qIdx=(j.qIdx+1)%JUDGE_QS.length; j.active=false; j.revealed=false; j.winner=""; j.votes={}; j.scored=false; pushAll(); }
+function resetGame(){ stopTimer(); var roster=S.roster, gm=S.gm, gmp=S.gmPlays; S=defaultState(); S.roster=roster; S.gm=gm; S.gmPlays=gmp; pushAll(); }
+
+/* audience actions */
+function castVote(choice){
+  if(!myName) return;
+  if(isTest){ S.judgmental.votes[myName]=choice; renderAll(); return; }
+  if(S.judgmental.revealed) return;
+  S.judgmental.votes[myName]=choice; dbSet("judgmental/votes/"+myName, choice); renderAll();
+}
+function sendAnswer(ans){
+  if(!myName) return;
+  if(isTest){ S.henyo.lastAnswer=ans; renderAll(); return; }
+  S.henyo.lastAnswer=ans; dbSet("henyo/lastAnswer", ans); renderAll();
+}
+
+/* ================= RENDERING ================= */
+function scoresHTML(limit){
+  var rows=sortedScores().filter(function(r){return r.p>0;}).slice(0,limit||8);
+  if(!rows.length) return '<p class="muted" style="text-align:center">No scores yet — first round coming up!</p>';
+  return '<div class="tv-scores">'+rows.map(function(r,i){ return '<div class="tv-score"><div class="n">'+(i===0?"👑 ":"") + esc(r.n)+'</div><div class="p">'+r.p+' pts</div></div>'; }).join("")+"</div>";
+}
+function stageHTML(){
+  var h=S.henyo, j=S.judgmental;
+  if(S.phase==="champion"){
+    var top=sortedScores()[0];
+    return '<div class="tv-kicker">🏆 Overall Champion 🏆</div><div class="confetti">🎄 ✨ 🎉 ✨ 🎄</div><div class="tv-big" style="color:var(--gold)">'+esc(top?top.n:"—")+'</div><p class="pair-names">'+(top?top.p+" points — panalo!":"")+'</p>'+scoresHTML(8);
+  }
+  if(S.phase==="scoreboard") return '<div class="tv-kicker">Scoreboard</div><div class="tv-big">Top Players</div>'+scoresHTML(12);
+  if(S.phase==="henyo"){
+    var ansCls = h.lastAnswer==="OO"?"ans-OO":h.lastAnswer==="HINDI"?"ans-HINDI":h.lastAnswer==="PWEDE"?"ans-PWEDE":"ans-none";
+    var ansTxt = h.lastAnswer==="OO"?"OO! ✅":h.lastAnswer==="HINDI"?"HINDI! ❌":h.lastAnswer==="PWEDE"?"PWEDE! 🤔":"Waiting for the Answerer…";
+    var main="";
+    if(h.status==="guessed") main='<div class="tv-big" style="color:var(--green)">🎉 HENYO!</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b> — +5 pts each!</p>';
+    else if(h.status==="timeup") main='<div class="tv-big" style="color:var(--red)">⏰ Time\'s Up!</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
+    else if(h.status==="passed") main='<div class="tv-big">⏭ Passed</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
+    else if(h.revealed) main='<div class="tv-big" style="color:var(--gold)">'+esc(h.word)+'</div>';
+    else main='<div class="tv-answer '+ansCls+'">'+ansTxt+'</div>';
+    return '<div class="tv-kicker">🤔 Pinoy Henyo · '+esc(h.category||"Christmas Edition")+'</div>'
+      + '<div class="tv-timer'+(h.timeLeft<=10&&h.status==="playing"?" danger":"")+'">'+fmtTime(h.timeLeft)+'</div>'
+      + '<p class="pair-names">🗣 Guesser: <b>'+esc(h.guesser||"—")+'</b> &nbsp;·&nbsp; 📱 Answerer: <em>'+esc(h.answerer||"—")+'</em> &nbsp;·&nbsp; Guesses: '+ (h.guessCount||0) +'</p>'
+      + main + scoresHTML(5);
+  }
+  if(S.phase==="judgmental"){
+    var counts=voteCounts(), total=voteTotal(), pool=playableRoster().length||S.roster.length;
+    var body="";
+    if(j.revealed){
+      var rows=Object.keys(counts).map(function(n){return {n:n,c:counts[n]};}).sort(function(a,b){return b.c-a.c;});
+      body='<div class="tv-big" style="color:var(--gold);font-size:clamp(2rem,6vw,4rem)">🏆 '+esc(j.winner||"No votes")+(j.winner?' — '+counts[j.winner]+' votes!':"")+'</div>'
+        + rows.map(function(r){ var pct=total?Math.round(r.c/total*100):0; return '<div class="bar-row"><div><div class="nm">'+esc(r.n)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div><div class="ct">'+r.c+' votes</div></div>'; }).join("");
+    } else if(j.showVotes){
+      var anon=Object.keys(counts).map(function(n){return counts[n];}).sort(function(a,b){return b-a;});
+      body='<p class="pair-names">'+total+' of '+pool+' votes in… keep voting! 🙋</p>'
+        + anon.map(function(c){ var pct=pool?Math.round(c/Math.max(pool,1)*100):0; return '<div class="bar-row"><div><div class="nm">❓ ❓ ❓</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div><div class="ct">'+c+'</div></div>'; }).join("");
+    } else {
+      body='<p class="pair-names">'+total+' votes in… 🙋</p>';
+    }
+    return '<div class="tv-kicker">⚖️ Bawal Judgmental · Pasko Version</div><div class="tv-q">'+esc(JUDGE_QS[j.qIdx]||"")+'</div>'+body+scoresHTML(5);
+  }
+  /* lobby */
+  return '<div class="tv-kicker">🎄 Christmas Party Game Night 🎄</div><div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
+    + '<p class="pair-names">Players, join on your phones with your name — everybody plays, every round! 🙋</p>'
+    + '<p class="muted" style="font-size:1.15rem;font-weight:800">'+S.roster.length+' players ready</p>'+scoresHTML(8);
+}
+function renderTVStages(){
+  var tv=document.getElementById("tv-stage"); if(tv && view==="tv") tv.innerHTML=stageHTML();
+  var ts=document.getElementById("tv-scores"); if(ts && view==="tv") ts.innerHTML="";
+  var tt=document.getElementById("test-stage"); if(tt && view==="test") tt.innerHTML=stageHTML();
+}
+function renderHost(){
+  if(view!=="host") return;
+  document.getElementById("roster-count").textContent=S.roster.length;
+  document.getElementById("roster-chips").innerHTML=S.roster.map(function(n){ return '<span class="chip">'+esc(n)+'<button data-remove="'+esc(n)+'" aria-label="Remove '+esc(n)+'">✕</button></span>'; }).join("");
+  var gm=document.getElementById("gm-select");
+  gm.innerHTML='<option value="">— No Game Master —</option>'+S.roster.map(function(n){return '<option '+(S.gm===n?"selected":"")+' value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
+  document.getElementById("gm-plays").checked=!!S.gmPlays;
+  var pool=playableRoster();
+  ["sel-guesser","sel-answerer"].forEach(function(id){
+    var el=document.getElementById(id), cur=id==="sel-guesser"?S.henyo.guesser:S.henyo.answerer;
+    el.innerHTML=pool.map(function(n){return '<option '+(cur===n?"selected":"")+' value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
+  });
+  document.getElementById("host-word").textContent=S.henyo.word||"Tap Next Word or Start Round";
+  document.getElementById("host-cat").textContent="Category: "+(S.henyo.category||"—")+" · Status: "+S.henyo.status+" · Timer: "+fmtTime(S.henyo.timeLeft);
+  document.getElementById("guess-count").textContent=S.henyo.guessCount||0;
+  document.getElementById("henyo-status").textContent = S.henyo.guesser? ("Pair: "+S.henyo.guesser+" guesses · "+S.henyo.answerer+" answers on their phone") : "Pick or spin a pair to begin.";
+  document.getElementById("judge-num").textContent=(S.judgmental.qIdx+1);
+  document.getElementById("host-question").textContent=JUDGE_QS[S.judgmental.qIdx]||"—";
+  document.getElementById("judge-votes-info").textContent=voteTotal()+" votes in"+(S.judgmental.revealed?(" · Winner: "+S.judgmental.winner):"")+(S.judgmental.showVotes?" · Live votes shown on TV":" · Live votes hidden on TV");
+  var rows=sortedScores();
+  document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>Player</th><th style="text-align:right">Points</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">No scores yet.</p>';
+}
+function audienceMainHTML(name){
+  var h=S.henyo, j=S.judgmental;
+  if(S.phase==="henyo"){
+    if(name===h.answerer && h.status==="playing"){
+      return '<div class="card"><h2 style="text-align:center">🤫 Your secret word — don\'t say it!</h2><div class="secret-word">'+esc(h.word)+'</div><p class="muted" style="text-align:center">Category: '+esc(h.category)+' · Timer: '+fmtTime(h.timeLeft)+'<br>Answer only with these buttons:</p><div class="ynp"><button style="background:var(--green);color:#062b18" data-ans="OO">OO ✅</button><button style="background:var(--red);color:#fff" data-ans="HINDI">HINDI ❌</button><button style="background:var(--orange);color:#2b1600" data-ans="PWEDE">PWEDE 🤔</button></div>'+(h.lastAnswer?'<p style="text-align:center;font-weight:900">Last answer sent: '+esc(h.lastAnswer)+'</p>':"")+'</div>';
+    }
+    if(name===h.guesser) return '<div class="card"><h2 style="text-align:center">🗣 You\'re the Guesser!</h2><p class="muted" style="text-align:center">Ask yes-or-no questions out loud. Category: <b style="color:var(--ink)">'+esc(h.category||"—")+'</b><br>Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · Guesses: '+(h.guessCount||0)+'</p><div class="tv-answer '+(h.lastAnswer==="OO"?"ans-OO":h.lastAnswer==="HINDI"?"ans-HINDI":h.lastAnswer==="PWEDE"?"ans-PWEDE":"ans-none")+'" style="font-size:2.2rem;text-align:center">'+(h.lastAnswer||"Waiting…")+'</div></div>';
+    return '<div class="card"><h2 style="text-align:center">🤔 Henyo round in play</h2><p class="muted" style="text-align:center"><b style="color:var(--ink)">'+esc(h.guesser||"—")+'</b> is guessing · <b style="color:var(--ink)">'+esc(h.answerer||"—")+'</b> is answering.<br>Shout suggestions to help! Timer: '+fmtTime(h.timeLeft)+'</p></div>';
+  }
+  if(S.phase==="judgmental"){
+    if(j.revealed){
+      var mine=j.votes&&j.votes[name];
+      return '<div class="card"><h2 style="text-align:center">🏆 '+esc(j.winner||"No winner")+' wins!</h2><p class="muted" style="text-align:center">'+esc(JUDGE_QS[j.qIdx])+'<br>'+(mine===j.winner&&mine?"You picked the winner — +1 pt! 🎉":("You voted for "+esc(mine||"—")))+'</p></div>';
+    }
+    var myVote=j.votes&&j.votes[name];
+    return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2><p style="text-align:center;font-weight:900;font-size:1.2rem">'+esc(JUDGE_QS[j.qIdx])+'</p><p class="muted" style="text-align:center">Tap ONE person. You can change your vote until the reveal.</p><div class="vote-grid">'+playableRoster().map(function(n){ return '<button data-vote="'+esc(n)+'" class="'+(myVote===n?"picked":"")+'">'+esc(n)+(myVote===n?" ✓":"")+'</button>'; }).join("")+'</div><p class="muted" style="text-align:center;margin-top:10px">'+voteTotal()+' votes in so far</p></div>';
+  }
+  if(S.phase==="champion"){ var top=sortedScores()[0]; return '<div class="card"><h2 style="text-align:center">🏆 Champion: '+esc(top?top.n:"—")+'</h2><p class="muted" style="text-align:center">Salamat sa paglalaro, everyone! 🎄</p></div>'; }
+  return '<div class="card"><h2 style="text-align:center">🎄 You\'re in!</h2><p class="muted" style="text-align:center">Watch the TV — the host is setting up the next round. Everybody plays, every round.</p></div>';
+}
+function renderAudience(){
+  if(view!=="aud") return;
+  var join=document.getElementById("aud-join"), play=document.getElementById("aud-play");
+  if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden");
+    document.getElementById("aud-names").innerHTML=S.roster.map(function(n){ return '<button data-join="'+esc(n)+'">'+esc(n)+'</button>'; }).join("");
+    return;
+  }
+  join.classList.add("hidden"); play.classList.remove("hidden");
+  document.getElementById("aud-me").textContent=myName;
+  document.getElementById("aud-score").textContent=S.scores[myName]||0;
+  document.getElementById("aud-main").innerHTML=audienceMainHTML(myName);
+  bindPlayButtons(document.getElementById("aud-main"));
+}
+function renderTest(){
+  if(view!=="test") return;
+  renderTVStages();
+  document.getElementById("t-word-info").textContent="Host view — Word: "+(S.henyo.word||"—")+" · Category: "+(S.henyo.category||"—")+" · Pair: "+(S.henyo.guesser||"—")+" / "+(S.henyo.answerer||"—")+" · Judgmental Q"+(S.judgmental.qIdx+1)+": "+(JUDGE_QS[S.judgmental.qIdx]||"");
+  var sel=document.getElementById("t-me"); var cur=sel.value||myName;
+  sel.innerHTML=S.roster.map(function(n){return '<option '+(cur===n?"selected":"")+' value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
+  if(!myName){ myName=sel.value; }
+  var tp=document.getElementById("t-player");
+  tp.innerHTML='<p class="myscore">Playing as <span style="color:var(--cyan)">'+esc(myName)+'</span> · '+(S.scores[myName]||0)+' pts</p>'+audienceMainHTML(myName);
+  bindPlayButtons(tp);
+}
+function bindPlayButtons(root){
+  if(!root) return;
+  root.querySelectorAll("[data-vote]").forEach(function(b){ b.onclick=function(){ castVote(b.getAttribute("data-vote")); }; });
+  root.querySelectorAll("[data-ans]").forEach(function(b){ b.onclick=function(){ sendAnswer(b.getAttribute("data-ans")); }; });
+}
+function renderAll(){ renderTVStages(); renderHost(); renderAudience(); renderTest(); }
+
+/* ================= NAVIGATION ================= */
+function show(v){
+  view=v; isTest=(v==="test");
+  ["entry","tv","host","aud","test"].forEach(function(k){ var el=document.getElementById("view-"+(k==="aud"?"aud":k)); if(el) el.classList.toggle("hidden", k!==v); });
+  if(v==="tv"||v==="host"||v==="aud"){ if(!dbRef) initFirebase(); else setConn(connState); }
+  if(v==="tv"){ var b=document.querySelector("#view-tv .conn"); }
+  window.scrollTo(0,0); renderAll();
+  if(v==="tv"){ var tvBtn=document.querySelector("#view-tv"); }
+}
+document.getElementById("btn-mode-tv").onclick=function(){ show("tv"); };
+document.getElementById("btn-mode-host").onclick=function(){ show("host"); };
+document.getElementById("btn-mode-aud").onclick=function(){ show("aud"); };
+document.getElementById("btn-mode-test").onclick=function(){ S=defaultState(); myName=""; show("test"); };
+document.querySelectorAll("[data-home]").forEach(function(b){ b.onclick=function(){ show("entry"); }; });
+
+/* host tabs */
+document.querySelectorAll("[data-tab]").forEach(function(b){ b.onclick=function(){
+  document.querySelectorAll("[data-tab]").forEach(function(x){x.classList.remove("on");}); b.classList.add("on");
+  ["setup","henyo","judge","scores"].forEach(function(t){ document.getElementById("tab-"+t).classList.toggle("hidden", t!==b.getAttribute("data-tab")); });
+};});
+function gotoTab(t){ document.querySelector('[data-tab="'+t+'"]').click(); }
+
+/* host: roster */
+document.getElementById("btn-add-name").onclick=function(){
+  var inp=document.getElementById("add-name"), n=inp.value.trim(); if(!n) return;
+  if(S.roster.indexOf(n)<0){ S.roster.push(n); dbSet("roster",S.roster); } inp.value=""; renderAll();
+};
+document.getElementById("roster-chips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-remove]"); if(!b) return; var n=b.getAttribute("data-remove");
+  S.roster=S.roster.filter(function(x){return x!==n;}); dbSet("roster",S.roster); renderAll();
+});
+document.getElementById("gm-select").onchange=function(e){ S.gm=e.target.value; dbSet("gm",S.gm); renderAll(); };
+document.getElementById("gm-plays").onchange=function(e){ S.gmPlays=e.target.checked; dbSet("gmPlays",S.gmPlays); renderAll(); };
+document.getElementById("btn-show-lobby").onclick=function(){ S.phase="lobby"; dbSet("phase","lobby"); renderAll(); };
+document.getElementById("btn-goto-henyo").onclick=function(){ S.phase="henyo"; dbSet("phase","henyo"); gotoTab("henyo"); renderAll(); };
+document.getElementById("btn-goto-judge").onclick=function(){ judgeAsk(); gotoTab("judge"); };
+
+/* host: henyo */
+document.getElementById("sel-guesser").onchange=function(e){ S.henyo.guesser=e.target.value; dbSet("henyo/guesser",S.henyo.guesser); };
+document.getElementById("sel-answerer").onchange=function(e){ S.henyo.answerer=e.target.value; dbSet("henyo/answerer",S.henyo.answerer); };
+document.getElementById("btn-random-pair").onclick=function(){ randomPair(); if(!S.henyo.word) nextWord(); pushAll(); };
+document.getElementById("btn-henyo-start").onclick=function(){ S.henyo.guesser=document.getElementById("sel-guesser").value; S.henyo.answerer=document.getElementById("sel-answerer").value; startHenyo(); };
+document.getElementById("btn-henyo-nextword").onclick=function(){ nextWord(); S.phase="henyo"; S.henyo.status="idle"; pushAll(); };
+document.getElementById("btn-henyo-reveal").onclick=function(){ S.henyo.revealed=true; dbSet("henyo/revealed",true); renderAll(); };
+document.getElementById("btn-henyo-guessed").onclick=function(){ henyoGuessed(); };
+document.getElementById("btn-henyo-pass").onclick=function(){ henyoPass(); };
+document.getElementById("btn-guess-plus").onclick=function(){ S.henyo.guessCount=(S.henyo.guessCount||0)+1; dbSet("henyo/guessCount",S.henyo.guessCount); renderAll(); };
+
+/* host: judgmental */
+document.getElementById("btn-judge-start").onclick=function(){ judgeAsk(); };
+document.getElementById("btn-judge-togglevotes").onclick=function(){ S.judgmental.showVotes=!S.judgmental.showVotes; dbSet("judgmental/showVotes",S.judgmental.showVotes); renderAll(); };
+document.getElementById("btn-judge-reveal").onclick=function(){ judgeReveal(); };
+document.getElementById("btn-judge-next").onclick=function(){ judgeNext(); };
+
+/* host: scores */
+document.getElementById("btn-champion").onclick=function(){ S.phase="champion"; dbSet("phase","champion"); renderAll(); };
+document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; dbSet("phase","scoreboard"); renderAll(); };
+document.getElementById("btn-reset").onclick=function(){ resetGame(); };
+
+/* audience join */
+document.getElementById("aud-names").addEventListener("click",function(e){
+  var b=e.target.closest("[data-join]"); if(!b) return; myName=b.getAttribute("data-join");
+  if(!isTest && dbRef) dbSet("joined/"+myName, true);
+  renderAll();
+});
+
+/* test controls */
+document.getElementById("t-me").onchange=function(e){ myName=e.target.value; renderAll(); };
+document.getElementById("t-random-pair").onclick=function(){ randomPair(); if(!S.henyo.word) nextWord(); renderAll(); };
+document.getElementById("t-henyo-start").onclick=function(){ startHenyo(); };
+document.getElementById("t-henyo-next").onclick=function(){ nextWord(); S.phase="henyo"; renderAll(); };
+document.getElementById("t-henyo-guessed").onclick=function(){ henyoGuessed(); };
+document.getElementById("t-henyo-pass").onclick=function(){ henyoPass(); };
+document.getElementById("t-judge-start").onclick=function(){ judgeAsk(); };
+document.getElementById("t-judge-reveal").onclick=function(){ judgeReveal(); };
+document.getElementById("t-judge-next").onclick=function(){ judgeNext(); };
+document.getElementById("t-champion").onclick=function(){ S.phase="champion"; renderAll(); };
+document.getElementById("t-reset").onclick=function(){ resetGame(); };
+
+/* TV: start focused for D-pad */
+if(document.documentElement.dataset.hatchTarget==="tv"){ show("tv"); var st=document.getElementById("tv-stage"); st.setAttribute("tabindex","-1"); st.focus({preventScroll:true}); }
+renderAll();
+</script>
+</body>
+</html>
