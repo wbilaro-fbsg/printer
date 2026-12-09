@@ -33,7 +33,7 @@
     --bg:#0d0a24; --bg2:#171036; --panel:#1e1848; --panel2:#261d5c;
     --ink:#fff8e6; --muted:#c9c2f2; --gold:#ffd93d; --pink:#ff2e88; --cyan:#00e5ff;
     --green:#2eff8f; --red:#ff4757; --orange:#ff9f1a; --line:rgba(255,255,255,.14);
-    --bottom-padding:0px;
+    --bottom-padding:120px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:radial-gradient(1000px 600px at 20% -10%, #3b1d7a 0, transparent 60%),radial-gradient(900px 500px at 90% 0%, #7a103f 0, transparent 55%),var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;min-height:100vh}
@@ -44,7 +44,7 @@
   .hidden{display:none!important}
 
   /* ---------- ENTRY ---------- */
-  .entry{max-width:980px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+  .entry{max-width:980px;margin:0 auto;padding:28px 18px 40px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));text-align:center}
   .entry h1{font-family:"Baloo 2",sans-serif;font-size:clamp(2.2rem,6vw,4.2rem);line-height:.95;margin:.2em 0 .1em;font-weight:800}
   .entry h1 .a{color:var(--gold)} .entry h1 .b{color:var(--pink)} .entry h1 .c{color:var(--cyan)}
   .entry p.sub{color:var(--muted);font-size:clamp(1rem,2.5vw,1.25rem);font-weight:700;max-width:640px;margin:10px auto 6px}
@@ -71,9 +71,11 @@
   .conn{font-weight:900;font-size:.85rem;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
   .conn.live{color:var(--green);border-color:var(--green)}
   .conn.linking{color:var(--gold);border-color:var(--gold)}
-  .conn.offline{color:var(--red);border-color:var(--red)}
+  .conn.offline{color:var(--red);border-color:var(--red);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .conn.offline:active{opacity:.75}
+  [data-conn]{-webkit-tap-highlight-color:transparent}
   .backbtn{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:900;min-height:44px}
-  .wrap{max-width:1060px;margin:0 auto;padding:6px 14px 36px}
+  .wrap{max-width:1060px;margin:0 auto;padding:6px 14px 36px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
   .card h2,.card h3{font-family:"Baloo 2",sans-serif;margin:.1em 0 .5em}
   .muted{color:var(--muted);font-weight:700}
@@ -131,6 +133,9 @@
   .myscore{text-align:center;font-weight:900;font-size:1.1rem}
   .myscore b{color:var(--gold);font-size:1.5rem}
 
+  html:not([data-hatch-target="tv"]) .tv{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+  #view-host,#view-aud,#view-entry{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+
   /* ---------- QR JOIN ---------- */
   .qr-join{background:#fff;color:#17102e;border-radius:16px;padding:14px 12px 12px;text-align:center;margin-top:10px}
   .qr-join img{width:180px;height:180px;display:block;margin:0 auto;background:#fff}
@@ -145,7 +150,8 @@
   html[data-hatch-target="tv"] .tv-qr-label{font-size:.9rem;margin-top:5px}
 
   /* TV target: fit 960x540, no scroll, overscan margin */
-  html[data-hatch-target="tv"] body{overflow:hidden}
+  html[data-hatch-target="tv"]{--bottom-padding:0px}
+  html[data-hatch-target="tv"] body{overflow:hidden;padding-bottom:0}
   html[data-hatch-target="tv"] .tv{padding:28px 52px;height:100vh;display:flex;flex-direction:column}
   html[data-hatch-target="tv"] .tv-stage{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
   html[data-hatch-target="tv"] .tv-big{font-size:2.7rem;margin:.08em 0}
@@ -415,8 +421,34 @@ function voteCounts(){ var v=(S.judgmental&&S.judgmental.votes)||{}, out={}; Obj
 function voteTotal(){ return Object.keys((S.judgmental&&S.judgmental.votes)||{}).length; }
 
 /* ================= FIREBASE ================= */
-function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){ el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking"); el.textContent = st==="live"?"● Live":st==="offline"?"● Offline":"Linking…"; }); }
+function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){ el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking"); el.textContent = st==="live"?"● Live":st==="offline"?"● Offline · Tap to retry":"Linking…"; if(st==="offline"){ el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("title","Tap to retry connection"); el.style.cursor="pointer"; } else { el.removeAttribute("title"); el.style.cursor=""; } }); }
+function retryFirebaseConnection(){
+  if(connState==="live") return;
+  setConn("linking"); dbReady=false;
+  try{
+    if(window.firebase && firebase.database){
+      try{ firebase.database().goOffline(); }catch(e){}
+      setTimeout(function(){
+        try{ firebase.database().goOnline(); }catch(e){}
+        if(!dbRef){ initFirebase(); return; }
+        try{
+          firebase.database().ref(".info/connected").once("value",function(snap){ setConn(snap.val()?"live":"offline"); if(snap.val()){ dbReady=true; } });
+        }catch(e){}
+        setTimeout(function(){ if(connState==="linking"){ try{ firebase.database().ref(".info/connected").once("value",function(s2){ setConn(s2.val()?"live":"offline"); }); }catch(e){ setConn("offline"); } } },4000);
+        setTimeout(function(){ if(connState==="linking") setConn("offline"); },6500);
+      },350);
+    } else { initFirebase(); }
+  }catch(e){ setConn("offline"); }
+}
+function bindConnRetry(){
+  document.querySelectorAll("[data-conn]").forEach(function(el){
+    if(el.dataset.retryBound) return; el.dataset.retryBound="1";
+    el.addEventListener("click",function(){ if(connState==="offline") retryFirebaseConnection(); });
+    el.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ") && connState==="offline"){ e.preventDefault(); retryFirebaseConnection(); } });
+  });
+}
 function initFirebase(){
+  bindConnRetry();
   try{
     if(!window.firebase || !firebase.database) throw new Error("no sdk");
     if(!firebase.apps.length) firebase.initializeApp({databaseURL:DB_URL});
@@ -718,6 +750,7 @@ function getRequestedMode(){
   }catch(e){}
   return "";
 }
+bindConnRetry();
 var requestedMode=getRequestedMode();
 if(requestedMode==="aud"){ show("aud"); }
 else if(requestedMode==="tv"){ show("tv"); }
