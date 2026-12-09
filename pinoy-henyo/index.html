@@ -100,6 +100,10 @@
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
   .tv-answer{font-family:"Baloo 2",sans-serif;font-size:clamp(3rem,11vw,8rem);font-weight:800;line-height:1;padding:18px;border-radius:24px;margin:14px auto;max-width:760px}
   .ans-OO{background:var(--green);color:#062b18}.ans-HINDI{background:var(--red);color:#fff}.ans-PWEDE{background:var(--orange);color:#2b1600}.ans-none{background:rgba(255,255,255,.06);color:var(--muted);font-size:clamp(1.4rem,4vw,2.4rem)}
+  @keyframes ansflash{0%{transform:scale(1.14);filter:brightness(1.6)}100%{transform:scale(1);filter:brightness(1)}}
+  .tv-answer.flash{animation:ansflash .45s ease}
+  .say-label{text-align:center;font-weight:900;font-size:1.25rem;line-height:1.4;background:rgba(255,217,61,.12);border:1px solid var(--gold);border-radius:16px;padding:16px 12px;margin-top:12px}
+  .say-label b{color:var(--gold)}
   .pair-names{font-size:clamp(1.2rem,3vw,2rem);font-weight:900}
   .pair-names b{color:var(--cyan)} .pair-names em{color:var(--pink);font-style:normal}
   .bar-row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;max-width:820px;margin:10px auto;text-align:left}
@@ -172,7 +176,7 @@
     </div>
     <div class="mode-card">
       <h2>🙋 Audience Player</h2>
-      <p>Everyone joins on their own phone by scanning the QR code and typing their name. Answerers answer Oo / Hindi / Pwede, and everybody votes in Judgmental.</p>
+      <p>Everyone joins on their own phone by scanning the QR code and typing their name. Answerers just say Oo / Hindi / Pwede out loud — no tapping — and everybody votes in Judgmental.</p>
       <div class="qr-join">
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180" loading="lazy">
         <strong>Scan to join as Player</strong>
@@ -183,7 +187,7 @@
   <div class="how">
     <h3>How a round works</h3>
     <ul>
-      <li><b>Pinoy Henyo:</b> the Answerer's phone privately shows the secret Christmas word. The Guesser asks out loud — the Answerer taps <b>Oo / Hindi / Pwede</b> and it flashes huge on TV. 2 minutes on the clock!</li>
+      <li><b>Pinoy Henyo:</b> the Answerer's phone privately shows the secret Christmas word — display only, nothing to tap. The Guesser asks out loud, the Answerer just <b>says Oo / Hindi / Pwede out loud</b>, and the host taps it on the Host Controller to flash it huge on TV. 2 minutes on the clock!</li>
       <li><b>Bawal Judgmental:</b> a friendly question appears — <i>“Sino ang pinaka-maagang mag-decorate?”</i> Everyone votes for one person on their phone. Most-voted wins points, and everyone who voted for the winner scores too.</li>
       <li><b>No elimination.</b> One shared scoreboard across both games — everyone plays every round, champion crowned at the end.</li>
     </ul>
@@ -268,6 +272,15 @@
           <button class="bigbtn btn-gold" id="btn-henyo-guessed">✅ Guessed! +5 each</button>
           <button class="bigbtn btn-red" id="btn-henyo-pass">⏭ Pass</button>
           <button class="bigbtn btn-ghost" id="btn-guess-plus">Guess count ＋ (<span id="guess-count">0</span>)</button>
+        </div>
+        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+          <p style="text-align:center;font-weight:900;margin:0 0 10px">🗣 The Answerer says it out loud — you tap it here to flash it on the TV:</p>
+          <div class="ynp">
+            <button style="background:var(--green);color:#062b18" id="btn-ans-oo">OO ✅</button>
+            <button style="background:var(--red);color:#fff" id="btn-ans-hindi">HINDI ❌</button>
+            <button style="background:var(--orange);color:#2b1600" id="btn-ans-pwede">PWEDE 🤔</button>
+          </div>
+          <p class="muted" id="ans-counts" style="text-align:center;margin-top:10px"></p>
         </div>
         <p class="muted" id="henyo-status" style="text-align:center"></p>
       </div>
@@ -378,14 +391,14 @@ var DB_URL = "https://pinoy-henyo-70363-default-rtdb.asia-southeast1.firebasedat
 var DB_PATH = "pinoy-henyo-judgmental/state";
 
 /* ================= STATE ================= */
-function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", answerer:"", timeLeft:120, running:false, lastAnswer:"", guessCount:0, revealed:false, wordIdx:-1, usedWords:[]}; }
+function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", answerer:"", timeLeft:120, running:false, lastAnswer:"", lastAnswerAt:0, ansCounts:{OO:0,HINDI:0,PWEDE:0}, guessCount:0, revealed:false, wordIdx:-1, usedWords:[]}; }
 function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", showVotes:true, scored:false}; }
 function defaultState(){ return { phase:"lobby", roster:DEFAULT_ROSTER.slice(), gm:"", gmPlays:true, scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{} }; }
 var S = defaultState();
 var view = "entry";           // entry | tv | host | aud
 var myName = "";
 var dbRef = null, dbReady = false, connState = "linking";
-var timerInt = null, lastTickWrite = 0;
+var timerInt = null, lastTickWrite = 0, lastFlashAt = 0;
 
 function playableRoster(){ return S.roster.filter(function(n){ return !(S.gm && !S.gmPlays && n===S.gm); }); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -420,7 +433,7 @@ function nextWord(){
   var idx; do{ idx=Math.floor(Math.random()*HENYO_WORDS.length); }while(used.indexOf(idx)>=0 && used.length<HENYO_WORDS.length);
   used.push(idx);
   S.henyo.wordIdx=idx; S.henyo.word=HENYO_WORDS[idx].w; S.henyo.category=HENYO_WORDS[idx].c; S.henyo.usedWords=used;
-  S.henyo.lastAnswer=""; S.henyo.guessCount=0; S.henyo.revealed=false;
+  S.henyo.lastAnswer=""; S.henyo.lastAnswerAt=0; S.henyo.ansCounts={OO:0,HINDI:0,PWEDE:0}; S.henyo.guessCount=0; S.henyo.revealed=false;
 }
 function randomPair(){
   var pool=playableRoster(); if(pool.length<2) return;
@@ -430,7 +443,7 @@ function randomPair(){
 function startHenyo(){
   if(!S.henyo.word) nextWord();
   if(!S.henyo.guesser||!S.henyo.answerer) randomPair();
-  S.phase="henyo"; S.henyo.status="playing"; S.henyo.timeLeft=120; S.henyo.running=true; S.henyo.revealed=false; S.henyo.lastAnswer="";
+  S.phase="henyo"; S.henyo.status="playing"; S.henyo.timeLeft=120; S.henyo.running=true; S.henyo.revealed=false; S.henyo.lastAnswer=""; S.henyo.lastAnswerAt=0; S.henyo.ansCounts={OO:0,HINDI:0,PWEDE:0};
   pushAll(); startTimer();
 }
 function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } S.henyo.running=false; }
@@ -473,9 +486,13 @@ function castVote(choice){
   if(S.judgmental.revealed) return;
   S.judgmental.votes[myName]=choice; dbSet("judgmental/votes/"+myName, choice); renderAll();
 }
-function sendAnswer(ans){
-  if(!myName) return;
-  S.henyo.lastAnswer=ans; dbSet("henyo/lastAnswer", ans); renderAll();
+/* host-only: the Answerer says it aloud, the host taps to flash it on TV */
+function hostAnswer(ans){
+  S.henyo.lastAnswer=ans; S.henyo.lastAnswerAt=Date.now();
+  if(!S.henyo.ansCounts) S.henyo.ansCounts={OO:0,HINDI:0,PWEDE:0};
+  S.henyo.ansCounts[ans]=(S.henyo.ansCounts[ans]||0)+1;
+  if(dbRef){ dbUpdate({"henyo/lastAnswer":ans, "henyo/lastAnswerAt":S.henyo.lastAnswerAt, "henyo/ansCounts":S.henyo.ansCounts}); }
+  renderAll();
 }
 
 /* ================= RENDERING ================= */
@@ -493,16 +510,18 @@ function stageHTML(){
   if(S.phase==="scoreboard") return '<div class="tv-kicker">Scoreboard</div><div class="tv-big">Top Players</div>'+scoresHTML(12);
   if(S.phase==="henyo"){
     var ansCls = h.lastAnswer==="OO"?"ans-OO":h.lastAnswer==="HINDI"?"ans-HINDI":h.lastAnswer==="PWEDE"?"ans-PWEDE":"ans-none";
-    var ansTxt = h.lastAnswer==="OO"?"OO! ✅":h.lastAnswer==="HINDI"?"HINDI! ❌":h.lastAnswer==="PWEDE"?"PWEDE! 🤔":"Waiting for the Answerer…";
+    var ansTxt = h.lastAnswer==="OO"?"OO! ✅":h.lastAnswer==="HINDI"?"HINDI! ❌":h.lastAnswer==="PWEDE"?"PWEDE! 🤔":"Waiting for the Answerer to say it…";
+    var doFlash = h.lastAnswer && h.lastAnswerAt && h.lastAnswerAt!==lastFlashAt;
+    if(h.lastAnswerAt) lastFlashAt=h.lastAnswerAt;
     var main="";
     if(h.status==="guessed") main='<div class="tv-big" style="color:var(--green)">🎉 HENYO!</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b> — +5 pts each!</p>';
     else if(h.status==="timeup") main='<div class="tv-big" style="color:var(--red)">⏰ Time\'s Up!</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
     else if(h.status==="passed") main='<div class="tv-big">⏭ Passed</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
     else if(h.revealed) main='<div class="tv-big" style="color:var(--gold)">'+esc(h.word)+'</div>';
-    else main='<div class="tv-answer '+ansCls+'">'+ansTxt+'</div>';
+    else main='<div class="tv-answer '+ansCls+(doFlash?" flash":"")+'">'+ansTxt+'</div><p class="muted" style="font-weight:800;font-size:1.05rem">🗣 Answerer says it out loud — host shows it here.</p>';
     return '<div class="tv-kicker">🤔 Pinoy Henyo · '+esc(h.category||"Christmas Edition")+'</div>'
       + '<div class="tv-timer'+(h.timeLeft<=10&&h.status==="playing"?" danger":"")+'">'+fmtTime(h.timeLeft)+'</div>'
-      + '<p class="pair-names">🗣 Guesser: <b>'+esc(h.guesser||"—")+'</b> &nbsp;·&nbsp; 📱 Answerer: <em>'+esc(h.answerer||"—")+'</em> &nbsp;·&nbsp; Guesses: '+ (h.guessCount||0) +'</p>'
+      + '<p class="pair-names">🗣 Guesser: <b>'+esc(h.guesser||"—")+'</b> &nbsp;·&nbsp; 📢 Answerer: <em>'+esc(h.answerer||"—")+'</em> &nbsp;·&nbsp; Guesses: '+ (h.guessCount||0) +'</p>'
       + main + scoresHTML(5);
   }
   if(S.phase==="judgmental"){
@@ -545,7 +564,9 @@ function renderHost(){
   document.getElementById("host-word").textContent=S.henyo.word||"Tap Next Word or Start Round";
   document.getElementById("host-cat").textContent="Category: "+(S.henyo.category||"—")+" · Status: "+S.henyo.status+" · Timer: "+fmtTime(S.henyo.timeLeft);
   document.getElementById("guess-count").textContent=S.henyo.guessCount||0;
-  document.getElementById("henyo-status").textContent = S.henyo.guesser? ("Pair: "+S.henyo.guesser+" guesses · "+S.henyo.answerer+" answers on their phone") : "Pick or spin a pair to begin.";
+  var ac=S.henyo.ansCounts||{OO:0,HINDI:0,PWEDE:0};
+  document.getElementById("ans-counts").textContent = "This round — Oo: "+(ac.OO||0)+" · Hindi: "+(ac.HINDI||0)+" · Pwede: "+(ac.PWEDE||0)+(S.henyo.lastAnswer?(" · Last shown on TV: "+S.henyo.lastAnswer):"");
+  document.getElementById("henyo-status").textContent = S.henyo.guesser? ("Pair: "+S.henyo.guesser+" guesses · "+S.henyo.answerer+" answers out loud — you tap to show it on TV") : "Pick or spin a pair to begin.";
   document.getElementById("judge-num").textContent=(S.judgmental.qIdx+1);
   document.getElementById("host-question").textContent=JUDGE_QS[S.judgmental.qIdx]||"—";
   document.getElementById("judge-votes-info").textContent=voteTotal()+" votes in"+(S.judgmental.revealed?(" · Winner: "+S.judgmental.winner):"")+(S.judgmental.showVotes?" · Live votes shown on TV":" · Live votes hidden on TV");
@@ -556,7 +577,7 @@ function audienceMainHTML(name){
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="henyo"){
     if(name===h.answerer && h.status==="playing"){
-      return '<div class="card"><h2 style="text-align:center">🤫 Your secret word — don\'t say it!</h2><div class="secret-word">'+esc(h.word)+'</div><p class="muted" style="text-align:center">Category: '+esc(h.category)+' · Timer: '+fmtTime(h.timeLeft)+'<br>Answer only with these buttons:</p><div class="ynp"><button style="background:var(--green);color:#062b18" data-ans="OO">OO ✅</button><button style="background:var(--red);color:#fff" data-ans="HINDI">HINDI ❌</button><button style="background:var(--orange);color:#2b1600" data-ans="PWEDE">PWEDE 🤔</button></div>'+(h.lastAnswer?'<p style="text-align:center;font-weight:900">Last answer sent: '+esc(h.lastAnswer)+'</p>':"")+'</div>';
+      return '<div class="card"><h2 style="text-align:center">🤫 Your secret word — don\'t say it!</h2><div class="secret-word">'+esc(h.word)+'</div><p class="muted" style="text-align:center">Category: '+esc(h.category)+' · Timer: '+fmtTime(h.timeLeft)+'</p><div class="say-label">🗣 Just say it out loud — <b>Oo / Hindi / Pwede</b>.<br>No need to tap. The host will show it on the TV.</div>'+(h.lastAnswer?'<p style="text-align:center;font-weight:900;margin-top:12px">On the TV now: '+esc(h.lastAnswer)+'</p>':"")+'</div>';
     }
     if(name===h.guesser) return '<div class="card"><h2 style="text-align:center">🗣 You\'re the Guesser!</h2><p class="muted" style="text-align:center">Ask yes-or-no questions out loud. Category: <b style="color:var(--ink)">'+esc(h.category||"—")+'</b><br>Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · Guesses: '+(h.guessCount||0)+'</p><div class="tv-answer '+(h.lastAnswer==="OO"?"ans-OO":h.lastAnswer==="HINDI"?"ans-HINDI":h.lastAnswer==="PWEDE"?"ans-PWEDE":"ans-none")+'" style="font-size:2.2rem;text-align:center">'+(h.lastAnswer||"Waiting…")+'</div></div>';
     return '<div class="card"><h2 style="text-align:center">🤔 Henyo round in play</h2><p class="muted" style="text-align:center"><b style="color:var(--ink)">'+esc(h.guesser||"—")+'</b> is guessing · <b style="color:var(--ink)">'+esc(h.answerer||"—")+'</b> is answering.<br>Shout suggestions to help! Timer: '+fmtTime(h.timeLeft)+'</p></div>';
@@ -591,7 +612,6 @@ function renderAudience(){
 function bindPlayButtons(root){
   if(!root) return;
   root.querySelectorAll("[data-vote]").forEach(function(b){ b.onclick=function(){ castVote(b.getAttribute("data-vote")); }; });
-  root.querySelectorAll("[data-ans]").forEach(function(b){ b.onclick=function(){ sendAnswer(b.getAttribute("data-ans")); }; });
 }
 function renderAll(){ renderTVStages(); renderHost(); renderAudience(); }
 
@@ -639,6 +659,9 @@ document.getElementById("btn-henyo-reveal").onclick=function(){ S.henyo.revealed
 document.getElementById("btn-henyo-guessed").onclick=function(){ henyoGuessed(); };
 document.getElementById("btn-henyo-pass").onclick=function(){ henyoPass(); };
 document.getElementById("btn-guess-plus").onclick=function(){ S.henyo.guessCount=(S.henyo.guessCount||0)+1; dbSet("henyo/guessCount",S.henyo.guessCount); renderAll(); };
+document.getElementById("btn-ans-oo").onclick=function(){ hostAnswer("OO"); };
+document.getElementById("btn-ans-hindi").onclick=function(){ hostAnswer("HINDI"); };
+document.getElementById("btn-ans-pwede").onclick=function(){ hostAnswer("PWEDE"); };
 
 /* host: judgmental */
 document.getElementById("btn-judge-start").onclick=function(){ judgeAsk(); };
