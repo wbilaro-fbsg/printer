@@ -61,6 +61,16 @@
   .mode-card.clickable:active{transform:scale(.99)}
   .btn-tv{background:var(--gold)}
   .btn-host{background:var(--cyan)}
+  /* Host Controller card: phone only — hidden by default on desktop / laptop / tablet / TV.
+     Shown only on narrow screens, or on a coarse-pointer (touch) phone in landscape
+     (short height + limited width). The ?mode=host direct link still works on any device. */
+  #card-host{display:none!important}
+  @media (max-width:700px){
+    #card-host{display:flex!important}
+  }
+  @media (pointer:coarse) and (max-width:1024px) and (max-height:520px){
+    #card-host{display:flex!important}
+  }
   html[data-hatch-target="tv"] #card-host{display:none!important}
   .how{margin-top:26px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left}
   .how h3{margin:0 0 8px;font-family:"Baloo 2",sans-serif}
