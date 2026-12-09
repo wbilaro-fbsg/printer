@@ -57,6 +57,8 @@
   .mode-card p{margin:0;color:var(--muted);font-weight:700;line-height:1.45}
   .mode-card button{margin-top:auto;border:0;border-radius:14px;padding:16px 18px;font-weight:900;font-size:1.1rem;min-height:56px;color:#17102e}
   .btn-tv{background:var(--gold)}
+  .btn-host{background:var(--cyan)}
+  html[data-hatch-target="tv"] #card-host{display:none!important}
   .how{margin-top:26px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left}
   .how h3{margin:0 0 8px;font-family:"Baloo 2",sans-serif}
   .how li{margin:6px 0;color:var(--muted);font-weight:700;line-height:1.45}
@@ -173,6 +175,11 @@
       <h2>📺 TV Display</h2>
       <p>Open this on the TV or laptop. Display only — big words, big timer, live votes and the scoreboard. No controls, no login.</p>
       <button class="btn-tv" id="btn-mode-tv">Open TV Display</button>
+    </div>
+    <div class="mode-card" id="card-host">
+      <h2>🎛️ Host Controller</h2>
+      <p>For the host only — open this on your phone. Pick pairs, start the timer, tap OO / HINDI / PWEDE to flash it on the TV, reveal Judgmental winners and run the scoreboard.</p>
+      <button class="btn-host" id="btn-mode-host">Open Host Controller</button>
     </div>
     <div class="mode-card">
       <h2>🙋 Audience Player</h2>
@@ -625,6 +632,7 @@ function show(v){
   if(v==="aud" && !myName){ setTimeout(function(){ var inp=document.getElementById("aud-name-input"); if(inp) inp.focus(); },80); }
 }
 document.getElementById("btn-mode-tv").onclick=function(){ show("tv"); };
+var btnHost=document.getElementById("btn-mode-host"); if(btnHost) btnHost.onclick=function(){ show("host"); };
 document.querySelectorAll("[data-home]").forEach(function(b){ b.onclick=function(){ show("entry"); }; });
 
 /* host tabs */
