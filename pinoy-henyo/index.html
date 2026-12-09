@@ -95,6 +95,11 @@
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .bigbtn{border:0;border-radius:14px;padding:14px 16px;font-weight:900;font-size:1.05rem;min-height:54px}
   .btn-gold{background:var(--gold);color:#17102e}.btn-cyan{background:var(--cyan);color:#17102e}.btn-pink{background:var(--pink);color:#fff}.btn-green{background:var(--green);color:#17102e}.btn-ghost{background:rgba(255,255,255,.09);color:var(--ink);border:1px solid var(--line)}.btn-red{background:var(--red);color:#fff}
+  .host-reset-zone{margin-top:18px;padding:16px;background:rgba(255,71,87,.10);border:1.5px solid rgba(255,71,87,.55);border-radius:18px;text-align:center}
+  .host-reset-hint{margin:10px 0 0;color:var(--muted);font-weight:700;font-size:.92rem;line-height:1.4}
+  .btn-reset-global{width:100%;background:var(--red);color:#fff;font-size:1.2rem;min-height:64px;border-radius:16px;box-shadow:0 6px 20px rgba(255,71,87,.35);letter-spacing:.01em}
+  .btn-reset-global.armed{background:#fff;color:#b00020;border:3px solid var(--red);animation:resetPulse .6s infinite alternate}
+  @keyframes resetPulse{from{transform:scale(1)}to{transform:scale(1.02)}}
   select,input[type=text]{background:#0f0b2c;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:800;font-size:1rem;min-height:48px}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .tabs button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:999px;padding:12px 16px;font-weight:900;min-height:48px}
@@ -348,9 +353,14 @@
         <div class="row" style="margin-top:14px">
           <button class="bigbtn btn-gold" id="btn-champion">👑 Crown the Champion on TV</button>
           <button class="bigbtn btn-ghost" id="btn-show-scores">Show Scoreboard on TV</button>
-          <button class="bigbtn btn-red" id="btn-reset">↺ Reset Whole Game</button>
+          <button class="bigbtn btn-red" id="btn-reset">↺ Reset Game</button>
         </div>
       </div>
+    </div>
+
+    <div class="host-reset-zone" id="host-reset-zone">
+      <button class="bigbtn btn-reset-global" id="btn-reset-global" type="button">↺ Reset Game</button>
+      <p class="host-reset-hint">Clears scores, rounds &amp; votes — keeps players &amp; Game Master</p>
     </div>
   </div>
 </section>
@@ -543,7 +553,24 @@ function judgeReveal(){
   pushAll();
 }
 function judgeNext(){ var j=S.judgmental; j.qIdx=(j.qIdx+1)%JUDGE_QS.length; j.active=false; j.revealed=false; j.winner=""; j.votes={}; j.scored=false; pushAll(); }
-function resetGame(){ stopTimer(); var roster=S.roster, gm=S.gm, gmp=S.gmPlays; S=defaultState(); S.roster=roster; S.gm=gm; S.gmPlays=gmp; pushAll(); }
+function resetGame(){ stopTimer(); var roster=S.roster, gm=S.gm, gmp=S.gmPlays, joined=S.joined||{}; S=defaultState(); S.roster=roster; S.gm=gm; S.gmPlays=gmp; S.joined=joined; pushAll(); }
+var resetArmedUntil=0, resetArmTimeout=null;
+function setResetArmed(armed){
+  var g=document.getElementById("btn-reset-global");
+  if(g){ g.textContent=armed?"Tap again to reset — all scores will be cleared":"↺ Reset Game"; g.classList.toggle("armed",!!armed); g.setAttribute("aria-pressed", armed?"true":"false"); }
+  var b=document.getElementById("btn-reset");
+  if(b){ b.textContent=armed?"Tap again to reset — all scores will be cleared":"↺ Reset Game"; }
+}
+function handleResetTap(){
+  var now=Date.now();
+  if(now<resetArmedUntil){
+    resetArmedUntil=0; if(resetArmTimeout){ clearTimeout(resetArmTimeout); resetArmTimeout=null; }
+    setResetArmed(false); resetGame(); return;
+  }
+  resetArmedUntil=now+4000; setResetArmed(true);
+  if(resetArmTimeout) clearTimeout(resetArmTimeout);
+  resetArmTimeout=setTimeout(function(){ resetArmedUntil=0; setResetArmed(false); },4100);
+}
 
 /* audience actions */
 function castVote(choice){
@@ -741,7 +768,8 @@ document.getElementById("btn-judge-next").onclick=function(){ judgeNext(); };
 /* host: scores */
 document.getElementById("btn-champion").onclick=function(){ S.phase="champion"; dbSet("phase","champion"); renderAll(); };
 document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; dbSet("phase","scoreboard"); renderAll(); };
-document.getElementById("btn-reset").onclick=function(){ resetGame(); };
+document.getElementById("btn-reset").onclick=function(){ handleResetTap(); };
+var btnResetGlobal=document.getElementById("btn-reset-global"); if(btnResetGlobal) btnResetGlobal.onclick=function(){ handleResetTap(); };
 
 /* audience join — type your own name */
 function joinWithTypedName(){
