@@ -290,7 +290,7 @@ body.player .playercontrols{display:block}
         <span class="pill" id="capoPill">🎸 Guitar capo: 0</span>
         <span class="pill" id="numPill">Nashville: 1 – 6m – 4 – 5</span>
       </div>
-      <label class="toggle"><input type="checkbox" id="simpleToggle"><span><b>Simplified chords</b><br><span class="muted">For beginners — strips 7ths, sus &amp; extensions to plain triads</span></span></label>
+      <label class="toggle"><input type="checkbox" id="simpleToggle"><span><b>Simplified chords</b><br><span class="muted">For beginners — keeps easy 7ths like A7, and makes hard sus &amp; dim chords plain</span></span></label>
     </div>
     <div class="card" style="margin-top:16px">
       <h2>🎤 Find the singer’s key</h2>
@@ -348,7 +348,7 @@ body.player .playercontrols{display:block}
         <li><span>Key</span><b id="sumKey">—</b></li>
         <li><span>Chords</span><b id="sumChords">—</b></li>
         <li><span>Flow</span><b id="sumFlow">—</b></li>
-        <li><span>Set list</span><b id="sumSet">—</b></li>
+        <li><span id="sumSetLabel">Set list</span><b id="sumSet">—</b></li>
       </ul>
       <button class="btn gold big" id="submitBtn">Submit — send to all players</button>
     </div>
@@ -380,12 +380,12 @@ body.player .playercontrols{display:block}
     <div class="roles" id="roles">
       <button class="role" data-role="keys"><b>🎹 Keyboard</b><small>Simple chords</small></button>
       <button class="role active" data-role="g1"><b>🎸 Guitar 1</b><small>Simple open chords</small></button>
-      <button class="role" data-role="g2"><b>🎸 Guitar 2</b><small>Low barre / power chords — no capo</small></button>
+      <button class="role" data-role="g2"><b>🎸 Guitar 2</b><small>Easy open chords with a capo — different shapes from Guitar 1, no barres</small></button>
       <button class="role" data-role="singer"><b>🎤 Singer / All</b><small>Lyrics large, chords small</small></button>
     </div>
 
     <div class="card hidden" id="g2Banner" style="margin-bottom:12px">
-      <h2 style="margin-bottom:4px">🎸 Guitar 2 — low barre / power chords · No capo</h2>
+      <h2 style="margin-bottom:4px">🎸 Guitar 2 — easy open chords · with capo</h2>
       <p class="muted" id="g2BannerText" style="margin:0"></p>
     </div>
 
@@ -464,14 +464,22 @@ function transposeChord(ch,steps,simplify){
   if(p.bass && !simplify) out+='/'+tr(p.bass);
   return out;
 }
+/* Simplify hard chords to easy ones:
+   - sus (Asus4, Gsus) and dim (Bdim, F#dim7) are HARD -> plain chord:
+     sus drops to the plain major/minor, dim drops to minor.
+   - aug, maj7, add and 9/11/13 extensions drop to the plain chord.
+   - A dominant 7 (A7, D7, E7, G7, B7, C7) is EASY — an open chord —
+     so it is KEPT, not stripped to a plain triad. */
 function simplifySuffix(s){
   if(!s) return '';
-  if(s.indexOf('dim')===0) return 'dim';
-  if(s.indexOf('aug')===0) return '';
+  if(s.indexOf('dim')>=0 || s.indexOf('°')>=0) return 'm';
+  if(s.indexOf('aug')>=0 || s.charAt(0)==='+') return '';
   var isMin = (s.charAt(0)==='m' && s.indexOf('maj')!==0);
-  s=s.replace(/maj7|maj9|M7/g,'').replace(/add\d+/g,'').replace(/sus\d*/g,'').replace(/[79]|11|13/g,'').replace(/\(.*?\)/g,'');
+  var core=s.replace(/maj7|maj9|M7/g,'').replace(/sus\d*/g,'').replace(/add\d+/g,'').replace(/\(.*?\)/g,'');
   if(isMin) return 'm';
-  return s.replace(/m/g,'');
+  if(core.indexOf('7')===0) return '7';
+  if(core.indexOf('9')===0 || core.indexOf('13')===0) return '7';
+  return core.replace(/[\d]/g,'').replace(/m/g,'');
 }
 var VOICINGS={'C':'x32010 · open','D':'xx0232 · open','E':'022100 · open','G':'320033 · open','A':'x02220 · open','Am':'x02210 · open','Dm':'xx0231 · open','Em':'022000 · open','Bm':'x24432 · barre 2','F':'133211 · barre 1','F#m':'244222 · barre 2'};
 function voicingFor(ch){
@@ -479,39 +487,56 @@ function voicingFor(ch){
   var base=p.root+(p.suffix.indexOf('m')===0&&p.suffix.indexOf('maj')!==0?'m':'');
   return VOICINGS[ch]||VOICINGS[base]||VOICINGS[p.root]||'';
 }
-/* Guitar 2: NO capo. Capo 7 was too high and shrill, and repeating
-   "Capo 7" on every chord was clutter. Guitar 2 now plays low
-   barre / power chords down the neck (frets 1–5) — a different
-   sound from Guitar 1's open chords, at normal pitch. The shapes
-   are listed ONCE in the banner at the top of the chart, never
-   repeated under the lyrics. Power shape = root + fifth, 2 fingers:
-   e.g. G5 355xxx, C5 x355xx, D5 x577xx. Minor chords keep their
-   low barre shape (F 133211, Bm x24432) so the minor sound stays. */
-var BARRE_VOICINGS={
- 'C':'C — x35553 · barre 3','C#':'C# — x46664 · barre 4','Db':'Db — x46664 · barre 4',
- 'D':'D — x57775 · barre 5','D#':'Eb — x68886 · barre 6','Eb':'Eb — x68886 · barre 6',
- 'E':'E — 022100 · open / E5 022xxx','F':'F — 133211 · barre 1','F#':'F# — 244322 · barre 2','Gb':'Gb — 244322 · barre 2',
- 'G':'G — 355433 · barre 3 / G5 355xxx','G#':'Ab — 466544 · barre 4','Ab':'Ab — 466544 · barre 4',
- 'A':'A — 577655 · barre 5 / A5 577xxx','A#':'Bb — x13331 · barre 1','Bb':'Bb — x13331 · barre 1','B':'B — x24442 · barre 2',
- 'Cm':'Cm — x35543 · barre 3','Dm':'Dm — x57765 · barre 5','Em':'Em — 022000 · open','Fm':'Fm — 133111 · barre 1',
- 'F#m':'F#m — 244222 · barre 2','Gbm':'Gbm — 244222 · barre 2','Gm':'Gm — 355333 · barre 3','Am':'Am — 577555 · barre 5 / open x02210',
- 'Bm':'Bm — x24432 · barre 2','C#m':'C#m — x46654 · barre 4','Dbm':'Dbm — x46654 · barre 4','Ebm':'Ebm — x68876 · barre 6','D#m':'Ebm — x68876 · barre 6','Abm':'Abm — 466444 · barre 4','G#m':'Abm — 466444 · barre 4','A#m':'Bbm — x13321 · barre 1','Bbm':'Bbm — x13321 · barre 1'
-};
-function barreVoicingFor(ch){
-  var simple=transposeChord(ch,S.transpose,true);
-  return BARRE_VOICINGS[simple]||BARRE_VOICINGS[parseChord(simple)?parseChord(simple).root:'']||(simple+' — low barre');
+/* Guitar 2: the barre-chord equivalent played as OPEN chords.
+   Guitar 1 plays the song's chords as written. Guitar 2 must NOT
+   copy those shapes — instead it capos up a few frets (never as
+   high as the old capo 7) and plays easy open shapes that SOUND
+   as the same chords in the song's key. Every shape Guitar 2
+   plays is an open chord — no barres — so it's easy for players:
+   the one or two barre shapes a transposition would land on are
+   swapped for their easy open substitutes (F -> Fmaj7 xx3211,
+   Bm -> Bm7 x20202). The capo is named ONCE in the banner at the
+   top of the chart, never repeated on every chord, and the chart
+   itself shows only the open shape to play above each lyric. */
+var G2_OPEN={'C':'x32010 · open','D':'xx0232 · open','E':'022100 · open','G':'320003 · open','A':'x02220 · open','Am':'x02210 · open','Dm':'xx0231 · open','Em':'022000 · open','A7':'x02020 · open','B7':'x21202 · open','C7':'x32310 · open','D7':'xx0212 · open','E7':'020100 · open','G7':'320001 · open'};
+var G2_SUBS={'F':{shape:'Fmaj7',fing:'xx3211 · open (easy F — no barre)'},'Bm':{shape:'Bm7',fing:'x20202 · open (easy Bm — no barre)'}};
+function g2ShapeForSounding(sounding,capo){
+  var raw=transposeChord(sounding,-capo,true);
+  if(G2_SUBS[raw]) return {shape:G2_SUBS[raw].shape,fing:G2_SUBS[raw].fing,pen:1};
+  if(G2_OPEN[raw]) return {shape:raw,fing:G2_OPEN[raw],pen:0};
+  var p=parseChord(raw);
+  var base=p?(p.root+(p.suffix.indexOf('m')===0&&p.suffix.indexOf('maj')!==0?'m':'')):'';
+  return {shape:raw,fing:VOICINGS[raw]||VOICINGS[base]||VOICINGS[p?p.root:'']||'',pen:10};
 }
-function guitar2Capo(){ return 0; }
-function guitar2ShapeKey(){ return currentKey(); }
+var _g2Cache={key:'',plan:null};
+function guitar2Plan(){
+  var song=currentSong();
+  var seen={}, chords=[];
+  song.sections.forEach(function(sec){ sec.lines.forEach(function(line){ line.forEach(function(part){ if(!part.c) return; var s=transposeChord(part.c,S.transpose,true); if(!seen[s]){ seen[s]=1; chords.push(s); } }); }); });
+  var cacheKey=S.song+'|'+S.transpose+'|'+chords.join(',');
+  if(_g2Cache.key===cacheKey) return _g2Cache.plan;
+  var best=null;
+  for(var capo=1;capo<=6;capo++){
+    var pen=0, map={};
+    chords.forEach(function(sc){ var r=g2ShapeForSounding(sc,capo); map[sc]=r; pen+=r.pen; });
+    var score=pen*10+capo;
+    if(!best||score<best.score) best={capo:capo,map:map,score:score};
+  }
+  var plan={capo:best.capo,map:best.map,chords:chords};
+  _g2Cache={key:cacheKey,plan:plan};
+  return plan;
+}
+function guitar2Capo(){ return guitar2Plan().capo; }
+function guitar2ShapeKey(){ return transposeChord(currentKey(),-guitar2Plan().capo,true); }
 function guitar2ChordFor(origChord){
   var sounding=transposeChord(origChord,S.transpose,true);
-  return {capo:0, sounding:sounding, shape:sounding};
+  var plan=guitar2Plan();
+  var r=plan.map[sounding]||g2ShapeForSounding(sounding,plan.capo);
+  return {capo:plan.capo, sounding:sounding, shape:r.shape};
 }
-function songBarreList(){
-  var seen={}, out=[];
-  var song=currentSong();
-  song.sections.forEach(function(sec){ sec.lines.forEach(function(line){ line.forEach(function(part){ if(!part.c) return; var s=transposeChord(part.c,S.transpose,true); if(!seen[s]){ seen[s]=1; out.push(barreVoicingFor(part.c)); } }); }); });
-  return out;
+function songG2List(){
+  var plan=guitar2Plan();
+  return plan.chords.map(function(sc){ var r=plan.map[sc]; return r.shape+(r.fing?' '+r.fing:'')+' → sounds '+sc; });
 }
 function L(parts){ return parts; }
 function P(c,t){ return {c:c,t:t}; }
@@ -550,7 +575,16 @@ var SONGS=[
 ];
 
 var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null };
-function setListTitle(){ return S.setName||'Set list'; }
+/* The set list IS the event: its heading is the event's name, never a
+   generic "Set list" label while an event exists. Uses the live event
+   name when one is loaded; otherwise the next scheduled event's name. */
+function setListTitle(){
+  if(S.setName) return S.setName;
+  var upcoming=S.schedules.filter(function(sc){ return schedStatus(sc)!=='past'; }).sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
+  if(upcoming.length) return upcoming[0].name;
+  if(S.schedules.length) return S.schedules[0].name;
+  return 'Set list';
+}
 var timer=null, bc=null;
 try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
 var dbRef=null;
@@ -697,7 +731,8 @@ function renderAll(){
     var isG2=S.role==='g2';
     g2b.classList.toggle('hidden',!isG2);
     if(isG2){
-      document.getElementById('g2BannerText').textContent='Shapes for this song: '+songBarreList().join(' · ')+'. Just follow the chord names above the lyrics — the shapes are only listed here, once.';
+      var plan=guitar2Plan();
+      document.getElementById('g2BannerText').textContent='Capo '+plan.capo+' — play the open shapes in the chart and they sound in '+currentKey()+' together with Guitar 1. Shapes in this song: '+songG2List().join(' · ')+'. All open chords, no barres — the shapes are only listed here, once.';
     }
   }
   document.getElementById('keyBig').textContent=currentKey();
@@ -709,9 +744,10 @@ function renderAll(){
   document.getElementById('loopToggle').checked=S.loop;
   document.getElementById('sumSong').textContent=song.title;
   document.getElementById('sumKey').textContent=currentKey()+(S.transpose===0?' (original)':' ('+(S.transpose>0?'+':'')+S.transpose+' from '+song.origKey+')');
-  document.getElementById('sumChords').textContent=S.simplified?'Simplified (beginner triads)':'Full chords';
+  document.getElementById('sumChords').textContent=S.simplified?'Simplified — easy chords (A7 kept; sus & dim made plain)':'Full chords';
   document.getElementById('sumFlow').textContent=S.flow.join(' → ');
   document.getElementById('sumSet').textContent=S.setlist.length?S.setlist.map(function(si){return SONGS[si].title;}).join(' → '):'—';
+  var sumLbl=document.getElementById('sumSetLabel'); if(sumLbl) sumLbl.textContent=setListTitle();
   renderSongs(); renderFlow(); renderChart(); renderSetlist(); renderDashboard();
   if(S.isController&&S.view==='library') renderManage();
   document.getElementById('flowStepLabel').textContent='Step '+(S.flowIdx+1)+' of '+S.flow.length;
@@ -805,8 +841,9 @@ function renderSetlist(){
    next, and the whole set list on one at-a-glance screen. */
 function renderDashboard(){
   var nameEl=document.getElementById('dashEventName'); if(!nameEl) return;
-  var hasEvent=!!S.setName;
-  nameEl.textContent=hasEvent?S.setName:'Set list';
+  var evTitle=setListTitle();
+  var hasEvent=evTitle!=='Set list';
+  nameEl.textContent=evTitle;
   document.getElementById('dashKicker').textContent=hasEvent?'Now playing — running now':'Now playing';
   var sc=S.activeSched?findSched(S.activeSched):null;
   var curPos=S.setlist.indexOf(S.song);
@@ -825,7 +862,7 @@ function renderDashboard(){
   document.getElementById('dashNextMeta').textContent=nextSong?('Key '+nextSong.origKey+' · '+nextSong.bpm+' BPM'):((curPos>=0&&S.setlist.length&&curPos===S.setlist.length-1)?'This is the last song in the set list':'No next song lined up');
   var hint=document.getElementById('dashHint');
   if(hint) hint.textContent=hasEvent
-    ?(S.isController?'This is the running screen for “'+S.setName+'” — tap a song in the list to jump to it, or use Prev / Next song.':'“'+S.setName+'” — this is what is live now and what comes next.')
+    ?(S.isController?'This is the running screen for “'+evTitle+'” — tap a song in the list to jump to it, or use Prev / Next song.':'“'+evTitle+'” — this is what is live now and what comes next.')
     :(S.isController?'Create a service schedule in Library & events and tap “Make this the set list” — the event’s name becomes the headline here.':'No event is live yet.');
   var box=document.getElementById('dashSetlist');
   if(box){
@@ -1000,6 +1037,9 @@ document.getElementById('schedCreateBtn').addEventListener('click',function(){
   var date=document.getElementById('schedDate').value||nextSundayStr();
   var sc={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, date:date, songs:S.setlist.slice()};
   S.schedules.push(sc); S.editSched=sc.id;
+  // The set list is named after the event: if no event is live yet,
+  // the one just created names the set list straight away.
+  if(!S.setName){ S.setName=name; S.activeSched=sc.id; }
   document.getElementById('schedName').value='';
   renderAll(); pushSync();
   schedMsg('Created “'+name+'” for '+fmtDate(date)+' — it starts with the current set list; edit the songs below.');
