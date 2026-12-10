@@ -149,6 +149,17 @@ body.player .playercontrols{display:block}
 .viewtoggle button{flex:1;border:0;background:transparent;border-radius:9px;font-weight:800;color:var(--muted);padding:8px;min-height:40px}
 .viewtoggle button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 
+/* Event dashboard — the running screen pinned to the top of the main view */
+.dashboard{border-color:var(--accent);margin-bottom:16px}
+.dash-event{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px;font-weight:900}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+@media(max-width:560px){.dash-grid{grid-template-columns:1fr}}
+.dash-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface2);min-width:0}
+.dash-box.live{border-color:var(--accent);outline:2px solid var(--accent);background:var(--surface)}
+.dash-box .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:900}
+.dash-box b{display:block;font-size:19px;margin-top:4px;line-height:1.2}
+.dash-box small{color:var(--muted);font-weight:700}
+
 /* Compact song library list — built to stay usable at ~100 songs */
 .searchbar{display:flex;gap:8px;flex-wrap:wrap}
 .searchbar input{flex:1;min-width:160px;width:auto}
@@ -177,6 +188,27 @@ body.player .playercontrols{display:block}
     <div class="live"><span class="dot" id="syncDot"></span><span id="syncText">Local mode</span></div>
     <div class="sync-note" id="syncNote">Open this page on each phone — the controller sets up, players just follow</div>
   </div>
+
+  <!-- EVENT DASHBOARD · the running screen: event headline, now live, up next, set list -->
+  <section class="card dashboard" id="eventDashboard" aria-label="Event dashboard">
+    <div class="kicker" id="dashKicker">Event dashboard</div>
+    <h1 class="dash-event" id="dashEventName">Set list</h1>
+    <p class="muted" id="dashEventMeta" style="margin:0">No event loaded yet</p>
+    <div class="dash-grid">
+      <div class="dash-box live"><span class="lbl">● Now live</span><b id="dashNowTitle">—</b><small id="dashNowMeta">—</small></div>
+      <div class="dash-box"><span class="lbl">Up next</span><b id="dashNextTitle">—</b><small id="dashNextMeta">—</small></div>
+    </div>
+    <div id="dashSetlist"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn secondary" id="dashPrevSong">◀ Prev song</button>
+      <button class="btn gold" id="dashNextSong">Next song ▶</button>
+    </div>
+    <div class="row ctrl-only" style="margin-top:8px">
+      <button class="btn secondary" id="dashManage">Manage songs &amp; schedules</button>
+      <button class="btn secondary" id="dashChart">View chart</button>
+    </div>
+    <p class="muted" id="dashHint" style="margin-bottom:0"></p>
+  </section>
 
   <div class="viewtoggle ctrl-only" id="viewToggle" aria-label="Controller view">
     <button id="vtSteps" class="active">Setup steps</button>
@@ -551,9 +583,23 @@ function connectFirebase(url){
     var name='wcc-'+Math.random().toString(36).slice(2,8);
     var app=firebase.initializeApp({databaseURL:url},name);
     dbRef=firebase.database(app).ref('worship-charts/state');
-    dbRef.on('value',function(snap){ var v=snap.val(); if(v && !S.isController) applyState(v,true); });
+    var firstSync=true;
+    dbRef.on('value',function(snap){
+      var v=snap.val();
+      if(!v){ if(firstSync){ firstSync=false; if(S.isController) pushSync(); } return; }
+      if(!S.isController){ applyState(v,true); return; }
+      if(firstSync){
+        firstSync=false;
+        // A controller opening the page must adopt the event already saved
+        // in the database — never overwrite it with this page's empty
+        // defaults, or a fully set-up event silently vanishes and the
+        // main view falls back to the plain set list.
+        var hadEvent=!!S.setName;
+        applyState(v,true);
+        if(!hadEvent && S.setName){ S.view='manage'; renderView(); }
+      }
+    });
     setSync('on','Live — Firebase connected','Phones with the same Firebase URL follow the controller instantly');
-    if(S.isController) pushSync();
   }catch(err){ setSync('','Live sync failed','Check the Firebase URL and that Realtime Database rules allow read/write'); }
 }
 document.getElementById('connectBtn').addEventListener('click',function(){ connectFirebase(document.getElementById('firebaseUrl').value.trim()); });
@@ -632,7 +678,7 @@ function renderAll(){
   document.getElementById('sumChords').textContent=S.simplified?'Simplified (beginner triads)':'Full chords';
   document.getElementById('sumFlow').textContent=S.flow.join(' → ');
   document.getElementById('sumSet').textContent=S.setlist.length?S.setlist.map(function(si){return SONGS[si].title;}).join(' → '):'—';
-  renderSongs(); renderFlow(); renderChart(); renderSetlist();
+  renderSongs(); renderFlow(); renderChart(); renderSetlist(); renderDashboard();
   if(S.isController&&S.view==='manage') renderManage();
   document.getElementById('progFill').style.width=(S.flow.length?((S.flowIdx+1)/S.flow.length*100):0)+'%';
   document.getElementById('flowStepLabel').textContent='Step '+(S.flowIdx+1)+' of '+S.flow.length;
@@ -722,6 +768,43 @@ function renderSetlist(){
   var sel=document.getElementById('addSongSel');
   if(sel) sel.innerHTML=SONGS.map(function(s,i){ return '<option value="'+i+'">'+escapeHtml(s.title)+'</option>'; }).join('');
 }
+/* Event dashboard — pinned to the top of the main view. Once an event is
+   loaded, its name is the headline here, with what's live now, what's
+   next, and the whole set list on one at-a-glance screen. */
+function renderDashboard(){
+  var nameEl=document.getElementById('dashEventName'); if(!nameEl) return;
+  var hasEvent=!!S.setName;
+  nameEl.textContent=hasEvent?S.setName:'Set list';
+  document.getElementById('dashKicker').textContent=hasEvent?'Event dashboard — running now':'Event dashboard';
+  var sc=S.activeSched?findSched(S.activeSched):null;
+  var curPos=S.setlist.indexOf(S.song);
+  var meta=[];
+  if(sc) meta.push(fmtDate(sc.date));
+  else if(hasEvent) meta.push('Event loaded');
+  else meta.push('No event loaded yet');
+  meta.push(S.setlist.length+(S.setlist.length===1?' song':' songs')+' in the set list');
+  if(curPos>=0) meta.push('Song '+(curPos+1)+' of '+S.setlist.length);
+  document.getElementById('dashEventMeta').textContent=meta.join(' · ');
+  var song=currentSong();
+  document.getElementById('dashNowTitle').textContent=song.title;
+  document.getElementById('dashNowMeta').textContent='Key of '+currentKey()+' · '+song.bpm+' BPM'+(curPos>=0?(' · Song '+(curPos+1)+' of '+S.setlist.length):' · Not in the set list');
+  var nextSong=(curPos>=0&&curPos+1<S.setlist.length)?SONGS[S.setlist[curPos+1]]:null;
+  document.getElementById('dashNextTitle').textContent=nextSong?nextSong.title:'—';
+  document.getElementById('dashNextMeta').textContent=nextSong?('Key '+nextSong.origKey+' · '+nextSong.bpm+' BPM'):((curPos>=0&&S.setlist.length&&curPos===S.setlist.length-1)?'This is the last song in the set list':'No next song lined up');
+  var hint=document.getElementById('dashHint');
+  if(hint) hint.textContent=hasEvent
+    ?(S.isController?'This is the running screen for “'+S.setName+'” — tap a song in the list to jump to it, or use Prev / Next song. Every player follows you.':'You are following “'+S.setName+'” — this is what is live now and what comes next.')
+    :(S.isController?'Create a service schedule in the Song list manager and tap “Make this the set list” — the event’s name becomes the headline here.':'No event is live yet — the controller has not loaded one.');
+  var box=document.getElementById('dashSetlist');
+  if(box){
+    box.innerHTML=S.setlist.length?S.setlist.map(function(si,i){
+      var s=SONGS[si]; if(!s) return '';
+      return '<div class="setrow '+(i===S.setIdx&&si===S.song?'now':'')+'" data-dashgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small></div>';
+    }).join(''):'<p class="muted" style="margin-top:8px">No songs in the set list yet.</p>';
+    var rs=box.querySelectorAll('[data-dashgo]');
+    for(var i=0;i<rs.length;i++){ rs[i].addEventListener('click',function(){ setSongAt(+this.getAttribute('data-dashgo')); }); }
+  }
+}
 function setSongAt(idx){
   if(idx<0||idx>=S.setlist.length) return;
   if(idx===S.setIdx && S.song===S.setlist[idx]) return;
@@ -744,6 +827,10 @@ function removeFromSetlist(i){
 }
 document.getElementById('prevSongBtn').addEventListener('click',function(){ goSong(-1); });
 document.getElementById('nextSongBtn').addEventListener('click',function(){ goSong(1); });
+document.getElementById('dashPrevSong').addEventListener('click',function(){ goSong(-1); });
+document.getElementById('dashNextSong').addEventListener('click',function(){ goSong(1); });
+document.getElementById('dashManage').addEventListener('click',function(){ if(!S.isController) return; S.view='manage'; renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('dashChart').addEventListener('click',function(){ if(!S.isController) return; S.view='steps'; renderView(); showStep(5); });
 document.getElementById('addSongBtn').addEventListener('click',function(){ if(!S.isController) return; var v=+document.getElementById('addSongSel').value; S.setlist.push(v); renderAll(); pushSync(); });
 
 /* Song list manager — the controller's home once setup is submitted.
@@ -875,6 +962,7 @@ function loadSchedule(id){
   S.setName=sc.name; S.activeSched=sc.id;
   renderAll(); pushSync();
   schedMsg('“'+sc.name+'” is now the set list — every player’s phone shows it under that name.');
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.getElementById('schedCreateBtn').addEventListener('click',function(){
   if(!S.isController) return;
