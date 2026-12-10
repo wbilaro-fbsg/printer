@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Worship Chord Charts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{
+  --bg:#eef0f2; --surface:#ffffff; --surface2:#e6e8eb; --ink:#171a1f; --muted:#6b7280; --line:#d9dce1;
+  --accent:#b7791f; --accent2:#1a5c57; --accent-ink:#fff; --chip:#fff; --danger:#c2410c; --ok:#15803d;
+  --radius:16px; --shadow:0 4px 24px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121418; --surface:#1c1f26; --surface2:#262a33; --ink:#f2f0eb; --muted:#9aa0ad; --line:#333844; --chip:#262a33; --shadow:0 4px 24px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+button,select,input,textarea{font:inherit;min-height:44px}
+button{cursor:pointer}
+a{color:var(--accent2);font-weight:700}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 120px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.dot{width:10px;height:10px;border-radius:50%;background:#9ca3af}
+.dot.on{background:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.18)}
+.dot.local{background:#eab308}
+.sync-note{font-size:13px;color:var(--muted);font-weight:600}
+
+/* Stepper */
+.stepper{display:flex;gap:6px;margin:0 0 16px}
+.stepbtn{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 10px;text-align:left;font-weight:800;font-size:13px;color:var(--muted);min-height:48px}
+.stepbtn .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--surface2);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.stepbtn.active{border-color:var(--accent);color:var(--ink);outline:2px solid var(--accent)}
+.stepbtn.active .n{background:var(--accent);color:#fff}
+.stepbtn.done{color:var(--ink)}
+.stepbtn.done .n{background:var(--accent2);color:#fff}
+@media(max-width:560px){.stepbtn{flex-direction:column;gap:4px;text-align:center;font-size:11px;padding:8px 4px}}
+
+.stephead{display:flex;align-items:baseline;gap:10px;margin:2px 0 12px;flex-wrap:wrap}
+.stephead .stepno{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:900}
+.stephead h1{font-size:26px;line-height:1;margin:0;letter-spacing:-.02em;font-weight:900}
+.stephead p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;flex-basis:100%}
+.stepnav{display:flex;gap:8px;margin-top:16px}
+.stepnav .btn{flex:1}
+.stepnav .btn.back{flex:0 0 120px}
+
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.hero h1{font-size:32px;line-height:.95;letter-spacing:-.03em;margin:6px 0 4px;font-weight:900}
+.hero p{margin:0;color:var(--muted);line-height:1.5}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:900}
+.songrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.songbtn{flex:1;min-width:140px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px;text-align:left}
+.songbtn.active{border-color:var(--accent);background:var(--surface);outline:2px solid var(--accent)}
+.songbtn b{display:block;font-size:15px}
+.songbtn span{font-size:12px;color:var(--muted)}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+@media(max-width:560px){.roles{grid-template-columns:1fr 1fr}}
+.role{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;text-align:left}
+.role.active{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.role.active small{color:inherit;opacity:.75}
+.role b{display:block;font-size:15px}
+.role small{color:var(--muted);line-height:1.3;display:block;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:18px;letter-spacing:-.02em}
+.card h3{margin:14px 0 8px;font-size:14px}
+.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.keybar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.keybig{font-family:"IBM Plex Mono",monospace;font-size:42px;font-weight:700;line-height:1;width:72px;height:72px;display:grid;place-items:center;border-radius:16px;background:var(--ink);color:var(--bg)}
+.tbtn{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:24px;font-weight:900}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);font-size:13px;font-weight:700}
+.toggle{display:flex;align-items:flex-start;gap:10px;padding:10px 0}
+.toggle input{width:22px;height:22px;min-height:22px;accent-color:var(--accent);flex:0 0 22px;margin-top:2px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13px;min-height:40px}
+.fchip.now{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fchip button{width:32px;height:32px;min-height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.12);color:inherit;font-weight:900}
+.section{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;background:var(--surface);scroll-margin-top:16px}
+.section.now{border-color:var(--accent);outline:2px solid var(--accent)}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sec-head b{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec-head span{font-size:12px;color:var(--muted);font-weight:700}
+.line{margin:0 0 14px;line-height:1.2}
+.part{display:inline-block;vertical-align:top;margin-right:2px}
+.chord{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;color:var(--accent2);min-height:20px;white-space:pre}
+@media(prefers-color-scheme:dark){.chord{color:#7dd3c8}}
+.lyric{display:block;font-size:17px;line-height:1.35;white-space:pre-wrap}
+.voice{font-size:11px;color:var(--muted);font-family:"IBM Plex Mono",monospace;display:block;margin-top:2px;max-width:110px;line-height:1.3}
+.controls{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.controls-in{max-width:980px;margin:0 auto}
+.cbtn{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-weight:800;padding:10px}
+.cbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent);flex:1.4}
+.progress{height:6px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;background:var(--accent);width:0%;transition:width .4s}
+input[type=text],input[type=url],select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.btn{border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;padding:10px 14px;width:100%}
+.btn.secondary{background:var(--surface);color:var(--ink)}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.big{font-size:18px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.meter{height:14px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent2);width:0%}
+.big-note{font-family:"IBM Plex Mono",monospace;font-size:48px;font-weight:700;text-align:center;line-height:1}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+summary{font-weight:800;cursor:pointer;min-height:36px}
+.import-links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:560px){.import-links{grid-template-columns:1fr}}
+.import-links a{border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);background:var(--surface2);font-size:14px}
+.import-links a span{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}
+.hidden{display:none!important}
+.badge{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:4px 8px;border-radius:999px}
+.summary-list{margin:10px 0;padding:0;list-style:none}
+.summary-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.summary-list li:last-child{border-bottom:0}
+.summary-list li span{color:var(--muted);font-weight:600}
+.summary-list li b{text-align:right}
+.playerbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:12px;font-size:14px;font-weight:700}
+.playerbar button{border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-weight:800;padding:8px 12px;min-height:40px}
+
+/* Player mode: chart only, nothing else */
+body.player .stepper,
+body.player .ctrl-only{display:none!important}
+body.player .wrap{padding-bottom:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="live"><span class="dot" id="syncDot"></span><span id="syncText">Local mode</span></div>
+    <div class="sync-note" id="syncNote">Open this page on each phone — the controller sets up, players just follow</div>
+  </div>
+
+  <nav class="stepper" id="stepper" aria-label="Setup steps">
+    <button class="stepbtn active" data-stepbtn="1"><span class="n">1</span>Song</button>
+    <button class="stepbtn" data-stepbtn="2"><span class="n">2</span>Key</button>
+    <button class="stepbtn" data-stepbtn="3"><span class="n">3</span>Flow</button>
+    <button class="stepbtn" data-stepbtn="4"><span class="n">4</span>Submit</button>
+    <button class="stepbtn" data-stepbtn="5"><span class="n">5</span>Chart</button>
+  </nav>
+
+  <!-- STEP 1 · SELECT SONG -->
+  <section class="steppane" id="step1">
+    <div class="stephead">
+      <span class="stepno">Step 1 of 5</span>
+      <h1>Select song</h1>
+      <p>Tap the song you’ll sing. Need another one? Import it below — it joins this list.</p>
+    </div>
+    <div class="card">
+      <div class="songrow" id="songRow" style="margin-top:0"></div>
+      <details>
+        <summary>Import a song from a chord site</summary>
+        <p class="muted">Open a chart on one of these sites, copy the whole page text, then paste it below — we’ll pull out the chords &amp; sections.</p>
+        <div class="import-links">
+          <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=worship" target="_blank" rel="noopener">Ultimate Guitar <span>Search worship chords ↗</span></a>
+          <a href="https://pwchords.com" target="_blank" rel="noopener">PW Chords <span>Praise &amp; worship chords ↗</span></a>
+          <a href="https://www.youtube.com/results?search_query=city+harvest+church+worship" target="_blank" rel="noopener">City Harvest (SG) <span>CHC worship references ↗</span></a>
+        </div>
+        <h3>Paste chart text</h3>
+        <input type="text" id="importTitle" placeholder="Song title (e.g. Way Maker)">
+        <div style="height:8px"></div>
+        <textarea id="importText" placeholder="[Verse]&#10;G              D&#10;You are here, moving in our midst&#10;&#10;[Chorus]&#10;Em             C&#10;Way maker, miracle worker..."></textarea>
+        <div style="height:8px"></div>
+        <button class="btn" id="importBtn">Import as new song</button>
+        <p class="muted" id="importMsg"></p>
+      </details>
+      <details>
+        <summary>Live sync setup (Firebase)</summary>
+        <p class="muted">Live sync is built in — this page connects automatically to the Worship Chord Charts Firebase database, and all phones sync through <b>worship-charts/state</b>. To use a different database instead, paste its URL below and tap Connect.</p>
+        <input type="url" id="firebaseUrl" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+        <div style="height:8px"></div>
+        <button class="btn secondary" id="connectBtn">Connect live sync</button>
+      </details>
+    </div>
+    <div class="stepnav">
+      <button class="btn gold" data-goto="2">Next: Find the key →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 · FIND / SET KEY -->
+  <section class="steppane hidden" id="step2">
+    <div class="stephead">
+      <span class="stepno">Step 2 of 5</span>
+      <h1>Find the key</h1>
+      <p>Sung this song before? Set the key you used. New song? Record the singer’s voice below and we’ll find a key that sits comfortably.</p>
+    </div>
+    <div class="card">
+      <h2>Set the key</h2>
+      <div class="keybar">
+        <div class="keybig" id="keyBig">G</div>
+        <div>
+          <div style="font-weight:900">Transpose</div>
+          <div class="muted" id="transposeLabel">Original key · Capo 0</div>
+        </div>
+        <button class="tbtn" id="downBtn" aria-label="Transpose down">−</button>
+        <button class="tbtn" id="upBtn" aria-label="Transpose up">+</button>
+        <span class="pill" id="capoPill">🎸 Guitar capo: 0</span>
+        <span class="pill" id="numPill">Nashville: 1 – 6m – 4 – 5</span>
+      </div>
+      <label class="toggle"><input type="checkbox" id="simpleToggle"><span><b>Simplified chords</b><br><span class="muted">For beginners — strips 7ths, sus &amp; extensions to plain triads</span></span></label>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>🎤 Find the singer’s key</h2>
+      <p class="muted">Sing one comfortable “ahh” — not high, not low, like you’re talking. We listen, find the note, and suggest a key that sits there.</p>
+      <div class="big-note" id="detectedNote">—</div>
+      <p class="muted" style="text-align:center" id="voiceResult">No recording yet</p>
+      <div class="meter"><i id="meterFill"></i></div>
+      <div style="height:10px"></div>
+      <button class="btn gold" id="recordBtn">● Record my voice (3 sec)</button>
+      <button class="btn secondary" id="applyKeyBtn" style="margin-top:8px">Use suggested key for this song</button>
+      <p class="muted">Tip: do it twice — once low-comfortable, once high-comfortable. Your best worship keys usually sit between the two.</p>
+    </div>
+    <div class="stepnav">
+      <button class="btn secondary back" data-goto="1">← Song</button>
+      <button class="btn gold" data-goto="3">Next: Arrange the flow →</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 · FLOW -->
+  <section class="steppane hidden" id="step3">
+    <div class="stephead">
+      <span class="stepno">Step 3 of 5</span>
+      <h1>Arrange the flow</h1>
+      <p>This is the order you’ll play tonight. Tap × to remove a step, tap a step then use the arrows to move it, or add a section below.</p>
+    </div>
+    <div class="card">
+      <h2>Song flow <span class="badge" id="flowStepLabel">Step 1</span></h2>
+      <div class="flow" id="flowEl"></div>
+      <div class="row" style="margin-top:12px">
+        <select id="addSectionSel" aria-label="Section to add"></select>
+        <button class="btn secondary" id="addFlowBtn" style="flex:0 0 130px">+ Add to flow</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn secondary" id="moveLeftBtn">← Move step</button>
+        <button class="btn secondary" id="moveRightBtn">Move step →</button>
+      </div>
+    </div>
+    <div class="stepnav">
+      <button class="btn secondary back" data-goto="2">← Key</button>
+      <button class="btn gold" data-goto="4">Next: Review &amp; submit →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 · SUBMIT -->
+  <section class="steppane hidden" id="step4">
+    <div class="stephead">
+      <span class="stepno">Step 4 of 5</span>
+      <h1>Submit</h1>
+      <p>Check the setup, then submit — every player’s phone updates to this song, key and flow, and the chart opens ready to play.</p>
+    </div>
+    <div class="card">
+      <h2>Ready to go?</h2>
+      <ul class="summary-list">
+        <li><span>Song</span><b id="sumSong">—</b></li>
+        <li><span>Key</span><b id="sumKey">—</b></li>
+        <li><span>Chords</span><b id="sumChords">—</b></li>
+        <li><span>Flow</span><b id="sumFlow">—</b></li>
+      </ul>
+      <label class="toggle"><input type="checkbox" id="controllerToggle" checked><span><b>I am the controller</b><br><span class="muted">Only the controller edits flow, key &amp; playback. Everyone else follows live on a clean chart view.</span></span></label>
+      <button class="btn gold big" id="submitBtn">Submit — send to all players</button>
+      <p class="muted" id="submitMsg" style="text-align:center"></p>
+    </div>
+    <div class="stepnav">
+      <button class="btn secondary back" data-goto="3">← Flow</button>
+      <button class="btn secondary" data-goto="5">Skip to chart →</button>
+    </div>
+  </section>
+
+  <!-- STEP 5 · CHART -->
+  <section class="steppane hidden" id="step5">
+    <div class="playerbar hidden" id="playerBar">
+      <span>Following the controller — just play along</span>
+      <button id="becomeBtn">I’m the controller</button>
+    </div>
+    <section class="hero">
+      <div class="kicker">Now playing</div>
+      <h1 id="songTitle">Goodness of God</h1>
+      <p id="songMeta">Bethel Music · Key of G · 63 BPM</p>
+      <p style="margin-top:8px"><span class="pill">Key of <b id="chartKey">G</b></span></p>
+    </section>
+
+    <div class="roles" id="roles">
+      <button class="role" data-role="keys"><b>🎹 Keyboard</b><small>Full chords, extensions &amp; Nashville numbers</small></button>
+      <button class="role active" data-role="g1"><b>🎸 Guitar 1</b><small>Standard chords — leads the strumming</small></button>
+      <button class="role" data-role="g2"><b>🎸 Guitar 2</b><small>Different voicings — higher shapes, no clash with Gtr 1</small></button>
+      <button class="role" data-role="singer"><b>🎤 Singer / All</b><small>Lyrics large, chords small — for the vocalist</small></button>
+    </div>
+
+    <div id="chartEl"></div>
+
+    <div class="card ctrl-only" style="margin-top:16px">
+      <h2>Auto-scroll</h2>
+      <p class="muted">When playing, the chart highlights and scrolls section by section in flow order.</p>
+      <label class="muted" for="speedRange"><b style="color:var(--ink)">Seconds per section: <span id="speedVal">10</span>s</b></label>
+      <input type="range" id="speedRange" min="5" max="30" value="10" style="width:100%">
+      <label class="toggle"><input type="checkbox" id="loopToggle"><span>Loop flow when it ends</span></label>
+      <div class="stepnav">
+        <button class="btn secondary" data-goto="1">← Back to setup</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="controls ctrl-only" id="controlsBar">
+  <div class="controls-in">
+    <div class="progress"><i id="progFill"></i></div>
+    <div style="display:flex;gap:8px">
+      <button class="cbtn" id="prevBtn">◀ Prev</button>
+      <button class="cbtn primary" id="playBtn">▶ Play — auto-scroll</button>
+      <button class="cbtn" id="nextBtn">Next ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var NOTE_IDX={'C':0,'B#':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'Fb':4,'E#':5,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'Cb':11};
+function parseChord(ch){ if(!ch) return null; var m=ch.match(/^([A-G][#b]?)([^\/]*)(\/([A-G][#b]?))?$/); if(!m) return null; return {root:m[1],suffix:m[2]||'',bass:m[4]||null,raw:ch}; }
+function transposeChord(ch,steps,simplify){
+  var p=parseChord(ch); if(!p) return ch;
+  function tr(n){ var i=NOTE_IDX[n]; if(i===undefined) return n; return NOTES[(i+steps%12+12)%12]; }
+  var suffix=p.suffix;
+  if(simplify){ suffix=simplifySuffix(suffix); }
+  var out=tr(p.root)+suffix;
+  if(p.bass && !simplify) out+='/'+tr(p.bass);
+  return out;
+}
+function simplifySuffix(s){
+  if(!s) return '';
+  if(s.indexOf('dim')===0) return 'dim';
+  if(s.indexOf('aug')===0) return '';
+  var isMin = (s.charAt(0)==='m' && s.indexOf('maj')!==0);
+  s=s.replace(/maj7|maj9|M7/g,'').replace(/add\d+/g,'').replace(/sus\d*/g,'').replace(/[79]|11|13/g,'').replace(/\(.*?\)/g,'');
+  if(isMin) return 'm';
+  return s.replace(/m/g,'');
+}
+var VOICINGS={'C':'C — x32033 · ring on G','C#':'C# — x43121 barre 4','D':'D — xx0232 → D/F# 2x0232','D#':'Eb shape — xx1343','E':'E — 022100 → E/G# 4x2100','F':'F — xx3211 (mini barre)','F#':'F# — xx4322','G':'G — 320003 → 320033 (mute low ring)','G#':'Ab shape — 4x111x','A':'A — x02220 → A/C# x42220','A#':'Bb shape — x13331','B':'B — x24442 barre 2','Am':'Am — x02210 → Am7 x02010','Bm':'Bm — x24432 barre','Cm':'Cm — x35543 barre','Dm':'Dm — xx0231 → Dm7 xx0211','Em':'Em — 022000 → Em7 020000','Fm':'Fm — 133111 barre','Gm':'Gm — 355333 barre'};
+function voicingFor(ch){
+  var p=parseChord(ch); if(!p) return '';
+  var base=p.root+(p.suffix.indexOf('m')===0&&p.suffix.indexOf('maj')!==0?'m':'');
+  return VOICINGS[ch]||VOICINGS[base]||(ch+' — play 2 strings higher, mute low E');
+}
+function L(parts){ return parts; }
+function P(c,t){ return {c:c,t:t}; }
+
+var SONGS=[
+{ title:"Goodness of God", artist:"Bethel Music · Jenn Johnson", origKey:"G", bpm:63, sections:[
+ {name:"Intro", lines:[L([P("G","| "),P("C"," | "),P("G"," | "),P("C"," |")])]},
+ {name:"Verse 1", lines:[L([P("G","I love You, "),P("","Lord")]), L([P("C","Oh Your mercy never "),P("G","fails me")]), L([P("Em","All my days, I've been "),P("C","held in Your "),P("D","hands")])]},
+ {name:"Chorus", lines:[L([P("G","All my life You have been "),P("C","faithful")]), L([P("G","All my life You have been "),P("C","so, so "),P("D","good")]), L([P("Em","With every breath that I am "),P("C","able")]), L([P("G","I will sing of the "),P("D","goodness of "),P("G","God")])]},
+ {name:"Verse 2", lines:[L([P("G","I love Your "),P("","voice")]), L([P("C","You have led me through the "),P("G","fire")]), L([P("Em","In darkest night You are "),P("C","close like no "),P("D","other")])]},
+ {name:"Bridge", lines:[L([P("C","Your goodness is "),P("G","running after, it's "),P("D","running after "),P("Em","me")]), L([P("C","With my life laid "),P("G","down, surrendered "),P("D","now, I give You "),P("Em","everything")])]},
+ {name:"Outro", lines:[L([P("G","I will sing of the "),P("D","goodness of "),P("G","God")])]}
+]},
+{ title:"10,000 Reasons (Bless the Lord)", artist:"Matt Redman", origKey:"G", bpm:73, sections:[
+ {name:"Intro", lines:[L([P("C","| "),P("G"," | "),P("D"," | "),P("Em"," |")])]},
+ {name:"Chorus", lines:[L([P("C","Bless the "),P("G","Lord, O my "),P("D","soul, "),P("Em","O my soul")]), L([P("C","Worship His "),P("G","holy "),P("D","name")]), L([P("C","Sing like "),P("Em","never be"),P("C","fore, "),P("D","O my "),P("Em","soul")])]},
+ {name:"Verse 1", lines:[L([P("C","The sun comes "),P("Em","up, it's a "),P("C","new day "),P("G","dawning")]), L([P("C","It's time to "),P("Em","sing Your "),P("C","song a"),P("G","gain")])]},
+ {name:"Verse 2", lines:[L([P("C","You're rich in "),P("Em","love and You're "),P("C","slow to "),P("G","anger")]), L([P("C","Your name is "),P("Em","great and Your "),P("C","heart is "),P("G","kind")])]},
+ {name:"Bridge", lines:[L([P("Em","For all Your goodness I will "),P("","keep on singing")]), L([P("C","Ten thousand reasons for my "),P("D","heart to find")])]}
+]},
+{ title:"What a Beautiful Name", artist:"Hillsong Worship", origKey:"D", bpm:68, sections:[
+ {name:"Intro", lines:[L([P("D","| "),P("A"," | "),P("Bm"," | "),P("G"," |")])]},
+ {name:"Verse 1", lines:[L([P("D","You were the Word at the be"),P("A","ginning")]), L([P("Bm","One with God the "),P("G","Lord Most "),P("A","High")])]},
+ {name:"Chorus", lines:[L([P("D","What a beautiful Name it "),P("A","is, what a beautiful Name it "),P("Bm","is")]), L([P("A","The Name of "),P("G","Jesus Christ my "),P("D","King")])]},
+ {name:"Verse 2", lines:[L([P("D","You didn't want heaven with"),P("A","out us")]), L([P("Bm","So Jesus You "),P("G","brought heaven "),P("A","down")])]},
+ {name:"Bridge", lines:[L([P("G","Death could not hold You, the "),P("A","veil tore before You")]), L([P("Bm","You silenced the boast of "),P("F#m","sin and grave")])]},
+ {name:"Outro", lines:[L([P("D","Yours is the Name above "),P("A","all names")])]}
+]}
+];
+
+var S={ song:0, transpose:0, simplified:false, role:'g1', isController:true, flow:[], flowIdx:0, playing:false, speed:10, loop:false, suggestedSteps:null, step:1 };
+var timer=null, bc=null;
+try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
+var dbRef=null;
+function setSync(mode,text,note){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; if(note) document.getElementById('syncNote').textContent=note; }
+function currentSong(){ return SONGS[S.song]; }
+function currentKey(){ var base=NOTE_IDX[currentSong().origKey]||0; return NOTES[(base+S.transpose+120)%12]; }
+function defaultFlow(song){ var names=song.sections.map(function(s){return s.name;}); var order=['Intro','Verse 1','Chorus','Verse 2','Chorus','Bridge','Chorus','Outro']; var f=order.filter(function(n){return names.indexOf(n)>=0;}); return f.length?f:names.slice(); }
+function ensureFlow(){ var song=currentSong(); if(!S.flow.length) S.flow=defaultFlow(song); }
+function pushSync(){
+  var payload={song:S.song,transpose:S.transpose,simplified:S.simplified,flow:S.flow,flowIdx:S.flowIdx,playing:S.playing,speed:S.speed,loop:S.loop,ts:Date.now()};
+  try{ if(bc) bc.postMessage(payload); }catch(e){}
+  if(dbRef){ try{ dbRef.set(payload); }catch(e){} }
+}
+function applyState(p,remote){
+  if(!p) return;
+  S.song=p.song||0; S.transpose=p.transpose||0; S.simplified=!!p.simplified; S.flow=p.flow||[]; S.flowIdx=p.flowIdx||0; S.speed=p.speed||10; S.loop=!!p.loop;
+  if(p.playing && !S.playing) startPlay(false); if(!p.playing && S.playing) stopPlay(false);
+  S.playing=!!p.playing; renderAll();
+}
+function connectFirebase(url){
+  if(!url) return;
+  try{
+    var name='wcc-'+Math.random().toString(36).slice(2,8);
+    var app=firebase.initializeApp({databaseURL:url},name);
+    dbRef=firebase.database(app).ref('worship-charts/state');
+    dbRef.on('value',function(snap){ var v=snap.val(); if(v && !S.isController) applyState(v,true); });
+    setSync('on','Live — Firebase connected','Phones with the same Firebase URL follow the controller instantly');
+    if(S.isController) pushSync();
+  }catch(err){ setSync('','Live sync failed','Check the Firebase URL and that Realtime Database rules allow read/write'); }
+}
+document.getElementById('connectBtn').addEventListener('click',function(){ connectFirebase(document.getElementById('firebaseUrl').value.trim()); });
+var DEFAULT_DB_URL='https://chord-chart-417f5-default-rtdb.asia-southeast1.firebasedatabase.app/';
+document.getElementById('firebaseUrl').value=DEFAULT_DB_URL;
+setSync('local','Connecting to live sync…','Linking to the Worship Chord Charts database');
+
+/* Step wizard */
+function showStep(n){
+  S.step=n;
+  var panes=['step1','step2','step3','step4','step5'];
+  for(var i=0;i<panes.length;i++){
+    var show = S.isController ? (i+1===n) : (panes[i]==='step5');
+    document.getElementById(panes[i]).classList.toggle('hidden',!show);
+  }
+  var btns=document.querySelectorAll('[data-stepbtn]');
+  for(var b=0;b<btns.length;b++){
+    var bn=+btns[b].getAttribute('data-stepbtn');
+    btns[b].classList.toggle('active',bn===n);
+    btns[b].classList.toggle('done',bn<n);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function applyMode(){
+  document.body.classList.toggle('player',!S.isController);
+  document.getElementById('playerBar').classList.toggle('hidden',S.isController);
+  showStep(S.isController?S.step:5);
+}
+var stepBtns=document.querySelectorAll('[data-stepbtn]'); for(var sb=0;sb<stepBtns.length;sb++){ stepBtns[sb].addEventListener('click',function(){ if(!S.isController) return; showStep(+this.getAttribute('data-stepbtn')); }); }
+var gotoBtns=document.querySelectorAll('[data-goto]'); for(var gb=0;gb<gotoBtns.length;gb++){ gotoBtns[gb].addEventListener('click',function(){ showStep(+this.getAttribute('data-goto')); }); }
+document.getElementById('submitBtn').addEventListener('click',function(){
+  if(!S.isController) return;
+  S.flowIdx=0;
+  renderAll(); pushSync();
+  document.getElementById('submitMsg').textContent='Submitted — all players now see this song, key and flow.';
+  showStep(5);
+});
+document.getElementById('becomeBtn').addEventListener('click',function(){
+  S.isController=true;
+  document.getElementById('controllerToggle').checked=true;
+  setSync(dbRef?'on':'local', dbRef?'Live — Firebase connected':'Controller · Local mode');
+  renderAll(); applyMode();
+});
+
+function renderSongs(){
+  document.getElementById('songRow').innerHTML=SONGS.map(function(s,i){ return '<button class="songbtn '+(i===S.song?'active':'')+'" data-song="'+i+'"><b>'+s.title+'</b><span>Key '+s.origKey+' · '+s.bpm+' BPM</span></button>'; }).join('');
+  var btns=document.querySelectorAll('[data-song]'); for(var i=0;i<btns.length;i++){ btns[i].addEventListener('click',function(){ if(!S.isController) return; S.song=+this.getAttribute('data-song'); S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); pushSync(); }); }
+}
+function renderAll(){
+  ensureFlow();
+  var song=currentSong();
+  document.getElementById('songTitle').textContent=song.title;
+  document.getElementById('songMeta').textContent=song.artist+' · Original key '+song.origKey+' · '+song.bpm+' BPM';
+  document.getElementById('chartKey').textContent=currentKey();
+  document.getElementById('keyBig').textContent=currentKey();
+  document.getElementById('transposeLabel').textContent=(S.transpose===0?'Original key':(S.transpose>0?'+':'')+S.transpose+' semitones')+' · Now in '+currentKey();
+  var capoVal=((S.transpose%12)+12)%12; // play original-key shapes, capo raises them to the new key
+  document.getElementById('capoPill').textContent='🎸 Guitar capo: '+capoVal+' (play '+song.origKey+' shapes)';
+  document.getElementById('simpleToggle').checked=S.simplified;
+  document.getElementById('controllerToggle').checked=S.isController;
+  document.getElementById('speedRange').value=S.speed; document.getElementById('speedVal').textContent=S.speed;
+  document.getElementById('loopToggle').checked=S.loop;
+  document.getElementById('sumSong').textContent=song.title;
+  document.getElementById('sumKey').textContent=currentKey()+(S.transpose===0?' (original)':' ('+(S.transpose>0?'+':'')+S.transpose+' from '+song.origKey+')');
+  document.getElementById('sumChords').textContent=S.simplified?'Simplified (beginner triads)':'Full chords';
+  document.getElementById('sumFlow').textContent=S.flow.join(' → ');
+  renderSongs(); renderFlow(); renderChart();
+  document.getElementById('progFill').style.width=(S.flow.length?((S.flowIdx+1)/S.flow.length*100):0)+'%';
+  document.getElementById('flowStepLabel').textContent='Step '+(S.flowIdx+1)+' of '+S.flow.length;
+}
+function renderFlow(){
+  var el=document.getElementById('flowEl');
+  el.innerHTML=S.flow.map(function(n,i){ return '<span class="fchip '+(i===S.flowIdx?'now':'')+'" data-fi="'+i+'">'+(i+1)+'. '+n+(S.isController?' <button data-del="'+i+'" aria-label="Remove">×</button>':'')+'</span>'; }).join('');
+  var chips=el.querySelectorAll('[data-fi]'); for(var i=0;i<chips.length;i++){ chips[i].addEventListener('click',function(e){ if(e.target.hasAttribute('data-del')) return; S.flowIdx=+this.getAttribute('data-fi'); renderAll(); scrollToCurrent(); if(S.isController) pushSync(); }); }
+  var dels=el.querySelectorAll('[data-del]'); for(var j=0;j<dels.length;j++){ dels[j].addEventListener('click',function(e){ e.stopPropagation(); if(!S.isController) return; S.flow.splice(+this.getAttribute('data-del'),1); if(S.flowIdx>=S.flow.length) S.flowIdx=Math.max(0,S.flow.length-1); renderAll(); pushSync(); }); }
+  var sel=document.getElementById('addSectionSel');
+  sel.innerHTML=currentSong().sections.map(function(s){ return '<option>'+s.name+'</option>'; }).join('');
+}
+function sectionByName(n){ var secs=currentSong().sections; for(var i=0;i<secs.length;i++) if(secs[i].name===n) return secs[i]; return secs[0]; }
+function nashville(ch){
+  var p=parseChord(ch); if(!p) return '';
+  var rootIdx=NOTE_IDX[currentSong().origKey]; var idx=NOTE_IDX[p.root]; if(idx===undefined||rootIdx===undefined) return '';
+  var deg=((idx-rootIdx+12)%12); var map={0:'1',1:'♭2',2:'2',3:'♭3',4:'3',5:'4',6:'♭5',7:'5',8:'♭6',9:'6',10:'♭7',11:'7'};
+  var isMin=p.suffix.indexOf('m')===0&&p.suffix.indexOf('maj')!==0;
+  return map[deg]+(isMin?'m':'');
+}
+function renderChart(){
+  var el=document.getElementById('chartEl');
+  var html='';
+  S.flow.forEach(function(name,fi){
+    var sec=sectionByName(name); if(!sec) return;
+    html+='<section class="section '+(fi===S.flowIdx?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+(fi+1)+' · '+sec.name+'</b><span>'+(fi===S.flowIdx?'● Now playing':'')+'</span></div>';
+    sec.lines.forEach(function(line){
+      html+='<p class="line">';
+      line.forEach(function(part){
+        if(!part.c){ html+='<span class="part"><span class="chord"></span><span class="lyric" style="'+(S.role==='singer'?'font-size:21px;font-weight:700':'')+'">'+escapeHtml(part.t)+'</span></span>'; return; }
+        var shown=transposeChord(part.c,S.transpose,S.simplified);
+        var extra='';
+        if(S.role==='keys') extra='<span class="voice">'+nashville(part.c)+' · '+shown+'</span>';
+        if(S.role==='g2') extra='<span class="voice">'+escapeHtml(voicingFor(shown))+'</span>';
+        if(S.role==='singer') extra='';
+        var chordSize=S.role==='singer'?'12px':'15px';
+        html+='<span class="part"><span class="chord" style="font-size:'+chordSize+'">'+escapeHtml(shown)+'</span><span class="lyric" style="'+(S.role==='singer'?'font-size:21px;font-weight:700':'')+'">'+escapeHtml(part.t)+'</span>'+extra+'</span>';
+      });
+      html+='</p>';
+    });
+    html+='</section>';
+  });
+  el.innerHTML=html || '<div class="card"><p class="muted">No sections in the flow yet — add one in Step 3.</p></div>';
+}
+function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function scrollToCurrent(){ var t=document.getElementById('sec-'+S.flowIdx); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
+
+document.getElementById('upBtn').addEventListener('click',function(){ if(!S.isController) return; S.transpose++; renderAll(); pushSync(); });
+document.getElementById('downBtn').addEventListener('click',function(){ if(!S.isController) return; S.transpose--; renderAll(); pushSync(); });
+document.getElementById('simpleToggle').addEventListener('change',function(){ S.simplified=this.checked; renderAll(); if(S.isController) pushSync(); });
+document.getElementById('controllerToggle').addEventListener('change',function(){ S.isController=this.checked; setSync(dbRef?'on':'local', dbRef?'Live — Firebase connected':(S.isController?'Controller · Local mode':'Following controller · Local mode')); renderAll(); applyMode(); });
+document.getElementById('speedRange').addEventListener('input',function(){ S.speed=+this.value; document.getElementById('speedVal').textContent=S.speed; if(S.playing){ stopPlay(false); startPlay(false); } if(S.isController) pushSync(); });
+document.getElementById('loopToggle').addEventListener('change',function(){ S.loop=this.checked; if(S.isController) pushSync(); });
+var roleBtns=document.querySelectorAll('[data-role]'); for(var ri=0;ri<roleBtns.length;ri++){ roleBtns[ri].addEventListener('click',function(){ S.role=this.getAttribute('data-role'); for(var k=0;k<roleBtns.length;k++) roleBtns[k].classList.remove('active'); this.classList.add('active'); renderAll(); }); }
+document.getElementById('addFlowBtn').addEventListener('click',function(){ if(!S.isController) return; S.flow.push(document.getElementById('addSectionSel').value); renderAll(); pushSync(); });
+document.getElementById('moveLeftBtn').addEventListener('click',function(){ if(!S.isController||S.flowIdx===0) return; var t=S.flow[S.flowIdx]; S.flow[S.flowIdx]=S.flow[S.flowIdx-1]; S.flow[S.flowIdx-1]=t; S.flowIdx--; renderAll(); pushSync(); });
+document.getElementById('moveRightBtn').addEventListener('click',function(){ if(!S.isController||S.flowIdx>=S.flow.length-1) return; var t=S.flow[S.flowIdx]; S.flow[S.flowIdx]=S.flow[S.flowIdx+1]; S.flow[S.flowIdx+1]=t; S.flowIdx++; renderAll(); pushSync(); });
+document.getElementById('prevBtn').addEventListener('click',function(){ barNav(-1); });
+document.getElementById('nextBtn').addEventListener('click',function(){ barNav(1); });
+function barNav(d){ if(S.isController && S.step<5){ showStep(Math.min(5,Math.max(1,S.step+d))); return; } goStep(d); }
+function goStep(d){ S.flowIdx=Math.min(Math.max(S.flowIdx+d,0),Math.max(0,S.flow.length-1)); renderAll(); scrollToCurrent(); if(S.isController) pushSync(); }
+function startPlay(broadcast){ S.playing=true; document.getElementById('playBtn').textContent='⏸ Pause'; if(timer) clearInterval(timer); timer=setInterval(function(){ if(S.flowIdx>=S.flow.length-1){ if(S.loop){ S.flowIdx=0; } else { stopPlay(true); return; } } else S.flowIdx++; renderAll(); scrollToCurrent(); if(S.isController) pushSync(); }, S.speed*1000); if(broadcast!==false && S.isController) pushSync(); }
+function stopPlay(broadcast){ S.playing=false; document.getElementById('playBtn').textContent='▶ Play — auto-scroll'; if(timer) clearInterval(timer); timer=null; if(broadcast!==false && S.isController) pushSync(); }
+document.getElementById('playBtn').addEventListener('click',function(){ if(S.playing) stopPlay(); else startPlay(); });
+
+/* Voice pitch detection */
+function autoCorrelate(buf,sr){
+  var SIZE=buf.length, rms=0; for(var i=0;i<SIZE;i++) rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/SIZE); if(rms<0.01) return -1;
+  var r1=0,r2=SIZE-1,th=0.2; for(var a=0;a<SIZE/2;a++) if(Math.abs(buf[a])<th){r1=a;break;} for(var b=1;b<SIZE/2;b++) if(Math.abs(buf[SIZE-b])<th){r2=SIZE-b;break;}
+  buf=buf.slice(r1,r2); SIZE=buf.length; var c=[]; for(var j=0;j<SIZE;j++) c[j]=0;
+  for(var lag=0;lag<SIZE;lag++) for(var k=0;k<SIZE-lag;k++) c[lag]+=buf[k]*buf[k+lag];
+  var d=0; while(d<SIZE-1&&c[d]>c[d+1]) d++; var maxv=-1,maxp=-1; for(var m=d;m<SIZE;m++) if(c[m]>maxv){maxv=c[m];maxp=m;}
+  var T0=maxp; if(T0>0&&T0<SIZE-1){ var x1=c[T0-1],x2=c[T0],x3=c[T0+1]; var aa=(x1+x3-2*x2)/2, bb=(x3-x1)/2; if(aa) T0=T0-bb/(2*aa); }
+  return sr/T0;
+}
+document.getElementById('recordBtn').addEventListener('click',function(){
+  var btn=this; btn.textContent='🎙 Listening… sing “ahh” now';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ document.getElementById('voiceResult').textContent='Microphone is not available in this browser view — try opening the page in Chrome/Safari.'; btn.textContent='● Record my voice (3 sec)'; return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    var ctx=new (window.AudioContext||window.webkitAudioContext)(); var src=ctx.createMediaStreamSource(stream); var an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+    var buf=new Float32Array(an.fftSize); var freqs=[];
+    var iv=setInterval(function(){ an.getFloatTimeDomainData(buf); var f=autoCorrelate(buf,ctx.sampleRate); var pct=Math.min(100,Math.max(0,(rmsLevel(buf)*400))); document.getElementById('meterFill').style.width=pct+'%'; if(f>60&&f<600) freqs.push(f); },100);
+    setTimeout(function(){
+      clearInterval(iv); stream.getTracks().forEach(function(t){t.stop();}); try{ctx.close();}catch(e){}
+      btn.textContent='● Record my voice (3 sec)';
+      if(!freqs.length){ document.getElementById('voiceResult').textContent='No clear note heard — sing a steady “ahh” a little louder and try again.'; return; }
+      freqs.sort(function(a,b){return a-b;}); var f=freqs[Math.floor(freqs.length/2)];
+      var midi=Math.round(69+12*Math.log2(f/440)); var note=NOTES[((midi%12)+12)%12]; var oct=Math.floor(midi/12)-1;
+      document.getElementById('detectedNote').textContent=note+oct;
+      // Suggest a key whose tonic sits near the comfortable note (map pitch class to a singable guitar-friendly key)
+      var friendly=['C','G','D','A','E']; var pc=((midi%12)+12)%12; var best=friendly[0],bestDist=99;
+      friendly.forEach(function(k){ var d=Math.abs(NOTE_IDX[k]-pc); d=Math.min(d,12-d); if(d<bestDist){bestDist=d;best=k;} });
+      S.suggestedSteps=(NOTE_IDX[best]-NOTE_IDX[currentSong().origKey]+12)%12; if(S.suggestedSteps>6) S.suggestedSteps-=12;
+      document.getElementById('voiceResult').innerHTML='You sang <b>'+note+oct+'</b> ('+Math.round(f)+' Hz) — comfortable there.<br>Suggested key: <b>'+best+'</b> — tap “Use suggested key” to transpose this song there.';
+    },3000);
+  }).catch(function(){ document.getElementById('voiceResult').textContent='Microphone permission was blocked — allow mic access and try again.'; btn.textContent='● Record my voice (3 sec)'; });
+});
+function rmsLevel(buf){ var s=0; for(var i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/buf.length); }
+document.getElementById('applyKeyBtn').addEventListener('click',function(){ if(S.suggestedSteps===null||S.suggestedSteps===undefined){ document.getElementById('voiceResult').textContent='Record your voice first, then apply the suggested key.'; return; } S.transpose=S.suggestedSteps; renderAll(); if(S.isController) pushSync(); });
+
+/* Import parser */
+function isChordLine(line){ var toks=line.trim().split(/\s+/).filter(Boolean); if(!toks.length) return false; return toks.every(function(t){ return parseChord(t.replace(/[|]/g,''))!==null || t==='|' || t==='-' ; }); }
+document.getElementById('importBtn').addEventListener('click',function(){
+  var text=document.getElementById('importText').value; var title=document.getElementById('importTitle').value.trim()||'Imported Song';
+  if(!text.trim()){ document.getElementById('importMsg').textContent='Paste some chart text first.'; return; }
+  var rawLines=text.split(/\n/); var sections=[]; var cur={name:'Verse 1',lines:[]}; sections.push(cur); var pendingChords=null;
+  function flushChords(lyric){
+    var parts=[]; if(pendingChords){ var toks=pendingChords.trim().split(/\s+/).filter(function(t){return t!=='|';}); toks.forEach(function(c,i){ parts.push(P(c, i===0?lyric:'')); }); if(!lyric && !parts.length) parts.push(P(toks[0]||'','')); }
+    else if(lyric) parts.push(P('',lyric));
+    if(parts.length) cur.lines.push(parts); pendingChords=null;
+  }
+  rawLines.forEach(function(line){
+    var hdr=line.match(/^\s*\[?([A-Za-z ]*(?:Verse|Chorus|Bridge|Intro|Outro|Pre-Chorus|Refrain)[^\]]*)\]?\s*:?\s*$/i);
+    if(hdr && line.trim().length<40 && !isChordLine(line)){ cur={name:hdr[1].trim().replace(/\b\w/g,function(c){return c.toUpperCase();}),lines:[]}; sections.push(cur); return; }
+    if(!line.trim()){ if(pendingChords) flushChords(''); return; }
+    if(isChordLine(line)){ if(pendingChords) flushChords(''); pendingChords=line; return; }
+    flushChords(line.trim());
+  });
+  if(pendingChords) flushChords('');
+  sections=sections.filter(function(s){return s.lines.length;});
+  if(!sections.length){ document.getElementById('importMsg').textContent='Could not find chords in that text — try copying the full chart including the chord lines above the lyrics.'; return; }
+  var firstChord='G'; outer: for(var si=0;si<sections.length;si++) for(var li=0;li<sections[si].lines.length;li++) for(var pi=0;pi<sections[si].lines[li].length;pi++) if(sections[si].lines[li][pi].c){ firstChord=parseChord(sections[si].lines[li][pi].c).root; break outer; }
+  SONGS.push({title:title,artist:'Imported chart',origKey:firstChord,bpm:72,sections:sections});
+  S.song=SONGS.length-1; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); if(S.isController) pushSync();
+  document.getElementById('importMsg').textContent='Imported “'+title+'” with '+sections.length+' sections — it is now the selected song. Tap Next to set the key.';
+});
+
+/* URL mode: ?role=g2 etc. */
+var qs=new URLSearchParams(location.search); var qr=qs.get('role'); if(qr){ S.role=qr; var rb=document.querySelectorAll('[data-role]'); for(var q=0;q<rb.length;q++){ rb[q].classList.toggle('active', rb[q].getAttribute('data-role')===qr); } if(qs.get('mode')==='player'){ S.isController=false; } }
+var qfb=qs.get('db'); connectFirebase(qfb||DEFAULT_DB_URL);
+ensureFlow(); renderAll(); applyMode();
+</script>
+</body>
+</html>
