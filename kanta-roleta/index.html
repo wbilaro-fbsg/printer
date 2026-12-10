@@ -133,9 +133,11 @@
   .reveal-value{font-size:clamp(2.6rem,7.5vw,5.8rem); font-weight:800; line-height:1.02; margin:.15em 0 0}
   .reveal-value.song{color:var(--teal); font-size:clamp(2.2rem,6vw,4.6rem)}
   /* Inside the song reveal, the genre and language lead in ahead of
-     the title: same label/value rhythm as the other blocks, at a
-     smaller size so the song itself still lands biggest. */
+     the title, each shown as "Label: value" on one line — the label
+     rides inline ahead of its value at a smaller size so the song
+     itself still lands biggest. */
   .reveal-value.meta{font-size:clamp(1.5rem,3.6vw,2.7rem)}
+  .reveal-tag{font-size:.48em; font-weight:700; letter-spacing:.28em; text-transform:uppercase; color:var(--dim)}
   .reveal-pair{margin-top:clamp(.7rem,1.8vh,1.2rem)}
   .reveal-pair:first-child{margin-top:0}
   .reveal-sub{font-size:clamp(1.1rem,2.2vw,1.7rem); color:var(--dim); margin:.3rem 0 0}
@@ -1592,9 +1594,9 @@ function revealBlocksHTML(turn, song, visible){
      the drum roll keeps building underneath. On the phone all
      three are visible at once, as before. */
   h += '<div id="revSong" class="reveal-block">'
-    + '<div class="reveal-pair" id="revGenre"'+vis+'><p class="reveal-label">Genre</p><p class="reveal-value meta">'+esc(song?song.genre:"—")+'</p></div>'
-    + '<div class="reveal-pair" id="revLanguage"'+vis+'><p class="reveal-label">Language</p><p class="reveal-value meta">'+esc(song?song.language:"—")+'</p></div>'
-    + '<div class="reveal-pair" id="revSongTitle"'+vis+'><p class="reveal-label">Song</p><p class="reveal-value song">'+esc(song?song.title:"—")+'</p><p class="reveal-sub">'+esc(song?song.artist:"")+'</p>'+(song?difficultyBadgeHTML(song):"")+'</div>'
+    + '<div class="reveal-pair" id="revGenre"'+vis+'><p class="reveal-value meta"><span class="reveal-tag">Genre:</span> '+esc(song?song.genre:"—")+'</p></div>'
+    + '<div class="reveal-pair" id="revLanguage"'+vis+'><p class="reveal-value meta"><span class="reveal-tag">Language:</span> '+esc(song?song.language:"—")+'</p></div>'
+    + '<div class="reveal-pair" id="revSongTitle"'+vis+'><p class="reveal-value song"><span class="reveal-tag">Song:</span> '+esc(song?song.title:"—")+'</p><p class="reveal-sub">'+esc(song?song.artist:"")+'</p>'+(song?difficultyBadgeHTML(song):"")+'</div>'
     + '</div>';
   return h;
 }
