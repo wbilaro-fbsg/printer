@@ -1585,13 +1585,16 @@ function revealBlocksHTML(turn, song, visible){
   } else {
     h += '<div id="revSinger" class="reveal-block"'+vis+'><p class="reveal-label">'+(turn.singerIdxs.length>1?"Singers":"Singer")+'</p><p class="reveal-value">'+esc(turnNames(turn))+'</p></div>';
   }
-  /* The song reveal leads with the genre, then the language, then the
-     song itself — the room knows what kind of song is coming before
-     the title lands. One block, so the locked pacing is unchanged. */
-  h += '<div id="revSong" class="reveal-block"'+vis+'>'
-    + '<div class="reveal-pair"><p class="reveal-label">Genre</p><p class="reveal-value meta">'+esc(song?song.genre:"—")+'</p></div>'
-    + '<div class="reveal-pair"><p class="reveal-label">Language</p><p class="reveal-value meta">'+esc(song?song.language:"—")+'</p></div>'
-    + '<div class="reveal-pair"><p class="reveal-label">Song</p><p class="reveal-value song">'+esc(song?song.title:"—")+'</p><p class="reveal-sub">'+esc(song?song.artist:"")+'</p>'+(song?difficultyBadgeHTML(song):"")+'</div>'
+  /* The song reveal lands one piece at a time, with a beat of
+     anticipation between each: the genre appears on its own, then
+     the language, then the song itself. Each piece is its own pair
+     with its own id, so the TV can pop them in one by one while
+     the drum roll keeps building underneath. On the phone all
+     three are visible at once, as before. */
+  h += '<div id="revSong" class="reveal-block">'
+    + '<div class="reveal-pair" id="revGenre"'+vis+'><p class="reveal-label">Genre</p><p class="reveal-value meta">'+esc(song?song.genre:"—")+'</p></div>'
+    + '<div class="reveal-pair" id="revLanguage"'+vis+'><p class="reveal-label">Language</p><p class="reveal-value meta">'+esc(song?song.language:"—")+'</p></div>'
+    + '<div class="reveal-pair" id="revSongTitle"'+vis+'><p class="reveal-label">Song</p><p class="reveal-value song">'+esc(song?song.title:"—")+'</p><p class="reveal-sub">'+esc(song?song.artist:"")+'</p>'+(song?difficultyBadgeHTML(song):"")+'</div>'
     + '</div>';
   return h;
 }
@@ -1606,7 +1609,10 @@ function renderPickedTV(){
   h += '<p class="hint" style="margin-top:1.2rem">'+esc(helpCountsLine(turn))+'</p>';
   h += '</div>';
   app.innerHTML = h;
-  /* Locked reveal pacing, timed from the phone's spin: Group 0s, Singer 3s, Song 6s.
+  /* Reveal pacing, timed from the phone's spin: Group 0s, Singer 3s,
+     then the song builds one beat at a time — Genre 6s, Language
+     7.5s, Song 9s — each landing on its own while the drum roll
+     keeps building underneath.
      The drum roll is the only reveal sound — it runs start to finish,
      so no dings are layered over it; its crash lands with the song. */
   var base = turn.pickedAt || Date.now();
@@ -1616,11 +1622,13 @@ function renderPickedTV(){
     revealTimers.push(setTimeout(function(){ el.style.visibility="visible"; el.classList.add("kg-pop"); }, delay));
   }
   var now = Date.now();
-  if(now - base < 9000) playDrumRoll(Math.max(0, now - base));
+  if(now - base < 9500) playDrumRoll(Math.max(0, now - base));
   show("revGroup", base - now);
   show("revSinger", base + 3000 - now);
-  show("revSong", base + 6000 - now);
-  var readyDelay = base + 6300 - now;
+  show("revGenre", base + 6000 - now);
+  show("revLanguage", base + 7500 - now);
+  show("revSongTitle", base + 9000 - now);
+  var readyDelay = base + 9300 - now;
   if(readyDelay <= 0){
     var rl = document.getElementById("readyLine"), dl = document.getElementById("drumLine");
     if(rl) rl.style.visibility="visible"; if(dl) dl.style.display="none";
@@ -2267,7 +2275,7 @@ document.addEventListener("pointerdown", function(){
   if(soundOn && S){
     if(S.stage === "picked" && MODE === "tv" && (!drumAudio || drumAudio.paused)){
       var el = S.current ? Date.now() - (S.current.pickedAt || Date.now()) : 99999;
-      if(el < 9000) playDrumRoll(el);
+      if(el < 9500) playDrumRoll(el);
     }
     if(S.stage === "finished" && winAudio && winAudio.paused){
       var wp = winAudio.play(); if(wp && wp.catch) wp.catch(function(){});
