@@ -392,6 +392,12 @@ details{border-top-color:var(--line)}
       </div>
       <p class="muted" id="qrNote" style="margin-bottom:0"></p>
     </div>
+    <!-- SINGER KEY REQUESTS · a singer checks their key on their own
+         phone and sends it here; accept it or change it -->
+    <div class="ctrl-only hidden" id="keyReqSection" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+      <h2 style="margin:0;font-size:18px">Singer keys</h2>
+      <div id="keyReqList"></div>
+    </div>
     <div class="row ctrl-only" style="margin-top:8px">
       <button class="btn secondary" id="dashManage">Library &amp; events</button>
       <button class="btn secondary" id="dashChart">View chart</button>
@@ -564,6 +570,23 @@ details{border-top-color:var(--line)}
     <div class="card singer-only" id="singerFlowCard" style="margin-top:12px">
       <h2 style="margin-bottom:2px">Song flow</h2>
       <div class="singer-flow" id="singerFlow"></div>
+    </div>
+
+    <!-- SINGER KEY CHECK · the singer sings or taps their note, gets a
+         key for this song, and sends it to the controller, who can
+         accept it or change it -->
+    <div class="card hidden" id="singerKeyCard" style="margin-top:12px">
+      <h2 style="margin-bottom:8px">Check my key</h2>
+      <input type="text" id="singerName" placeholder="Your name" aria-label="Your name">
+      <div class="big-note" id="sDetectedNote" style="margin-top:10px">—</div>
+      <p class="muted" style="text-align:center" id="sVoiceResult">Not checked yet</p>
+      <div class="meter"><i id="sMeterFill"></i></div>
+      <div style="height:10px"></div>
+      <button class="btn gold" id="sRecordBtn">● Record (3 sec)</button>
+      <p class="muted" style="text-align:center;margin:14px 0 6px">Tap your note</p>
+      <div class="noterow" id="sNoteRow"></div>
+      <button class="btn" id="sSendKeyBtn" style="margin-top:12px">Send to control</button>
+      <p class="muted" style="text-align:center;margin-bottom:0" id="sSendStatus"></p>
     </div>
 
     <div class="roles" id="roles">
@@ -773,7 +796,7 @@ var SONGS=[
 ]}
 ];
 
-var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'' };
+var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null };
 function isSingerView(){ return S.role==='singer'; }
 /* The set list IS the event: its heading is the event's name, never a
    generic "Set list" label while an event exists. Uses the live event
@@ -788,6 +811,7 @@ function setListTitle(){
 var timer=null, bc=null;
 try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
 var dbRef=null;
+var keyReqRef=null;
 function setSync(mode,text){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; }
 function currentSong(){ return SONGS[S.song]; }
 function currentKey(){ var base=NOTE_IDX[currentSong().origKey]||0; return NOTES[(base+S.transpose+120)%12]; }
@@ -822,6 +846,15 @@ function connectFirebase(url){
     var name='wcc-'+Math.random().toString(36).slice(2,8);
     var app=firebase.initializeApp({databaseURL:url},name);
     dbRef=firebase.database(app).ref('worship-charts/state');
+    keyReqRef=firebase.database(app).ref('worship-charts/keyRequests');
+    if(S.isController){
+      keyReqRef.on('value',function(snap){
+        var v=snap.val()||{}; var arr=[];
+        Object.keys(v).forEach(function(k){ var r=v[k]; if(r&&r.key) arr.push({id:k,name:r.name||'Singer',songIdx:(typeof r.songIdx==='number'?r.songIdx:null),songTitle:r.songTitle||'',key:r.key,note:r.note||'',ts:r.ts||0}); });
+        arr.sort(function(a,b){ return a.ts-b.ts; });
+        S.keyRequests=arr; renderKeyRequests();
+      });
+    }
     var firstSync=true;
     dbRef.on('value',function(snap){
       var v=snap.val();
@@ -942,6 +975,8 @@ function renderAll(){
       document.getElementById('g2BannerText').textContent='Capo '+plan.capo+' · Key '+currentKey()+' · '+songG2List().join(' · ');
     }
   }
+  var skc=document.getElementById('singerKeyCard');
+  if(skc) skc.classList.toggle('hidden', S.isController || !isSingerView());
   document.getElementById('keyBig').textContent=currentKey();
   document.getElementById('transposeLabel').textContent=(S.transpose===0?'Original':(S.transpose>0?'+':'')+S.transpose)+' · Key '+currentKey();
   var capoVal=((S.transpose%12)+12)%12; // play original-key shapes, capo raises them to the new key
@@ -1470,15 +1505,23 @@ function autoCorrelate(buf,sr){
   var T0=maxp; if(T0>0&&T0<SIZE-1){ var x1=c[T0-1],x2=c[T0],x3=c[T0+1]; var aa=(x1+x3-2*x2)/2, bb=(x3-x1)/2; if(aa) T0=T0-bb/(2*aa); }
   return sr/T0;
 }
+/* Shared by the controller's Voice key card and the singer's own
+   Check my key card: from a sung note (MIDI), find the guitar-friendly
+   key that sits nearest the singer's comfortable pitch, and the
+   transpose steps that takes the current song there. */
+function suggestKeyFromMidi(midi){
+  var pc=NOTES[((midi%12)+12)%12]; var oct=Math.floor(midi/12)-1;
+  var friendly=['C','G','D','A','E']; var p=((midi%12)+12)%12; var best=friendly[0],bestDist=99;
+  friendly.forEach(function(k){ var d=Math.abs(NOTE_IDX[k]-p); d=Math.min(d,12-d); if(d<bestDist){bestDist=d;best=k;} });
+  var steps=(NOTE_IDX[best]-NOTE_IDX[currentSong().origKey]+12)%12; if(steps>6) steps-=12;
+  return {pc:pc,note:pc+oct,key:best,steps:steps};
+}
 function setDetectedNote(midi){
-  var note=NOTES[((midi%12)+12)%12]; var oct=Math.floor(midi/12)-1;
-  document.getElementById('detectedNote').textContent=note+oct;
-  // Suggest a key whose tonic sits near the comfortable note (map pitch class to a singable guitar-friendly key)
-  var friendly=['C','G','D','A','E']; var pc=((midi%12)+12)%12; var best=friendly[0],bestDist=99;
-  friendly.forEach(function(k){ var d=Math.abs(NOTE_IDX[k]-pc); d=Math.min(d,12-d); if(d<bestDist){bestDist=d;best=k;} });
-  S.suggestedSteps=(NOTE_IDX[best]-NOTE_IDX[currentSong().origKey]+12)%12; if(S.suggestedSteps>6) S.suggestedSteps-=12;
-  document.getElementById('voiceResult').innerHTML='<b>'+note+oct+'</b> · Key: <b>'+best+'</b>';
-  var nb=document.querySelectorAll('.notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-note')===note);
+  var sug=suggestKeyFromMidi(midi);
+  document.getElementById('detectedNote').textContent=sug.note;
+  S.suggestedSteps=sug.steps;
+  document.getElementById('voiceResult').innerHTML='<b>'+sug.note+'</b> · Key: <b>'+sug.key+'</b>';
+  var nb=document.querySelectorAll('#noteRow .notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-note')===sug.pc);
 }
 /* Fallback that always works, even in a browser that blocks the mic:
    tap the note the singer sang and the key suggestion is the same. */
@@ -1527,6 +1570,120 @@ document.getElementById('recordBtn').addEventListener('click',function(){
 });
 function rmsLevel(buf){ var s=0; for(var i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/buf.length); }
 document.getElementById('applyKeyBtn').addEventListener('click',function(){ if(S.suggestedSteps===null||S.suggestedSteps===undefined){ document.getElementById('voiceResult').textContent='Record first'; return; } S.transpose=S.suggestedSteps; renderAll(); if(S.isController) pushSync(); });
+
+/* Singer key check — on the singer's own phone (singer view only).
+   Same listening pattern as the controller's Voice key card: the
+   AudioContext is created and resumed inside the tap, with a watchdog
+   so a blocked mic still answers, and the tap-your-note row as the
+   fallback that always works. The result is sent to the controller
+   through Firebase (worship-charts/keyRequests); the controller can
+   accept it or change it (see renderKeyRequests below). */
+var singerSuggestion=null;
+function setSingerNote(midi){
+  var sug=suggestKeyFromMidi(midi);
+  singerSuggestion={note:sug.note,key:sug.key};
+  document.getElementById('sDetectedNote').textContent=sug.note;
+  document.getElementById('sVoiceResult').innerHTML='Key: <b>'+sug.key+'</b>';
+  var st=document.getElementById('sSendStatus'); if(st) st.textContent='';
+  var nb=document.querySelectorAll('#sNoteRow .notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-note')===sug.pc);
+}
+var sNoteRowEl=document.getElementById('sNoteRow');
+if(sNoteRowEl){ NOTES.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='notebtn'; b.textContent=n; b.setAttribute('data-note',n); b.addEventListener('click',function(){ setSingerNote(60+NOTE_IDX[n]); }); sNoteRowEl.appendChild(b); }); }
+var sRecBusy=false;
+var sRecordBtn=document.getElementById('sRecordBtn');
+if(sRecordBtn){ sRecordBtn.addEventListener('click',function(){
+  var btn=this; if(sRecBusy) return; sRecBusy=true;
+  var result=document.getElementById('sVoiceResult');
+  btn.textContent='🎙 Listening…'; result.textContent='Listening…';
+  function done(msg){ sRecBusy=false; btn.textContent='● Record (3 sec)'; if(msg) result.textContent=msg; }
+  var AC=window.AudioContext||window.webkitAudioContext; var ctx=null;
+  if(AC){ try{ ctx=new AC(); if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); }catch(e){ ctx=null; } }
+  var gum=null;
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){ try{ gum=navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ gum=null; } }
+  else if(navigator.getUserMedia){ gum=new Promise(function(res,rej){ navigator.getUserMedia({audio:true},res,rej); }); }
+  if(!gum){ if(ctx){ try{ctx.close();}catch(e){} } done('Mic not available — tap your note'); return; }
+  var settled=false;
+  var watchdog=setTimeout(function(){ if(settled) return; settled=true; if(ctx){ try{ctx.close();}catch(e){} } done('Mic not responding — tap your note'); },5000);
+  gum.then(function(stream){
+    if(settled){ stream.getTracks().forEach(function(t){t.stop();}); return; }
+    settled=true; clearTimeout(watchdog);
+    if(!ctx&&AC){ try{ ctx=new AC(); }catch(e){ ctx=null; } }
+    if(!ctx){ stream.getTracks().forEach(function(t){t.stop();}); done('Mic not available — tap your note'); return; }
+    if(ctx.state==='suspended'&&ctx.resume) ctx.resume();
+    var src=ctx.createMediaStreamSource(stream); var an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+    var buf=new Float32Array(an.fftSize); var freqs=[];
+    var iv=setInterval(function(){ if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); an.getFloatTimeDomainData(buf); var f=autoCorrelate(buf,ctx.sampleRate); var pct=Math.min(100,Math.max(0,(rmsLevel(buf)*400))); var mf=document.getElementById('sMeterFill'); if(mf) mf.style.width=pct+'%'; if(f>60&&f<600) freqs.push(f); },100);
+    setTimeout(function(){
+      clearInterval(iv); stream.getTracks().forEach(function(t){t.stop();}); try{ctx.close();}catch(e){}
+      sRecBusy=false; btn.textContent='● Record (3 sec)';
+      if(!freqs.length){ result.textContent='No note heard — try again or tap your note'; return; }
+      freqs.sort(function(a,b){return a-b;}); var f=freqs[Math.floor(freqs.length/2)];
+      setSingerNote(Math.round(69+12*Math.log2(f/440)));
+    },3000);
+  }).catch(function(err){
+    if(settled) return; settled=true; clearTimeout(watchdog);
+    if(ctx){ try{ctx.close();}catch(e){} }
+    done(err&&err.name==='NotAllowedError'?'Mic blocked — tap your note':'Mic not available — tap your note');
+  });
+}); }
+var sSendBtn=document.getElementById('sSendKeyBtn');
+if(sSendBtn){ sSendBtn.addEventListener('click',function(){
+  var status=document.getElementById('sSendStatus');
+  if(!singerSuggestion){ status.textContent='Check your key first'; return; }
+  if(!keyReqRef){ status.textContent='Not connected — tell the leader'; return; }
+  var name=(document.getElementById('singerName').value||'').trim()||'Singer';
+  try{
+    var ref=keyReqRef.push({name:name,songIdx:S.song,songTitle:currentSong().title,key:singerSuggestion.key,note:singerSuggestion.note,ts:Date.now()});
+    status.textContent='Sent ✓ Key '+singerSuggestion.key;
+    if(ref&&ref.then) ref.then(function(){},function(){ status.textContent='Not sent — check connection'; });
+  }catch(e){ status.textContent='Not sent — check connection'; }
+}); }
+
+/* Singer key requests on the controller — accept the singer's key
+   (applies it to that song for everyone) or change it: the Change
+   button opens the 12 keys and tapping one applies that key instead.
+   Either way the request is cleared once handled. */
+function removeKeyRequest(id){
+  if(keyReqRef&&id){ try{ keyReqRef.child(id).remove(); }catch(e){} }
+  S.keyRequests=(S.keyRequests||[]).filter(function(r){ return r.id!==id; });
+  if(S.keyReqChange===id) S.keyReqChange=null;
+  renderKeyRequests();
+}
+function applySingerKey(req,keyName){
+  if(!req||!keyName||NOTE_IDX[keyName]===undefined) return;
+  var idx=(typeof req.songIdx==='number'&&SONGS[req.songIdx])?req.songIdx:S.song;
+  if(idx!==S.song){
+    stopPlay(false);
+    var pos=S.setlist.indexOf(idx); if(pos>=0) S.setIdx=pos;
+    S.song=idx; S.flow=[]; S.flowIdx=0; ensureFlow();
+  }
+  var steps=(NOTE_IDX[keyName]-NOTE_IDX[SONGS[idx].origKey]+12)%12; if(steps>6) steps-=12;
+  S.transpose=steps;
+  removeKeyRequest(req.id);
+  renderAll(); pushSync();
+}
+function renderKeyRequests(){
+  var sec=document.getElementById('keyReqSection'), list=document.getElementById('keyReqList');
+  if(!sec||!list) return;
+  var reqs=S.keyRequests||[];
+  sec.classList.toggle('hidden',!S.isController||!reqs.length);
+  if(!reqs.length){ list.innerHTML=''; return; }
+  list.innerHTML=reqs.map(function(r){
+    var songTitle=r.songTitle||(typeof r.songIdx==='number'&&SONGS[r.songIdx]?SONGS[r.songIdx].title:'');
+    var h='<div class="dash-box" style="margin-top:10px"><span class="lbl">Singer key</span><b>'+escapeHtml(r.name)+' · Key '+escapeHtml(r.key)+'</b><small>'+escapeHtml(songTitle)+(r.note?(' · Sang '+escapeHtml(r.note)):'')+'</small>';
+    h+='<div class="row" style="margin-top:10px"><button class="btn gold" data-kruse="'+r.id+'">Use key '+escapeHtml(r.key)+'</button><button class="btn secondary" data-krchange="'+r.id+'">Change</button><button class="btn secondary" data-krdel="'+r.id+'" style="flex:0 0 52px" aria-label="Dismiss">×</button></div>';
+    if(S.keyReqChange===r.id){
+      h+='<div class="noterow" style="margin-top:10px">'+NOTES.map(function(n){ return '<button type="button" class="notebtn '+(n===r.key?'on':'')+'" data-krpick="'+r.id+':'+n+'">'+n+'</button>'; }).join('')+'</div>';
+    }
+    return h+'</div>';
+  }).join('');
+  function findReq(id){ for(var i=0;i<reqs.length;i++) if(reqs[i].id===id) return reqs[i]; return null; }
+  function bind(attr,fn){ var els=list.querySelectorAll('['+attr+']'); for(var i=0;i<els.length;i++) els[i].addEventListener('click',fn); }
+  bind('data-kruse',function(){ var r=findReq(this.getAttribute('data-kruse')); if(r) applySingerKey(r,r.key); });
+  bind('data-krchange',function(){ var id=this.getAttribute('data-krchange'); S.keyReqChange=(S.keyReqChange===id?null:id); renderKeyRequests(); });
+  bind('data-krdel',function(){ removeKeyRequest(this.getAttribute('data-krdel')); });
+  bind('data-krpick',function(){ var parts=this.getAttribute('data-krpick').split(':'); var r=findReq(parts[0]); if(r) applySingerKey(r,parts[1]); });
+}
 
 /* Import parser */
 function isChordLine(line){ var toks=line.trim().split(/\s+/).filter(Boolean); if(!toks.length) return false; return toks.every(function(t){ return parseChord(t.replace(/[|]/g,''))!==null || t==='|' || t==='-' ; }); }
