@@ -405,7 +405,7 @@ body.player .playercontrols{display:block}
     </div>
     <div class="card" style="margin-top:16px">
       <h2>Service schedules</h2>
-      <p class="muted">Plan ahead: give a service a date and its own song list. Loading a schedule makes it tonight’s set list on every phone. Once the day has passed, the schedule is marked Finished — clear all finished ones with one tap below, so this stays a short list of what’s next, never a cluttered calendar.</p>
+      <p class="muted">Plan ahead: give a service a date and its own song list. Tap <b>Edit name &amp; songs</b> on any schedule to rename the event or change its songs. Loading a schedule makes it tonight’s set list on every phone. Once the day has passed, the schedule is marked Finished — clear all finished ones with one tap below, so this stays a short list of what’s next, never a cluttered calendar.</p>
       <input type="text" id="schedName" placeholder="Name — e.g. Sunday Praise &amp; Worship" aria-label="Schedule name">
       <div class="row" style="margin-top:8px">
         <input type="date" id="schedDate" aria-label="Schedule date">
@@ -811,6 +811,18 @@ function fmtDate(ds){ var d=new Date(ds+'T12:00:00'); if(isNaN(d)) return ds; va
 function schedStatus(sc){ var t=todayStr(); return sc.date<t?'past':(sc.date===t?'today':'upcoming'); }
 function findSched(id){ for(var i=0;i<S.schedules.length;i++) if(S.schedules[i].id===id) return S.schedules[i]; return null; }
 function schedMsg(t){ var el=document.getElementById('schedMsg'); if(el) el.textContent=t; }
+function renameSchedule(id){
+  if(!S.isController) return;
+  var sc=findSched(id); if(!sc) return;
+  var box=document.getElementById('schedList');
+  var inp=box?box.querySelector('[data-schedname="'+id+'"]'):null;
+  var name=inp?inp.value.trim():'';
+  if(!name){ schedMsg('Event name can’t be empty — type a name and tap Save name.'); if(inp) inp.focus(); return; }
+  if(name===sc.name){ schedMsg('No change — the event is already called “'+name+'”.'); return; }
+  sc.name=name;
+  renderAll(); pushSync();
+  schedMsg('Event renamed to “'+name+'”.');
+}
 var clearArm=false, clearArmTimer=null;
 function renderSchedules(){
   var box=document.getElementById('schedList'); if(!box) return;
@@ -825,9 +837,10 @@ function renderSchedules(){
     var badge= st==='past'?'<span class="pill" style="padding:4px 8px">Finished</span>':(st==='today'?'<span class="badge">Today</span>':'<span class="pill" style="padding:4px 8px">Upcoming</span>');
     var open=S.editSched===sc.id;
     var h='<div class="sched '+(st==='past'?'past':'')+'"><div class="sched-head"><b>'+escapeHtml(sc.name)+'</b>'+badge+'<small>'+fmtDate(sc.date)+' · '+sc.songs.length+(sc.songs.length===1?' song':' songs')+'</small></div>';
-    h+='<div class="row" style="margin-top:10px"><button class="btn gold" data-schedload="'+sc.id+'">Make tonight’s set list</button><button class="btn secondary" data-schedtoggle="'+sc.id+'">'+(open?'Close':'Edit songs')+'</button><button class="btn secondary" data-scheddel="'+sc.id+'" style="flex:0 0 90px">Delete</button></div>';
+    h+='<div class="row" style="margin-top:10px"><button class="btn gold" data-schedload="'+sc.id+'">Make tonight’s set list</button><button class="btn secondary" data-schedtoggle="'+sc.id+'">'+(open?'Close':'Edit name &amp; songs')+'</button><button class="btn secondary" data-scheddel="'+sc.id+'" style="flex:0 0 90px">Delete</button></div>';
     if(open){
       h+='<div style="margin-top:10px">';
+      h+='<label class="muted" for="schedname-'+sc.id+'"><b style="color:var(--ink)">Event name</b></label><div class="row" style="margin-top:6px"><input type="text" id="schedname-'+sc.id+'" data-schedname="'+sc.id+'" value="'+escapeHtml(sc.name).replace(/"/g,'&quot;')+'" placeholder="Event name — e.g. Sunday Praise &amp; Worship" aria-label="Edit event name"><button class="btn secondary" data-schedrename="'+sc.id+'" style="flex:0 0 130px">Save name</button></div>';
       if(sc.songs.length){ h+=sc.songs.map(function(si,i){ var s=SONGS[si]; if(!s) return ''; return '<div class="setrow"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small><button class="setdel" data-schedsongdel="'+sc.id+':'+i+'" aria-label="Remove song from schedule">×</button></div>'; }).join(''); }
       else h+='<p class="muted">No songs yet — add some below.</p>';
       h+='<div class="row" style="margin-top:10px"><select data-schedaddsel="'+sc.id+'" aria-label="Song to add to this schedule">'+SONGS.map(function(s,i){ return '<option value="'+i+'">'+escapeHtml(s.title)+'</option>'; }).join('')+'</select><button class="btn secondary" data-schedadd="'+sc.id+'" style="flex:0 0 130px">+ Add song</button></div>';
@@ -838,6 +851,9 @@ function renderSchedules(){
   }).join('');
   function bind(attr,fn){ var els=box.querySelectorAll('['+attr+']'); for(var i=0;i<els.length;i++){ els[i].addEventListener('click',fn); } }
   bind('data-schedload',function(){ loadSchedule(this.getAttribute('data-schedload')); });
+  bind('data-schedrename',function(){ renameSchedule(this.getAttribute('data-schedrename')); });
+  var nameInputs=box.querySelectorAll('[data-schedname]');
+  for(var ni=0;ni<nameInputs.length;ni++){ nameInputs[ni].addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); renameSchedule(this.getAttribute('data-schedname')); } }); }
   bind('data-schedtoggle',function(){ var id=this.getAttribute('data-schedtoggle'); S.editSched=(S.editSched===id?null:id); renderSchedules(); });
   bind('data-scheddel',function(){ var id=this.getAttribute('data-scheddel'); S.schedules=S.schedules.filter(function(sc){ return sc.id!==id; }); if(S.editSched===id) S.editSched=null; renderAll(); pushSync(); schedMsg('Schedule deleted.'); });
   bind('data-schedadd',function(){ var id=this.getAttribute('data-schedadd'); var sc=findSched(id); var sel=box.querySelector('[data-schedaddsel="'+id+'"]'); if(sc&&sel){ sc.songs.push(+sel.value); renderAll(); pushSync(); } });
