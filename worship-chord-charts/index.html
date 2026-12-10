@@ -597,9 +597,13 @@ document.getElementById('importBtn').addEventListener('click',function(){
   document.getElementById('importMsg').textContent='Imported “'+title+'” with '+sections.length+' sections — it is now the selected song. Tap Next to set the key.';
 });
 
-/* URL mode: ?role=g2 etc. */
-var qs=new URLSearchParams(location.search); var qr=qs.get('role'); if(qr){ S.role=qr; var rb=document.querySelectorAll('[data-role]'); for(var q=0;q<rb.length;q++){ rb[q].classList.toggle('active', rb[q].getAttribute('data-role')===qr); } if(qs.get('mode')==='player'){ S.isController=false; } }
-var qfb=qs.get('db'); connectFirebase(qfb||DEFAULT_DB_URL);
+/* URL mode: ?mode=player (or #mode=player) opens the clean player view; ?role=g2 etc. picks an instrument view */
+var qs=new URLSearchParams(location.search);
+var hashQs=new URLSearchParams((location.hash||'').replace(/^#\/?/,''));
+function qparam(k){ return qs.get(k)||hashQs.get(k); }
+var qr=qparam('role'); if(qr){ S.role=qr; var rb=document.querySelectorAll('[data-role]'); for(var q=0;q<rb.length;q++){ rb[q].classList.toggle('active', rb[q].getAttribute('data-role')===qr); } }
+if(qparam('mode')==='player'){ S.isController=false; }
+var qfb=qparam('db'); connectFirebase(qfb||DEFAULT_DB_URL);
 ensureFlow(); renderAll(); applyMode();
 </script>
 </body>
