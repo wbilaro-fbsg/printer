@@ -703,6 +703,62 @@ function simplifySuffix(s){
   if(core.indexOf('9')===0 || core.indexOf('13')===0) return '7';
   return core.replace(/[\d]/g,'').replace(/m/g,'');
 }
+/* Easy changes: some chords flash past in a word or two — too fast
+   to move to, and the song sounds much the same without them. When
+   simple chords are on, easyLines() drops those chords at render
+   time and the player just stays on the chord before:
+   - a chord that lasts ONE word or less mid-line (a passing chord
+     squeezed onto a single word, e.g. the A7 and D inside
+     "…coming to town") — the player stays on the chord before
+   - the same chord twice in a row — shown once, except at the
+     start of a line, where it is always shown.
+   Never dropped: the first chord of a section, the last chord of a
+   section (usually the resolution), a chord that starts a line
+   (the downbeat) or ends one (it rings to the bar line), and
+   bar-only lines (an intro's "| | |"
+   is one chord per bar, not a quick change). A chord lasting two
+   or more words stays, even if it steps out and back — that is
+   the song's real harmony, not a flash. The stored song is not
+   changed, so turning Simple chords off brings them all back. */
+function spanWords(t){ return String(t||'').split(/\s+/).filter(function(w){ return /[A-Za-z0-9]/.test(w); }).length; }
+function easyLines(sec){
+  var events=[];
+  sec.lines.forEach(function(line,li){
+    var barOnly=!/[A-Za-z0-9]/.test(line.map(function(p){ return p.t||''; }).join(''));
+    var firstWithChord=-1, lastWithChord=-1;
+    line.forEach(function(part,pi){ if(part.c){ if(firstWithChord<0) firstWithChord=pi; lastWithChord=pi; } });
+    line.forEach(function(part,pi){ if(part.c) events.push({li:li,pi:pi,sound:transposeChord(part.c,S.transpose,true),bar:barOnly,lineStart:pi===firstWithChord,lineEnd:pi===lastWithChord}); });
+  });
+  if(events.length<2) return sec.lines;
+  function spanText(i){
+    var a=events[i], b=events[i+1], txt='';
+    sec.lines.forEach(function(line,li){
+      line.forEach(function(part,pi){
+        var after=(li>a.li)||(li===a.li&&pi>=a.pi);
+        var before=!b||(li<b.li)||(li===b.li&&pi<b.pi);
+        if(after&&before) txt+=part.t||'';
+      });
+    });
+    return txt;
+  }
+  var drop={}, prevSound=null;
+  events.forEach(function(ev,i){
+    if(ev.bar){ prevSound=ev.sound; return; }
+    if(prevSound===null){ prevSound=ev.sound; return; }
+    if(ev.sound===prevSound && !ev.lineStart){ drop[i]=1; return; }
+    if(i<events.length-1 && !ev.lineEnd && !ev.lineStart && spanWords(spanText(i))<=1){ drop[i]=1; return; }
+    prevSound=ev.sound;
+  });
+  var dropSet={};
+  events.forEach(function(ev,i){ if(drop[i]) dropSet[ev.li+':'+ev.pi]=1; });
+  if(!Object.keys(dropSet).length) return sec.lines;
+  return sec.lines.map(function(line,li){
+    return line.map(function(part,pi){
+      if(part.c && dropSet[li+':'+pi]) return {c:'',t:part.t};
+      return part;
+    });
+  });
+}
 var VOICINGS={'C':'x32010 · open','D':'xx0232 · open','E':'022100 · open','G':'320033 · open','A':'x02220 · open','Am':'x02210 · open','Dm':'xx0231 · open','Em':'022000 · open','Bm':'x24432 · barre 2','F':'133211 · barre 1','F#m':'244222 · barre 2'};
 function voicingFor(ch){
   var p=parseChord(ch); if(!p) return '';
@@ -734,7 +790,7 @@ var _g2Cache={key:'',plan:null};
 function guitar2Plan(){
   var song=currentSong();
   var seen={}, chords=[];
-  song.sections.forEach(function(sec){ sec.lines.forEach(function(line){ line.forEach(function(part){ if(!part.c) return; var s=transposeChord(part.c,S.transpose,true); if(!seen[s]){ seen[s]=1; chords.push(s); } }); }); });
+  song.sections.forEach(function(sec){ easyLines(sec).forEach(function(line){ line.forEach(function(part){ if(!part.c) return; var s=transposeChord(part.c,S.transpose,true); if(!seen[s]){ seen[s]=1; chords.push(s); } }); }); });
   var cacheKey=S.song+'|'+S.transpose+'|'+chords.join(',');
   if(_g2Cache.key===cacheKey) return _g2Cache.plan;
   var best=null;
@@ -1049,14 +1105,16 @@ function renderChart(){
         html+='<p class="singer-line">'+escapeHtml(lineText)+'</p>';
       });
     } else {
-      sec.lines.forEach(function(line){
+      /* Player view: always simple chords only — no Nashville
+         numbers, no fingering or capo notes under the lyrics.
+         Just chord + lyric. Simple also drops the too-fast
+         passing chords (see easyLines). */
+      var useSimple = !S.isController ? true : S.simplified;
+      var dispLines = useSimple ? easyLines(sec) : sec.lines;
+      dispLines.forEach(function(line){
         html+='<p class="line">';
         line.forEach(function(part){
           if(!part.c){ html+='<span class="part"><span class="chord"></span><span class="lyric">'+escapeHtml(part.t)+'</span></span>'; return; }
-          /* Player view: always simple chords only — no Nashville
-             numbers, no fingering or capo notes under the lyrics.
-             Just chord + lyric. */
-          var useSimple = !S.isController ? true : S.simplified;
           var shown=transposeChord(part.c,S.transpose,useSimple);
           var displayChord=shown;
           if(S.role==='g2'){ displayChord=guitar2ChordFor(part.c).shape; }
