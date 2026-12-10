@@ -229,6 +229,111 @@ body.singer-locked #roles{display:none!important}
 .ended-icon{font-size:44px;line-height:1}
 body.event-ended .playercontrols,body.join-checking .playercontrols{display:none!important}
 </style>
+<style id="plata-theme">
+/* ===== Clean fintech theme (per reference) =====
+   White page, big bold black headlines, one red-orange accent,
+   small red labels, flat light-grey cards, lots of white space,
+   minimal text, fixed bottom tab bar. */
+:root{
+  --bg:#ffffff; --surface:#ffffff; --surface2:#f4f4f5; --ink:#101114; --muted:#8b9096;
+  --line:#e9eaec; --accent:#ff4a1f; --accent2:#101114; --chip:#f4f4f5;
+  --danger:#d92d20; --ok:#12805c; --radius:20px; --shadow:none;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e0e11; --surface:#17171b; --surface2:#222228; --ink:#ffffff; --muted:#9a9aa3; --line:#2a2a31; --chip:#222228; --accent2:#ffffff; --shadow:none; }
+}
+body{background:var(--bg)}
+.wrap{max-width:760px;padding:20px 20px 132px}
+.topbar{padding:2px 0 10px}
+.live{font-size:12px;letter-spacing:.08em}
+.sync-note{display:none}
+
+/* Headlines & labels */
+.kicker,.stephead .stepno,.dash-box .lbl,.sec-head b,.qr-card .qr-role{color:var(--accent);letter-spacing:.1em}
+.hero h1,.dash-event{font-size:38px;line-height:1.02;letter-spacing:-.03em;font-weight:900;text-transform:uppercase;color:var(--ink)}
+@media(max-width:560px){.hero h1,.dash-event{font-size:31px}}
+.accent-bar{width:56px;height:6px;border-radius:99px;background:linear-gradient(90deg,#ff4a1f,#ff8a00);margin:12px 0 2px}
+.card h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+
+/* Flat cards — one idea each */
+.hero,.card{border:1px solid var(--line);border-radius:24px;box-shadow:none;padding:22px;background:var(--surface)}
+.dashboard{border-color:var(--line)}
+.dash-box,.role,.songbtn,.setrow,.librow,.sched,.qr-card{background:var(--surface2);border:1px solid transparent;border-radius:18px;box-shadow:none}
+.dash-box.live{background:var(--surface);border-color:var(--line)}
+.dash-box b{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.role{padding:16px 12px;text-align:center}
+.role b{font-size:16px}
+.role.active,.songbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.songbtn{background:var(--surface2)}
+.setrow,.librow{padding:12px 14px}
+.setrow.now,.librow.now{background:var(--surface);border-color:var(--ink);outline:none;box-shadow:0 0 0 1px var(--ink)}
+.setrow.now .num{background:var(--accent);border-color:var(--accent);color:#fff}
+.setrow .num,.librow .num{background:var(--surface);border-color:var(--line)}
+.section{border-radius:20px;border-color:var(--line);padding:18px}
+.section.now{border-color:var(--accent);outline:none;background:#fff8f5}
+@media (prefers-color-scheme: dark){.section.now{background:#221612}}
+.sec-head span{color:var(--accent)}
+.chord{color:var(--accent)}
+@media(prefers-color-scheme:dark){.chord{color:#ff7a5c}}
+
+/* Big bold numbers */
+.keybig{background:var(--ink);color:var(--bg);border-radius:20px;font-size:44px;width:76px;height:76px}
+.big-note{font-size:56px;color:var(--ink)}
+.tbtn{border-color:transparent;background:var(--surface2)}
+
+/* Pills, chips, badges */
+.pill{background:var(--surface2);border-color:transparent}
+.badge{background:var(--accent)}
+.fchip{background:var(--surface2);border-color:transparent}
+.fchip.now{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fchip button{background:rgba(127,127,127,.25)}
+.progress i,.meter i{background:var(--accent)}
+.toggle input{accent-color:var(--accent)}
+
+/* Buttons — pill, black primary, red accent action */
+.btn{border-radius:999px;background:var(--ink);color:var(--bg);border-color:var(--ink);padding:13px 18px;font-weight:800}
+.btn.gold{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.secondary{background:var(--surface2);color:var(--ink);border-color:transparent}
+.cbtn{border-radius:999px;border-color:transparent;background:var(--surface2)}
+.cbtn.primary{background:var(--accent);border-color:var(--accent)}
+.librow .libact{border-color:transparent;background:var(--surface)}
+.librow .libact.inset{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* Inputs */
+input[type=text],input[type=url],input[type=date],select,textarea{background:var(--surface2);border:1px solid transparent;border-radius:14px;padding:12px 14px}
+input[type=text]:focus,input[type=url]:focus,input[type=date]:focus,select:focus,textarea:focus{outline:2px solid var(--accent);background:var(--surface)}
+
+/* Stepper — quiet segmented pill */
+.stepper{background:var(--surface2);border-radius:999px;padding:4px;gap:4px}
+.stepbtn{border:0;background:transparent;border-radius:999px;justify-content:center;color:var(--muted)}
+.stepbtn .n{background:transparent;color:inherit}
+.stepbtn.active{background:var(--surface);color:var(--ink);outline:none;box-shadow:0 1px 6px rgba(0,0,0,.10)}
+.stepbtn.active .n{background:var(--accent);color:#fff}
+.stepbtn.done .n{background:var(--ink);color:var(--bg)}
+.stephead h1{font-size:30px;font-weight:900;letter-spacing:-.02em}
+
+/* Bottom tab bar (controller) — icons + one-word labels */
+.viewtoggle{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:8px 16px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));background:color-mix(in srgb, var(--bg) 94%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0;border-top:1px solid var(--line);border-radius:0}
+.viewtoggle button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted);background:transparent;border-radius:12px;padding:6px 4px;min-height:52px;box-shadow:none}
+.viewtoggle button svg{width:24px;height:24px;flex:0 0 24px}
+.viewtoggle button.active{background:transparent;color:var(--accent);box-shadow:none}
+
+/* Player transport bar — same clean bar language */
+.playercontrols,.controls{background:color-mix(in srgb, var(--bg) 94%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.controls-in,.playercontrols .controls-in{max-width:760px}
+
+/* QR */
+.qr-card{background:var(--surface2)}
+.qr-box{border-color:var(--line);border-radius:16px}
+.qr-overlay-card{border-radius:24px}
+.singer-flow span{background:var(--surface2);border-color:transparent}
+.singer-flow span.now{background:var(--accent);border-color:var(--accent)}
+.summary-list li b{font-weight:800}
+details{border-top-color:var(--line)}
+.import-links a{background:var(--surface2);border-color:transparent;border-radius:14px}
+.ended-icon{color:var(--accent);font-weight:900}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -253,6 +358,7 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
   <section class="card dashboard" id="eventDashboard" aria-label="Event dashboard">
     <div class="kicker" id="dashKicker">Event dashboard</div>
     <h1 class="dash-event" id="dashEventName">Set list</h1>
+    <div class="accent-bar" aria-hidden="true"></div>
     <p class="muted" id="dashEventMeta" style="margin:0">No event loaded yet</p>
     <div class="dash-grid">
       <div class="dash-box live"><span class="lbl">● Now live</span><b id="dashNowTitle">—</b><small id="dashNowMeta">—</small></div>
@@ -269,16 +375,16 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
       <h2 style="margin:0;font-size:18px">Join · <span id="qrEventName">Event</span></h2>
       <div class="qr-grid">
         <div class="qr-card">
-          <h3>🎸 Players</h3>
+          <h3>Players</h3>
           <div class="qr-box" id="qrPlayer" aria-label="QR code for players"></div>
           <div class="qr-url" id="qrPlayerUrl"></div>
-          <button class="btn secondary qr-big-btn" data-qrbig="player">⛶ Show big</button>
+          <button class="btn secondary qr-big-btn" data-qrbig="player">Show big</button>
         </div>
         <div class="qr-card">
-          <h3>🎤 Singers</h3>
+          <h3>Singers</h3>
           <div class="qr-box" id="qrSinger" aria-label="QR code for singers"></div>
           <div class="qr-url" id="qrSingerUrl"></div>
-          <button class="btn secondary qr-big-btn" data-qrbig="singer">⛶ Show big</button>
+          <button class="btn secondary qr-big-btn" data-qrbig="singer">Show big</button>
         </div>
       </div>
       <p class="muted" id="qrNote" style="margin-bottom:0"></p>
@@ -291,9 +397,9 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
   </section>
 
   <div class="viewtoggle ctrl-only" id="viewToggle" aria-label="Controller view">
-    <button id="vtNow">Now playing</button>
-    <button id="vtSetup" class="active">Set up song</button>
-    <button id="vtLibrary">Library &amp; events</button>
+    <button id="vtNow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Live</span></button>
+    <button id="vtSetup" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Set up</span></button>
+    <button id="vtLibrary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11"/></svg><span>Library</span></button>
   </div>
 
   <div id="stepsView">
@@ -365,7 +471,7 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
       <label class="toggle"><input type="checkbox" id="simpleToggle"><span><b>Simple chords</b></span></label>
     </div>
     <div class="card" style="margin-top:16px">
-      <h2>🎤 Voice key</h2>
+      <h2>Voice key</h2>
       <div class="big-note" id="detectedNote">—</div>
       <p class="muted" style="text-align:center" id="voiceResult">No recording yet</p>
       <div class="meter"><i id="meterFill"></i></div>
@@ -429,7 +535,7 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
   <!-- STEP 5 · CHART -->
   <section class="steppane hidden" id="step5">
     <div class="card" id="setlistCard" style="margin-bottom:16px">
-      <h2>🎵 <span class="setlistTitle">Set list</span> <span class="badge" id="setPos">Song 1 of 4</span></h2>
+      <h2><span class="setlistTitle">Set list</span> <span class="badge" id="setPos">Song 1 of 4</span></h2>
       <div id="setlistNav"></div>
       <div class="row" style="margin-top:12px">
         <button class="btn secondary" id="prevSongBtn">◀ Prev song</button>
@@ -447,7 +553,7 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
 
     <!-- SINGER VIEW · lyrics & flow only — shown only when role=singer -->
     <div class="card singer-only" id="singerBanner" style="margin-top:12px">
-      <h2 style="margin-bottom:4px">🎤 Singers</h2>
+      <h2 style="margin-bottom:4px">Singers</h2>
       <p class="muted" style="margin:0"><b id="singerEventName" style="color:var(--ink)">Set list</b> · Lyrics only</p>
     </div>
     <div class="card singer-only" id="singerFlowCard" style="margin-top:12px">
@@ -456,14 +562,14 @@ body.event-ended .playercontrols,body.join-checking .playercontrols{display:none
     </div>
 
     <div class="roles" id="roles">
-      <button class="role" data-role="keys"><b>🎹 Keyboard</b></button>
-      <button class="role active" data-role="g1"><b>🎸 Guitar 1</b></button>
-      <button class="role" data-role="g2"><b>🎸 Guitar 2</b></button>
-      <button class="role" data-role="singer"><b>🎤 Singer</b></button>
+      <button class="role" data-role="keys"><b>Keyboard</b></button>
+      <button class="role active" data-role="g1"><b>Guitar 1</b></button>
+      <button class="role" data-role="g2"><b>Guitar 2</b></button>
+      <button class="role" data-role="singer"><b>Singer</b></button>
     </div>
 
     <div class="card hidden" id="g2Banner" style="margin-bottom:12px">
-      <h2 style="margin-bottom:4px">🎸 Guitar 2 · Capo</h2>
+      <h2 style="margin-bottom:4px">Guitar 2 · Capo</h2>
       <p class="muted" id="g2BannerText" style="margin:0"></p>
     </div>
 
@@ -834,7 +940,7 @@ function renderAll(){
   document.getElementById('keyBig').textContent=currentKey();
   document.getElementById('transposeLabel').textContent=(S.transpose===0?'Original':(S.transpose>0?'+':'')+S.transpose)+' · Key '+currentKey();
   var capoVal=((S.transpose%12)+12)%12; // play original-key shapes, capo raises them to the new key
-  document.getElementById('capoPill').textContent='🎸 Capo: '+capoVal;
+  document.getElementById('capoPill').textContent='Capo: '+capoVal;
   document.getElementById('simpleToggle').checked=S.simplified;
   document.getElementById('speedRange').value=S.speed; document.getElementById('speedVal').textContent=S.speed; updatePaceHint();
   document.getElementById('loopToggle').checked=S.loop;
@@ -1026,7 +1132,7 @@ function renderQrCodes(){
 function openQrBig(kind){
   var ev=qrEvent(); if(!ev||schedStatus(ev)==='past') return;
   var url=joinUrl(kind); if(!url) return;
-  document.getElementById('qrBigRole').textContent=kind==='singer'?'🎤 Singers':'🎸 Players';
+  document.getElementById('qrBigRole').textContent=kind==='singer'?'Singers':'Players';
   document.getElementById('qrBigTitle').textContent='Scan to join';
   document.getElementById('qrBigEvent').textContent=ev.name+' · '+fmtDate(ev.date);
   document.getElementById('qrBigUrl').textContent=url;
