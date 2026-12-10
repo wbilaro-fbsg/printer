@@ -98,7 +98,7 @@ a{color:var(--accent2);font-weight:700}
 .cbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent);flex:1.4}
 .progress{height:6px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-bottom:8px}
 .progress i{display:block;height:100%;background:var(--accent);width:0%;transition:width .4s}
-input[type=text],input[type=url],select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+input[type=text],input[type=url],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink)}
 textarea{min-height:110px;resize:vertical}
 .btn{border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;padding:10px 14px;width:100%}
 .btn.secondary{background:var(--surface);color:var(--ink)}
@@ -143,6 +143,32 @@ body.player .playercontrols{display:block}
 .setrow b{flex:1;font-size:15px}
 .setrow small{color:var(--muted);font-weight:700}
 .setrow .setdel{flex:0 0 36px;width:36px;height:36px;min-height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.12);color:inherit;font-weight:900;font-size:16px}
+
+/* Controller views: steps wizard vs song-list manager */
+.viewtoggle{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 14px}
+.viewtoggle button{flex:1;border:0;background:transparent;border-radius:9px;font-weight:800;color:var(--muted);padding:8px;min-height:40px}
+.viewtoggle button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+/* Compact song library list — built to stay usable at ~100 songs */
+.searchbar{display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input{flex:1;min-width:160px;width:auto}
+.searchbar select{flex:0 0 150px;width:auto}
+.countline{font-size:13px;color:var(--muted);font-weight:700;margin:10px 0 0}
+.liblist{max-height:44vh;overflow-y:auto;margin-top:8px;padding-right:2px}
+.librow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface2);cursor:pointer}
+.librow.now{border-color:var(--accent);outline:2px solid var(--accent);background:var(--surface)}
+.librow b{flex:1;font-size:15px;min-width:0}
+.librow small{color:var(--muted);font-weight:700;white-space:nowrap}
+.librow .libact{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font-weight:800;font-size:12px;padding:6px 10px;min-height:36px;white-space:nowrap}
+.librow .libact.inset{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+
+/* Service schedules */
+.sched{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--surface2)}
+.sched.past{opacity:.62}
+.sched-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sched-head b{flex:1;font-size:15px;min-width:120px}
+.sched-head small{color:var(--muted);font-weight:700}
+.sched .setrow{background:var(--surface)}
 </style>
 </head>
 <body>
@@ -152,6 +178,12 @@ body.player .playercontrols{display:block}
     <div class="sync-note" id="syncNote">Open this page on each phone — the controller sets up, players just follow</div>
   </div>
 
+  <div class="viewtoggle ctrl-only" id="viewToggle" aria-label="Controller view">
+    <button id="vtSteps" class="active">Setup steps</button>
+    <button id="vtManage">Song list manager</button>
+  </div>
+
+  <div id="stepsView">
   <nav class="stepper" id="stepper" aria-label="Setup steps">
     <button class="stepbtn active" data-stepbtn="1"><span class="n">1</span>Song</button>
     <button class="stepbtn" data-stepbtn="2"><span class="n">2</span>Key</button>
@@ -165,10 +197,15 @@ body.player .playercontrols{display:block}
     <div class="stephead">
       <span class="stepno">Step 1 of 5</span>
       <h1>Select song</h1>
-      <p>Tap the song you’ll sing. Need another one? Import it below — it joins this list.</p>
+      <p>Search the library or tap the song you’ll sing — the list stays compact even at 100 songs. Need another one? Import it below — it joins this list.</p>
     </div>
     <div class="card">
-      <div class="songrow" id="songRow" style="margin-top:0"></div>
+      <div class="searchbar">
+        <input type="text" id="songSearch" placeholder="Search songs by title…" aria-label="Search songs">
+        <select id="songSort" aria-label="Sort songs"><option value="added">Library order</option><option value="az">A–Z</option></select>
+      </div>
+      <p class="countline" id="songCount"></p>
+      <div class="liblist" id="songRow" style="max-height:320px;margin-top:0"></div>
       <details>
         <summary>Import a song from a chord site</summary>
         <p class="muted">Open a chart on one of these sites, copy the whole page text, then paste it below — we’ll pull out the chords &amp; sections.</p>
@@ -342,6 +379,54 @@ body.player .playercontrols{display:block}
       <button class="btn secondary" data-goto="1">← Back to setup</button>
     </div>
   </section>
+  </div><!-- /stepsView -->
+
+  <!-- SONG LIST MANAGER · controller's home once setup is submitted -->
+  <section id="manageView" class="hidden ctrl-only">
+    <div class="stephead">
+      <span class="stepno">Controller</span>
+      <h1>Song list manager</h1>
+      <p>Your whole library in one place. Tap any song to send it live to the players, or build tonight’s set list. Search and sort keep this usable even at 100 songs — no wall of buttons to scroll through.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Now live to players</div>
+      <h2 id="mNowTitle" style="margin-top:6px">—</h2>
+      <p class="muted" id="mNowMeta" style="margin:0 0 12px">—</p>
+      <div class="row">
+        <button class="btn secondary" id="mPrevSong">◀ Prev song</button>
+        <button class="btn gold" id="mNextSong">Next song ▶</button>
+        <button class="btn secondary" id="mOpenChart">View chart</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Tonight’s set list</h2>
+      <p class="muted">The running order pushed to every player’s phone. Tap a song to jump to it, × removes it.</p>
+      <div id="manageSetlist"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Service schedules</h2>
+      <p class="muted">Plan ahead: give a service a date and its own song list. Loading a schedule makes it tonight’s set list on every phone. Once the day has passed, the schedule is marked Finished — clear all finished ones with one tap below, so this stays a short list of what’s next, never a cluttered calendar.</p>
+      <input type="text" id="schedName" placeholder="Name — e.g. Sunday Praise &amp; Worship" aria-label="Schedule name">
+      <div class="row" style="margin-top:8px">
+        <input type="date" id="schedDate" aria-label="Schedule date">
+        <button class="btn secondary" id="schedCreateBtn" style="flex:0 0 170px">+ Create schedule</button>
+      </div>
+      <div id="schedList"></div>
+      <button class="btn secondary" id="clearPastBtn" style="margin-top:12px">Clear finished schedules</button>
+      <p class="muted" id="schedMsg" style="margin-bottom:0"></p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>All songs <span class="badge" id="mLibCount">0 songs</span></h2>
+      <div class="searchbar" style="margin-top:10px">
+        <input type="text" id="mSearch" placeholder="Search by title…" aria-label="Search all songs">
+        <select id="mSort" aria-label="Sort songs"><option value="added">Library order</option><option value="az">A–Z</option></select>
+      </div>
+      <p class="countline" id="mCount"></p>
+      <div class="liblist" id="mLibList"></div>
+      <div style="height:12px"></div>
+      <button class="btn secondary" id="mImportBtn">+ Import a new song (Step 1)</button>
+    </div>
+  </section>
 </div>
 
 <div class="controls ctrl-only" id="controlsBar">
@@ -428,7 +513,7 @@ var SONGS=[
 ]}
 ];
 
-var S={ song:0, transpose:0, simplified:false, role:'g1', isController:true, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0 };
+var S={ song:0, transpose:0, simplified:false, role:'g1', isController:true, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'steps', query:'', sort:'added', schedules:[], editSched:null };
 var timer=null, bc=null;
 try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
 var dbRef=null;
@@ -438,7 +523,7 @@ function currentKey(){ var base=NOTE_IDX[currentSong().origKey]||0; return NOTES
 function defaultFlow(song){ var names=song.sections.map(function(s){return s.name;}); var order=['Intro','Verse 1','Chorus','Verse 2','Chorus','Bridge','Chorus','Outro']; var f=order.filter(function(n){return names.indexOf(n)>=0;}); return f.length?f:names.slice(); }
 function ensureFlow(){ var song=currentSong(); if(!S.flow.length) S.flow=defaultFlow(song); }
 function pushSync(){
-  var payload={song:S.song,transpose:S.transpose,simplified:S.simplified,flow:S.flow,flowIdx:S.flowIdx,setlist:S.setlist,setIdx:S.setIdx,ts:Date.now()};
+  var payload={song:S.song,transpose:S.transpose,simplified:S.simplified,flow:S.flow,flowIdx:S.flowIdx,setlist:S.setlist,setIdx:S.setIdx,schedules:S.schedules,ts:Date.now()};
   try{ if(bc) bc.postMessage(payload); }catch(e){}
   if(dbRef){ try{ dbRef.set(payload); }catch(e){} }
 }
@@ -452,6 +537,7 @@ function applyState(p,remote){
   } else if(p.song!==undefined && p.song!==null){
     S.song=p.song||0;
   }
+  if(Array.isArray(p.schedules)) S.schedules=p.schedules;
   S.transpose=p.transpose||0; S.simplified=!!p.simplified; S.flow=p.flow||[]; S.flowIdx=p.flowIdx||0;
   if(S.song!==prevSong && S.playing) stopPlay(false);
   renderAll();
@@ -492,6 +578,7 @@ function applyMode(){
   document.body.classList.toggle('player',!S.isController);
   document.getElementById('playerBar').classList.toggle('hidden',S.isController);
   showStep(S.isController?S.step:5);
+  renderView();
 }
 var stepBtns=document.querySelectorAll('[data-stepbtn]'); for(var sb=0;sb<stepBtns.length;sb++){ stepBtns[sb].addEventListener('click',function(){ if(!S.isController) return; showStep(+this.getAttribute('data-stepbtn')); }); }
 var gotoBtns=document.querySelectorAll('[data-goto]'); for(var gb=0;gb<gotoBtns.length;gb++){ gotoBtns[gb].addEventListener('click',function(){ showStep(+this.getAttribute('data-goto')); }); }
@@ -500,10 +587,28 @@ document.getElementById('submitBtn').addEventListener('click',function(){
   S.flowIdx=0;
   renderAll(); pushSync();
   document.getElementById('submitMsg').textContent='Submitted — the set list is on every player’s phone, starting with this song, key and flow.';
-  showStep(5);
+  S.view='manage'; renderView(); window.scrollTo({top:0,behavior:'smooth'});
 });
+function visibleSongs(){
+  var q=(S.query||'').trim().toLowerCase();
+  var idx=SONGS.map(function(s,i){ return i; });
+  if(S.sort==='az') idx.sort(function(a,b){ return SONGS[a].title.localeCompare(SONGS[b].title); });
+  if(!q) return idx;
+  return idx.filter(function(i){ return SONGS[i].title.toLowerCase().indexOf(q)>=0 || (SONGS[i].artist||'').toLowerCase().indexOf(q)>=0; });
+}
+function syncSearchUI(){
+  var pairs=[['songSearch','songSort'],['mSearch','mSort']];
+  for(var p=0;p<pairs.length;p++){
+    var inp=document.getElementById(pairs[p][0]), sel=document.getElementById(pairs[p][1]);
+    if(inp && document.activeElement!==inp && inp.value!==S.query) inp.value=S.query;
+    if(sel && sel.value!==S.sort) sel.value=S.sort;
+  }
+}
 function renderSongs(){
-  document.getElementById('songRow').innerHTML=SONGS.map(function(s,i){ return '<button class="songbtn '+(i===S.song?'active':'')+'" data-song="'+i+'"><b>'+s.title+'</b><span>Key '+s.origKey+' · '+s.bpm+' BPM</span></button>'; }).join('');
+  syncSearchUI();
+  var vis=visibleSongs();
+  var cnt=document.getElementById('songCount'); if(cnt) cnt.textContent='Showing '+vis.length+' of '+SONGS.length+' songs — tap one to select it';
+  document.getElementById('songRow').innerHTML= vis.length ? vis.map(function(i){ var s=SONGS[i]; return '<div class="librow '+(i===S.song?'now':'')+'" data-song="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small></div>'; }).join('') : '<p class="muted">No songs match your search.</p>';
   var btns=document.querySelectorAll('[data-song]'); for(var i=0;i<btns.length;i++){ btns[i].addEventListener('click',function(){ if(!S.isController) return; S.song=+this.getAttribute('data-song'); var pos=S.setlist.indexOf(S.song); if(pos>=0) S.setIdx=pos; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); pushSync(); }); }
 }
 function renderAll(){
@@ -525,6 +630,7 @@ function renderAll(){
   document.getElementById('sumFlow').textContent=S.flow.join(' → ');
   document.getElementById('sumSet').textContent=S.setlist.length?S.setlist.map(function(si){return SONGS[si].title;}).join(' → '):'—';
   renderSongs(); renderFlow(); renderChart(); renderSetlist();
+  if(S.isController&&S.view==='manage') renderManage();
   document.getElementById('progFill').style.width=(S.flow.length?((S.flowIdx+1)/S.flow.length*100):0)+'%';
   document.getElementById('flowStepLabel').textContent='Step '+(S.flowIdx+1)+' of '+S.flow.length;
 }
@@ -588,14 +694,14 @@ function goStep(d){ S.flowIdx=Math.min(Math.max(S.flowIdx+d,0),Math.max(0,S.flow
 /* Set list: built by the controller, pushed to every player */
 function renderSetlist(){
   var posEl=document.getElementById('setPos');
-  if(posEl) posEl.textContent=S.setlist.length?('Song '+(S.setIdx+1)+' of '+S.setlist.length):'No songs yet';
+  if(posEl){ var curPos=S.setlist.indexOf(S.song); posEl.textContent=!S.setlist.length?'No songs yet':(curPos>=0?('Song '+(curPos+1)+' of '+S.setlist.length):'Not in set list'); }
   var noteEl=document.getElementById('setNavNote');
   if(noteEl) noteEl.textContent=S.isController?'Tap a song to jump to it — every player follows you.':'Tap a song to open it on your phone, or use Prev / Next song.';
   function rows(withDel){
     if(!S.setlist.length) return '<p class="muted" style="margin-top:8px">No songs in the set list yet — add one below.</p>';
     return S.setlist.map(function(si,i){
       var s=SONGS[si]; if(!s) return '';
-      return '<div class="setrow '+(i===S.setIdx?'now':'')+'" data-setgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small>'+(withDel?'<button class="setdel" data-setdel="'+i+'" aria-label="Remove from set list">×</button>':'')+'</div>';
+      return '<div class="setrow '+(i===S.setIdx&&si===S.song?'now':'')+'" data-setgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small>'+(withDel?'<button class="setdel" data-setdel="'+i+'" aria-label="Remove from set list">×</button>':'')+'</div>';
     }).join('');
   }
   function bind(container){
@@ -607,6 +713,7 @@ function renderSetlist(){
   }
   var nav=document.getElementById('setlistNav'); if(nav){ nav.innerHTML=rows(false); bind(nav); }
   var build=document.getElementById('setlistBuild'); if(build){ build.innerHTML=rows(true); bind(build); }
+  var mg=document.getElementById('manageSetlist'); if(mg){ mg.innerHTML=rows(true); bind(mg); }
   var sel=document.getElementById('addSongSel');
   if(sel) sel.innerHTML=SONGS.map(function(s,i){ return '<option value="'+i+'">'+escapeHtml(s.title)+'</option>'; }).join('');
 }
@@ -633,6 +740,148 @@ function removeFromSetlist(i){
 document.getElementById('prevSongBtn').addEventListener('click',function(){ goSong(-1); });
 document.getElementById('nextSongBtn').addEventListener('click',function(){ goSong(1); });
 document.getElementById('addSongBtn').addEventListener('click',function(){ if(!S.isController) return; var v=+document.getElementById('addSongSel').value; S.setlist.push(v); renderAll(); pushSync(); });
+
+/* Song list manager — the controller's home once setup is submitted.
+   Search + sort + one compact scrollable list keeps it usable at ~100 songs. */
+function playSong(i){
+  if(!S.isController) return;
+  stopPlay(false);
+  var pos=S.setlist.indexOf(i); if(pos>=0) S.setIdx=pos;
+  S.song=i; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow();
+  renderAll(); pushSync();
+}
+function toggleSetlist(i){
+  if(!S.isController) return;
+  var pos=S.setlist.indexOf(i);
+  if(pos>=0){ removeFromSetlist(pos); return; }
+  S.setlist.push(i); renderAll(); pushSync();
+}
+function renderManage(){
+  if(!S.isController) return;
+  syncSearchUI();
+  var song=currentSong();
+  document.getElementById('mNowTitle').textContent=song.title;
+  var pos=S.setlist.indexOf(S.song);
+  document.getElementById('mNowMeta').textContent=song.artist+' · Key of '+currentKey()+' · '+song.bpm+' BPM'+(pos>=0?(' · Song '+(pos+1)+' of '+S.setlist.length+' tonight'):' · Not in tonight’s set list');
+  document.getElementById('mLibCount').textContent=SONGS.length+(SONGS.length===1?' song':' songs');
+  var vis=visibleSongs();
+  document.getElementById('mCount').textContent='Showing '+vis.length+' of '+SONGS.length+' songs — tap a song to send it live to the players';
+  var list=document.getElementById('mLibList');
+  list.innerHTML= vis.length ? vis.map(function(i){
+    var s=SONGS[i]; var inSet=S.setlist.indexOf(i)>=0;
+    return '<div class="librow '+(i===S.song?'now':'')+'" data-play="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small><button class="libact '+(inSet?'inset':'')+'" data-settoggle="'+i+'">'+(inSet?'✓ In set list':'+ Set list')+'</button></div>';
+  }).join('') : '<p class="muted">No songs match your search.</p>';
+  var rows=list.querySelectorAll('[data-play]');
+  for(var r=0;r<rows.length;r++){ rows[r].addEventListener('click',function(e){ if(e.target.hasAttribute('data-settoggle')) return; playSong(+this.getAttribute('data-play')); }); }
+  var tgs=list.querySelectorAll('[data-settoggle]');
+  for(var t=0;t<tgs.length;t++){ tgs[t].addEventListener('click',function(e){ e.stopPropagation(); toggleSetlist(+this.getAttribute('data-settoggle')); }); }
+  renderSchedules();
+}
+function renderView(){
+  var manage=S.isController && S.view==='manage';
+  document.getElementById('stepsView').classList.toggle('hidden',manage);
+  document.getElementById('manageView').classList.toggle('hidden',!manage);
+  document.getElementById('controlsBar').classList.toggle('hidden',manage);
+  document.getElementById('vtSteps').classList.toggle('active',!manage);
+  document.getElementById('vtManage').classList.toggle('active',manage);
+  if(manage) renderManage();
+}
+document.getElementById('vtSteps').addEventListener('click',function(){ S.view='steps'; renderView(); });
+document.getElementById('vtManage').addEventListener('click',function(){ S.view='manage'; renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('mPrevSong').addEventListener('click',function(){ goSong(-1); });
+document.getElementById('mNextSong').addEventListener('click',function(){ goSong(1); });
+document.getElementById('mOpenChart').addEventListener('click',function(){ S.view='steps'; showStep(5); renderView(); });
+document.getElementById('mImportBtn').addEventListener('click',function(){ S.view='steps'; showStep(1); renderView(); });
+function bindSearchPair(inpId,selId){
+  var inp=document.getElementById(inpId), sel=document.getElementById(selId);
+  if(inp) inp.addEventListener('input',function(){ S.query=this.value; renderSongs(); if(S.view==='manage') renderManage(); });
+  if(sel) sel.addEventListener('change',function(){ S.sort=this.value; renderSongs(); if(S.view==='manage') renderManage(); });
+}
+bindSearchPair('songSearch','songSort');
+bindSearchPair('mSearch','mSort');
+
+/* Service schedules — dated set lists. A schedule whose day has passed is
+   "Finished"; one tap clears all finished ones so the list never grows
+   into a content calendar. */
+function pad2(n){ return (n<10?'0':'')+n; }
+function dateStr(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayStr(){ return dateStr(new Date()); }
+function nextSundayStr(){ var d=new Date(); d.setDate(d.getDate()+((7-d.getDay())%7)); return dateStr(d); }
+function fmtDate(ds){ var d=new Date(ds+'T12:00:00'); if(isNaN(d)) return ds; var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; var mos=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return days[d.getDay()]+' '+d.getDate()+' '+mos[d.getMonth()]+' '+d.getFullYear(); }
+function schedStatus(sc){ var t=todayStr(); return sc.date<t?'past':(sc.date===t?'today':'upcoming'); }
+function findSched(id){ for(var i=0;i<S.schedules.length;i++) if(S.schedules[i].id===id) return S.schedules[i]; return null; }
+function schedMsg(t){ var el=document.getElementById('schedMsg'); if(el) el.textContent=t; }
+var clearArm=false, clearArmTimer=null;
+function renderSchedules(){
+  var box=document.getElementById('schedList'); if(!box) return;
+  clearArm=false;
+  var pastCount=S.schedules.filter(function(sc){ return schedStatus(sc)==='past'; }).length;
+  var cbtn=document.getElementById('clearPastBtn');
+  if(cbtn) cbtn.textContent=pastCount?('Clear finished schedules ('+pastCount+')'):'Clear finished schedules';
+  var list=S.schedules.slice().sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
+  if(!list.length){ box.innerHTML='<p class="muted" style="margin-top:10px">No schedules yet — create the next service above. A new schedule starts with tonight’s set list, ready to edit.</p>'; return; }
+  box.innerHTML=list.map(function(sc){
+    var st=schedStatus(sc);
+    var badge= st==='past'?'<span class="pill" style="padding:4px 8px">Finished</span>':(st==='today'?'<span class="badge">Today</span>':'<span class="pill" style="padding:4px 8px">Upcoming</span>');
+    var open=S.editSched===sc.id;
+    var h='<div class="sched '+(st==='past'?'past':'')+'"><div class="sched-head"><b>'+escapeHtml(sc.name)+'</b>'+badge+'<small>'+fmtDate(sc.date)+' · '+sc.songs.length+(sc.songs.length===1?' song':' songs')+'</small></div>';
+    h+='<div class="row" style="margin-top:10px"><button class="btn gold" data-schedload="'+sc.id+'">Make tonight’s set list</button><button class="btn secondary" data-schedtoggle="'+sc.id+'">'+(open?'Close':'Edit songs')+'</button><button class="btn secondary" data-scheddel="'+sc.id+'" style="flex:0 0 90px">Delete</button></div>';
+    if(open){
+      h+='<div style="margin-top:10px">';
+      if(sc.songs.length){ h+=sc.songs.map(function(si,i){ var s=SONGS[si]; if(!s) return ''; return '<div class="setrow"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small><button class="setdel" data-schedsongdel="'+sc.id+':'+i+'" aria-label="Remove song from schedule">×</button></div>'; }).join(''); }
+      else h+='<p class="muted">No songs yet — add some below.</p>';
+      h+='<div class="row" style="margin-top:10px"><select data-schedaddsel="'+sc.id+'" aria-label="Song to add to this schedule">'+SONGS.map(function(s,i){ return '<option value="'+i+'">'+escapeHtml(s.title)+'</option>'; }).join('')+'</select><button class="btn secondary" data-schedadd="'+sc.id+'" style="flex:0 0 130px">+ Add song</button></div>';
+      h+='<button class="btn secondary" data-schedcopy="'+sc.id+'" style="margin-top:8px">Copy tonight’s set list into this schedule</button>';
+      h+='</div>';
+    }
+    return h+'</div>';
+  }).join('');
+  function bind(attr,fn){ var els=box.querySelectorAll('['+attr+']'); for(var i=0;i<els.length;i++){ els[i].addEventListener('click',fn); } }
+  bind('data-schedload',function(){ loadSchedule(this.getAttribute('data-schedload')); });
+  bind('data-schedtoggle',function(){ var id=this.getAttribute('data-schedtoggle'); S.editSched=(S.editSched===id?null:id); renderSchedules(); });
+  bind('data-scheddel',function(){ var id=this.getAttribute('data-scheddel'); S.schedules=S.schedules.filter(function(sc){ return sc.id!==id; }); if(S.editSched===id) S.editSched=null; renderAll(); pushSync(); schedMsg('Schedule deleted.'); });
+  bind('data-schedadd',function(){ var id=this.getAttribute('data-schedadd'); var sc=findSched(id); var sel=box.querySelector('[data-schedaddsel="'+id+'"]'); if(sc&&sel){ sc.songs.push(+sel.value); renderAll(); pushSync(); } });
+  bind('data-schedsongdel',function(){ var parts=this.getAttribute('data-schedsongdel').split(':'); var sc=findSched(parts[0]); if(sc){ sc.songs.splice(+parts[1],1); renderAll(); pushSync(); } });
+  bind('data-schedcopy',function(){ var sc=findSched(this.getAttribute('data-schedcopy')); if(sc){ sc.songs=S.setlist.slice(); renderAll(); pushSync(); schedMsg('Tonight’s set list copied into “'+sc.name+'”.'); } });
+}
+function loadSchedule(id){
+  if(!S.isController) return;
+  var sc=findSched(id); if(!sc) return;
+  if(!sc.songs.length){ schedMsg('“'+sc.name+'” has no songs yet — tap Edit songs to add some first.'); return; }
+  stopPlay(false);
+  S.setlist=sc.songs.slice(); S.setIdx=0; S.song=S.setlist[0]; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow();
+  renderAll(); pushSync();
+  schedMsg('“'+sc.name+'” is now tonight’s set list — every player’s phone has it.');
+}
+document.getElementById('schedCreateBtn').addEventListener('click',function(){
+  if(!S.isController) return;
+  var name=document.getElementById('schedName').value.trim()||'Sunday Praise & Worship';
+  var date=document.getElementById('schedDate').value||nextSundayStr();
+  var sc={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, date:date, songs:S.setlist.slice()};
+  S.schedules.push(sc); S.editSched=sc.id;
+  document.getElementById('schedName').value='';
+  renderAll(); pushSync();
+  schedMsg('Created “'+name+'” for '+fmtDate(date)+' — it starts with tonight’s set list; edit the songs below.');
+});
+document.getElementById('clearPastBtn').addEventListener('click',function(){
+  if(!S.isController) return;
+  var past=S.schedules.filter(function(sc){ return schedStatus(sc)==='past'; });
+  if(!past.length){ schedMsg('Nothing to clear — no finished schedules.'); return; }
+  var btn=this;
+  if(!clearArm){
+    clearArm=true; btn.textContent='Tap again to clear '+past.length+' finished '+(past.length===1?'schedule':'schedules');
+    if(clearArmTimer) clearTimeout(clearArmTimer);
+    clearArmTimer=setTimeout(function(){ clearArm=false; renderSchedules(); },4000);
+    return;
+  }
+  if(clearArmTimer) clearTimeout(clearArmTimer);
+  clearArm=false;
+  S.schedules=S.schedules.filter(function(sc){ return schedStatus(sc)!=='past'; });
+  if(S.editSched && !findSched(S.editSched)) S.editSched=null;
+  renderAll(); pushSync();
+  schedMsg('Cleared '+past.length+' finished '+(past.length===1?'schedule':'schedules')+' — only what’s ahead stays on the list.');
+});
+document.getElementById('schedDate').value=nextSundayStr();
 /* Auto-scroll timing follows the song's tempo: each section lasts about
    2 bars of 4/4 per lyric line, converted from the song's BPM, scaled by
    the player's own pace setting (S.speed = percent of tempo). */
