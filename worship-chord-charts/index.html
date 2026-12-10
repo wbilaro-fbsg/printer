@@ -127,7 +127,11 @@ summary{font-weight:800;cursor:pointer;min-height:36px}
 body.player .stepper,
 body.player .ctrl-only,
 body.player .sync-note{display:none!important}
+body.player #eventDashboard{display:none!important}
 body.player .wrap{padding-bottom:130px}
+
+/* Controller chart screen: the set list lives on the Now playing tab, not repeated here */
+body:not(.player) #setlistCard{display:none}
 
 /* Player-only elements (auto-scroll, player transport bar) */
 .player-only{display:none!important}
@@ -186,7 +190,6 @@ body.player .playercontrols{display:block}
 <div class="wrap">
   <div class="topbar">
     <div class="live"><span class="dot" id="syncDot"></span><span id="syncText">Local mode</span></div>
-    <div class="sync-note" id="syncNote">Open this page on each phone — the controller sets up, players just follow</div>
   </div>
 
   <!-- EVENT DASHBOARD · the running screen: event headline, now live, up next, set list -->
@@ -204,15 +207,16 @@ body.player .playercontrols{display:block}
       <button class="btn gold" id="dashNextSong">Next song ▶</button>
     </div>
     <div class="row ctrl-only" style="margin-top:8px">
-      <button class="btn secondary" id="dashManage">Manage songs &amp; schedules</button>
+      <button class="btn secondary" id="dashManage">Library &amp; events</button>
       <button class="btn secondary" id="dashChart">View chart</button>
     </div>
     <p class="muted" id="dashHint" style="margin-bottom:0"></p>
   </section>
 
   <div class="viewtoggle ctrl-only" id="viewToggle" aria-label="Controller view">
-    <button id="vtSteps" class="active">Setup steps</button>
-    <button id="vtManage">Song list manager</button>
+    <button id="vtNow">Now playing</button>
+    <button id="vtSetup" class="active">Set up song</button>
+    <button id="vtLibrary">Library &amp; events</button>
   </div>
 
   <div id="stepsView">
@@ -220,16 +224,15 @@ body.player .playercontrols{display:block}
     <button class="stepbtn active" data-stepbtn="1"><span class="n">1</span>Song</button>
     <button class="stepbtn" data-stepbtn="2"><span class="n">2</span>Key</button>
     <button class="stepbtn" data-stepbtn="3"><span class="n">3</span>Flow</button>
-    <button class="stepbtn" data-stepbtn="4"><span class="n">4</span>Submit</button>
-    <button class="stepbtn" data-stepbtn="5"><span class="n">5</span>Chart</button>
+    <button class="stepbtn" data-stepbtn="4"><span class="n">4</span>Review</button>
   </nav>
 
   <!-- STEP 1 · SELECT SONG -->
   <section class="steppane" id="step1">
     <div class="stephead">
-      <span class="stepno">Step 1 of 5</span>
+      <span class="stepno">Step 1 of 4</span>
       <h1>Select song</h1>
-      <p>Search the library or tap the song you’ll sing — the list stays compact even at 100 songs. Need another one? Import it below — it joins this list.</p>
+      <p>Search the library or tap the song you’ll sing. Need another one? Import it below.</p>
     </div>
     <div class="card">
       <div class="searchbar">
@@ -262,15 +265,6 @@ body.player .playercontrols{display:block}
         <button class="btn secondary" id="connectBtn">Connect live sync</button>
       </details>
     </div>
-    <div class="card" style="margin-top:16px">
-      <h2 class="setlistTitle">Set list</h2>
-      <p class="muted">This is the running order for the current event. It’s pushed to every player’s phone under the event’s name — players see the songs in this order and move through them with Prev / Next song. Tap a song to make it the current one, × removes it.</p>
-      <div id="setlistBuild"></div>
-      <div class="row" style="margin-top:12px">
-        <select id="addSongSel" aria-label="Song to add to set list"></select>
-        <button class="btn secondary" id="addSongBtn" style="flex:0 0 160px">+ Add to set list</button>
-      </div>
-    </div>
     <div class="stepnav">
       <button class="btn gold" data-goto="2">Next: Find the key →</button>
     </div>
@@ -279,9 +273,9 @@ body.player .playercontrols{display:block}
   <!-- STEP 2 · FIND / SET KEY -->
   <section class="steppane hidden" id="step2">
     <div class="stephead">
-      <span class="stepno">Step 2 of 5</span>
+      <span class="stepno">Step 2 of 4</span>
       <h1>Find the key</h1>
-      <p>Sung this song before? Set the key you used. New song? Record the singer’s voice below and we’ll find a key that sits comfortably.</p>
+      <p>Set the key you sing it in — or record the singer’s voice below and we’ll find a comfortable one.</p>
     </div>
     <div class="card">
       <h2>Set the key</h2>
@@ -318,9 +312,9 @@ body.player .playercontrols{display:block}
   <!-- STEP 3 · FLOW -->
   <section class="steppane hidden" id="step3">
     <div class="stephead">
-      <span class="stepno">Step 3 of 5</span>
+      <span class="stepno">Step 3 of 4</span>
       <h1>Arrange the flow</h1>
-      <p>This is the order you’ll play tonight. Tap × to remove a step, tap a step then use the arrows to move it, or add a section below.</p>
+      <p>The order you’ll play the sections. Tap × to remove one; tap a step, then use the arrows to move it.</p>
     </div>
     <div class="card">
       <h2>Song flow <span class="badge" id="flowStepLabel">Step 1</span></h2>
@@ -343,9 +337,9 @@ body.player .playercontrols{display:block}
   <!-- STEP 4 · SUBMIT -->
   <section class="steppane hidden" id="step4">
     <div class="stephead">
-      <span class="stepno">Step 4 of 5</span>
-      <h1>Submit</h1>
-      <p>Check the setup, then submit — every player’s phone updates to this song, key and flow, and the chart opens ready to play.</p>
+      <span class="stepno">Step 4 of 4</span>
+      <h1>Review &amp; submit</h1>
+      <p>Check the setup, then submit — every player’s phone updates to this song, key and flow.</p>
     </div>
     <div class="card">
       <h2>Ready to go?</h2>
@@ -357,11 +351,10 @@ body.player .playercontrols{display:block}
         <li><span>Set list</span><b id="sumSet">—</b></li>
       </ul>
       <button class="btn gold big" id="submitBtn">Submit — send to all players</button>
-      <p class="muted" id="submitMsg" style="text-align:center"></p>
     </div>
     <div class="stepnav">
       <button class="btn secondary back" data-goto="3">← Flow</button>
-      <button class="btn secondary" data-goto="5">Skip to chart →</button>
+      <button class="btn secondary" id="viewChartBtn">View chart →</button>
     </div>
   </section>
 
@@ -408,36 +401,21 @@ body.player .playercontrols{display:block}
     </div>
 
     <div class="stepnav ctrl-only">
-      <button class="btn secondary" data-goto="1">← Back to setup</button>
+      <button class="btn secondary" id="backFromChart">← Back</button>
     </div>
   </section>
   </div><!-- /stepsView -->
 
-  <!-- SONG LIST MANAGER · controller's home once setup is submitted -->
+  <!-- LIBRARY & EVENTS · all songs and service schedules in one place -->
   <section id="manageView" class="hidden ctrl-only">
     <div class="stephead">
       <span class="stepno">Controller</span>
-      <h1>Song list manager</h1>
-      <p>Your whole library in one place. Tap any song to send it live to the players, or build the set list for the next event. Search and sort keep this usable even at 100 songs — no wall of buttons to scroll through.</p>
+      <h1>Library &amp; events</h1>
+      <p>Tap a song to send it live to the players, or use its Set list button to build the running order. Schedules hold a dated event’s songs until you load them.</p>
     </div>
     <div class="card">
-      <div class="kicker">Now live to players</div>
-      <h2 id="mNowTitle" style="margin-top:6px">—</h2>
-      <p class="muted" id="mNowMeta" style="margin:0 0 12px">—</p>
-      <div class="row">
-        <button class="btn secondary" id="mPrevSong">◀ Prev song</button>
-        <button class="btn gold" id="mNextSong">Next song ▶</button>
-        <button class="btn secondary" id="mOpenChart">View chart</button>
-      </div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <h2 class="setlistTitle">Set list</h2>
-      <p class="muted">The running order pushed to every player’s phone, under the event’s name. Tap a song to jump to it, × removes it.</p>
-      <div id="manageSetlist"></div>
-    </div>
-    <div class="card" style="margin-top:16px">
       <h2>Service schedules</h2>
-      <p class="muted">Plan ahead: give a service a date and its own song list. Tap <b>Edit name &amp; songs</b> on any schedule to rename the event or change its songs. Loading a schedule makes it the set list on every phone, under that event’s name. Once the day has passed, the schedule is marked Finished — clear all finished ones with one tap below, so this stays a short list of what’s next, never a cluttered calendar.</p>
+      <p class="muted">Name a service, date it, give it songs — then tap <b>Make this the set list</b> to put it on every phone under the event’s name. Once the day has passed it’s marked Finished; clear finished ones below so only what’s ahead stays here.</p>
       <input type="text" id="schedName" placeholder="Name — e.g. Sunday Praise &amp; Worship" aria-label="Schedule name">
       <div class="row" style="margin-top:8px">
         <input type="date" id="schedDate" aria-label="Schedule date">
@@ -456,19 +434,9 @@ body.player .playercontrols{display:block}
       <p class="countline" id="mCount"></p>
       <div class="liblist" id="mLibList"></div>
       <div style="height:12px"></div>
-      <button class="btn secondary" id="mImportBtn">+ Import a new song (Step 1)</button>
+      <button class="btn secondary" id="mImportBtn">+ Import a new song</button>
     </div>
   </section>
-</div>
-
-<div class="controls ctrl-only" id="controlsBar">
-  <div class="controls-in">
-    <div class="progress"><i id="progFill"></i></div>
-    <div style="display:flex;gap:8px">
-      <button class="cbtn" id="prevBtn">◀ Prev</button>
-      <button class="cbtn" id="nextBtn">Next ▶</button>
-    </div>
-  </div>
 </div>
 
 <div class="playercontrols" id="playerControls">
@@ -545,12 +513,12 @@ var SONGS=[
 ]}
 ];
 
-var S={ song:0, transpose:0, simplified:false, role:'g1', isController:true, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'steps', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null };
+var S={ song:0, transpose:0, simplified:false, role:'g1', isController:true, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null };
 function setListTitle(){ return S.setName||'Set list'; }
 var timer=null, bc=null;
 try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
 var dbRef=null;
-function setSync(mode,text,note){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; if(note) document.getElementById('syncNote').textContent=note; }
+function setSync(mode,text){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; }
 function currentSong(){ return SONGS[S.song]; }
 function currentKey(){ var base=NOTE_IDX[currentSong().origKey]||0; return NOTES[(base+S.transpose+120)%12]; }
 function defaultFlow(song){ var names=song.sections.map(function(s){return s.name;}); var order=['Intro','Verse 1','Chorus','Verse 2','Chorus','Bridge','Chorus','Outro']; var f=order.filter(function(n){return names.indexOf(n)>=0;}); return f.length?f:names.slice(); }
@@ -596,7 +564,7 @@ function connectFirebase(url){
         // main view falls back to the plain set list.
         var hadEvent=!!S.setName;
         applyState(v,true);
-        if(!hadEvent && S.setName){ S.view='manage'; renderView(); }
+        if(!hadEvent && S.setName){ S.view='now'; renderView(); }
       }
     });
     setSync('on','Live — Firebase connected','Phones with the same Firebase URL follow the controller instantly');
@@ -607,20 +575,41 @@ var DEFAULT_DB_URL='https://chord-chart-417f5-default-rtdb.asia-southeast1.fireb
 document.getElementById('firebaseUrl').value=DEFAULT_DB_URL;
 setSync('local','Connecting to live sync…','Linking to the Worship Chord Charts database');
 
-/* Step wizard */
-function showStep(n){
-  S.step=n;
+/* Controller navigation — three tabs (Now playing / Set up song /
+   Library & events) plus a standalone chart screen. One model, no
+   competing menus: the wizard lives inside Set up song, the running
+   event lives on Now playing, everything else in Library & events. */
+function renderPanes(){
   var panes=['step1','step2','step3','step4','step5'];
   for(var i=0;i<panes.length;i++){
-    var show = S.isController ? (i+1===n) : (panes[i]==='step5');
+    var show;
+    if(!S.isController) show=(panes[i]==='step5');
+    else if(S.screen==='chart') show=(panes[i]==='step5');
+    else show=(i+1===S.step);
     document.getElementById(panes[i]).classList.toggle('hidden',!show);
   }
   var btns=document.querySelectorAll('[data-stepbtn]');
   for(var b=0;b<btns.length;b++){
     var bn=+btns[b].getAttribute('data-stepbtn');
-    btns[b].classList.toggle('active',bn===n);
-    btns[b].classList.toggle('done',bn<n);
+    btns[b].classList.toggle('active',bn===S.step);
+    btns[b].classList.toggle('done',bn<S.step);
   }
+}
+function showStep(n){
+  S.step=n; S.screen='tabs';
+  if(S.isController) S.view='setup';
+  renderPanes(); renderView();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openChart(){
+  if(!S.isController) return;
+  S.screen='chart';
+  renderPanes(); renderView();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeChart(){
+  S.screen='tabs';
+  renderPanes(); renderView();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function applyMode(){
@@ -635,9 +624,10 @@ document.getElementById('submitBtn').addEventListener('click',function(){
   if(!S.isController) return;
   S.flowIdx=0;
   renderAll(); pushSync();
-  document.getElementById('submitMsg').textContent='Submitted — the set list is on every player’s phone, starting with this song, key and flow.';
-  S.view='manage'; renderView(); window.scrollTo({top:0,behavior:'smooth'});
+  S.view='now'; S.screen='tabs'; renderView(); window.scrollTo({top:0,behavior:'smooth'});
 });
+document.getElementById('viewChartBtn').addEventListener('click',function(){ openChart(); });
+document.getElementById('backFromChart').addEventListener('click',function(){ closeChart(); });
 function visibleSongs(){
   var q=(S.query||'').trim().toLowerCase();
   var idx=SONGS.map(function(s,i){ return i; });
@@ -679,8 +669,7 @@ function renderAll(){
   document.getElementById('sumFlow').textContent=S.flow.join(' → ');
   document.getElementById('sumSet').textContent=S.setlist.length?S.setlist.map(function(si){return SONGS[si].title;}).join(' → '):'—';
   renderSongs(); renderFlow(); renderChart(); renderSetlist(); renderDashboard();
-  if(S.isController&&S.view==='manage') renderManage();
-  document.getElementById('progFill').style.width=(S.flow.length?((S.flowIdx+1)/S.flow.length*100):0)+'%';
+  if(S.isController&&S.view==='library') renderManage();
   document.getElementById('flowStepLabel').textContent='Step '+(S.flowIdx+1)+' of '+S.flow.length;
 }
 function renderFlow(){
@@ -735,9 +724,6 @@ var roleBtns=document.querySelectorAll('[data-role]'); for(var ri=0;ri<roleBtns.
 document.getElementById('addFlowBtn').addEventListener('click',function(){ if(!S.isController) return; S.flow.push(document.getElementById('addSectionSel').value); renderAll(); pushSync(); });
 document.getElementById('moveLeftBtn').addEventListener('click',function(){ if(!S.isController||S.flowIdx===0) return; var t=S.flow[S.flowIdx]; S.flow[S.flowIdx]=S.flow[S.flowIdx-1]; S.flow[S.flowIdx-1]=t; S.flowIdx--; renderAll(); pushSync(); });
 document.getElementById('moveRightBtn').addEventListener('click',function(){ if(!S.isController||S.flowIdx>=S.flow.length-1) return; var t=S.flow[S.flowIdx]; S.flow[S.flowIdx]=S.flow[S.flowIdx+1]; S.flow[S.flowIdx+1]=t; S.flowIdx++; renderAll(); pushSync(); });
-document.getElementById('prevBtn').addEventListener('click',function(){ barNav(-1); });
-document.getElementById('nextBtn').addEventListener('click',function(){ barNav(1); });
-function barNav(d){ if(S.isController && S.step<5){ showStep(Math.min(5,Math.max(1,S.step+d))); return; } goStep(d); }
 function goStep(d){ S.flowIdx=Math.min(Math.max(S.flowIdx+d,0),Math.max(0,S.flow.length-1)); renderAll(); scrollToCurrent(); if(S.isController) pushSync(); }
 
 /* Set list: built by the controller, pushed to every player */
@@ -775,7 +761,7 @@ function renderDashboard(){
   var nameEl=document.getElementById('dashEventName'); if(!nameEl) return;
   var hasEvent=!!S.setName;
   nameEl.textContent=hasEvent?S.setName:'Set list';
-  document.getElementById('dashKicker').textContent=hasEvent?'Event dashboard — running now':'Event dashboard';
+  document.getElementById('dashKicker').textContent=hasEvent?'Now playing — running now':'Now playing';
   var sc=S.activeSched?findSched(S.activeSched):null;
   var curPos=S.setlist.indexOf(S.song);
   var meta=[];
@@ -794,7 +780,7 @@ function renderDashboard(){
   var hint=document.getElementById('dashHint');
   if(hint) hint.textContent=hasEvent
     ?(S.isController?'This is the running screen for “'+S.setName+'” — tap a song in the list to jump to it, or use Prev / Next song. Every player follows you.':'You are following “'+S.setName+'” — this is what is live now and what comes next.')
-    :(S.isController?'Create a service schedule in the Song list manager and tap “Make this the set list” — the event’s name becomes the headline here.':'No event is live yet — the controller has not loaded one.');
+    :(S.isController?'Create a service schedule in Library & events and tap “Make this the set list” — the event’s name becomes the headline here.':'No event is live yet — the controller has not loaded one.');
   var box=document.getElementById('dashSetlist');
   if(box){
     box.innerHTML=S.setlist.length?S.setlist.map(function(si,i){
@@ -829,9 +815,8 @@ document.getElementById('prevSongBtn').addEventListener('click',function(){ goSo
 document.getElementById('nextSongBtn').addEventListener('click',function(){ goSong(1); });
 document.getElementById('dashPrevSong').addEventListener('click',function(){ goSong(-1); });
 document.getElementById('dashNextSong').addEventListener('click',function(){ goSong(1); });
-document.getElementById('dashManage').addEventListener('click',function(){ if(!S.isController) return; S.view='manage'; renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
-document.getElementById('dashChart').addEventListener('click',function(){ if(!S.isController) return; S.view='steps'; renderView(); showStep(5); });
-document.getElementById('addSongBtn').addEventListener('click',function(){ if(!S.isController) return; var v=+document.getElementById('addSongSel').value; S.setlist.push(v); renderAll(); pushSync(); });
+document.getElementById('dashManage').addEventListener('click',function(){ if(!S.isController) return; S.view='library'; S.screen='tabs'; renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('dashChart').addEventListener('click',function(){ openChart(); });
 
 /* Song list manager — the controller's home once setup is submitted.
    Search + sort + one compact scrollable list keeps it usable at ~100 songs. */
@@ -851,10 +836,6 @@ function toggleSetlist(i){
 function renderManage(){
   if(!S.isController) return;
   syncSearchUI();
-  var song=currentSong();
-  document.getElementById('mNowTitle').textContent=song.title;
-  var pos=S.setlist.indexOf(S.song);
-  document.getElementById('mNowMeta').textContent=song.artist+' · Key of '+currentKey()+' · '+song.bpm+' BPM'+(pos>=0?(' · Song '+(pos+1)+' of '+S.setlist.length+' in '+setListTitle()):' · Not in the set list');
   document.getElementById('mLibCount').textContent=SONGS.length+(SONGS.length===1?' song':' songs');
   var vis=visibleSongs();
   document.getElementById('mCount').textContent='Showing '+vis.length+' of '+SONGS.length+' songs — tap a song to send it live to the players';
@@ -870,24 +851,27 @@ function renderManage(){
   renderSchedules();
 }
 function renderView(){
-  var manage=S.isController && S.view==='manage';
-  document.getElementById('stepsView').classList.toggle('hidden',manage);
-  document.getElementById('manageView').classList.toggle('hidden',!manage);
-  document.getElementById('controlsBar').classList.toggle('hidden',manage);
-  document.getElementById('vtSteps').classList.toggle('active',!manage);
-  document.getElementById('vtManage').classList.toggle('active',manage);
-  if(manage) renderManage();
+  var chart=S.isController && S.screen==='chart';
+  var now=S.isController && !chart && S.view==='now';
+  var setup=S.isController && !chart && S.view==='setup';
+  var lib=S.isController && !chart && S.view==='library';
+  document.getElementById('eventDashboard').classList.toggle('hidden',S.isController && !now);
+  document.getElementById('stepsView').classList.toggle('hidden',S.isController && !(setup||chart));
+  document.getElementById('manageView').classList.toggle('hidden',!lib);
+  document.getElementById('stepper').classList.toggle('hidden',chart);
+  document.getElementById('vtNow').classList.toggle('active',!!now||chart);
+  document.getElementById('vtSetup').classList.toggle('active',!!setup);
+  document.getElementById('vtLibrary').classList.toggle('active',!!lib);
+  if(lib) renderManage();
 }
-document.getElementById('vtSteps').addEventListener('click',function(){ S.view='steps'; renderView(); });
-document.getElementById('vtManage').addEventListener('click',function(){ S.view='manage'; renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
-document.getElementById('mPrevSong').addEventListener('click',function(){ goSong(-1); });
-document.getElementById('mNextSong').addEventListener('click',function(){ goSong(1); });
-document.getElementById('mOpenChart').addEventListener('click',function(){ S.view='steps'; showStep(5); renderView(); });
-document.getElementById('mImportBtn').addEventListener('click',function(){ S.view='steps'; showStep(1); renderView(); });
+document.getElementById('vtNow').addEventListener('click',function(){ S.view='now'; S.screen='tabs'; renderPanes(); renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('vtSetup').addEventListener('click',function(){ showStep(S.step); });
+document.getElementById('vtLibrary').addEventListener('click',function(){ S.view='library'; S.screen='tabs'; renderPanes(); renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
+document.getElementById('mImportBtn').addEventListener('click',function(){ showStep(1); });
 function bindSearchPair(inpId,selId){
   var inp=document.getElementById(inpId), sel=document.getElementById(selId);
-  if(inp) inp.addEventListener('input',function(){ S.query=this.value; renderSongs(); if(S.view==='manage') renderManage(); });
-  if(sel) sel.addEventListener('change',function(){ S.sort=this.value; renderSongs(); if(S.view==='manage') renderManage(); });
+  if(inp) inp.addEventListener('input',function(){ S.query=this.value; renderSongs(); if(S.view==='library') renderManage(); });
+  if(sel) sel.addEventListener('change',function(){ S.sort=this.value; renderSongs(); if(S.view==='library') renderManage(); });
 }
 bindSearchPair('songSearch','songSort');
 bindSearchPair('mSearch','mSort');
