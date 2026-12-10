@@ -118,6 +118,9 @@ textarea{min-height:110px;resize:vertical}
 .meter{height:14px;background:var(--surface2);border-radius:999px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--accent2);width:0%}
 .big-note{font-family:"IBM Plex Mono",monospace;font-size:48px;font-weight:700;text-align:center;line-height:1}
+.noterow{display:flex;flex-wrap:wrap;gap:6px}
+.notebtn{flex:1 1 22%;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:800;font-size:15px}
+.notebtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 summary{font-weight:800;cursor:pointer;min-height:36px}
 .import-links{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -478,6 +481,8 @@ details{border-top-color:var(--line)}
       <div style="height:10px"></div>
       <button class="btn gold" id="recordBtn">● Record (3 sec)</button>
       <button class="btn secondary" id="applyKeyBtn" style="margin-top:8px">Use this key</button>
+      <p class="muted" style="text-align:center;margin:14px 0 6px">Tap your note</p>
+      <div class="noterow" id="noteRow"></div>
     </div>
     <div class="stepnav">
       <button class="btn secondary back" data-goto="1">← Back</button>
@@ -1465,27 +1470,60 @@ function autoCorrelate(buf,sr){
   var T0=maxp; if(T0>0&&T0<SIZE-1){ var x1=c[T0-1],x2=c[T0],x3=c[T0+1]; var aa=(x1+x3-2*x2)/2, bb=(x3-x1)/2; if(aa) T0=T0-bb/(2*aa); }
   return sr/T0;
 }
+function setDetectedNote(midi){
+  var note=NOTES[((midi%12)+12)%12]; var oct=Math.floor(midi/12)-1;
+  document.getElementById('detectedNote').textContent=note+oct;
+  // Suggest a key whose tonic sits near the comfortable note (map pitch class to a singable guitar-friendly key)
+  var friendly=['C','G','D','A','E']; var pc=((midi%12)+12)%12; var best=friendly[0],bestDist=99;
+  friendly.forEach(function(k){ var d=Math.abs(NOTE_IDX[k]-pc); d=Math.min(d,12-d); if(d<bestDist){bestDist=d;best=k;} });
+  S.suggestedSteps=(NOTE_IDX[best]-NOTE_IDX[currentSong().origKey]+12)%12; if(S.suggestedSteps>6) S.suggestedSteps-=12;
+  document.getElementById('voiceResult').innerHTML='<b>'+note+oct+'</b> · Key: <b>'+best+'</b>';
+  var nb=document.querySelectorAll('.notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-note')===note);
+}
+/* Fallback that always works, even in a browser that blocks the mic:
+   tap the note the singer sang and the key suggestion is the same. */
+var noteRowEl=document.getElementById('noteRow');
+if(noteRowEl){ NOTES.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='notebtn'; b.textContent=n; b.setAttribute('data-note',n); b.addEventListener('click',function(){ setDetectedNote(60+NOTE_IDX[n]); }); noteRowEl.appendChild(b); }); }
+var recBusy=false;
 document.getElementById('recordBtn').addEventListener('click',function(){
-  var btn=this; btn.textContent='🎙 Listening…';
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ document.getElementById('voiceResult').textContent='Mic not available'; btn.textContent='● Record (3 sec)'; return; }
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-    var ctx=new (window.AudioContext||window.webkitAudioContext)(); var src=ctx.createMediaStreamSource(stream); var an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+  var btn=this; if(recBusy) return; recBusy=true;
+  var result=document.getElementById('voiceResult');
+  btn.textContent='🎙 Listening…'; result.textContent='Listening…';
+  function done(msg){ recBusy=false; btn.textContent='● Record (3 sec)'; if(msg) result.textContent=msg; }
+  // Create + resume the AudioContext inside the tap itself: a context made
+  // later, inside the mic promise, starts suspended on iOS and hears only
+  // silence — that is why Record used to sit there and do nothing.
+  var AC=window.AudioContext||window.webkitAudioContext; var ctx=null;
+  if(AC){ try{ ctx=new AC(); if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); }catch(e){ ctx=null; } }
+  var gum=null;
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){ try{ gum=navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ gum=null; } }
+  else if(navigator.getUserMedia){ gum=new Promise(function(res,rej){ navigator.getUserMedia({audio:true},res,rej); }); }
+  if(!gum){ if(ctx){ try{ctx.close();}catch(e){} } done('Mic not available — tap your note'); return; }
+  var settled=false;
+  // Some in-app browsers never settle the mic promise (no prompt, no error).
+  // The watchdog makes sure the singer always gets an answer.
+  var watchdog=setTimeout(function(){ if(settled) return; settled=true; if(ctx){ try{ctx.close();}catch(e){} } done('Mic not responding — tap your note'); },5000);
+  gum.then(function(stream){
+    if(settled){ stream.getTracks().forEach(function(t){t.stop();}); return; }
+    settled=true; clearTimeout(watchdog);
+    if(!ctx&&AC){ try{ ctx=new AC(); }catch(e){ ctx=null; } }
+    if(!ctx){ stream.getTracks().forEach(function(t){t.stop();}); done('Mic not available — tap your note'); return; }
+    if(ctx.state==='suspended'&&ctx.resume) ctx.resume();
+    var src=ctx.createMediaStreamSource(stream); var an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
     var buf=new Float32Array(an.fftSize); var freqs=[];
-    var iv=setInterval(function(){ an.getFloatTimeDomainData(buf); var f=autoCorrelate(buf,ctx.sampleRate); var pct=Math.min(100,Math.max(0,(rmsLevel(buf)*400))); document.getElementById('meterFill').style.width=pct+'%'; if(f>60&&f<600) freqs.push(f); },100);
+    var iv=setInterval(function(){ if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); an.getFloatTimeDomainData(buf); var f=autoCorrelate(buf,ctx.sampleRate); var pct=Math.min(100,Math.max(0,(rmsLevel(buf)*400))); document.getElementById('meterFill').style.width=pct+'%'; if(f>60&&f<600) freqs.push(f); },100);
     setTimeout(function(){
       clearInterval(iv); stream.getTracks().forEach(function(t){t.stop();}); try{ctx.close();}catch(e){}
-      btn.textContent='● Record (3 sec)';
-      if(!freqs.length){ document.getElementById('voiceResult').textContent='No note heard — try again'; return; }
+      recBusy=false; btn.textContent='● Record (3 sec)';
+      if(!freqs.length){ result.textContent='No note heard — try again or tap your note'; return; }
       freqs.sort(function(a,b){return a-b;}); var f=freqs[Math.floor(freqs.length/2)];
-      var midi=Math.round(69+12*Math.log2(f/440)); var note=NOTES[((midi%12)+12)%12]; var oct=Math.floor(midi/12)-1;
-      document.getElementById('detectedNote').textContent=note+oct;
-      // Suggest a key whose tonic sits near the comfortable note (map pitch class to a singable guitar-friendly key)
-      var friendly=['C','G','D','A','E']; var pc=((midi%12)+12)%12; var best=friendly[0],bestDist=99;
-      friendly.forEach(function(k){ var d=Math.abs(NOTE_IDX[k]-pc); d=Math.min(d,12-d); if(d<bestDist){bestDist=d;best=k;} });
-      S.suggestedSteps=(NOTE_IDX[best]-NOTE_IDX[currentSong().origKey]+12)%12; if(S.suggestedSteps>6) S.suggestedSteps-=12;
-      document.getElementById('voiceResult').innerHTML='<b>'+note+oct+'</b> · Key: <b>'+best+'</b>';
+      setDetectedNote(Math.round(69+12*Math.log2(f/440)));
     },3000);
-  }).catch(function(){ document.getElementById('voiceResult').textContent='Mic blocked'; btn.textContent='● Record (3 sec)'; });
+  }).catch(function(err){
+    if(settled) return; settled=true; clearTimeout(watchdog);
+    if(ctx){ try{ctx.close();}catch(e){} }
+    done(err&&err.name==='NotAllowedError'?'Mic blocked — tap your note':'Mic not available — tap your note');
+  });
 });
 function rmsLevel(buf){ var s=0; for(var i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/buf.length); }
 document.getElementById('applyKeyBtn').addEventListener('click',function(){ if(S.suggestedSteps===null||S.suggestedSteps===undefined){ document.getElementById('voiceResult').textContent='Record first'; return; } S.transpose=S.suggestedSteps; renderAll(); if(S.isController) pushSync(); });
