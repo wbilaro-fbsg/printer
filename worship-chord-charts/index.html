@@ -278,8 +278,8 @@ body.player .wrap{padding-bottom:40px}
     </div>
     <section class="hero">
       <div class="kicker">Now playing</div>
-      <h1 id="songTitle">Goodness of God</h1>
-      <p id="songMeta">Bethel Music · Key of G · 63 BPM</p>
+      <h1 id="songTitle">Jingle Bells</h1>
+      <p id="songMeta">Christmas classic · Key of G · 120 BPM</p>
       <p style="margin-top:8px"><span class="pill">Key of <b id="chartKey">G</b></span></p>
     </section>
 
@@ -348,28 +348,35 @@ function L(parts){ return parts; }
 function P(c,t){ return {c:c,t:t}; }
 
 var SONGS=[
-{ title:"Goodness of God", artist:"Bethel Music · Jenn Johnson", origKey:"G", bpm:63, sections:[
- {name:"Intro", lines:[L([P("G","| "),P("C"," | "),P("G"," | "),P("C"," |")])]},
- {name:"Verse 1", lines:[L([P("G","I love You, "),P("","Lord")]), L([P("C","Oh Your mercy never "),P("G","fails me")]), L([P("Em","All my days, I've been "),P("C","held in Your "),P("D","hands")])]},
- {name:"Chorus", lines:[L([P("G","All my life You have been "),P("C","faithful")]), L([P("G","All my life You have been "),P("C","so, so "),P("D","good")]), L([P("Em","With every breath that I am "),P("C","able")]), L([P("G","I will sing of the "),P("D","goodness of "),P("G","God")])]},
- {name:"Verse 2", lines:[L([P("G","I love Your "),P("","voice")]), L([P("C","You have led me through the "),P("G","fire")]), L([P("Em","In darkest night You are "),P("C","close like no "),P("D","other")])]},
- {name:"Bridge", lines:[L([P("C","Your goodness is "),P("G","running after, it's "),P("D","running after "),P("Em","me")]), L([P("C","With my life laid "),P("G","down, surrendered "),P("D","now, I give You "),P("Em","everything")])]},
- {name:"Outro", lines:[L([P("G","I will sing of the "),P("D","goodness of "),P("G","God")])]}
+{ title:"Jingle Bells", artist:"Christmas classic · James Pierpont", origKey:"G", bpm:120, sections:[
+ {name:"Intro", lines:[L([P("G","| "),P("C"," | "),P("G"," | "),P("D"," |")])]},
+ {name:"Verse 1", lines:[L([P("G","Dashing through the snow, in a "),P("C","one-horse open "),P("G","sleigh")]), L([P("C","O'er the fields we "),P("G","go, "),P("A7","laughing all the "),P("D","way")]), L([P("G","Bells on bobtail ring, "),P("C","making spirits "),P("G","bright")]), L([P("C","What fun it is to "),P("G","ride and sing a "),P("D","sleighing song to"),P("G","night")])]},
+ {name:"Chorus", lines:[L([P("G","Jingle bells, jingle bells, "),P("C","jingle all the "),P("G","way")]), L([P("C","Oh what fun it "),P("G","is to ride in a "),P("A7","one-horse open "),P("D","sleigh, hey!")]), L([P("G","Jingle bells, jingle bells, "),P("C","jingle all the "),P("G","way")]), L([P("C","Oh what fun it "),P("G","is to ride in a "),P("D","one-horse open "),P("G","sleigh")])]},
+ {name:"Verse 2", lines:[L([P("G","A day or two ago, I "),P("C","thought I'd take a "),P("G","ride")]), L([P("C","And soon Miss Fanny "),P("G","Bright was "),P("A7","seated by my "),P("D","side")]), L([P("G","The horse was lean and lank, mis"),P("C","fortune seemed his "),P("G","lot")]), L([P("C","We got into a "),P("G","drifted bank and "),P("D","then we got up"),P("G","sot")])]},
+ {name:"Outro", lines:[L([P("G","Jingle bells, jingle bells, "),P("D","jingle all the "),P("G","way")])]}
 ]},
-{ title:"10,000 Reasons (Bless the Lord)", artist:"Matt Redman", origKey:"G", bpm:73, sections:[
- {name:"Intro", lines:[L([P("C","| "),P("G"," | "),P("D"," | "),P("Em"," |")])]},
- {name:"Chorus", lines:[L([P("C","Bless the "),P("G","Lord, O my "),P("D","soul, "),P("Em","O my soul")]), L([P("C","Worship His "),P("G","holy "),P("D","name")]), L([P("C","Sing like "),P("Em","never be"),P("C","fore, "),P("D","O my "),P("Em","soul")])]},
- {name:"Verse 1", lines:[L([P("C","The sun comes "),P("Em","up, it's a "),P("C","new day "),P("G","dawning")]), L([P("C","It's time to "),P("Em","sing Your "),P("C","song a"),P("G","gain")])]},
- {name:"Verse 2", lines:[L([P("C","You're rich in "),P("Em","love and You're "),P("C","slow to "),P("G","anger")]), L([P("C","Your name is "),P("Em","great and Your "),P("C","heart is "),P("G","kind")])]},
- {name:"Bridge", lines:[L([P("Em","For all Your goodness I will "),P("","keep on singing")]), L([P("C","Ten thousand reasons for my "),P("D","heart to find")])]}
+{ title:"Santa Claus Is Coming to Town", artist:"Christmas classic · Gillespie & Coots", origKey:"G", bpm:126, sections:[
+ {name:"Intro", lines:[L([P("G","| "),P("C"," | "),P("G"," | "),P("D"," |")])]},
+ {name:"Verse 1", lines:[L([P("G","You better watch out, you "),P("C","better not "),P("G","cry")]), L([P("G","You better not pout, I'm "),P("A7","telling you "),P("D","why")])]},
+ {name:"Chorus", lines:[L([P("G","Santa Claus is "),P("C","coming to "),P("G","town")]), L([P("G","Santa Claus is "),P("C","coming to "),P("G","town")]), L([P("G","Santa "),P("Em","Claus is "),P("A7","coming "),P("D","to "),P("G","town")])]},
+ {name:"Verse 2", lines:[L([P("G","He's making a list and "),P("C","checking it "),P("G","twice")]), L([P("G","He's gonna find out who's "),P("A7","naughty or "),P("D","nice")])]},
+ {name:"Bridge", lines:[L([P("C","He sees you when you're "),P("G","sleeping")]), L([P("C","He knows when you're a"),P("G","wake")]), L([P("A7","He knows if you've been bad or good")]), L([P("D","So be good for goodness sake")])]},
+ {name:"Outro", lines:[L([P("G","Santa Claus is "),P("D","coming to "),P("G","town")])]}
 ]},
-{ title:"What a Beautiful Name", artist:"Hillsong Worship", origKey:"D", bpm:68, sections:[
- {name:"Intro", lines:[L([P("D","| "),P("A"," | "),P("Bm"," | "),P("G"," |")])]},
- {name:"Verse 1", lines:[L([P("D","You were the Word at the be"),P("A","ginning")]), L([P("Bm","One with God the "),P("G","Lord Most "),P("A","High")])]},
- {name:"Chorus", lines:[L([P("D","What a beautiful Name it "),P("A","is, what a beautiful Name it "),P("Bm","is")]), L([P("A","The Name of "),P("G","Jesus Christ my "),P("D","King")])]},
- {name:"Verse 2", lines:[L([P("D","You didn't want heaven with"),P("A","out us")]), L([P("Bm","So Jesus You "),P("G","brought heaven "),P("A","down")])]},
- {name:"Bridge", lines:[L([P("G","Death could not hold You, the "),P("A","veil tore before You")]), L([P("Bm","You silenced the boast of "),P("F#m","sin and grave")])]},
- {name:"Outro", lines:[L([P("D","Yours is the Name above "),P("A","all names")])]}
+{ title:"Feliz Navidad", artist:"Christmas classic · José Feliciano", origKey:"D", bpm:148, sections:[
+ {name:"Intro", lines:[L([P("D","| "),P("G"," | "),P("A"," | "),P("D"," |")])]},
+ {name:"Chorus", lines:[L([P("G","Feliz Navi"),P("A","dad, "),P("D","Feliz Navi"),P("Bm","dad")]), L([P("G","Feliz Navi"),P("A","dad, próspero "),P("D","año y felicidad")]), L([P("G","Feliz Navi"),P("A","dad, "),P("D","Feliz Navi"),P("Bm","dad")]), L([P("G","Feliz Navi"),P("A","dad, próspero "),P("D","año y felicidad")])]},
+ {name:"Verse 1", lines:[L([P("G","I wanna wish you a "),P("A","Merry "),P("D","Christmas")]), L([P("G","I wanna wish you a "),P("A","Merry "),P("D","Christmas")]), L([P("G","I wanna wish you a "),P("A","Merry "),P("D","Christmas from the "),P("Bm","bottom of my "),P("G","heart")]), L([P("A","From the bottom of my "),P("D","heart")])]},
+ {name:"Verse 2", lines:[L([P("G","Feliz Navi"),P("A","dad, "),P("D","Feliz Navi"),P("Bm","dad")]), L([P("G","I wanna wish you a "),P("A","Merry "),P("D","Christmas")]), L([P("G","Próspero año y "),P("A","felici"),P("D","dad")])]},
+ {name:"Outro", lines:[L([P("G","I wanna wish you a "),P("A","Merry "),P("D","Christmas")])]}
+]},
+{ title:"We Wish You a Merry Christmas", artist:"Traditional Christmas carol", origKey:"G", bpm:132, sections:[
+ {name:"Intro", lines:[L([P("G","| "),P("C"," | "),P("D"," | "),P("G"," |")])]},
+ {name:"Chorus", lines:[L([P("G","We wish you a Merry "),P("C","Christmas, we "),P("Am","wish you a Merry "),P("D","Christmas")]), L([P("G","We wish you a Merry "),P("C","Christmas and a "),P("D","Happy New "),P("G","Year")])]},
+ {name:"Verse 1", lines:[L([P("G","Good tidings we "),P("D","bring to "),P("Em","you and your "),P("D","kin")]), L([P("G","Good tidings for "),P("C","Christmas and a "),P("D","Happy New "),P("G","Year")])]},
+ {name:"Verse 2", lines:[L([P("G","Oh, bring us some figgy "),P("C","pudding, oh, "),P("Am","bring us some figgy "),P("D","pudding")]), L([P("G","Oh, bring us some figgy "),P("C","pudding and "),P("D","bring it out "),P("G","here")])]},
+ {name:"Bridge", lines:[L([P("G","We won't go until we "),P("C","get some, we "),P("Am","won't go until we "),P("D","get some")]), L([P("G","We won't go until we "),P("C","get some, so "),P("D","bring it out "),P("G","here")])]},
+ {name:"Outro", lines:[L([P("G","We wish you a Merry "),P("C","Christmas and a "),P("D","Happy New "),P("G","Year")])]}
 ]}
 ];
 
