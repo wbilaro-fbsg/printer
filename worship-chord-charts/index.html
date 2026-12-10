@@ -383,8 +383,13 @@ body.player .playercontrols{display:block}
     <div class="roles" id="roles">
       <button class="role" data-role="keys"><b>🎹 Keyboard</b><small>Full chords, extensions &amp; Nashville numbers</small></button>
       <button class="role active" data-role="g1"><b>🎸 Guitar 1</b><small>Standard chords — leads the strumming</small></button>
-      <button class="role" data-role="g2"><b>🎸 Guitar 2</b><small>Different voicings — higher shapes, no clash with Gtr 1</small></button>
+      <button class="role" data-role="g2"><b>🎸 Guitar 2</b><small>Capo open chords — different shapes from Guitar 1</small></button>
       <button class="role" data-role="singer"><b>🎤 Singer / All</b><small>Lyrics large, chords small — for the vocalist</small></button>
+    </div>
+
+    <div class="card hidden" id="g2Banner" style="margin-bottom:12px">
+      <h2 style="margin-bottom:4px">🎸 Guitar 2 — different open chords</h2>
+      <p class="muted" id="g2BannerText" style="margin:0"></p>
     </div>
 
     <div id="chartEl"></div>
@@ -471,11 +476,47 @@ function simplifySuffix(s){
   if(isMin) return 'm';
   return s.replace(/m/g,'');
 }
-var VOICINGS={'C':'C — x32033 · ring on G','C#':'C# — x43121 barre 4','D':'D — xx0232 → D/F# 2x0232','D#':'Eb shape — xx1343','E':'E — 022100 → E/G# 4x2100','F':'F — xx3211 (mini barre)','F#':'F# — xx4322','G':'G — 320003 → 320033 (mute low ring)','G#':'Ab shape — 4x111x','A':'A — x02220 → A/C# x42220','A#':'Bb shape — x13331','B':'B — x24442 barre 2','Am':'Am — x02210 → Am7 x02010','Bm':'Bm — x24432 barre','Cm':'Cm — x35543 barre','Dm':'Dm — xx0231 → Dm7 xx0211','Em':'Em — 022000 → Em7 020000','Fm':'Fm — 133111 barre','Gm':'Gm — 355333 barre'};
+var VOICINGS={'Cadd9':'x32033 · open','C':'x32010 · open','D':'xx0232 · open','Dsus4':'xx0233 · open','E':'022100 · open','Fmaj7':'x33210 · open','F':'x33210 · open','G':'320033 · open','A':'x02220 · open','Am':'x02210 · open','Dm':'xx0231 · open','Em':'022000 · open','A7':'x02020 · open','D7':'xx0212 · open','E7':'020100 · open','B7':'x21202 · open','G7':'320001 · open','C7':'x32310 · open','Am7':'x02010 · open','Em7':'020000 · open','Dm7':'xx0211 · open','Bm':'x24432','F#m':'244222','Gm':'355333'};
 function voicingFor(ch){
   var p=parseChord(ch); if(!p) return '';
   var base=p.root+(p.suffix.indexOf('m')===0&&p.suffix.indexOf('maj')!==0?'m':'');
-  return VOICINGS[ch]||VOICINGS[base]||(ch+' — play 2 strings higher, mute low E');
+  return VOICINGS[ch]||VOICINGS[base]||VOICINGS[p.root]||'open shape';
+}
+/* Guitar 2 never doubles Guitar 1. It capos up and plays a different
+   set of open shapes that sound in the song's key: e.g. in G, Guitar 1
+   plays G–C–D–Em while Guitar 2 (capo 7) plays Cadd9–Fmaj7–G–Am.
+   The capo is chosen so the shape key is an open-chord key (C, G, D,
+   A or E), and plain F shapes become open Fmaj7 and plain C shapes
+   become open Cadd9, so Guitar 2 needs no barre chords. */
+function guitar2Capo(){
+  var keyIdx=NOTE_IDX[currentKey()]; if(keyIdx===undefined) return 5;
+  var friendly={0:true,7:true,2:true,9:true,4:true}; // C, G, D, A, E shape keys
+  var candidates=[7,5,4,3,2];
+  for(var i=0;i<candidates.length;i++){
+    var shapeIdx=((keyIdx-candidates[i])%12+12)%12;
+    if(friendly[shapeIdx]) return candidates[i];
+  }
+  return 5;
+}
+function guitar2ShapeKey(){
+  var keyIdx=NOTE_IDX[currentKey()]; if(keyIdx===undefined) return currentKey();
+  return NOTES[((keyIdx-guitar2Capo())%12+12)%12];
+}
+function openShapeChord(ch){
+  var p=parseChord(ch); if(!p) return ch;
+  var suffix=p.suffix||'';
+  if(!suffix){ // plain major triad -> a genuinely open alternative shape
+    if(p.root==='C') return 'Cadd9';
+    if(p.root==='F') return 'Fmaj7';
+  }
+  if(suffix==='maj7'&&p.root==='F') return 'Fmaj7';
+  return p.root+suffix; // bass note dropped: keep the shape open and simple
+}
+function guitar2ChordFor(origChord){
+  var capo=guitar2Capo();
+  var sounding=transposeChord(origChord,S.transpose,S.simplified);
+  var shapeRaw=transposeChord(origChord,S.transpose-capo,S.simplified);
+  return {capo:capo, sounding:sounding, shape:openShapeChord(shapeRaw)};
 }
 function L(parts){ return parts; }
 function P(c,t){ return {c:c,t:t}; }
@@ -656,10 +697,18 @@ function renderAll(){
   document.getElementById('songTitle').textContent=song.title;
   document.getElementById('songMeta').textContent=song.artist+' · Original key '+song.origKey+' · '+song.bpm+' BPM';
   document.getElementById('chartKey').textContent=currentKey();
+  var g2b=document.getElementById('g2Banner');
+  if(g2b){
+    var isG2=S.role==='g2';
+    g2b.classList.toggle('hidden',!isG2);
+    if(isG2){
+      document.getElementById('g2BannerText').textContent='Capo '+guitar2Capo()+' — play the open shapes below, in '+guitar2ShapeKey()+'. They sound in '+currentKey()+' alongside Guitar 1, but they are different open chords, not the same chords Guitar 1 is playing. Guitar 1 keeps the standard '+currentKey()+' chords with no capo.';
+    }
+  }
   document.getElementById('keyBig').textContent=currentKey();
   document.getElementById('transposeLabel').textContent=(S.transpose===0?'Original key':(S.transpose>0?'+':'')+S.transpose+' semitones')+' · Now in '+currentKey();
   var capoVal=((S.transpose%12)+12)%12; // play original-key shapes, capo raises them to the new key
-  document.getElementById('capoPill').textContent='🎸 Guitar capo: '+capoVal+' (play '+song.origKey+' shapes)';
+  document.getElementById('capoPill').textContent='🎸 Guitar 1 capo: '+capoVal+' (play '+song.origKey+' shapes)';
   document.getElementById('simpleToggle').checked=S.simplified;
   document.getElementById('speedRange').value=S.speed; document.getElementById('speedVal').textContent=S.speed; updatePaceHint();
   document.getElementById('loopToggle').checked=S.loop;
@@ -699,12 +748,17 @@ function renderChart(){
       line.forEach(function(part){
         if(!part.c){ html+='<span class="part"><span class="chord"></span><span class="lyric" style="'+(S.role==='singer'?'font-size:21px;font-weight:700':'')+'">'+escapeHtml(part.t)+'</span></span>'; return; }
         var shown=transposeChord(part.c,S.transpose,S.simplified);
+        var displayChord=shown;
         var extra='';
         if(S.role==='keys') extra='<span class="voice">'+nashville(part.c)+' · '+shown+'</span>';
-        if(S.role==='g2') extra='<span class="voice">'+escapeHtml(voicingFor(shown))+'</span>';
+        if(S.role==='g2'){
+          var g2=guitar2ChordFor(part.c);
+          displayChord=g2.shape;
+          extra='<span class="voice">Capo '+g2.capo+' · '+escapeHtml(voicingFor(g2.shape))+' · sounds '+escapeHtml(g2.sounding)+'</span>';
+        }
         if(S.role==='singer') extra='';
         var chordSize=S.role==='singer'?'12px':'15px';
-        html+='<span class="part"><span class="chord" style="font-size:'+chordSize+'">'+escapeHtml(shown)+'</span><span class="lyric" style="'+(S.role==='singer'?'font-size:21px;font-weight:700':'')+'">'+escapeHtml(part.t)+'</span>'+extra+'</span>';
+        html+='<span class="part"><span class="chord" style="font-size:'+chordSize+'">'+escapeHtml(displayChord)+'</span><span class="lyric" style="'+(S.role==='singer'?'font-size:21px;font-weight:700':'')+'">'+escapeHtml(part.t)+'</span>'+extra+'</span>';
       });
       html+='</p>';
     });
