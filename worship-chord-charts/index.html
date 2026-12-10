@@ -485,9 +485,9 @@ details{border-top-color:var(--line)}
       <p class="muted" style="text-align:center" id="voiceResult">No recording yet</p>
       <div class="meter"><i id="meterFill"></i></div>
       <div style="height:10px"></div>
-      <button class="btn gold" id="recordBtn">● Record (3 sec)</button>
+      <button class="btn gold" id="recordBtn">● Record low (3 sec)</button>
       <button class="btn secondary" id="applyKeyBtn" style="margin-top:8px">Use this key</button>
-      <p class="muted" style="text-align:center;margin:14px 0 6px">Tap your note</p>
+      <p class="muted" style="text-align:center;margin:14px 0 6px" id="tapLabel">Tap your lowest note</p>
       <div class="noterow" id="noteRow"></div>
     </div>
     <div class="stepnav">
@@ -582,8 +582,8 @@ details{border-top-color:var(--line)}
       <p class="muted" style="text-align:center" id="sVoiceResult">Not checked yet</p>
       <div class="meter"><i id="sMeterFill"></i></div>
       <div style="height:10px"></div>
-      <button class="btn gold" id="sRecordBtn">● Record (3 sec)</button>
-      <p class="muted" style="text-align:center;margin:14px 0 6px">Tap your note</p>
+      <button class="btn gold" id="sRecordBtn">● Record low (3 sec)</button>
+      <p class="muted" style="text-align:center;margin:14px 0 6px" id="sTapLabel">Tap your lowest note</p>
       <div class="noterow" id="sNoteRow"></div>
       <button class="btn" id="sSendKeyBtn" style="margin-top:12px">Send to control</button>
       <p class="muted" style="text-align:center;margin-bottom:0" id="sSendStatus"></p>
@@ -1506,33 +1506,69 @@ function autoCorrelate(buf,sr){
   return sr/T0;
 }
 /* Shared by the controller's Voice key card and the singer's own
-   Check my key card: from a sung note (MIDI), find the guitar-friendly
-   key that sits nearest the singer's comfortable pitch, and the
-   transpose steps that takes the current song there. */
-function suggestKeyFromMidi(midi){
-  var pc=NOTES[((midi%12)+12)%12]; var oct=Math.floor(midi/12)-1;
-  var friendly=['C','G','D','A','E']; var p=((midi%12)+12)%12; var best=friendly[0],bestDist=99;
-  friendly.forEach(function(k){ var d=Math.abs(NOTE_IDX[k]-p); d=Math.min(d,12-d); if(d<bestDist){bestDist=d;best=k;} });
-  var steps=(NOTE_IDX[best]-NOTE_IDX[currentSong().origKey]+12)%12; if(steps>6) steps-=12;
-  return {pc:pc,note:pc+oct,key:best,steps:steps};
+   Check my key card. The singer's range comes first: capture the
+   lowest comfortable note, then the highest, and only then suggest
+   a key — the key whose span sits inside that range, so the whole
+   song stays singable. A worship melody is treated as spanning
+   about an octave up from the key's tonic. */
+function noteName(midi){ return NOTES[((midi%12)+12)%12]+(Math.floor(midi/12)-1); }
+function suggestKeyFromRange(low,high){
+  var span=12, center=(low+high)/2, friendly={C:1,G:1,D:1,A:1,E:1}, best=null;
+  NOTES.forEach(function(k){
+    var p=NOTE_IDX[k];
+    for(var t=36;t<=84;t++){
+      if(t%12!==p) continue;
+      var pen=Math.max(0,low-t)+Math.max(0,(t+span)-high);
+      var score=pen*100+Math.abs((t+span/2)-center)-(friendly[k]?3:0);
+      if(!best||score<best.score) best={key:k,score:score};
+    }
+  });
+  var steps=(NOTE_IDX[best.key]-NOTE_IDX[currentSong().origKey]+12)%12; if(steps>6) steps-=12;
+  return {lowNote:noteName(low),highNote:noteName(high),key:best.key,steps:steps};
 }
-function setDetectedNote(midi){
-  var sug=suggestKeyFromMidi(midi);
-  document.getElementById('detectedNote').textContent=sug.note;
+/* Controller Voice key: low note first, then high note, then the
+   suggested key. Recording and the tap fallback feed the same
+   two-step capture (handleVoiceNote). */
+var voiceRange={low:null,high:null};
+function voiceStage(){ return voiceRange.low===null?'low':(voiceRange.high===null?'high':'done'); }
+function voiceBtnLabel(){ var st=voiceStage(); return st==='low'?'● Record low (3 sec)':(st==='high'?'● Record high (3 sec)':'● Record again'); }
+function showVoiceRange(){
+  var dn=document.getElementById('detectedNote'), vr=document.getElementById('voiceResult'), tl=document.getElementById('tapLabel'), st=voiceStage();
+  if(tl) tl.textContent=st==='low'?'Tap your lowest note':(st==='high'?'Tap your highest note':'Tap to start again');
+  var pcs={};
+  if(voiceRange.low!==null) pcs[NOTES[((voiceRange.low%12)+12)%12]]=1;
+  if(voiceRange.high!==null) pcs[NOTES[((voiceRange.high%12)+12)%12]]=1;
+  var nb=document.querySelectorAll('#noteRow .notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', !!pcs[nb[i].getAttribute('data-note')]);
+  if(st==='low'){ dn.textContent='—'; return; }
+  if(st==='high'){ dn.textContent=noteName(voiceRange.low); vr.innerHTML='Low: <b>'+noteName(voiceRange.low)+'</b> · Now the high note'; return; }
+  var sug=suggestKeyFromRange(voiceRange.low,voiceRange.high);
   S.suggestedSteps=sug.steps;
-  document.getElementById('voiceResult').innerHTML='<b>'+sug.note+'</b> · Key: <b>'+sug.key+'</b>';
-  var nb=document.querySelectorAll('#noteRow .notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-note')===sug.pc);
+  dn.textContent=sug.lowNote+'–'+sug.highNote;
+  vr.innerHTML='Low <b>'+sug.lowNote+'</b> · High <b>'+sug.highNote+'</b> · Key: <b>'+sug.key+'</b>';
+}
+function handleVoiceNote(midi){
+  var st=voiceStage();
+  if(st==='done'){ voiceRange={low:null,high:null}; S.suggestedSteps=null; st='low'; }
+  if(st==='low'){ voiceRange.low=midi; }
+  else{
+    if(midi<=voiceRange.low){ document.getElementById('voiceResult').textContent='High must be higher — try again'; document.getElementById('recordBtn').textContent=voiceBtnLabel(); return; }
+    voiceRange.high=midi;
+  }
+  document.getElementById('recordBtn').textContent=voiceBtnLabel();
+  showVoiceRange();
 }
 /* Fallback that always works, even in a browser that blocks the mic:
-   tap the note the singer sang and the key suggestion is the same. */
+   tap the lowest note, then the highest, and the key suggestion is
+   the same. Low taps sit in octave 3, high taps in octave 4. */
 var noteRowEl=document.getElementById('noteRow');
-if(noteRowEl){ NOTES.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='notebtn'; b.textContent=n; b.setAttribute('data-note',n); b.addEventListener('click',function(){ setDetectedNote(60+NOTE_IDX[n]); }); noteRowEl.appendChild(b); }); }
+if(noteRowEl){ NOTES.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='notebtn'; b.textContent=n; b.setAttribute('data-note',n); b.addEventListener('click',function(){ var st=voiceStage(); if(st==='high'){ var m=60+NOTE_IDX[n]; if(m<=voiceRange.low) m+=12; handleVoiceNote(m); } else { handleVoiceNote(48+NOTE_IDX[n]); } }); noteRowEl.appendChild(b); }); }
 var recBusy=false;
 document.getElementById('recordBtn').addEventListener('click',function(){
   var btn=this; if(recBusy) return; recBusy=true;
   var result=document.getElementById('voiceResult');
+  if(voiceStage()==='done'){ voiceRange={low:null,high:null}; S.suggestedSteps=null; showVoiceRange(); }
   btn.textContent='🎙 Listening…'; result.textContent='Listening…';
-  function done(msg){ recBusy=false; btn.textContent='● Record (3 sec)'; if(msg) result.textContent=msg; }
+  function done(msg){ recBusy=false; btn.textContent=voiceBtnLabel(); if(msg) result.textContent=msg; }
   // Create + resume the AudioContext inside the tap itself: a context made
   // later, inside the mic promise, starts suspended on iOS and hears only
   // silence — that is why Record used to sit there and do nothing.
@@ -1557,10 +1593,10 @@ document.getElementById('recordBtn').addEventListener('click',function(){
     var iv=setInterval(function(){ if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); an.getFloatTimeDomainData(buf); var f=autoCorrelate(buf,ctx.sampleRate); var pct=Math.min(100,Math.max(0,(rmsLevel(buf)*400))); document.getElementById('meterFill').style.width=pct+'%'; if(f>60&&f<600) freqs.push(f); },100);
     setTimeout(function(){
       clearInterval(iv); stream.getTracks().forEach(function(t){t.stop();}); try{ctx.close();}catch(e){}
-      recBusy=false; btn.textContent='● Record (3 sec)';
+      recBusy=false; btn.textContent=voiceBtnLabel();
       if(!freqs.length){ result.textContent='No note heard — try again or tap your note'; return; }
       freqs.sort(function(a,b){return a-b;}); var f=freqs[Math.floor(freqs.length/2)];
-      setDetectedNote(Math.round(69+12*Math.log2(f/440)));
+      handleVoiceNote(Math.round(69+12*Math.log2(f/440)));
     },3000);
   }).catch(function(err){
     if(settled) return; settled=true; clearTimeout(watchdog);
@@ -1569,7 +1605,7 @@ document.getElementById('recordBtn').addEventListener('click',function(){
   });
 });
 function rmsLevel(buf){ var s=0; for(var i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/buf.length); }
-document.getElementById('applyKeyBtn').addEventListener('click',function(){ if(S.suggestedSteps===null||S.suggestedSteps===undefined){ document.getElementById('voiceResult').textContent='Record first'; return; } S.transpose=S.suggestedSteps; renderAll(); if(S.isController) pushSync(); });
+document.getElementById('applyKeyBtn').addEventListener('click',function(){ if(S.suggestedSteps===null||S.suggestedSteps===undefined){ document.getElementById('voiceResult').textContent='Record low + high first'; return; } S.transpose=S.suggestedSteps; renderAll(); if(S.isController) pushSync(); });
 
 /* Singer key check — on the singer's own phone (singer view only).
    Same listening pattern as the controller's Voice key card: the
@@ -1579,23 +1615,47 @@ document.getElementById('applyKeyBtn').addEventListener('click',function(){ if(S
    through Firebase (worship-charts/keyRequests); the controller can
    accept it or change it (see renderKeyRequests below). */
 var singerSuggestion=null;
-function setSingerNote(midi){
-  var sug=suggestKeyFromMidi(midi);
-  singerSuggestion={note:sug.note,key:sug.key};
-  document.getElementById('sDetectedNote').textContent=sug.note;
-  document.getElementById('sVoiceResult').innerHTML='Key: <b>'+sug.key+'</b>';
-  var st=document.getElementById('sSendStatus'); if(st) st.textContent='';
-  var nb=document.querySelectorAll('#sNoteRow .notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-note')===sug.pc);
+/* Singer range: low note first, then high note, then the suggested
+   key — same two-step capture as the controller's Voice key card. */
+var sRange={low:null,high:null};
+function sStage(){ return sRange.low===null?'low':(sRange.high===null?'high':'done'); }
+function sBtnLabel(){ var st=sStage(); return st==='low'?'● Record low (3 sec)':(st==='high'?'● Record high (3 sec)':'● Record again'); }
+function showSingerRange(){
+  var dn=document.getElementById('sDetectedNote'), vr=document.getElementById('sVoiceResult'), tl=document.getElementById('sTapLabel'), st=sStage();
+  if(tl) tl.textContent=st==='low'?'Tap your lowest note':(st==='high'?'Tap your highest note':'Tap to start again');
+  var pcs={};
+  if(sRange.low!==null) pcs[NOTES[((sRange.low%12)+12)%12]]=1;
+  if(sRange.high!==null) pcs[NOTES[((sRange.high%12)+12)%12]]=1;
+  var nb=document.querySelectorAll('#sNoteRow .notebtn'); for(var i=0;i<nb.length;i++) nb[i].classList.toggle('on', !!pcs[nb[i].getAttribute('data-note')]);
+  if(st==='low'){ dn.textContent='—'; singerSuggestion=null; return; }
+  if(st==='high'){ dn.textContent=noteName(sRange.low); vr.innerHTML='Low: <b>'+noteName(sRange.low)+'</b> · Now the high note'; singerSuggestion=null; return; }
+  var sug=suggestKeyFromRange(sRange.low,sRange.high);
+  singerSuggestion={note:sug.lowNote+'–'+sug.highNote,low:sug.lowNote,high:sug.highNote,key:sug.key};
+  dn.textContent=sug.lowNote+'–'+sug.highNote;
+  vr.innerHTML='Low <b>'+sug.lowNote+'</b> · High <b>'+sug.highNote+'</b> · Key: <b>'+sug.key+'</b>';
+  var ss=document.getElementById('sSendStatus'); if(ss) ss.textContent='';
+}
+function handleSingerNote(midi){
+  var st=sStage();
+  if(st==='done'){ sRange={low:null,high:null}; st='low'; }
+  if(st==='low'){ sRange.low=midi; }
+  else{
+    if(midi<=sRange.low){ document.getElementById('sVoiceResult').textContent='High must be higher — try again'; var rb=document.getElementById('sRecordBtn'); if(rb) rb.textContent=sBtnLabel(); return; }
+    sRange.high=midi;
+  }
+  var rb2=document.getElementById('sRecordBtn'); if(rb2) rb2.textContent=sBtnLabel();
+  showSingerRange();
 }
 var sNoteRowEl=document.getElementById('sNoteRow');
-if(sNoteRowEl){ NOTES.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='notebtn'; b.textContent=n; b.setAttribute('data-note',n); b.addEventListener('click',function(){ setSingerNote(60+NOTE_IDX[n]); }); sNoteRowEl.appendChild(b); }); }
+if(sNoteRowEl){ NOTES.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='notebtn'; b.textContent=n; b.setAttribute('data-note',n); b.addEventListener('click',function(){ var st=sStage(); if(st==='high'){ var m=60+NOTE_IDX[n]; if(m<=sRange.low) m+=12; handleSingerNote(m); } else { handleSingerNote(48+NOTE_IDX[n]); } }); sNoteRowEl.appendChild(b); }); }
 var sRecBusy=false;
 var sRecordBtn=document.getElementById('sRecordBtn');
 if(sRecordBtn){ sRecordBtn.addEventListener('click',function(){
   var btn=this; if(sRecBusy) return; sRecBusy=true;
   var result=document.getElementById('sVoiceResult');
+  if(sStage()==='done'){ sRange={low:null,high:null}; singerSuggestion=null; showSingerRange(); }
   btn.textContent='🎙 Listening…'; result.textContent='Listening…';
-  function done(msg){ sRecBusy=false; btn.textContent='● Record (3 sec)'; if(msg) result.textContent=msg; }
+  function done(msg){ sRecBusy=false; btn.textContent=sBtnLabel(); if(msg) result.textContent=msg; }
   var AC=window.AudioContext||window.webkitAudioContext; var ctx=null;
   if(AC){ try{ ctx=new AC(); if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); }catch(e){ ctx=null; } }
   var gum=null;
@@ -1615,10 +1675,10 @@ if(sRecordBtn){ sRecordBtn.addEventListener('click',function(){
     var iv=setInterval(function(){ if(ctx.state==='suspended'&&ctx.resume) ctx.resume(); an.getFloatTimeDomainData(buf); var f=autoCorrelate(buf,ctx.sampleRate); var pct=Math.min(100,Math.max(0,(rmsLevel(buf)*400))); var mf=document.getElementById('sMeterFill'); if(mf) mf.style.width=pct+'%'; if(f>60&&f<600) freqs.push(f); },100);
     setTimeout(function(){
       clearInterval(iv); stream.getTracks().forEach(function(t){t.stop();}); try{ctx.close();}catch(e){}
-      sRecBusy=false; btn.textContent='● Record (3 sec)';
+      sRecBusy=false; btn.textContent=sBtnLabel();
       if(!freqs.length){ result.textContent='No note heard — try again or tap your note'; return; }
       freqs.sort(function(a,b){return a-b;}); var f=freqs[Math.floor(freqs.length/2)];
-      setSingerNote(Math.round(69+12*Math.log2(f/440)));
+      handleSingerNote(Math.round(69+12*Math.log2(f/440)));
     },3000);
   }).catch(function(err){
     if(settled) return; settled=true; clearTimeout(watchdog);
@@ -1633,7 +1693,7 @@ if(sSendBtn){ sSendBtn.addEventListener('click',function(){
   if(!keyReqRef){ status.textContent='Not connected — tell the leader'; return; }
   var name=(document.getElementById('singerName').value||'').trim()||'Singer';
   try{
-    var ref=keyReqRef.push({name:name,songIdx:S.song,songTitle:currentSong().title,key:singerSuggestion.key,note:singerSuggestion.note,ts:Date.now()});
+    var ref=keyReqRef.push({name:name,songIdx:S.song,songTitle:currentSong().title,key:singerSuggestion.key,note:singerSuggestion.note,low:singerSuggestion.low||'',high:singerSuggestion.high||'',ts:Date.now()});
     status.textContent='Sent ✓ Key '+singerSuggestion.key;
     if(ref&&ref.then) ref.then(function(){},function(){ status.textContent='Not sent — check connection'; });
   }catch(e){ status.textContent='Not sent — check connection'; }
@@ -1670,7 +1730,8 @@ function renderKeyRequests(){
   if(!reqs.length){ list.innerHTML=''; return; }
   list.innerHTML=reqs.map(function(r){
     var songTitle=r.songTitle||(typeof r.songIdx==='number'&&SONGS[r.songIdx]?SONGS[r.songIdx].title:'');
-    var h='<div class="dash-box" style="margin-top:10px"><span class="lbl">Singer key</span><b>'+escapeHtml(r.name)+' · Key '+escapeHtml(r.key)+'</b><small>'+escapeHtml(songTitle)+(r.note?(' · Sang '+escapeHtml(r.note)):'')+'</small>';
+    var rangeTxt=(r.low&&r.high)?(' · '+escapeHtml(r.low)+'–'+escapeHtml(r.high)):(r.note?(' · Sang '+escapeHtml(r.note)):'');
+    var h='<div class="dash-box" style="margin-top:10px"><span class="lbl">Singer key</span><b>'+escapeHtml(r.name)+' · Key '+escapeHtml(r.key)+'</b><small>'+escapeHtml(songTitle)+rangeTxt+'</small>';
     h+='<div class="row" style="margin-top:10px"><button class="btn gold" data-kruse="'+r.id+'">Use key '+escapeHtml(r.key)+'</button><button class="btn secondary" data-krchange="'+r.id+'">Change</button><button class="btn secondary" data-krdel="'+r.id+'" style="flex:0 0 52px" aria-label="Dismiss">×</button></div>';
     if(S.keyReqChange===r.id){
       h+='<div class="noterow" style="margin-top:10px">'+NOTES.map(function(n){ return '<button type="button" class="notebtn '+(n===r.key?'on':'')+'" data-krpick="'+r.id+':'+n+'">'+n+'</button>'; }).join('')+'</div>';
