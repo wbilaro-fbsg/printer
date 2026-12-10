@@ -121,12 +121,12 @@ summary{font-weight:800;cursor:pointer;min-height:36px}
 .summary-list li:last-child{border-bottom:0}
 .summary-list li span{color:var(--muted);font-weight:600}
 .summary-list li b{text-align:right}
-.playerbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:12px;font-size:14px;font-weight:700}
-.playerbar button{border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-weight:800;padding:8px 12px;min-height:40px}
+.playerbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:700}
 
 /* Player mode: chart only, nothing else */
 body.player .stepper,
-body.player .ctrl-only{display:none!important}
+body.player .ctrl-only,
+body.player .sync-note{display:none!important}
 body.player .wrap{padding-bottom:40px}
 </style>
 </head>
@@ -262,7 +262,6 @@ body.player .wrap{padding-bottom:40px}
         <li><span>Chords</span><b id="sumChords">—</b></li>
         <li><span>Flow</span><b id="sumFlow">—</b></li>
       </ul>
-      <label class="toggle"><input type="checkbox" id="controllerToggle" checked><span><b>I am the controller</b><br><span class="muted">Only the controller edits flow, key &amp; playback. Everyone else follows live on a clean chart view.</span></span></label>
       <button class="btn gold big" id="submitBtn">Submit — send to all players</button>
       <p class="muted" id="submitMsg" style="text-align:center"></p>
     </div>
@@ -276,7 +275,6 @@ body.player .wrap{padding-bottom:40px}
   <section class="steppane hidden" id="step5">
     <div class="playerbar hidden" id="playerBar">
       <span>Following the controller — just play along</span>
-      <button id="becomeBtn">I’m the controller</button>
     </div>
     <section class="hero">
       <div class="kicker">Now playing</div>
@@ -441,13 +439,6 @@ document.getElementById('submitBtn').addEventListener('click',function(){
   document.getElementById('submitMsg').textContent='Submitted — all players now see this song, key and flow.';
   showStep(5);
 });
-document.getElementById('becomeBtn').addEventListener('click',function(){
-  S.isController=true;
-  document.getElementById('controllerToggle').checked=true;
-  setSync(dbRef?'on':'local', dbRef?'Live — Firebase connected':'Controller · Local mode');
-  renderAll(); applyMode();
-});
-
 function renderSongs(){
   document.getElementById('songRow').innerHTML=SONGS.map(function(s,i){ return '<button class="songbtn '+(i===S.song?'active':'')+'" data-song="'+i+'"><b>'+s.title+'</b><span>Key '+s.origKey+' · '+s.bpm+' BPM</span></button>'; }).join('');
   var btns=document.querySelectorAll('[data-song]'); for(var i=0;i<btns.length;i++){ btns[i].addEventListener('click',function(){ if(!S.isController) return; S.song=+this.getAttribute('data-song'); S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); pushSync(); }); }
@@ -463,7 +454,6 @@ function renderAll(){
   var capoVal=((S.transpose%12)+12)%12; // play original-key shapes, capo raises them to the new key
   document.getElementById('capoPill').textContent='🎸 Guitar capo: '+capoVal+' (play '+song.origKey+' shapes)';
   document.getElementById('simpleToggle').checked=S.simplified;
-  document.getElementById('controllerToggle').checked=S.isController;
   document.getElementById('speedRange').value=S.speed; document.getElementById('speedVal').textContent=S.speed;
   document.getElementById('loopToggle').checked=S.loop;
   document.getElementById('sumSong').textContent=song.title;
@@ -520,7 +510,6 @@ function scrollToCurrent(){ var t=document.getElementById('sec-'+S.flowIdx); if(
 document.getElementById('upBtn').addEventListener('click',function(){ if(!S.isController) return; S.transpose++; renderAll(); pushSync(); });
 document.getElementById('downBtn').addEventListener('click',function(){ if(!S.isController) return; S.transpose--; renderAll(); pushSync(); });
 document.getElementById('simpleToggle').addEventListener('change',function(){ S.simplified=this.checked; renderAll(); if(S.isController) pushSync(); });
-document.getElementById('controllerToggle').addEventListener('change',function(){ S.isController=this.checked; setSync(dbRef?'on':'local', dbRef?'Live — Firebase connected':(S.isController?'Controller · Local mode':'Following controller · Local mode')); renderAll(); applyMode(); });
 document.getElementById('speedRange').addEventListener('input',function(){ S.speed=+this.value; document.getElementById('speedVal').textContent=S.speed; if(S.playing){ stopPlay(false); startPlay(false); } if(S.isController) pushSync(); });
 document.getElementById('loopToggle').addEventListener('change',function(){ S.loop=this.checked; if(S.isController) pushSync(); });
 var roleBtns=document.querySelectorAll('[data-role]'); for(var ri=0;ri<roleBtns.length;ri++){ roleBtns[ri].addEventListener('click',function(){ S.role=this.getAttribute('data-role'); for(var k=0;k<roleBtns.length;k++) roleBtns[k].classList.remove('active'); this.classList.add('active'); renderAll(); }); }
