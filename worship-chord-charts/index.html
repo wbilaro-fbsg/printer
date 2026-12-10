@@ -274,6 +274,9 @@ body{background:var(--bg)}
 .setrow.now .num{background:var(--accent);border-color:var(--accent);color:#fff}
 .setrow .num,.librow .num{background:var(--surface);border-color:var(--line)}
 .section{border-radius:20px;border-color:var(--line);padding:18px}
+.section.repeat{padding:12px 18px}
+.section.repeat .sec-head{margin-bottom:4px}
+.repeat-note{margin:0;color:var(--muted);font-weight:700;font-size:14px}
 .section.now{border-color:var(--accent);outline:none;background:#fff8f5}
 @media (prefers-color-scheme: dark){.section.now{background:#221612}}
 .sec-head span{color:var(--accent)}
@@ -1015,10 +1018,21 @@ function renderChart(){
   var el=document.getElementById('chartEl');
   var html='';
   var singer=isSingerView();
+  var seen={};
   S.flow.forEach(function(name,fi){
     var sec=sectionByName(name); if(!sec) return;
-    html+='<section class="section '+(fi===S.flowIdx?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+(fi+1)+' · '+sec.name+'</b><span>'+(fi===S.flowIdx?'● Now playing':'')+'</span></div>';
-    if(singer){
+    /* Player mode: a section that already appeared in the flow is not
+       printed again in full — the chords are identical, so the repeat
+       collapses to a slim marker. The section element (and its id)
+       stays, so flow navigation, the Now highlight and auto-scroll
+       still step through every flow entry. Controller keeps the full
+       chart; singer view keeps full lyrics. */
+    var isRepeat = !S.isController && !singer && seen[sec.name]!==undefined;
+    if(seen[sec.name]===undefined) seen[sec.name]=fi;
+    html+='<section class="section '+(isRepeat?'repeat ':'')+(fi===S.flowIdx?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+(fi+1)+' · '+sec.name+'</b><span>'+(fi===S.flowIdx?'● Now playing':'')+'</span></div>';
+    if(isRepeat){
+      html+='<p class="repeat-note">↻ Same chords as '+(seen[sec.name]+1)+' · '+sec.name+'</p>';
+    } else if(singer){
       /* Singer view: lyrics only — chords are never rendered at all.
          Chord-bar lines (an intro's "| | |") become a plain
          "music" note instead of bars and chord names. */
