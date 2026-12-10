@@ -274,9 +274,6 @@ body{background:var(--bg)}
 .setrow.now .num{background:var(--accent);border-color:var(--accent);color:#fff}
 .setrow .num,.librow .num{background:var(--surface);border-color:var(--line)}
 .section{border-radius:20px;border-color:var(--line);padding:18px}
-.section.repeat{padding:12px 18px}
-.section.repeat .sec-head{margin-bottom:4px}
-.repeat-note{margin:0;color:var(--muted);font-weight:700;font-size:14px}
 .section.now{border-color:var(--accent);outline:none;background:#fff8f5}
 @media (prefers-color-scheme: dark){.section.now{background:#221612}}
 .sec-head span{color:var(--accent)}
@@ -1019,20 +1016,26 @@ function renderChart(){
   var html='';
   var singer=isSingerView();
   var seen={};
+  var dispCount=0;
+  /* Player mode: each section is printed once only. A section that
+     comes back later in the flow is left out of the chart completely —
+     no repeated chords, no marker. The flow itself is untouched, so
+     step navigation still walks every flow entry; when the current
+     step is a repeat, the Now highlight and auto-scroll land on that
+     section's first (only) appearance. Controller keeps the full
+     chart; singer view keeps full lyrics. */
+  var dedupe = !S.isController && !singer;
+  var currentName = S.flow[S.flowIdx];
   S.flow.forEach(function(name,fi){
     var sec=sectionByName(name); if(!sec) return;
-    /* Player mode: a section that already appeared in the flow is not
-       printed again in full — the chords are identical, so the repeat
-       collapses to a slim marker. The section element (and its id)
-       stays, so flow navigation, the Now highlight and auto-scroll
-       still step through every flow entry. Controller keeps the full
-       chart; singer view keeps full lyrics. */
-    var isRepeat = !S.isController && !singer && seen[sec.name]!==undefined;
+    var isRepeat = dedupe && seen[sec.name]!==undefined;
     if(seen[sec.name]===undefined) seen[sec.name]=fi;
-    html+='<section class="section '+(isRepeat?'repeat ':'')+(fi===S.flowIdx?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+(fi+1)+' · '+sec.name+'</b><span>'+(fi===S.flowIdx?'● Now playing':'')+'</span></div>';
-    if(isRepeat){
-      html+='<p class="repeat-note">↻ Same chords as '+(seen[sec.name]+1)+' · '+sec.name+'</p>';
-    } else if(singer){
+    if(isRepeat) return;
+    dispCount++;
+    var isNow = fi===S.flowIdx || (dedupe && sec.name===currentName);
+    var num = dedupe ? dispCount : fi+1;
+    html+='<section class="section '+(isNow?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+num+' · '+sec.name+'</b><span>'+(isNow?'● Now playing':'')+'</span></div>';
+    if(singer){
       /* Singer view: lyrics only — chords are never rendered at all.
          Chord-bar lines (an intro's "| | |") become a plain
          "music" note instead of bars and chord names. */
@@ -1067,7 +1070,17 @@ function renderChart(){
   el.innerHTML=html || '<div class="card"><p class="muted">No flow yet</p></div>';
 }
 function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function scrollToCurrent(){ var t=document.getElementById('sec-'+S.flowIdx); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
+function scrollToCurrent(){
+  var t=document.getElementById('sec-'+S.flowIdx);
+  if(!t){
+    /* Player mode removes repeated sections from the chart, so a
+       repeat step has no element of its own — scroll to the section's
+       first appearance instead. */
+    var name=S.flow[S.flowIdx];
+    for(var i=0;i<S.flow.length;i++){ if(S.flow[i]===name){ t=document.getElementById('sec-'+i); if(t) break; } }
+  }
+  if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+}
 
 document.getElementById('upBtn').addEventListener('click',function(){ if(!S.isController) return; S.transpose++; renderAll(); pushSync(); });
 document.getElementById('downBtn').addEventListener('click',function(){ if(!S.isController) return; S.transpose--; renderAll(); pushSync(); });
