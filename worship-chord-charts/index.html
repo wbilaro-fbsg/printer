@@ -371,12 +371,14 @@ details{border-top-color:var(--line)}
     <p class="muted" id="endedMeta" style="margin:0"></p>
   </section>
 
-  <!-- EVENT DASHBOARD · the running screen: event headline, now live, up next, set list -->
-  <section class="card dashboard" id="eventDashboard" aria-label="Event dashboard">
+  <!-- EVENT DASHBOARD · the main (Live) screen. It shows only the live
+       event and that event's songs; with no event live it stays hidden
+       and the main screen shows nothing. Songs live in the Library. -->
+  <section class="card dashboard hidden" id="eventDashboard" aria-label="Event dashboard">
     <div class="kicker" id="dashKicker">Event dashboard</div>
-    <h1 class="dash-event" id="dashEventName">Set list</h1>
+    <h1 class="dash-event" id="dashEventName"></h1>
     <div class="accent-bar" aria-hidden="true"></div>
-    <p class="muted" id="dashEventMeta" style="margin:0">No event loaded yet</p>
+    <p class="muted" id="dashEventMeta" style="margin:0"></p>
     <div class="dash-grid">
       <div class="dash-box live"><span class="lbl">● Now live</span><b id="dashNowTitle">—</b><small id="dashNowMeta">—</small></div>
       <div class="dash-box"><span class="lbl">Up next</span><b id="dashNextTitle">—</b><small id="dashNextMeta">—</small></div>
@@ -420,12 +422,12 @@ details{border-top-color:var(--line)}
   </section>
 
   <div class="viewtoggle ctrl-only" id="viewToggle" aria-label="Controller view">
-    <button id="vtNow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Live</span></button>
-    <button id="vtSetup" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Set up</span></button>
+    <button id="vtNow" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Live</span></button>
+    <button id="vtSetup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Set up</span></button>
     <button id="vtLibrary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11"/></svg><span>Library</span></button>
   </div>
 
-  <div id="stepsView">
+  <div id="stepsView" class="hidden">
   <nav class="stepper" id="stepper" aria-label="Setup steps">
     <button class="stepbtn active" data-stepbtn="1"><span class="n">1</span>Song</button>
     <button class="stepbtn" data-stepbtn="2"><span class="n">2</span>Key</button>
@@ -871,17 +873,25 @@ var SONGS=[
 ]}
 ];
 
-var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null, playerView:'full' };
+var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[], setIdx:0, view:'now', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null, playerView:'full' };
 function isSingerView(){ return S.role==='singer'; }
-/* The set list IS the event: its heading is the event's name, never a
-   generic "Set list" label while an event exists. Uses the live event
-   name when one is loaded; otherwise the next scheduled event's name. */
+/* The live event is the one schedule made the set list (activeSched),
+   and only while its day has not passed. A schedule that merely exists
+   in the Library is not live, and a finished event is not live either.
+   With no live event the main (Live) screen shows nothing — no songs,
+   no set list; the songs live in the Library instead. */
+function liveEvent(){
+  var ev=null;
+  if(S.activeSched) ev=findSched(S.activeSched);
+  if(!ev && S.setName){ for(var i=0;i<S.schedules.length;i++) if(S.schedules[i].name===S.setName){ ev=S.schedules[i]; break; } }
+  if(ev && schedStatus(ev)==='past') return null;
+  return ev;
+}
+/* The set list IS the live event: its heading is that event's name.
+   No live event, no event name — never borrow an upcoming schedule's. */
 function setListTitle(){
-  if(S.setName) return S.setName;
-  var upcoming=S.schedules.filter(function(sc){ return schedStatus(sc)!=='past'; }).sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
-  if(upcoming.length) return upcoming[0].name;
-  if(S.schedules.length) return S.schedules[0].name;
-  return 'Set list';
+  var ev=liveEvent();
+  return ev?ev.name:'Set list';
 }
 var timer=null, bc=null;
 try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
@@ -943,7 +953,7 @@ function connectFirebase(url){
         // main view falls back to the plain set list.
         var hadEvent=!!S.setName;
         applyState(v,true);
-        if(!hadEvent && S.setName){ S.view='now'; renderView(); }
+        if(!hadEvent && liveEvent()){ S.view='now'; S.screen='tabs'; renderView(); }
       }
     });
     setSync('on','Live — Firebase connected','Phones with the same Firebase URL follow the controller instantly');
@@ -996,7 +1006,13 @@ function applyMode(){
   document.body.classList.toggle('singer-view',isSingerView());
   document.body.classList.toggle('singer-locked',!!S.lockedRole);
   if(!S.isController) S.simplified=true;
-  showStep(S.isController?S.step:5);
+  if(S.isController){
+    /* The main screen is Live: it shows only the live event's songs,
+       and nothing at all when no event is live. */
+    S.view='now'; S.screen='tabs'; renderPanes();
+  } else {
+    showStep(5);
+  }
   renderView();
   renderAccess();
 }
@@ -1363,39 +1379,60 @@ function renderSingerFlow(){
   if(nm) nm.textContent=setListTitle();
 }
 
-/* Event dashboard — pinned to the top of the main view. Once an event is
-   loaded, its name is the headline here, with what's live now, what's
-   next, and the whole set list on one at-a-glance screen. */
+/* Event dashboard — the main (Live) screen. It shows only the live
+   event and that event's songs. When no event is live it shows
+   nothing: the dashboard is hidden and emptied, so no song and no
+   set list appear on the main screen. Songs live in the Library. */
+function alignSetlistToLiveEvent(){
+  var ev=liveEvent();
+  if(ev) S.setlist=ev.songs.slice();
+}
+function syncLiveEventSongs(){
+  var ev=liveEvent();
+  if(ev) ev.songs=S.setlist.slice();
+}
 function renderDashboard(){
   var nameEl=document.getElementById('dashEventName'); if(!nameEl) return;
-  var evTitle=setListTitle();
-  var hasEvent=evTitle!=='Set list';
-  nameEl.textContent=evTitle;
+  var dash=document.getElementById('eventDashboard');
+  var ev=liveEvent();
+  if(S.isController && !ev){
+    dash.classList.add('hidden');
+    nameEl.textContent='';
+    document.getElementById('dashEventMeta').textContent='';
+    document.getElementById('dashNowTitle').textContent='—';
+    document.getElementById('dashNowMeta').textContent='—';
+    document.getElementById('dashNextTitle').textContent='—';
+    document.getElementById('dashNextMeta').textContent='—';
+    var emptyBox=document.getElementById('dashSetlist');
+    if(emptyBox) emptyBox.innerHTML='';
+    return;
+  }
+  if(S.isController) dash.classList.toggle('hidden',S.view!=='now'||S.screen==='chart');
+  var songs=ev?ev.songs:S.setlist;
+  nameEl.textContent=ev?ev.name:'Set list';
   document.getElementById('dashKicker').textContent='Now playing';
-  var sc=S.activeSched?findSched(S.activeSched):null;
-  var curPos=S.setlist.indexOf(S.song);
+  var curPos=(songs[S.setIdx]===S.song)?S.setIdx:songs.indexOf(S.song);
   var meta=[];
-  if(sc) meta.push(fmtDate(sc.date));
-  else if(!hasEvent) meta.push('No event');
-  meta.push(S.setlist.length+(S.setlist.length===1?' song':' songs'));
-  if(curPos>=0) meta.push('Song '+(curPos+1)+' of '+S.setlist.length);
+  if(ev) meta.push(fmtDate(ev.date));
+  meta.push(songs.length+(songs.length===1?' song':' songs'));
+  if(curPos>=0) meta.push('Song '+(curPos+1)+' of '+songs.length);
   document.getElementById('dashEventMeta').textContent=meta.join(' · ');
-  var song=currentSong();
-  document.getElementById('dashNowTitle').textContent=song.title;
-  document.getElementById('dashNowMeta').textContent='Key of '+currentKey()+' · '+song.bpm+' BPM'+(curPos>=0?(' · Song '+(curPos+1)+' of '+S.setlist.length):'');
-  var nextSong=(curPos>=0&&curPos+1<S.setlist.length)?SONGS[S.setlist[curPos+1]]:null;
+  var song=curPos>=0?currentSong():null;
+  document.getElementById('dashNowTitle').textContent=song?song.title:'—';
+  document.getElementById('dashNowMeta').textContent=song?('Key of '+currentKey()+' · '+song.bpm+' BPM · Song '+(curPos+1)+' of '+songs.length):'—';
+  var nextSong=(curPos>=0&&curPos+1<songs.length)?SONGS[songs[curPos+1]]:null;
   document.getElementById('dashNextTitle').textContent=nextSong?nextSong.title:'—';
-  document.getElementById('dashNextMeta').textContent=nextSong?('Key '+nextSong.origKey+' · '+nextSong.bpm+' BPM'):((curPos>=0&&S.setlist.length&&curPos===S.setlist.length-1)?'Last song':'—');
+  document.getElementById('dashNextMeta').textContent=nextSong?('Key '+nextSong.origKey+' · '+nextSong.bpm+' BPM'):((curPos>=0&&songs.length&&curPos===songs.length-1)?'Last song':'—');
   var hint=document.getElementById('dashHint');
   if(hint) hint.textContent='';
   var box=document.getElementById('dashSetlist');
   if(box){
-    box.innerHTML=S.setlist.length?S.setlist.map(function(si,i){
+    box.innerHTML=songs.map(function(si,i){
       var s=SONGS[si]; if(!s) return '';
-      return '<div class="setrow '+(i===S.setIdx&&si===S.song?'now':'')+'" data-dashgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small></div>';
-    }).join(''):'<p class="muted" style="margin-top:8px">No songs yet</p>';
+      return '<div class="setrow '+(i===curPos?'now':'')+'" data-dashgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small></div>';
+    }).join('');
     var rs=box.querySelectorAll('[data-dashgo]');
-    for(var i=0;i<rs.length;i++){ rs[i].addEventListener('click',function(){ setSongAt(+this.getAttribute('data-dashgo')); }); }
+    for(var i=0;i<rs.length;i++){ rs[i].addEventListener('click',function(){ alignSetlistToLiveEvent(); setSongAt(+this.getAttribute('data-dashgo')); }); }
   }
   renderQrCodes();
 }
@@ -1417,12 +1454,13 @@ function removeFromSetlist(i){
   if(S.setlist.length && S.setlist[S.setIdx]!==curSong){
     S.song=S.setlist[S.setIdx]; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow();
   }
+  syncLiveEventSongs();
   renderAll(); pushSync();
 }
 document.getElementById('prevSongBtn').addEventListener('click',function(){ goSong(-1); });
 document.getElementById('nextSongBtn').addEventListener('click',function(){ goSong(1); });
-document.getElementById('dashPrevSong').addEventListener('click',function(){ goSong(-1); });
-document.getElementById('dashNextSong').addEventListener('click',function(){ goSong(1); });
+document.getElementById('dashPrevSong').addEventListener('click',function(){ alignSetlistToLiveEvent(); goSong(-1); });
+document.getElementById('dashNextSong').addEventListener('click',function(){ alignSetlistToLiveEvent(); goSong(1); });
 document.getElementById('dashManage').addEventListener('click',function(){ if(!S.isController) return; S.view='library'; S.screen='tabs'; renderView(); window.scrollTo({top:0,behavior:'smooth'}); });
 document.getElementById('dashChart').addEventListener('click',function(){ openChart(); });
 var qrBigBtns=document.querySelectorAll('[data-qrbig]'); for(var qb=0;qb<qrBigBtns.length;qb++){ qrBigBtns[qb].addEventListener('click',function(){ openQrBig(this.getAttribute('data-qrbig')); }); }
@@ -1442,7 +1480,7 @@ function toggleSetlist(i){
   if(!S.isController) return;
   var pos=S.setlist.indexOf(i);
   if(pos>=0){ removeFromSetlist(pos); return; }
-  S.setlist.push(i); renderAll(); pushSync();
+  S.setlist.push(i); syncLiveEventSongs(); renderAll(); pushSync();
 }
 function renderManage(){
   if(!S.isController) return;
@@ -1466,7 +1504,7 @@ function renderView(){
   var now=S.isController && !chart && S.view==='now';
   var setup=S.isController && !chart && S.view==='setup';
   var lib=S.isController && !chart && S.view==='library';
-  document.getElementById('eventDashboard').classList.toggle('hidden',S.isController && !now);
+  document.getElementById('eventDashboard').classList.toggle('hidden',S.isController && (!now || !liveEvent()));
   document.getElementById('stepsView').classList.toggle('hidden',S.isController && !(setup||chart));
   document.getElementById('manageView').classList.toggle('hidden',!lib);
   document.getElementById('stepper').classList.toggle('hidden',chart);
@@ -1543,9 +1581,9 @@ function renderSchedules(){
   var nameInputs=box.querySelectorAll('[data-schedname]');
   for(var ni=0;ni<nameInputs.length;ni++){ nameInputs[ni].addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); renameSchedule(this.getAttribute('data-schedname')); } }); }
   bind('data-schedtoggle',function(){ var id=this.getAttribute('data-schedtoggle'); S.editSched=(S.editSched===id?null:id); renderSchedules(); });
-  bind('data-scheddel',function(){ var id=this.getAttribute('data-scheddel'); S.schedules=S.schedules.filter(function(sc){ return sc.id!==id; }); if(S.editSched===id) S.editSched=null; if(S.activeSched===id){ S.activeSched=null; S.setName=''; } renderAll(); pushSync(); schedMsg('Deleted'); });
-  bind('data-schedadd',function(){ var id=this.getAttribute('data-schedadd'); var sc=findSched(id); var sel=box.querySelector('[data-schedaddsel="'+id+'"]'); if(sc&&sel){ sc.songs.push(+sel.value); renderAll(); pushSync(); } });
-  bind('data-schedsongdel',function(){ var parts=this.getAttribute('data-schedsongdel').split(':'); var sc=findSched(parts[0]); if(sc){ sc.songs.splice(+parts[1],1); renderAll(); pushSync(); } });
+  bind('data-scheddel',function(){ var id=this.getAttribute('data-scheddel'); S.schedules=S.schedules.filter(function(sc){ return sc.id!==id; }); if(S.editSched===id) S.editSched=null; if(S.activeSched===id){ S.activeSched=null; S.setName=''; S.setlist=[]; S.setIdx=0; } renderAll(); pushSync(); schedMsg('Deleted'); });
+  bind('data-schedadd',function(){ var id=this.getAttribute('data-schedadd'); var sc=findSched(id); var sel=box.querySelector('[data-schedaddsel="'+id+'"]'); if(sc&&sel){ sc.songs.push(+sel.value); if(S.activeSched===id) alignSetlistToLiveEvent(); renderAll(); pushSync(); } });
+  bind('data-schedsongdel',function(){ var parts=this.getAttribute('data-schedsongdel').split(':'); var sc=findSched(parts[0]); if(sc){ sc.songs.splice(+parts[1],1); if(S.activeSched===sc.id) alignSetlistToLiveEvent(); renderAll(); pushSync(); } });
   bind('data-schedcopy',function(){ var sc=findSched(this.getAttribute('data-schedcopy')); if(sc){ sc.songs=S.setlist.slice(); renderAll(); pushSync(); schedMsg('Copied'); } });
 }
 function loadSchedule(id){
@@ -1587,7 +1625,7 @@ document.getElementById('clearPastBtn').addEventListener('click',function(){
   clearArm=false;
   S.schedules=S.schedules.filter(function(sc){ return schedStatus(sc)!=='past'; });
   if(S.editSched && !findSched(S.editSched)) S.editSched=null;
-  if(S.activeSched && !findSched(S.activeSched)){ S.activeSched=null; S.setName=''; }
+  if(S.activeSched && !findSched(S.activeSched)){ S.activeSched=null; S.setName=''; S.setlist=[]; S.setIdx=0; }
   renderAll(); pushSync();
   schedMsg('Cleared '+past.length);
 });
