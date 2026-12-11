@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Worship Pads</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #08080e;
+        --bg-grad: #10101c;
+        --surface: #14141f;
+        --surface-2: #1d1d2c;
+        --pad: #171724;
+        --pad-edge: #2b2b40;
+        --ink: #f6f7fb;
+        --ink-dim: #a6a8bd;
+        --ink-faint: #6d6f85;
+        --accent: #00f5d4;
+        --accent-2: #ff2e88;
+        --accent-ink: #031712;
+        --accent-soft: rgba(0, 245, 212, 0.16);
+        --accent2-soft: rgba(255, 46, 136, 0.15);
+        --track: #2e2e42;
+        --shadow: rgba(0, 0, 0, 0.5);
+      }
+      body[data-kit="worship"] {
+        --accent: #ffb86b;
+        --accent-2: #ff8a7a;
+        --accent-ink: #2a1500;
+        --accent-soft: rgba(255, 184, 107, 0.16);
+        --accent2-soft: rgba(255, 138, 122, 0.15);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #eceef3;
+          --bg-grad: #f7f8fb;
+          --surface: #ffffff;
+          --surface-2: #eef0f5;
+          --pad: #ffffff;
+          --pad-edge: #d3d7e2;
+          --ink: #14151d;
+          --ink-dim: #5b5e6e;
+          --ink-faint: #9296a6;
+          --accent: #00705f;
+          --accent-2: #c2185b;
+          --accent-ink: #ffffff;
+          --accent-soft: rgba(0, 112, 95, 0.12);
+          --accent2-soft: rgba(194, 24, 91, 0.10);
+          --track: #ccd0dc;
+          --shadow: rgba(30, 32, 45, 0.14);
+        }
+        body[data-kit="worship"] {
+          --accent: #9a5a00;
+          --accent-2: #c0452f;
+          --accent-ink: #ffffff;
+          --accent-soft: rgba(154, 90, 0, 0.12);
+          --accent2-soft: rgba(192, 69, 47, 0.10);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: linear-gradient(180deg, var(--bg-grad), var(--bg) 34%);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+        -webkit-font-smoothing: antialiased;
+      }
+      .app {
+        max-width: 560px;
+        margin: 0 auto;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px 16px 20px;
+      }
+      @media (min-width: 760px) {
+        .app { max-width: 880px; padding-top: 28px; }
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .topbar h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .topbar p {
+        margin: 4px 0 0;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--ink-dim);
+      }
+      .seg {
+        display: flex;
+        background: var(--surface-2);
+        border: 1px solid var(--pad-edge);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        color: var(--ink-dim);
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 800;
+        padding: 8px 18px;
+        border-radius: 999px;
+        cursor: pointer;
+        min-height: 40px;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .kit-note {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-dim);
+        min-height: 1.2em;
+      }
+      .kit-note strong { color: var(--ink); }
+
+      /* Drum pad grid — like a finger-drum controller */
+      .pads {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        align-content: stretch;
+      }
+      @media (min-width: 760px) {
+        .pads { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      }
+      .pad {
+        position: relative;
+        border: 1px solid var(--pad-edge);
+        background: var(--pad);
+        color: var(--ink);
+        border-radius: 18px;
+        font: inherit;
+        cursor: pointer;
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 2px;
+        padding: 14px 14px 12px;
+        box-shadow: 0 6px 18px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.04);
+        text-align: left;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+      @media (min-width: 760px) {
+        .pad { min-height: 148px; }
+      }
+      .pad::before {
+        content: "";
+        position: absolute;
+        top: 12px; left: 14px;
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: var(--pad-dot, var(--ink-faint));
+        opacity: 0.9;
+      }
+      .pad .keyhint {
+        position: absolute;
+        top: 10px; right: 12px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--ink-faint);
+        border: 1px solid var(--pad-edge);
+        border-radius: 6px;
+        padding: 2px 6px;
+        line-height: 1.4;
+      }
+      @media (pointer: coarse) {
+        .pad .keyhint { display: none; }
+      }
+      .pad .name {
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      @media (min-width: 760px) {
+        .pad .name { font-size: 1.55rem; }
+      }
+      .pad .sub {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        line-height: 1.2;
+      }
+      .pad.hit {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+      .pad.hit::before { background: var(--accent); }
+      .pad:active { transform: scale(0.98); }
+      @media (prefers-reduced-motion: reduce) {
+        .pad { transition: none; }
+      }
+      /* Per-pad dot colours — subtle, like hardware LEDs */
+      .pad[data-sound="kick"]  { --pad-dot: #00f5d4; }
+      .pad[data-sound="snare"] { --pad-dot: #ff2e88; }
+      .pad[data-sound="clap"]  { --pad-dot: #ff9f1a; }
+      .pad[data-sound="chat"]  { --pad-dot: #ffe600; }
+      .pad[data-sound="ohat"]  { --pad-dot: #c8f169; }
+      .pad[data-sound="tom"]   { --pad-dot: #7c5cff; }
+      .pad[data-sound="crash"] { --pad-dot: #4cc9f0; }
+      .pad[data-sound="bass"]  { --pad-dot: #f72585; }
+      body[data-kit="worship"] .pad { --pad-dot: var(--ink-faint); }
+      body[data-kit="worship"] .pad.hit::before { background: var(--accent); }
+
+      /* Chord pads — Turn It Up, key of E */
+      .chord-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .chord-head h2 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .chord-head .prog {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+      }
+      .chords {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      @media (min-width: 760px) {
+        .chords { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      }
+      .cpad {
+        position: relative;
+        border: 1px solid var(--accent);
+        background: var(--accent-soft);
+        color: var(--ink);
+        border-radius: 18px;
+        font: inherit;
+        cursor: pointer;
+        min-height: 96px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 2px;
+        padding: 14px 14px 12px;
+        box-shadow: 0 6px 18px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.04);
+        text-align: left;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+      @media (min-width: 760px) {
+        .cpad { min-height: 118px; }
+      }
+      .cpad::before {
+        content: "";
+        position: absolute;
+        top: 12px; left: 14px;
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        opacity: 0.9;
+      }
+      .cpad .keyhint {
+        position: absolute;
+        top: 10px; right: 12px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--ink-dim);
+        border: 1px solid var(--pad-edge);
+        border-radius: 6px;
+        padding: 2px 6px;
+        line-height: 1.4;
+      }
+      @media (pointer: coarse) {
+        .cpad .keyhint { display: none; }
+      }
+      .cpad .name {
+        font-size: 1.6rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .cpad .sub {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        line-height: 1.2;
+      }
+      .cpad.hit {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .cpad.hit .sub { color: var(--accent-ink); }
+      .cpad:active { transform: scale(0.98); }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--pad-edge);
+        border-radius: 18px;
+        padding: 14px 16px;
+      }
+      [hidden] { display: none !important; }
+
+      /* Listen — live chord detection */
+      .listen { border-color: var(--accent); }
+      .listen-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .listen-top h2 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .listen-top p {
+        margin: 3px 0 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-dim);
+        max-width: 34ch;
+      }
+      .listen-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn-primary, .btn-ghost {
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 800;
+        border-radius: 999px;
+        padding: 10px 18px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .btn-primary {
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .btn-ghost {
+        border: 1px solid var(--pad-edge);
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .btn-primary:disabled, .btn-ghost:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .big-chord-wrap { text-align: center; padding: 10px 0 4px; }
+      .big-chord {
+        font-size: clamp(3.2rem, 16vw, 4.6rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        min-height: 1em;
+      }
+      .big-chord-sub {
+        margin-top: 6px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        min-height: 1.2em;
+      }
+      .level {
+        margin: 12px auto 2px;
+        max-width: 320px;
+        height: 6px;
+        border-radius: 99px;
+        background: var(--track);
+        overflow: hidden;
+      }
+      .level span {
+        display: block;
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        background: var(--accent);
+        transition: width 0.12s linear;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .level span { transition: none; }
+      }
+      .prog-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        min-height: 36px;
+        padding: 8px 0 2px;
+      }
+      .prog-empty {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-faint);
+      }
+      .prog-chip {
+        font-size: 0.9rem;
+        font-weight: 800;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--pad-edge);
+        color: var(--ink);
+      }
+      .prog-chip:last-child {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+      .listen-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .listen-status {
+        margin: 0;
+        flex: 1 1 180px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-dim);
+        min-height: 1.2em;
+      }
+      .listen-status.error { color: var(--accent-2); }
+      .back-btn {
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 800;
+        border: 1px solid var(--pad-edge);
+        background: var(--surface-2);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 14px;
+        min-height: 36px;
+        cursor: pointer;
+      }
+      .srow {
+        display: grid;
+        grid-template-columns: 72px 1fr 48px;
+        align-items: center;
+        gap: 12px;
+      }
+      .srow .label {
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+      }
+      .srow .val {
+        text-align: right;
+        font-weight: 800;
+        font-size: 0.92rem;
+        color: var(--ink-dim);
+        font-variant-numeric: tabular-nums;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 44px;
+        background: transparent;
+        cursor: pointer;
+        margin: 0;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px; border-radius: 99px; background: var(--track);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 28px; height: 28px;
+        border-radius: 50%;
+        background: var(--ink);
+        margin-top: -11px;
+        box-shadow: 0 2px 8px var(--shadow);
+        border: none;
+      }
+      input[type="range"]::-moz-range-track {
+        height: 6px; border-radius: 99px; background: var(--track);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 28px; height: 28px;
+        border-radius: 50%;
+        background: var(--ink);
+        border: none;
+        box-shadow: 0 2px 8px var(--shadow);
+      }
+      .foot {
+        text-align: center;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-faint);
+        padding-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body data-kit="praise">
+    <div class="app">
+      <div class="topbar">
+        <div>
+          <h1>Drum Pads</h1>
+          <p>Tap a pad — it hits once.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Drum kit">
+          <button type="button" id="kitPraise" aria-pressed="true">Praise</button>
+          <button type="button" id="kitWorship" aria-pressed="false">Worship</button>
+        </div>
+      </div>
+
+      <div class="kit-note" id="kitNote" aria-live="polite"><strong>Praise kit</strong> — punchy EDM drums, hard and bright.</div>
+
+      <section class="panel listen" aria-label="Listen — detect chords from the microphone">
+        <div class="listen-top">
+          <div>
+            <h2>Listen</h2>
+            <p>Play a song near the phone and its chords appear here as it plays.</p>
+          </div>
+          <div class="listen-actions">
+            <button type="button" id="listenBtn" class="btn-primary">Listen</button>
+            <button type="button" id="stopBtn" class="btn-ghost" hidden>Stop</button>
+          </div>
+        </div>
+        <div class="big-chord-wrap">
+          <div class="big-chord" id="bigChord">—</div>
+          <div class="big-chord-sub" id="bigChordSub">Tap Listen, allow the microphone, then play the song.</div>
+          <div class="level" aria-hidden="true"><span id="levelFill"></span></div>
+        </div>
+        <div class="prog-strip" id="progStrip" aria-label="Detected chord progression">
+          <span class="prog-empty">No chords yet</span>
+        </div>
+        <div class="listen-foot">
+          <p class="listen-status" id="listenStatus" aria-live="polite"></p>
+          <div class="listen-actions">
+            <button type="button" id="clearBtn" class="btn-ghost" disabled>Clear</button>
+            <button type="button" id="loadBtn" class="btn-primary" disabled>Load into pads</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pads" id="pads" aria-label="Drum pads"></section>
+
+      <section id="chordSection" aria-label="Chord pads">
+        <div class="chord-head">
+          <h2 id="chordTitle">Turn It Up — E</h2>
+          <span class="prog" id="chordProg">E/G# – A – C#m – B – E – B/D# – G#m – A/C#</span>
+          <button type="button" id="backBtn" class="back-btn" hidden>Back to Turn It Up</button>
+        </div>
+        <div class="chords" id="chords"></div>
+      </section>
+
+      <section class="panel" aria-label="Sound">
+        <div class="srow">
+          <span class="label">Volume</span>
+          <input type="range" id="vol" min="0" max="100" step="1" value="85" aria-label="Volume" />
+          <span class="val" id="volVal">85%</span>
+        </div>
+      </section>
+
+      <div class="foot">Drums and chords — everything plays only when you tap. Each chord pad plays its stab with the bass note built in — one tap gives chord and bass together. Tap for a short stab, or hold it briefly (up to 1 second); let go and it rings out for a moment before fading. Listening picks out the chords of a song playing nearby — a best guess, cleanest on a clear recording — and Load into pads turns them into pads you can play along with.</div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var PADS = [
+          { id: "kick",  name: "Kick",       sub: "Four on the floor", key: "1", code: "Digit1" },
+          { id: "snare", name: "Snare",      sub: "Backbeat crack",    key: "2", code: "Digit2" },
+          { id: "clap",  name: "Clap",       sub: "Layer with snare",  key: "3", code: "Digit3" },
+          { id: "chat",  name: "Closed Hat", sub: "Short & tight",     key: "4", code: "Digit4" },
+          { id: "ohat",  name: "Open Hat",   sub: "Offbeat sizzle",    key: "5", code: "Digit5" },
+          { id: "tom",   name: "Tom",        sub: "Fill hit",          key: "6", code: "Digit6" },
+          { id: "crash", name: "Crash",      sub: "Downbeat accent",   key: "7", code: "Digit7" },
+          { id: "bass",  name: "Bass",       sub: "Low synth hit",     key: "8", code: "Digit8" }
+        ];
+
+        var state = { kit: "praise", volume: 0.85 };
+
+        /* Turn It Up (Planetshakers), original key of E.
+           All 8 chords from the song, in order:
+           E/G# – A – C#m – B – E – B/D# – G#m – A/C#.
+           freqs = chord tones (bright upper voicing), bass = slash/root note. */
+        var CHORDS = [
+          { id: "egs", name: "E/G#", sub: "E · G# · B",  key: "Q", code: "KeyQ", bass: 103.83, freqs: [329.63, 415.30, 493.88] },
+          { id: "a",   name: "A",    sub: "A · C# · E", key: "W", code: "KeyW", bass: 110.00, freqs: [277.18, 329.63, 440.00] },
+          { id: "csm", name: "C#m",  sub: "C# · E · G#", key: "E", code: "KeyE", bass: 138.59, freqs: [277.18, 329.63, 415.30] },
+          { id: "b",   name: "B",    sub: "B · D# · F#", key: "R", code: "KeyR", bass: 123.47, freqs: [311.13, 369.99, 493.88] },
+          { id: "e",   name: "E",    sub: "E · G# · B",  key: "T", code: "KeyT", bass: 82.41,  freqs: [329.63, 415.30, 493.88] },
+          { id: "bds", name: "B/D#", sub: "D# · F# · B", key: "Y", code: "KeyY", bass: 77.78,  freqs: [311.13, 369.99, 493.88] },
+          { id: "gsm", name: "G#m",  sub: "G# · B · D#", key: "U", code: "KeyU", bass: 103.83, freqs: [246.94, 311.13, 415.30] },
+          { id: "acs", name: "A/C#", sub: "C# · E · A",  key: "I", code: "KeyI", bass: 138.59, freqs: [277.18, 329.63, 440.00] }
+        ];
+
+        /* The pads currently shown — Turn It Up by default, swapped for
+           detected chords by the Listen feature's Load into pads. */
+        var currentChords = CHORDS;
+
+        var padsEl = document.getElementById("pads");
+        var chordsEl = document.getElementById("chords");
+        var kitNote = document.getElementById("kitNote");
+        var kitPraise = document.getElementById("kitPraise");
+        var kitWorship = document.getElementById("kitWorship");
+
+        /* ---------- Audio ---------- */
+        var ctx = null, master = null, drumBus = null, noiseBuf = null;
+
+        /* Build the whole audio engine up front, at page load — never
+           inside a tap or key handler. Creating an AudioContext on a
+           desktop browser means opening the output device, and that can
+           block for the better part of a second; when that cost sat in
+           the keydown path, PC keys lagged ~1s behind phone taps (which
+           reused the already-built engine). Built eagerly, the context
+           simply sits suspended until the first gesture, and the key
+           path below never creates or waits for anything: ensureCtx()
+           only fires a resume (not awaited — a sound scheduled while
+           the context is still resuming plays the moment it runs,
+           because currentTime does not advance while suspended). */
+        function buildCtx() {
+          if (ctx) return true;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          // "interactive" asks for the smallest output buffer. The default
+          // ("balanced") on desktop can buffer ~100ms or more, which reads
+          // as keyboard lag; phones already run low-latency, which is why
+          // taps felt instant but PC keys did not.
+          try { ctx = new AC({ latencyHint: "interactive" }); }
+          catch (err) { ctx = new AC(); }
+          master = ctx.createGain();
+          master.gain.value = Math.pow(state.volume, 1.6) * 0.9;
+          var comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -12; comp.knee.value = 16; comp.ratio.value = 10;
+          comp.attack.value = 0.002; comp.release.value = 0.16;
+          master.connect(comp); comp.connect(ctx.destination);
+          drumBus = ctx.createGain(); drumBus.gain.value = 1; drumBus.connect(master);
+          var len = ctx.sampleRate;
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = noiseBuf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          return true;
+        }
+
+        function ensureCtx() {
+          if (!buildCtx()) return false;
+          if (ctx.state === "suspended") ctx.resume();
+          return true;
+        }
+        buildCtx();
+
+        function noiseSrc() {
+          var s = ctx.createBufferSource();
+          s.buffer = noiseBuf;
+          s.loop = true;
+          return s;
+        }
+        function envGain(t, peak, decay) {
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(peak, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + decay);
+          g.connect(drumBus);
+          return g;
+        }
+
+        /* Each sound is a single one-shot. Kit changes the tuning:
+           praise  = hard, bright, short — EDM / Turn It Up style
+           worship = softer attack, rounder, darker, a touch longer   */
+        var K = {
+          praise:  { kickF: 160, kickEnd: 43, kickDec: 0.24, kickClick: 0.28, snareBp: 1900, hatHp: 8600, crashDec: 1.15, bassF: 98,  hard: 1 },
+          worship: { kickF: 118, kickEnd: 50, kickDec: 0.32, kickClick: 0.08, snareBp: 1250, hatHp: 6400, crashDec: 1.6,  bassF: 82,  hard: 0.62 }
+        };
+        function kit() { return K[state.kit]; }
+
+        function playKick(t) {
+          var k = kit();
+          var o = ctx.createOscillator(), g = envGain(t, 1.0 * k.hard + 0.25, k.kickDec);
+          o.type = "sine";
+          o.frequency.setValueAtTime(k.kickF, t);
+          o.frequency.exponentialRampToValueAtTime(k.kickEnd, t + 0.09);
+          o.connect(g); o.start(t); o.stop(t + k.kickDec + 0.02);
+          if (k.kickClick > 0.02) {
+            var s = noiseSrc();
+            var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1200;
+            var cg = envGain(t, k.kickClick, 0.018);
+            s.connect(f); f.connect(cg); s.start(t); s.stop(t + 0.03);
+          }
+        }
+        function playSnare(t) {
+          var k = kit();
+          // Snap
+          var s = noiseSrc();
+          var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = k.snareBp; bp.Q.value = 0.9;
+          var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 900;
+          var ng = envGain(t, 0.72 * k.hard + 0.18, state.kit === "praise" ? 0.13 : 0.19);
+          s.connect(bp); bp.connect(hp); hp.connect(ng); s.start(t); s.stop(t + 0.22);
+          // Body
+          var o = ctx.createOscillator(), og = envGain(t, 0.5, 0.09);
+          o.type = "triangle"; o.frequency.setValueAtTime(192, t);
+          o.frequency.exponentialRampToValueAtTime(148, t + 0.07);
+          o.connect(og); o.start(t); o.stop(t + 0.11);
+        }
+        function playClap(t) {
+          var k = kit();
+          var vol = state.kit === "praise" ? 0.62 : 0.42;
+          [0, 0.011, 0.023].forEach(function (off, idx) {
+            var tt = t + off;
+            var s = noiseSrc(); s.playbackRate.value = 0.9 + Math.random() * 0.2;
+            var f = ctx.createBiquadFilter(); f.type = "bandpass";
+            f.frequency.value = state.kit === "praise" ? 1650 : 1250; f.Q.value = 1.3;
+            var dur = idx === 2 ? (state.kit === "praise" ? 0.12 : 0.17) : 0.028;
+            var g = envGain(tt, vol * k.hard + vol * 0.25, dur);
+            s.connect(f); f.connect(g); s.start(tt); s.stop(tt + dur + 0.02);
+          });
+        }
+        function playHat(t, open) {
+          var k = kit();
+          var s = noiseSrc();
+          var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = k.hatHp;
+          var dur = open
+            ? (state.kit === "praise" ? 0.34 : 0.46)
+            : (state.kit === "praise" ? 0.045 : 0.06);
+          var vol = open ? 0.34 : 0.26;
+          var g = envGain(t, vol * (state.kit === "praise" ? 1 : 0.75), dur);
+          s.connect(f); f.connect(g); s.start(t); s.stop(t + dur + 0.02);
+        }
+        function playTom(t) {
+          var k = kit();
+          var startF = state.kit === "praise" ? 148 : 118;
+          var o = ctx.createOscillator();
+          var g = envGain(t, 0.78, state.kit === "praise" ? 0.26 : 0.36);
+          o.type = "sine";
+          o.frequency.setValueAtTime(startF, t);
+          o.frequency.exponentialRampToValueAtTime(startF * 0.52, t + 0.18);
+          o.connect(g); o.start(t); o.stop(t + 0.4);
+          var s = noiseSrc();
+          var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+          var ng = envGain(t, 0.10 * k.hard, 0.03);
+          s.connect(f); f.connect(ng); s.start(t); s.stop(t + 0.04);
+        }
+        function playCrash(t) {
+          var k = kit();
+          var s = noiseSrc();
+          var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = state.kit === "praise" ? 5800 : 4600;
+          var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 9200; bp.Q.value = 0.6;
+          var g = envGain(t, state.kit === "praise" ? 0.5 : 0.36, k.crashDec);
+          s.connect(hp); hp.connect(g);
+          s.connect(bp); bp.connect(g);
+          s.start(t); s.stop(t + k.crashDec + 0.05);
+        }
+        function playBass(t) {
+          var k = kit();
+          var dur = state.kit === "praise" ? 0.32 : 0.48;
+          var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 1;
+          f.frequency.setValueAtTime(state.kit === "praise" ? 760 : 420, t);
+          f.frequency.exponentialRampToValueAtTime(180, t + dur);
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.85, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          f.connect(g); g.connect(drumBus);
+          if (state.kit === "praise") {
+            var saw = ctx.createOscillator(); saw.type = "sawtooth"; saw.frequency.value = k.bassF;
+            var sg = ctx.createGain(); sg.gain.value = 0.42;
+            saw.connect(sg); sg.connect(f); saw.start(t); saw.stop(t + dur + 0.02);
+          }
+          var sub = ctx.createOscillator(); sub.type = "sine"; sub.frequency.value = k.bassF;
+          var ug = ctx.createGain(); ug.gain.value = 0.9;
+          sub.connect(ug); ug.connect(g); sub.start(t); sub.stop(t + dur + 0.02);
+        }
+
+        var PLAYERS = {
+          kick: playKick,
+          snare: playSnare,
+          clap: playClap,
+          chat: function (t) { playHat(t, false); },
+          ohat: function (t) { playHat(t, true); },
+          tom: playTom,
+          crash: playCrash,
+          bass: playBass
+        };
+
+        function hit(id, el) {
+          if (!ensureCtx()) return;
+          var fn = PLAYERS[id];
+          if (fn) fn(ctx.currentTime);
+          if (el) {
+            el.classList.add("hit");
+            setTimeout(function () { el.classList.remove("hit"); }, 130);
+          }
+          keepAwake();
+        }
+
+        /* Punchy synth bass hit — the same sound the old separate bass
+           pads played: saw edge through a lowpass that slams shut, over
+           a sine sub at the note's pitch. Fixed short decay, no loop.
+           Now folded into the chord pads: startStab fires this at the
+           chord's root / slash-bass note, at the same instant as the
+           stab, so one tap gives chord + bass together.
+           Mixed deliberately LOUDER than the chord stab and given a
+           hard attack — a fast pitch drop on the sub and a brighter
+           filter bite at the front — so the bass is the first thing
+           heard on a tap and the chord sits behind it instead of
+           masking it. */
+        function playBassHit(freq, t) {
+          var dur = 0.42;
+          var f = ctx.createBiquadFilter();
+          f.type = "lowpass"; f.Q.value = 1;
+          f.frequency.setValueAtTime(1500, t);
+          f.frequency.exponentialRampToValueAtTime(200, t + dur);
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(1.0, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          f.connect(g); g.connect(drumBus);
+          var saw = ctx.createOscillator(); saw.type = "sawtooth"; saw.frequency.value = freq;
+          var sg = ctx.createGain(); sg.gain.value = 0.6;
+          saw.connect(sg); sg.connect(f); saw.start(t); saw.stop(t + dur + 0.02);
+          var sub = ctx.createOscillator(); sub.type = "sine";
+          sub.frequency.setValueAtTime(freq * 2, t);
+          sub.frequency.exponentialRampToValueAtTime(freq, t + 0.03);
+          var ug = ctx.createGain(); ug.gain.value = 1.15;
+          sub.connect(ug); ug.connect(g); sub.start(t); sub.stop(t + dur + 0.02);
+          // Attack click — a 15ms noise snap so the hit reads as a
+          // punch, not a swell, even on small speakers.
+          var click = noiseSrc();
+          var cf = ctx.createBiquadFilter(); cf.type = "bandpass"; cf.frequency.value = 900; cf.Q.value = 0.8;
+          var cg = ctx.createGain();
+          cg.gain.setValueAtTime(0.5, t);
+          cg.gain.exponentialRampToValueAtTime(0.001, t + 0.015);
+          click.connect(cf); cf.connect(cg); cg.connect(drumBus);
+          click.start(t); click.stop(t + 0.02);
+        }
+
+        /* Chord stab with a short hold sustain and a ring-out on release.
+           Saw + square layers through a lowpass, plus the punchy synth
+           bass hit on the chord's root / slash-bass note, fired at the
+           same instant — the bass is part of the chord pad now, there
+           are no separate bass pads to tap.
+           While the pad is held the chord rings at a steady sustain level,
+           hard-capped at SUSTAIN_MAX seconds. The sustain the player hears
+           most is on release: letting go lets the chord ring out for
+           RELEASE seconds before silence, instead of cutting off — so a
+           quick tap blooms briefly, and a hold never becomes a long drone.
+           No loop, no reverb/delay. */
+        var SUSTAIN_MAX = 1.0;   /* seconds — longest a hold can ring */
+        var RELEASE = 0.8;       /* seconds — ring-out once released / capped */
+        var activeVoices = {};   /* chord id -> voice, while held/ringing */
+
+        function startStab(chord, el) {
+          var t = ctx.currentTime;
+          var stopAt = t + SUSTAIN_MAX + RELEASE + 0.05;
+          var oscs = [];
+
+          var f = ctx.createBiquadFilter();
+          f.type = "lowpass"; f.Q.value = 1.2;
+          f.frequency.setValueAtTime(4600, t);
+          f.frequency.exponentialRampToValueAtTime(2100, t + 0.22);
+          f.frequency.setValueAtTime(2100, t + SUSTAIN_MAX);
+          f.frequency.exponentialRampToValueAtTime(800, t + SUSTAIN_MAX + RELEASE);
+
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.22, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.17, t + 0.28);
+          g.gain.setValueAtTime(0.17, t + SUSTAIN_MAX);
+          g.gain.exponentialRampToValueAtTime(0.001, t + SUSTAIN_MAX + RELEASE);
+          f.connect(g); g.connect(drumBus);
+
+          chord.freqs.forEach(function (fr) {
+            var saw = ctx.createOscillator(); saw.type = "sawtooth"; saw.frequency.value = fr;
+            var sq = ctx.createOscillator(); sq.type = "square"; sq.frequency.value = fr; sq.detune.value = 7;
+            var sg = ctx.createGain(); sg.gain.value = 0.32;
+            saw.connect(f);
+            sq.connect(sg); sg.connect(f);
+            saw.start(t); saw.stop(stopAt);
+            sq.start(t); sq.stop(stopAt);
+            oscs.push(saw); oscs.push(sq);
+          });
+
+          // Bass folded into the chord: the punchy synth bass hit on
+          // the root / slash-bass note, same instant as the stab.
+          playBassHit(chord.bass, t);
+
+          var voice = { released: false, expireTimer: null };
+          voice.release = function () {
+            if (voice.released) return;
+            voice.released = true;
+            if (voice.expireTimer) { clearTimeout(voice.expireTimer); voice.expireTimer = null; }
+            var now = ctx.currentTime;
+            var end = now + RELEASE;
+            var stop = end + 0.05;
+            try {
+              g.gain.cancelScheduledValues(now);
+              g.gain.setValueAtTime(Math.max(g.gain.value, 0.001), now);
+              g.gain.exponentialRampToValueAtTime(0.001, end);
+              f.frequency.cancelScheduledValues(now);
+              f.frequency.setValueAtTime(Math.max(f.frequency.value, 40), now);
+              f.frequency.exponentialRampToValueAtTime(800, end);
+              oscs.forEach(function (o) { try { o.stop(stop); } catch (e) {} });
+            } catch (e) {}
+          };
+          // At the cap the scheduled envelope is already decaying; just
+          // clear the held state and the lit pad so nothing stays stuck.
+          voice.expireTimer = setTimeout(function () {
+            voice.released = true;
+            if (activeVoices[chord.id] === voice) delete activeVoices[chord.id];
+            if (el) el.classList.remove("hit");
+          }, (SUSTAIN_MAX + RELEASE) * 1000);
+          return voice;
+        }
+
+        function pressChord(chord, el) {
+          if (!ensureCtx()) return null;
+          releaseChord(chord, el); // retrigger cleanly if somehow still ringing
+          activeVoices[chord.id] = startStab(chord, el);
+          if (el) el.classList.add("hit");
+          keepAwake();
+          return activeVoices[chord.id];
+        }
+
+        function releaseChord(chord, el) {
+          var voice = activeVoices[chord.id];
+          if (voice) {
+            delete activeVoices[chord.id];
+            voice.release();
+          }
+          if (el) el.classList.remove("hit");
+        }
+
+        /* Short one-shot stab for triggers with no hold (keyboard click etc.) */
+        function tapChord(chord, el) {
+          var voice = pressChord(chord, el);
+          if (!voice) return;
+          setTimeout(function () {
+            if (activeVoices[chord.id] === voice) releaseChord(chord, el);
+          }, 220);
+        }
+
+        var wakeLock = null;
+        function keepAwake() {
+          try {
+            if (navigator.wakeLock && !wakeLock) {
+              navigator.wakeLock.request("screen").then(function (wl) {
+                wakeLock = wl;
+                wl.addEventListener("release", function () { wakeLock = null; });
+              }).catch(function () {});
+            }
+          } catch (e) {}
+        }
+
+        /* The engine is already built (see buildCtx at load). A first
+           pointer press anywhere just resumes it; keys need no warm-up
+           listener at all — the keydown handler below schedules the
+           sound directly. Also resume on window focus so a context the
+           browser suspended while the tab was away never has to spin
+           up mid-play. */
+        document.addEventListener("pointerdown", function () { ensureCtx(); }, true);
+        window.addEventListener("focus", function () {
+          if (ctx && ctx.state === "suspended") ctx.resume();
+        });
+
+        /* ---------- Build pads ---------- */
+        var padEls = {};
+        PADS.forEach(function (p) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pad";
+          b.setAttribute("data-sound", p.id);
+          b.setAttribute("aria-label", p.name + " drum pad");
+          b.innerHTML = '<span class="keyhint"></span><span class="name"></span><span class="sub"></span>';
+          b.querySelector(".keyhint").textContent = p.key;
+          b.querySelector(".name").textContent = p.name;
+          b.querySelector(".sub").textContent = p.sub;
+          b.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            hit(p.id, b);
+          });
+          // Keyboard activation of a focused pad fires right here on
+          // keydown — never through the browser's click emulation,
+          // which for Space only arrives on keyup, behind a debounce.
+          b.addEventListener("keydown", function (e) {
+            if (e.code === "Space" || e.code === "Enter") {
+              e.preventDefault();
+              hit(p.id, b);
+            }
+          });
+          padsEl.appendChild(b);
+          padEls[p.id] = b;
+        });
+
+        /* ---------- Build chord pads ---------- */
+        var chordEls = {};
+        var CHORD_KEYS = [
+          { key: "Q", code: "KeyQ" }, { key: "W", code: "KeyW" },
+          { key: "E", code: "KeyE" }, { key: "R", code: "KeyR" },
+          { key: "T", code: "KeyT" }, { key: "Y", code: "KeyY" },
+          { key: "U", code: "KeyU" }, { key: "I", code: "KeyI" },
+          { key: "O", code: "KeyO" }, { key: "P", code: "KeyP" },
+          { key: "A", code: "KeyA" }, { key: "S", code: "KeyS" },
+          { key: "D", code: "KeyD" }, { key: "F", code: "KeyF" },
+          { key: "G", code: "KeyG" }, { key: "H", code: "KeyH" }
+        ];
+
+        /* (Re)build the chord pads from a list of chord definitions —
+           the Turn It Up set, or detected chords loaded by Listen.
+           Every pad plays the same chord-plus-bass stab. */
+        function renderChords(list) {
+          currentChords.forEach(function (c) { releaseChord(c, chordEls[c.id]); });
+          currentChords = list;
+          chordsEl.innerHTML = "";
+          chordEls = {};
+          list.forEach(function (c, idx) {
+            var k = CHORD_KEYS[idx];
+            c.key = k ? k.key : "";
+            c.code = k ? k.code : null;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "cpad";
+            b.setAttribute("aria-label", c.name + " chord pad");
+            b.innerHTML = '<span class="keyhint"></span><span class="name"></span><span class="sub"></span>';
+            b.querySelector(".keyhint").textContent = c.key;
+            b.querySelector(".name").textContent = c.name;
+            b.querySelector(".sub").textContent = c.sub;
+            b.addEventListener("pointerdown", function (e) {
+              e.preventDefault();
+              try { b.setPointerCapture(e.pointerId); } catch (err) {}
+              pressChord(c, b);
+            });
+            function endPointer() { releaseChord(c, b); }
+            b.addEventListener("pointerup", endPointer);
+            b.addEventListener("pointercancel", endPointer);
+            b.addEventListener("lostpointercapture", endPointer);
+            b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+            // Focused-pad keyboard activation on keydown, like the drum
+            // pads — no click emulation, no keyup wait, no debounce.
+            b.addEventListener("keydown", function (e) {
+              if (e.code === "Space" || e.code === "Enter") {
+                e.preventDefault();
+                tapChord(c, b);
+              }
+            });
+            chordsEl.appendChild(b);
+            chordEls[c.id] = b;
+          });
+        }
+        renderChords(CHORDS);
+
+        document.addEventListener("keydown", function (e) {
+          if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+          for (var i = 0; i < PADS.length; i++) {
+            if (e.code === PADS[i].code) { e.preventDefault(); hit(PADS[i].id, padEls[PADS[i].id]); return; }
+          }
+          for (var j = 0; j < currentChords.length; j++) {
+            if (currentChords[j].code && e.code === currentChords[j].code) { e.preventDefault(); pressChord(currentChords[j], chordEls[currentChords[j].id]); return; }
+          }
+        }, true);
+        document.addEventListener("keyup", function (e) {
+          for (var j = 0; j < currentChords.length; j++) {
+            if (currentChords[j].code && e.code === currentChords[j].code) { releaseChord(currentChords[j], chordEls[currentChords[j].id]); return; }
+          }
+        });
+        // Safety: never leave a chord ringing if the finger/mouse is
+        // released outside a pad or the page loses focus/visibility.
+        window.addEventListener("pointerup", function () {
+          currentChords.forEach(function (c) { releaseChord(c, chordEls[c.id]); });
+        });
+        window.addEventListener("blur", function () {
+          currentChords.forEach(function (c) { releaseChord(c, chordEls[c.id]); });
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) currentChords.forEach(function (c) { releaseChord(c, chordEls[c.id]); });
+        });
+
+        /* ---------- Listen: live chord detection ----------
+           Microphone -> analyser -> chromagram (energy per pitch class,
+           from spectral peaks) -> template matching against the 24 major
+           and minor triads, with the bass region boosting the root.
+           All in the browser; nothing is recorded or sent anywhere.
+           A chord must win several frames in a row before it is shown
+           and added to the progression, so the display doesn't flicker
+           between near-miss guesses. */
+        var NOTE_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+        var listenBtn = document.getElementById("listenBtn");
+        var stopBtn = document.getElementById("stopBtn");
+        var clearBtn = document.getElementById("clearBtn");
+        var loadBtn = document.getElementById("loadBtn");
+        var backBtn = document.getElementById("backBtn");
+        var bigChordEl = document.getElementById("bigChord");
+        var bigChordSubEl = document.getElementById("bigChordSub");
+        var levelFillEl = document.getElementById("levelFill");
+        var progStripEl = document.getElementById("progStrip");
+        var listenStatusEl = document.getElementById("listenStatus");
+        var chordTitleEl = document.getElementById("chordTitle");
+        var chordProgEl = document.getElementById("chordProg");
+
+        var listenState = {
+          active: false, starting: false,
+          stream: null, source: null, filter: null, analyser: null,
+          timer: null, freqData: null, timeData: null
+        };
+        var progression = [];      /* detected chords, repeats collapsed */
+        var committed = null;      /* chord currently shown big */
+        var candidate = null;      /* chord trying to take over */
+        var candidateCount = 0;
+        var smoothedChroma = null;
+        var quietFrames = 0;
+
+        function setListenStatus(msg, isError) {
+          listenStatusEl.textContent = msg;
+          listenStatusEl.classList.toggle("error", !!isError);
+        }
+
+        function renderProgression() {
+          progStripEl.innerHTML = "";
+          if (!progression.length) {
+            var empty = document.createElement("span");
+            empty.className = "prog-empty";
+            empty.textContent = "No chords yet";
+            progStripEl.appendChild(empty);
+          } else {
+            progression.forEach(function (det) {
+              var chip = document.createElement("span");
+              chip.className = "prog-chip";
+              chip.textContent = det.name;
+              progStripEl.appendChild(chip);
+            });
+          }
+          loadBtn.disabled = !progression.length;
+          clearBtn.disabled = !progression.length;
+        }
+
+        function commitChord(det, margin) {
+          committed = det;
+          candidate = null;
+          candidateCount = 0;
+          bigChordEl.textContent = det.name;
+          bigChordSubEl.textContent = (det.minor ? "Minor" : "Major") + " chord" +
+            (margin > 0.10 ? " · strong match" : margin > 0.04 ? " · likely" : " · best guess");
+          var last = progression[progression.length - 1];
+          if (!last || last.name !== det.name) {
+            progression.push(det);
+            if (progression.length > 64) progression.shift();
+            renderProgression();
+          }
+        }
+
+        function analyseFrame() {
+          if (!listenState.active) return;
+          var analyser = listenState.analyser;
+          analyser.getFloatTimeDomainData(listenState.timeData);
+          var sumSq = 0;
+          for (var i = 0; i < listenState.timeData.length; i++) {
+            sumSq += listenState.timeData[i] * listenState.timeData[i];
+          }
+          var rms = Math.sqrt(sumSq / listenState.timeData.length);
+          levelFillEl.style.width = Math.min(100, Math.sqrt(rms) * 170) + "%";
+
+          if (rms < 0.006) {
+            quietFrames++;
+            candidate = null;
+            candidateCount = 0;
+            if (smoothedChroma) {
+              for (var q = 0; q < 12; q++) smoothedChroma[q] *= 0.8;
+            }
+            if (quietFrames === 10) {
+              setListenStatus("Listening… it's quiet — move the phone closer to the speaker.");
+            }
+            return;
+          }
+          if (quietFrames >= 10) setListenStatus("Listening…");
+          quietFrames = 0;
+
+          analyser.getFloatFrequencyData(listenState.freqData);
+          var freqData = listenState.freqData;
+          var binHz = ctx.sampleRate / analyser.fftSize;
+          var minBin = Math.max(1, Math.floor(55 / binHz));
+          var maxBin = Math.min(freqData.length - 2, Math.ceil(4200 / binHz));
+          var maxDb = -Infinity;
+          for (var b = minBin; b <= maxBin; b++) {
+            if (freqData[b] > maxDb) maxDb = freqData[b];
+          }
+          if (!isFinite(maxDb) || maxDb < -85) return;
+
+          /* Chromagram from spectral peaks only — broadband noise and
+             drum hits spread across bins, pitched notes peak. Weights
+             are compressed (sqrt of magnitude ratio) so a quiet third
+             still counts next to a loud bass root, and eased down with
+             frequency so harmonics don't outweigh fundamentals. */
+          var chroma = [0,0,0,0,0,0,0,0,0,0,0,0];
+          var bassChroma = [0,0,0,0,0,0,0,0,0,0,0,0];
+          for (var p = minBin; p <= maxBin; p++) {
+            var db = freqData[p];
+            if (db < maxDb - 48) continue;
+            if (db <= freqData[p - 1] || db < freqData[p + 1]) continue;
+            var f = p * binHz;
+            var midiFloat = 69 + 12 * Math.log(f / 440) / Math.LN2;
+            var midi = Math.round(midiFloat);
+            if (Math.abs(midiFloat - midi) > 0.4) continue;
+            var pc = ((midi % 12) + 12) % 12;
+            var w = Math.pow(10, (db - maxDb) / 40) / Math.pow(Math.max(f, 55) / 220, 0.25);
+            chroma[pc] += w;
+            if (f < 260) bassChroma[pc] += w;
+          }
+          var chromaSum = 0, bassSum = 0;
+          for (var n = 0; n < 12; n++) { chromaSum += chroma[n]; bassSum += bassChroma[n]; }
+          if (chromaSum <= 0) return;
+          for (var m = 0; m < 12; m++) {
+            chroma[m] /= chromaSum;
+            bassChroma[m] = bassSum > 0 ? bassChroma[m] / bassSum : 0;
+          }
+          if (!smoothedChroma) {
+            smoothedChroma = chroma.slice();
+          } else {
+            var smoothSum = 0;
+            for (var s = 0; s < 12; s++) {
+              smoothedChroma[s] = smoothedChroma[s] * 0.6 + chroma[s] * 0.4;
+              smoothSum += smoothedChroma[s];
+            }
+            if (smoothSum > 0) {
+              for (var s2 = 0; s2 < 12; s2++) smoothedChroma[s2] /= smoothSum;
+            }
+          }
+
+          /* Template matching: root + third + fifth, penalising energy
+             outside the triad, bass region boosting the root — that
+             last part separates relative major/minor pairs. */
+          var best = null, bestScore = -Infinity, secondScore = -Infinity;
+          var scores = {};
+          for (var root = 0; root < 12; root++) {
+            for (var q2 = 0; q2 < 2; q2++) {
+              var minor = q2 === 1;
+              var third = (root + (minor ? 3 : 4)) % 12;
+              var fifth = (root + 7) % 12;
+              var inChord = smoothedChroma[root] + smoothedChroma[third] + smoothedChroma[fifth];
+              var score = smoothedChroma[root]
+                + 0.95 * smoothedChroma[third]
+                + 0.75 * smoothedChroma[fifth]
+                - 0.35 * (1 - inChord)
+                + 0.25 * bassChroma[root];
+              var name = NOTE_NAMES[root] + (minor ? "m" : "");
+              scores[name] = score;
+              if (score > bestScore) {
+                secondScore = bestScore;
+                bestScore = score;
+                best = { rootPc: root, minor: minor, name: name };
+              } else if (score > secondScore) {
+                secondScore = score;
+              }
+            }
+          }
+          if (!best) return;
+          var margin = bestScore - secondScore;
+
+          /* Hysteresis: keep the shown chord while it is nearly as good
+             as the winner; a challenger must win 3 frames running. */
+          if (committed && scores[committed.name] >= bestScore - 0.025) {
+            candidate = null;
+            candidateCount = 0;
+            return;
+          }
+          if (candidate && candidate.name === best.name) {
+            candidateCount++;
+          } else {
+            candidate = best;
+            candidateCount = 1;
+          }
+          if (candidateCount >= 3 && margin > 0.015) {
+            commitChord(best, margin);
+          }
+        }
+
+        function stopListening(message) {
+          if (listenState.timer) { clearInterval(listenState.timer); listenState.timer = null; }
+          if (listenState.source) { try { listenState.source.disconnect(); } catch (e) {} listenState.source = null; }
+          if (listenState.filter) { try { listenState.filter.disconnect(); } catch (e) {} listenState.filter = null; }
+          if (listenState.stream) {
+            listenState.stream.getTracks().forEach(function (t) { t.stop(); });
+            listenState.stream = null;
+          }
+          listenState.analyser = null;
+          listenState.active = false;
+          levelFillEl.style.width = "0%";
+          listenBtn.hidden = false;
+          listenBtn.disabled = false;
+          listenBtn.textContent = "Listen";
+          stopBtn.hidden = true;
+          if (message) {
+            setListenStatus(message);
+          } else if (progression.length) {
+            setListenStatus("Stopped. Load the chords into the pads, or tap Listen to keep going.");
+          } else {
+            setListenStatus("Stopped.");
+          }
+          if (!committed) {
+            bigChordSubEl.textContent = "Tap Listen, allow the microphone, then play the song.";
+          }
+        }
+
+        function micErrorMessage(err) {
+          var name = err && err.name;
+          if (name === "NotAllowedError" || name === "SecurityError") {
+            return "Microphone access was blocked. Allow the microphone for this page in your browser settings, then tap Listen again.";
+          }
+          if (name === "NotFoundError" || name === "OverconstrainedError") {
+            return "No microphone was found on this device, so listening can't start.";
+          }
+          if (name === "NotReadableError") {
+            return "The microphone couldn't be opened — another app may be using it. Close it and tap Listen again.";
+          }
+          return "The microphone couldn't be opened, so listening can't start.";
+        }
+
+        function startListening() {
+          if (listenState.active || listenState.starting) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setListenStatus("Listening isn't available in this browser — it needs microphone access over a secure connection.", true);
+            return;
+          }
+          listenState.starting = true;
+          listenBtn.disabled = true;
+          listenBtn.textContent = "Starting…";
+          setListenStatus("Asking for microphone access…");
+          /* Processing off: echo cancellation / noise suppression /
+             auto-gain are tuned for speech and mangle music. If a
+             device refuses those settings, retry with plain audio. */
+          navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          }).catch(function (err) {
+            if (err && (err.name === "OverconstrainedError" || err.name === "NotReadableError")) {
+              return navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+            throw err;
+          }).then(function (stream) {
+            listenState.starting = false;
+            if (!ensureCtx()) {
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              listenBtn.disabled = false;
+              listenBtn.textContent = "Listen";
+              setListenStatus("Audio isn't available in this browser, so listening can't start.", true);
+              return;
+            }
+            listenState.stream = stream;
+            listenState.source = ctx.createMediaStreamSource(stream);
+            listenState.filter = ctx.createBiquadFilter();
+            listenState.filter.type = "highpass";
+            listenState.filter.frequency.value = 50;
+            listenState.analyser = ctx.createAnalyser();
+            listenState.analyser.fftSize = 16384;
+            listenState.analyser.smoothingTimeConstant = 0.55;
+            listenState.source.connect(listenState.filter);
+            listenState.filter.connect(listenState.analyser);
+            /* Analyser is deliberately not connected to the output —
+               no feedback, the mic is only measured. */
+            listenState.freqData = new Float32Array(listenState.analyser.frequencyBinCount);
+            listenState.timeData = new Float32Array(listenState.analyser.fftSize);
+            stream.getTracks().forEach(function (t) {
+              t.addEventListener("ended", function () {
+                if (listenState.active) stopListening("The microphone stopped.");
+              });
+            });
+            committed = null;
+            candidate = null;
+            candidateCount = 0;
+            smoothedChroma = null;
+            quietFrames = 0;
+            bigChordEl.textContent = "—";
+            bigChordSubEl.textContent = "Listening — play the song near the phone.";
+            listenState.active = true;
+            listenBtn.hidden = true;
+            stopBtn.hidden = false;
+            setListenStatus("Listening…");
+            listenState.timer = setInterval(analyseFrame, 120);
+            keepAwake();
+          }).catch(function (err) {
+            listenState.starting = false;
+            listenBtn.disabled = false;
+            listenBtn.textContent = "Listen";
+            setListenStatus(micErrorMessage(err), true);
+          });
+        }
+
+        /* Turn a detected chord into a pad definition in the same
+           shape as the Turn It Up chords: bright triad voicing plus
+           the root as the built-in bass note. */
+        function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+        function makeChordDef(det, idx) {
+          var intervals = det.minor ? [0, 3, 7] : [0, 4, 7];
+          var rootMidi = 55 + ((det.rootPc - 7 + 12) % 12);
+          var bassMidi = 40 + ((det.rootPc - 4 + 12) % 12);
+          return {
+            id: "det-" + idx + "-" + det.name.replace("#", "s"),
+            name: det.name,
+            sub: intervals.map(function (iv) { return NOTE_NAMES[(det.rootPc + iv) % 12]; }).join(" · "),
+            bass: midiToFreq(bassMidi),
+            freqs: intervals.map(function (iv) { return midiToFreq(rootMidi + iv); })
+          };
+        }
+
+        listenBtn.addEventListener("click", startListening);
+        stopBtn.addEventListener("click", function () { stopListening(); });
+        clearBtn.addEventListener("click", function () {
+          progression = [];
+          committed = null;
+          candidate = null;
+          candidateCount = 0;
+          bigChordEl.textContent = "—";
+          bigChordSubEl.textContent = listenState.active
+            ? "Listening — play the song near the phone."
+            : "Tap Listen, allow the microphone, then play the song.";
+          setListenStatus(listenState.active ? "Listening…" : "");
+          renderProgression();
+        });
+        loadBtn.addEventListener("click", function () {
+          if (!progression.length) return;
+          /* Stop first: playing the pads into a live mic would feed
+             the detector its own chords. */
+          if (listenState.active) stopListening("Stopped listening — the detected chords are in the pads below.");
+          var seen = {};
+          var defs = [];
+          progression.forEach(function (det) {
+            if (!seen[det.name] && defs.length < 16) {
+              seen[det.name] = true;
+              defs.push(makeChordDef(det, defs.length));
+            }
+          });
+          chordTitleEl.textContent = "Detected chords";
+          chordProgEl.textContent = progression.map(function (d) { return d.name; }).join(" – ");
+          backBtn.hidden = false;
+          renderChords(defs);
+          var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          document.getElementById("chordSection").scrollIntoView({
+            behavior: reduced ? "auto" : "smooth", block: "start"
+          });
+        });
+        backBtn.addEventListener("click", function () {
+          chordTitleEl.textContent = "Turn It Up — E";
+          chordProgEl.textContent = "E/G# – A – C#m – B – E – B/D# – G#m – A/C#";
+          backBtn.hidden = true;
+          renderChords(CHORDS);
+        });
+        renderProgression();
+
+        /* ---------- Kit switch ---------- */
+        function setKit(k) {
+          state.kit = k;
+          document.body.setAttribute("data-kit", k);
+          kitPraise.setAttribute("aria-pressed", k === "praise" ? "true" : "false");
+          kitWorship.setAttribute("aria-pressed", k === "worship" ? "true" : "false");
+          kitNote.innerHTML = k === "praise"
+            ? "<strong>Praise kit</strong> — punchy EDM drums, hard and bright."
+            : "<strong>Worship kit</strong> — softer, rounder drums.";
+        }
+        kitPraise.addEventListener("click", function () { setKit("praise"); });
+        kitWorship.addEventListener("click", function () { setKit("worship"); });
+
+        /* ---------- Volume ---------- */
+        var volEl = document.getElementById("vol");
+        var volVal = document.getElementById("volVal");
+        volEl.addEventListener("input", function () {
+          state.volume = volEl.value / 100;
+          volVal.textContent = volEl.value + "%";
+          if (master && ctx) {
+            master.gain.setTargetAtTime(Math.pow(state.volume, 1.6) * 0.9, ctx.currentTime, 0.03);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
