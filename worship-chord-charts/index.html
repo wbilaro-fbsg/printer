@@ -322,6 +322,20 @@ input[type=text]:focus,input[type=url]:focus,input[type=date]:focus,select:focus
 .viewtoggle button svg{width:24px;height:24px;flex:0 0 24px}
 .viewtoggle button.active{background:transparent;color:var(--accent);box-shadow:none}
 
+/* Player chart view toggle — Full vs Chords only */
+.chart-view-toggle{display:none;gap:4px;background:var(--surface2);border-radius:999px;padding:4px;margin:0 0 12px}
+body.player .chart-view-toggle{display:flex!important}
+body.singer-view .chart-view-toggle{display:none!important}
+.chart-view-toggle button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:800;font-size:13px;color:var(--muted);padding:8px 10px;min-height:40px}
+.chart-view-toggle button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.10)}
+/* Chords-only view — every section like the Intro: bars of chords, no lyrics */
+.co-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;line-height:1}
+.co-line:last-child{margin-bottom:2px}
+.co-bar{color:var(--muted);font-weight:400;font-size:22px;line-height:1}
+.co-chord{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:24px;letter-spacing:-.01em;color:var(--accent);min-width:34px;text-align:center}
+@media(prefers-color-scheme:dark){.co-chord{color:#ff7a5c}}
+.co-empty{font-size:15px;color:var(--muted);font-weight:700;margin:0 0 4px}
+
 /* Player transport bar — same clean bar language */
 .playercontrols,.controls{background:color-mix(in srgb, var(--bg) 94%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .controls-in,.playercontrols .controls-in{max-width:760px}
@@ -601,6 +615,11 @@ details{border-top-color:var(--line)}
       <p class="muted" id="g2BannerText" style="margin:0"></p>
     </div>
 
+    <div class="chart-view-toggle player-only singer-hide" id="chartViewToggle" role="group" aria-label="Chart view">
+      <button type="button" data-pview="full" class="active">Chords + lyrics</button>
+      <button type="button" data-pview="chords">Chords only</button>
+    </div>
+
     <div id="chartEl"></div>
 
     <div class="card player-only" style="margin-top:16px">
@@ -852,7 +871,7 @@ var SONGS=[
 ]}
 ];
 
-var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null };
+var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[0,1,2,3], setIdx:0, view:'setup', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null, playerView:'full' };
 function isSingerView(){ return S.role==='singer'; }
 /* The set list IS the event: its heading is the event's name, never a
    generic "Set list" label while an event exists. Uses the live event
@@ -1071,6 +1090,9 @@ function renderChart(){
   var el=document.getElementById('chartEl');
   var html='';
   var singer=isSingerView();
+  var chordsOnly = !S.isController && !singer && S.playerView==='chords';
+  var pvBtns=document.querySelectorAll('[data-pview]');
+  for(var pv=0;pv<pvBtns.length;pv++) pvBtns[pv].classList.toggle('active', pvBtns[pv].getAttribute('data-pview')===(chordsOnly?'chords':'full'));
   var seen={};
   var dispCount=0;
   /* Player mode: each section is printed once only. A section that
@@ -1104,6 +1126,29 @@ function renderChart(){
         }
         html+='<p class="singer-line">'+escapeHtml(lineText)+'</p>';
       });
+    } else if(chordsOnly){
+      /* Chords only (player view) — no lyrics at all. Every section
+         reads like the Intro: one row of chords per line, in bars.
+         Uses the same simple / easy changes as the full player
+         chart, transposed and Guitar 2 shapes included. */
+      var useSimpleCO = true;
+      var dispLinesCO = easyLines(sec);
+      var anyChord=false;
+      dispLinesCO.forEach(function(line){
+        var lineChords=[];
+        line.forEach(function(part){
+          if(!part.c) return;
+          var shownCO=transposeChord(part.c,S.transpose,useSimpleCO);
+          if(S.role==='g2'){ shownCO=guitar2ChordFor(part.c).shape; }
+          lineChords.push(shownCO);
+        });
+        if(!lineChords.length) return;
+        anyChord=true;
+        html+='<p class="co-line"><span class="co-bar">|</span>';
+        lineChords.forEach(function(ch){ html+='<span class="co-chord">'+escapeHtml(ch)+'</span><span class="co-bar">|</span>'; });
+        html+='</p>';
+      });
+      if(!anyChord) html+='<p class="co-empty">—</p>';
     } else {
       /* Player view: always simple chords only — no Nashville
          numbers, no fingering or capo notes under the lyrics.
@@ -1146,6 +1191,7 @@ document.getElementById('simpleToggle').addEventListener('change',function(){ S.
 document.getElementById('speedRange').addEventListener('input',function(){ S.speed=+this.value; document.getElementById('speedVal').textContent=S.speed; updatePaceHint(); if(S.playing){ clearTimer(); scheduleAdvance(); } });
 document.getElementById('loopToggle').addEventListener('change',function(){ S.loop=this.checked; if(S.isController) pushSync(); });
 var roleBtns=document.querySelectorAll('[data-role]'); for(var ri=0;ri<roleBtns.length;ri++){ roleBtns[ri].addEventListener('click',function(){ if(S.lockedRole) return; S.role=this.getAttribute('data-role'); for(var k=0;k<roleBtns.length;k++) roleBtns[k].classList.remove('active'); this.classList.add('active'); renderAll(); }); }
+var pvBtnsAll=document.querySelectorAll('[data-pview]'); for(var pvi=0;pvi<pvBtnsAll.length;pvi++){ pvBtnsAll[pvi].addEventListener('click',function(){ S.playerView=this.getAttribute('data-pview')==='chords'?'chords':'full'; renderChart(); }); }
 document.getElementById('addFlowBtn').addEventListener('click',function(){ if(!S.isController) return; S.flow.push(document.getElementById('addSectionSel').value); renderAll(); pushSync(); });
 document.getElementById('moveLeftBtn').addEventListener('click',function(){ if(!S.isController||S.flowIdx===0) return; var t=S.flow[S.flowIdx]; S.flow[S.flowIdx]=S.flow[S.flowIdx-1]; S.flow[S.flowIdx-1]=t; S.flowIdx--; renderAll(); pushSync(); });
 document.getElementById('moveRightBtn').addEventListener('click',function(){ if(!S.isController||S.flowIdx>=S.flow.length-1) return; var t=S.flow[S.flowIdx]; S.flow[S.flowIdx]=S.flow[S.flowIdx+1]; S.flow[S.flowIdx+1]=t; S.flowIdx++; renderAll(); pushSync(); });
