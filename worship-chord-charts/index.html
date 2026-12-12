@@ -308,6 +308,25 @@ body{background:var(--bg)}
 .cbtn.primary{background:var(--accent);border-color:var(--accent)}
 .librow .libact{border-color:transparent;background:var(--surface)}
 .librow .libact.inset{background:var(--ink);border-color:var(--ink);color:#fff}
+/* Library row actions stack in their own column so the title and
+   meta line keep their full width on a phone. */
+.libacts{grid-column:2;grid-row:1 / span 2;justify-self:end;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.libacts .libact{min-width:96px;text-align:center}
+.librow .libact.edit{color:var(--accent);font-weight:900}
+
+/* Edit song — controller-only overlay form */
+body.edit-open{overflow:hidden}
+.edit-overlay{position:fixed;inset:0;z-index:60;background:rgba(10,12,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:14px}
+.edit-card{background:var(--surface);color:var(--ink);border-radius:24px;padding:20px;max-width:680px;width:100%;max-height:calc(100dvh - 28px);overflow-y:auto;box-shadow:var(--shadow)}
+.edit-card h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edit-field{margin-top:12px;min-width:0}
+.edit-field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+.edit-chart{font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.55;min-height:340px;white-space:pre;overflow:auto}
+.edit-status{min-height:22px;margin:10px 0 0;font-weight:700}
+.edit-actions{position:sticky;bottom:-20px;background:var(--surface);padding:12px 0 calc(4px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));margin-top:14px}
+.edit-actions .btn{width:auto}
+.edit-actions .btn:disabled{opacity:.55}
 
 /* Inputs */
 input[type=text],input[type=url],input[type=date],select,textarea{background:var(--surface2);border:1px solid transparent;border-radius:14px;padding:12px 14px}
@@ -675,6 +694,7 @@ details{border-top-color:var(--line)}
       <div class="catfilter" role="group" aria-label="Filter by category"><button type="button" class="catchip active" data-cat="">All</button><button type="button" class="catchip" data-cat="Praise">Praise</button><button type="button" class="catchip" data-cat="Worship">Worship</button></div>
       <p class="countline" id="mCount"></p>
       <div class="liblist" id="mLibList"></div>
+      <p class="muted" id="editMsg" aria-live="polite" style="margin:10px 0 0"></p>
       <div style="height:12px"></div>
       <button class="btn secondary" id="mImportBtn">+ Import a new song</button>
     </div>
@@ -691,6 +711,45 @@ details{border-top-color:var(--line)}
     <div class="qr-url" id="qrBigUrl"></div>
     <p id="qrBigHint" style="margin-top:10px"></p>
     <button class="btn gold" id="qrClose" style="margin-top:14px">Close</button>
+  </div>
+</div>
+
+<!-- EDIT SONG · controller only. Saving writes back to the same song
+     in the Library and syncs the correction to player & singer phones. -->
+<div class="edit-overlay hidden ctrl-only" id="editOverlay" role="dialog" aria-modal="true" aria-labelledby="editSongHeading">
+  <div class="edit-card">
+    <div class="kicker">Library</div>
+    <h2 id="editSongHeading" tabindex="-1">Edit song</h2>
+    <p class="muted" id="editSongSub" style="margin:4px 0 0"></p>
+    <div class="edit-field">
+      <label for="editTitle">Title</label>
+      <input type="text" id="editTitle" placeholder="Song title" autocomplete="off">
+    </div>
+    <div class="edit-field">
+      <label for="editArtist">Artist</label>
+      <input type="text" id="editArtist" placeholder="Artist" autocomplete="off">
+    </div>
+    <div class="edit-grid">
+      <div class="edit-field">
+        <label for="editCategory">Category</label>
+        <select id="editCategory" aria-label="Category"></select>
+      </div>
+      <div class="edit-field">
+        <label for="editKey">Original key</label>
+        <select id="editKey" aria-label="Original key"></select>
+      </div>
+    </div>
+    <div class="edit-field">
+      <label for="editChart">Chart</label>
+      <textarea class="edit-chart" id="editChart" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="[Verse 1]&#10;G              D&#10;You are here, moving in our midst&#10;&#10;[Chorus]&#10;Em             C&#10;Way maker, miracle worker..."></textarea>
+      <p class="muted" style="margin:8px 0 0">[Section] on its own line, chords on the line above the lyrics, lined up over the word where they change. Use | G | C | for intro bars. Paste a chart in the same format to fill in a song with no chart yet.</p>
+      <p class="muted" id="editSource" style="margin:6px 0 0"></p>
+    </div>
+    <p class="edit-status muted" id="editStatus" aria-live="polite"></p>
+    <div class="row edit-actions">
+      <button class="btn secondary" id="editCancel">Cancel</button>
+      <button class="btn gold" id="editSave">Save song</button>
+    </div>
   </div>
 </div>
 
@@ -1186,6 +1245,195 @@ var SONGS=[
 ]},
 ];
 
+/* The library as shipped, before any saved edit is applied over it.
+   Edits replace a song at its own index — songs are never added,
+   removed or reordered by editing, so set lists and events that
+   reference songs by index keep pointing at the same song. */
+var BASE_SONGS=JSON.parse(JSON.stringify(SONGS));
+
+/* Paste-chart text <-> song sections. One format for Import and
+   Edit song: [Section] headers, chords on the line above the lyric
+   they belong to (aligned by column), | G | C | for bar-only lines
+   like an intro. Serializing a library song and parsing it back
+   keeps the section names, chord sequence and lyrics, so saving an
+   edit never mangles a chart where only the title was touched. */
+function isChordToken(tok){
+  if(tok==='N.C' || tok==='N.C.') return true;
+  return /^[A-G][#b]?(?:(?:maj|min|dim|aug|sus|add|m)\d*|\d+|[#b]\d+|\([^)]*\))*(?:\/[A-G][#b]?)?$/.test(tok);
+}
+function cleanChordToken(t){
+  var clean=t.replace(/\|/g,'');
+  /* "(G)" is a passing chord in brackets; "A(add4)" keeps its own. */
+  if(/^\(.+\)$/.test(clean)) clean=clean.slice(1,-1);
+  return clean;
+}
+function isChordLine(line){
+  var toks=line.trim().split(/\s+/).filter(Boolean);
+  if(!toks.length) return false;
+  return toks.every(function(t){
+    return t==='|' || t==='-' || isChordToken(cleanChordToken(t));
+  });
+}
+function parsePasteChart(text){
+  var sections=[]; var cur=null; var pending=null; var usedNames={};
+  function uniqueName(name){
+    if(!usedNames[name]){ usedNames[name]=1; return name; }
+    /* A repeated [Chorus] keeps its own lyrics under the next number,
+       the same convention the library charts use. */
+    var m=name.match(/^(.*?)(\d+)$/);
+    var base=m?m[1]:name+' '; var n=m?(+m[2]+1):2;
+    while(usedNames[base+n]) n++;
+    var out=base+n; usedNames[out]=1; return out;
+  }
+  function ensureSection(){
+    if(!cur){ cur={name:uniqueName('Verse 1'),lines:[]}; sections.push(cur); }
+  }
+  function flushPending(){
+    if(!pending) return;
+    ensureSection();
+    cur.lines.push(pending.tokens.map(function(t){ return P(t.chord,'| '); }));
+    pending=null;
+  }
+  function startSection(name){
+    flushPending();
+    cur={name:uniqueName(name),lines:[]}; sections.push(cur);
+  }
+  function addLyricLine(line){
+    ensureSection();
+    if(pending && !pending.bars){
+      var toks=pending.tokens; var parts=[];
+      if(toks.length && toks[0].col>0){
+        var pre=line.slice(0,toks[0].col);
+        if(pre) parts.push(P('',pre));
+      }
+      toks.forEach(function(t,i){
+        var end=(i+1<toks.length)?toks[i+1].col:line.length;
+        parts.push(P(t.chord,t.col<line.length?line.slice(t.col,end):''));
+      });
+      cur.lines.push(parts); pending=null; return;
+    }
+    /* A bar line (| G | C |) is its own line — the lyric after it
+       does not belong to the first bar chord. */
+    flushPending();
+    cur.lines.push([P('',line.replace(/\s+$/,''))]);
+  }
+  String(text||'').split(/\n/).forEach(function(raw){
+    var line=raw.replace(/\r$/,'').replace(/\t/g,'    ');
+    var bracket=line.match(/^\s*\[([^\]]+)\]\s*:?\s*$/);
+    if(bracket){
+      var bname=bracket[1].trim();
+      if(bname) startSection(bname);
+      return;
+    }
+    var hdr=line.match(/^\s*(Final Chorus|Pre-Chorus|Verse|Chorus|Bridge|Intro|Outro|Interlude|Instrumental|Refrain|Tag|Ending|Middle Eight)(\s+\d+|\s+[A-Za-z])?\s*:?\s*$/i);
+    if(hdr && !isChordLine(line)){
+      var nm=(hdr[1]+(hdr[2]||'')).trim().toLowerCase().replace(/\b\w/g,function(c){ return c.toUpperCase(); });
+      startSection(nm);
+      return;
+    }
+    if(!line.trim()){ flushPending(); return; }
+    if(isChordLine(line)){
+      flushPending();
+      var toks=[]; var re=/\S+/g; var m;
+      while((m=re.exec(line))!==null){
+        var chord=cleanChordToken(m[0]);
+        if(!chord || chord==='-') continue;
+        toks.push({chord:chord,col:m.index+m[0].indexOf(chord)});
+      }
+      if(toks.length) pending={tokens:toks,bars:line.indexOf('|')>=0};
+      else if(line.indexOf('|')>=0){
+        /* A lone "|" interlude keeps its section instead of vanishing. */
+        ensureSection();
+        cur.lines.push([P('',line.trim())]);
+      }
+      return;
+    }
+    addLyricLine(line);
+  });
+  flushPending();
+  return sections.filter(function(s){ return s.lines.length; });
+}
+function songToPasteText(song){
+  if(!song || !song.sections) return '';
+  var out=[];
+  song.sections.forEach(function(sec){
+    out.push('['+sec.name+']');
+    sec.lines.forEach(function(line){
+      var lyricText=line.map(function(p){ return p.t||''; }).join('');
+      var hasChord=line.some(function(p){ return !!p.c; });
+      var barOnly=hasChord && !/[A-Za-z0-9]/.test(lyricText);
+      if(barOnly){
+        out.push('| '+line.filter(function(p){ return p.c; }).map(function(p){ return p.c; }).join(' | ')+' |');
+        return;
+      }
+      if(!hasChord){ out.push(lyricText.replace(/\s+$/,'')); return; }
+      var chordLine=''; var lyricLine='';
+      line.forEach(function(part){
+        if(part.c){
+          /* Place the chord over its lyric. When the previous chord
+             is wider than its lyric, pad the lyric with spaces so
+             this chord still lands on its own word when parsed back. */
+          var col=Math.max(lyricLine.length,chordLine.length?chordLine.length+1:0);
+          while(chordLine.length<col) chordLine+=' ';
+          while(lyricLine.length<col) lyricLine+=' ';
+          chordLine+=part.c;
+          lyricLine+=part.t||'';
+        } else {
+          lyricLine+=part.t||'';
+        }
+      });
+      out.push(chordLine.replace(/\s+$/,''));
+      out.push(lyricLine.replace(/\s+$/,''));
+    });
+    out.push('');
+  });
+  return out.join('\n').replace(/\n+$/,'\n');
+}
+/* A saved edit comes back from Firebase, which may hand arrays back
+   as objects with numeric keys — accept either shape, and fall back
+   to the shipped song for anything missing (source link included),
+   so a partial or older edit can never break the chart. */
+function fbArray(v){
+  if(Array.isArray(v)) return v;
+  if(v && typeof v==='object'){
+    return Object.keys(v).filter(function(k){ return /^\d+$/.test(k); })
+      .sort(function(a,b){ return a-b; }).map(function(k){ return v[k]; });
+  }
+  return [];
+}
+function normalizeSong(raw,fallback){
+  if(!raw || typeof raw!=='object') return null;
+  var fb=fallback||{};
+  var sections=fbArray(raw.sections).map(function(sec){
+    if(!sec || typeof sec!=='object') return null;
+    var lines=fbArray(sec.lines).map(function(line){
+      return fbArray(line).filter(function(p){ return p && typeof p==='object'; })
+        .map(function(p){ return {c:String(p.c||''),t:String(p.t||'')}; });
+    }).filter(function(line){ return line.length; });
+    return {name:String(sec.name||'Verse').trim()||'Verse',lines:lines};
+  }).filter(function(sec){ return sec && sec.lines.length; });
+  if(!sections.length) return null;
+  var song={
+    title:String(raw.title||fb.title||'Untitled').trim()||'Untitled',
+    artist:String(raw.artist||fb.artist||'Unknown').trim()||'Unknown',
+    category:String(raw.category||fb.category||'Worship').trim()||'Worship',
+    origKey:(NOTE_IDX[raw.origKey]!==undefined?raw.origKey:(fb.origKey||'C'))
+  };
+  var source=raw.source||fb.source;
+  if(source){
+    try{
+      var sourceUrl=new URL(String(source));
+      if(sourceUrl.protocol==='https:') song.source=sourceUrl.href;
+    }catch(e){}
+  }
+  if(raw.noChart) song.noChart=true;
+  if(typeof raw.bpm==='number') song.bpm=raw.bpm;
+  else if(raw.bpm===undefined && typeof fb.bpm==='number') song.bpm=fb.bpm;
+  song.sections=sections;
+  if(typeof raw.editedAt==='number') song.editedAt=raw.editedAt;
+  return song;
+}
+
 var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[], setIdx:0, view:'now', screen:'tabs', query:'', sort:'added', cat:'', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null, playerView:'full' };
 function isSingerView(){ return S.role==='singer'; }
 /* The live event is the one schedule made the set list (activeSched),
@@ -1210,6 +1458,14 @@ var timer=null, bc=null;
 try{ bc=new BroadcastChannel('worship-chords'); bc.onmessage=function(e){ if(!S.isController) applyState(e.data,true); }; }catch(e){}
 var dbRef=null;
 var keyReqRef=null;
+/* Saved song edits live under their own Firebase path
+   (worship-charts/songEdits/<song index>), separate from the live
+   state, so a state push can never wipe a correction and every
+   phone — controller, player, singer — picks edits up on load and
+   live. songEdits mirrors what this phone has applied. */
+var editsRef=null;
+var songEdits={};
+var lastSongEdit=null;
 function setSync(mode,text){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; }
 function currentSong(){ return SONGS[S.song]||null; }
 /* One-line song summary for lists. BPM only when the song actually
@@ -1229,14 +1485,56 @@ function currentKey(){ var song=currentSong(); if(!song) return '—'; var base=
    The controller can still remove or reorder steps in Set up song. */
 function defaultFlow(song){ if(!song) return []; return song.sections.map(function(s){return s.name;}); }
 function ensureFlow(){ var song=currentSong(); if(!song){ S.flow=[]; S.flowIdx=0; return; } if(!S.flow.length) S.flow=defaultFlow(song); }
+/* Apply one saved edit over the shipped library, at the song's own
+   index. Returns true when the song actually changed. A stale copy
+   (older editedAt, e.g. the last edit riding in an older live-state
+   snapshot) never overwrites a newer correction. */
+function applyEditedSong(idx,raw){
+  if(typeof idx!=='number' || idx<0 || idx>SONGS.length) return false;
+  var normalized=normalizeSong(raw,SONGS[idx]||BASE_SONGS[idx]);
+  if(!normalized) return false;
+  var prevEdit=songEdits[idx];
+  if(prevEdit && typeof prevEdit.editedAt==='number' &&
+     typeof normalized.editedAt==='number' && prevEdit.editedAt>normalized.editedAt) return false;
+  var old=SONGS[idx];
+  var changed=!old || JSON.stringify(old)!==JSON.stringify(normalized);
+  SONGS[idx]=normalized;
+  songEdits[idx]=normalized;
+  lastSongEdit={idx:idx,song:normalized};
+  if(changed && idx===S.song){
+    var oldNames=old?old.sections.map(function(s){ return s.name; }):[];
+    var newNames=normalized.sections.map(function(s){ return s.name; });
+    var wasDefault=S.flow.length===oldNames.length &&
+      S.flow.every(function(n,i){ return n===oldNames[i]; });
+    if(wasDefault || !S.flow.length){
+      /* The flow was just the printed chart — follow the edited one,
+         including sections added, renamed or removed. */
+      S.flow=newNames.slice();
+    } else {
+      var kept=S.flow.filter(function(n){ return newNames.indexOf(n)>=0; });
+      S.flow=kept.length?kept:newNames.slice();
+    }
+    S.flowIdx=Math.min(Math.max(S.flowIdx,0),Math.max(0,S.flow.length-1));
+  }
+  return changed;
+}
 function pushSync(){
-  var payload={song:S.song,transpose:S.transpose,simplified:S.simplified,flow:S.flow,flowIdx:S.flowIdx,setlist:S.setlist,setIdx:S.setIdx,setName:S.setName,activeSched:S.activeSched,schedules:S.schedules,ts:Date.now()};
+  /* lastSongEdit rides along so a player applies the correction in
+     the same snapshot as the flow that goes with it; the full set
+     of edits persists under songEdits (see connectFirebase). */
+  var payload={song:S.song,transpose:S.transpose,simplified:S.simplified,flow:S.flow,flowIdx:S.flowIdx,setlist:S.setlist,setIdx:S.setIdx,setName:S.setName,activeSched:S.activeSched,schedules:S.schedules,lastSongEdit:lastSongEdit,ts:Date.now()};
   try{ if(bc) bc.postMessage(payload); }catch(e){}
   if(dbRef){ try{ dbRef.set(payload); }catch(e){} }
 }
 function validSongIdx(i){ return typeof i==='number' && i>=0 && i<SONGS.length; }
 function applyState(p,remote){
   if(!p) return;
+  /* Corrections first, so set-list indices and the flow below are
+     checked against the edited chart, not the shipped one. */
+  if(p.lastSongEdit && typeof p.lastSongEdit.idx==='number') applyEditedSong(p.lastSongEdit.idx,p.lastSongEdit.song);
+  if(p.songEdits && typeof p.songEdits==='object'){
+    Object.keys(p.songEdits).forEach(function(k){ applyEditedSong(+k,p.songEdits[k]); });
+  }
   var prevSong=S.song;
   var cleaned=false;
   if(Array.isArray(p.setlist)){
@@ -1283,6 +1581,17 @@ function connectFirebase(url){
     var app=firebase.initializeApp({databaseURL:url},name);
     dbRef=firebase.database(app).ref('worship-charts/state');
     keyReqRef=firebase.database(app).ref('worship-charts/keyRequests');
+    editsRef=firebase.database(app).ref('worship-charts/songEdits');
+    /* Every phone listens for saved song edits — controller, player
+       and singer alike — so a correction lands live and is still
+       there after a reload. */
+    var myEditsRef=editsRef;
+    editsRef.on('value',function(snap){
+      if(editsRef!==myEditsRef) return;
+      var v=snap.val()||{}; var changed=false;
+      Object.keys(v).forEach(function(k){ if(applyEditedSong(+k,v[k])) changed=true; });
+      if(changed) renderAll();
+    });
     if(S.isController){
       keyReqRef.on('value',function(snap){
         var v=snap.val()||{}; var arr=[];
@@ -1410,7 +1719,7 @@ function renderAll(){
   document.getElementById('songTitle').textContent=song?song.title:'No songs yet';
   document.getElementById('songMeta').textContent=!song?'':(isSingerView()?(song.artist):song.artist+(song.category?' · '+song.category:'')+' · Key '+song.origKey+(song.bpm?' · '+song.bpm+' BPM':''));
   var srcEl=document.getElementById('songSource');
-  if(srcEl) srcEl.innerHTML=(song&&song.source)?'<a href="'+song.source+'" target="_blank" rel="noopener">Chart from chccellgroups.org ↗</a>':'';
+  if(srcEl) srcEl.innerHTML=(song&&song.source)?'<a href="'+escapeHtml(song.source)+'" target="_blank" rel="noopener">Chart from chccellgroups.org ↗</a>':'';
   var hk=document.getElementById('heroKicker'); if(hk) hk.textContent='Now playing';
   document.getElementById('chartKey').textContent=currentKey();
   var g2b=document.getElementById('g2Banner');
@@ -1444,12 +1753,12 @@ function renderAll(){
 }
 function renderFlow(){
   var el=document.getElementById('flowEl');
-  el.innerHTML=S.flow.map(function(n,i){ return '<span class="fchip '+(i===S.flowIdx?'now':'')+'" data-fi="'+i+'">'+(i+1)+'. '+n+(S.isController?' <button data-del="'+i+'" aria-label="Remove">×</button>':'')+'</span>'; }).join('');
+  el.innerHTML=S.flow.map(function(n,i){ return '<span class="fchip '+(i===S.flowIdx?'now':'')+'" data-fi="'+i+'">'+(i+1)+'. '+escapeHtml(n)+(S.isController?' <button data-del="'+i+'" aria-label="Remove">×</button>':'')+'</span>'; }).join('');
   var chips=el.querySelectorAll('[data-fi]'); for(var i=0;i<chips.length;i++){ chips[i].addEventListener('click',function(e){ if(e.target.hasAttribute('data-del')) return; S.flowIdx=+this.getAttribute('data-fi'); renderAll(); scrollToCurrent(); if(S.isController) pushSync(); }); }
   var dels=el.querySelectorAll('[data-del]'); for(var j=0;j<dels.length;j++){ dels[j].addEventListener('click',function(e){ e.stopPropagation(); if(!S.isController) return; S.flow.splice(+this.getAttribute('data-del'),1); if(S.flowIdx>=S.flow.length) S.flowIdx=Math.max(0,S.flow.length-1); renderAll(); pushSync(); }); }
   var sel=document.getElementById('addSectionSel');
   var cs=currentSong();
-  sel.innerHTML=cs?cs.sections.map(function(s){ return '<option>'+s.name+'</option>'; }).join(''):'';
+  sel.innerHTML=cs?cs.sections.map(function(s){ return '<option>'+escapeHtml(s.name)+'</option>'; }).join(''):'';
 }
 function sectionByName(n){ var song=currentSong(); if(!song) return null; var secs=song.sections; for(var i=0;i<secs.length;i++) if(secs[i].name===n) return secs[i]; return secs[0]; }
 /* Repeated sections carry numbered names (Chorus 1, Chorus 2…) so
@@ -1491,7 +1800,7 @@ function renderChart(){
     dispCount++;
     var isNow = fi===S.flowIdx || (dedupe && sig===currentSig);
     var num = dedupe ? dispCount : fi+1;
-    html+='<section class="section '+(isNow?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+num+' · '+sec.name+'</b><span>'+(isNow?'● Now playing':'')+'</span></div>';
+    html+='<section class="section '+(isNow?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+num+' · '+escapeHtml(sec.name)+'</b><span>'+(isNow?'● Now playing':'')+'</span></div>';
     if(singer){
       /* Singer view: lyrics only — chords are never rendered at all.
          Chord-bar lines (an intro's "| | |") become a plain
@@ -1551,7 +1860,7 @@ function renderChart(){
   });
   el.innerHTML=html || '<div class="card"><p class="muted">'+(currentSong()?'No flow yet':'No songs yet')+'</p></div>';
 }
-function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function scrollToCurrent(){
   var t=document.getElementById('sec-'+S.flowIdx);
   if(!t){
@@ -1854,16 +2163,155 @@ function renderManage(){
   var vis=visibleSongs();
   document.getElementById('mCount').textContent=vis.length+' / '+SONGS.length+' songs';
   var list=document.getElementById('mLibList');
+  var prevScroll=list.scrollTop;
   list.innerHTML= vis.length ? vis.map(function(i){
     var s=SONGS[i]; var inSet=S.setlist.indexOf(i)>=0;
-    return '<div class="librow '+(i===S.song?'now':'')+'" data-play="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small><button class="libact '+(inSet?'inset':'')+'" data-settoggle="'+i+'">'+(inSet?'✓ In set list':'+ Set list')+'</button></div>';
+    return '<div class="librow '+(i===S.song?'now':'')+'" data-play="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small><div class="libacts"><button class="libact '+(inSet?'inset':'')+'" data-settoggle="'+i+'">'+(inSet?'✓ In set list':'+ Set list')+'</button><button class="libact edit" data-songedit="'+i+'" aria-label="Edit '+escapeHtml(s.title).replace(/"/g,'&quot;')+'">Edit</button></div></div>';
   }).join('') : '<p class="muted">'+(SONGS.length?'No match':'No songs yet')+'</p>';
+  list.scrollTop=prevScroll;
   var rows=list.querySelectorAll('[data-play]');
-  for(var r=0;r<rows.length;r++){ rows[r].addEventListener('click',function(e){ if(e.target.hasAttribute('data-settoggle')) return; playSong(+this.getAttribute('data-play')); }); }
+  for(var r=0;r<rows.length;r++){ rows[r].addEventListener('click',function(e){ if(e.target.hasAttribute('data-settoggle')||e.target.hasAttribute('data-songedit')) return; playSong(+this.getAttribute('data-play')); }); }
   var tgs=list.querySelectorAll('[data-settoggle]');
   for(var t=0;t<tgs.length;t++){ tgs[t].addEventListener('click',function(e){ e.stopPropagation(); toggleSetlist(+this.getAttribute('data-settoggle')); }); }
+  var eds=list.querySelectorAll('[data-songedit]');
+  for(var d=0;d<eds.length;d++){ eds[d].addEventListener('click',function(e){ e.stopPropagation(); openEditSong(+this.getAttribute('data-songedit')); }); }
   renderSchedules();
 }
+/* Edit song — controller only, from the Library row. The form is
+   pre-filled with the song as it stands; saving writes back to the
+   same index (order, set lists, events and the source link are
+   untouched) and stores the correction in Firebase so player and
+   singer phones see it and it survives a reload. */
+var editingIdx=null;
+function editStatus(msg,isError){
+  var el=document.getElementById('editStatus');
+  el.textContent=msg||'';
+  el.style.color=isError?'var(--danger)':'';
+}
+function setEditMsg(msg){
+  var el=document.getElementById('editMsg');
+  if(el) el.textContent=msg||'';
+}
+function fillEditSelect(sel,options,value){
+  sel.innerHTML=options.map(function(o){
+    var e=escapeHtml(o).replace(/"/g,'&quot;');
+    return '<option value="'+e+'">'+e+'</option>';
+  }).join('');
+  sel.value=value;
+}
+function openEditSong(i){
+  if(!S.isController || !SONGS[i]) return;
+  editingIdx=i;
+  var s=SONGS[i];
+  document.getElementById('editSongSub').textContent=s.title+(s.noChart?' · No chart yet':'');
+  document.getElementById('editTitle').value=s.title||'';
+  document.getElementById('editArtist').value=s.artist||'';
+  var cats=['Praise','Worship'];
+  if(s.category && cats.indexOf(s.category)<0) cats.push(s.category);
+  fillEditSelect(document.getElementById('editCategory'),cats,s.category||'Worship');
+  var keys=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
+  if(s.origKey && keys.indexOf(s.origKey)<0) keys.push(s.origKey);
+  fillEditSelect(document.getElementById('editKey'),keys,s.origKey||'C');
+  /* A "No chart yet" song opens with an empty chart box ready to
+     paste into, not its placeholder text. */
+  document.getElementById('editChart').value=s.noChart?'':songToPasteText(s);
+  var src=document.getElementById('editSource');
+  src.innerHTML=s.source?'Source: <a href="'+escapeHtml(s.source)+'" target="_blank" rel="noopener">chccellgroups.org ↗</a> — kept when you save.':'';
+  editStatus('');
+  var saveBtn=document.getElementById('editSave');
+  saveBtn.disabled=false; saveBtn.textContent='Save song';
+  document.getElementById('editOverlay').classList.remove('hidden');
+  document.body.classList.add('edit-open');
+  document.getElementById('editSongHeading').focus();
+}
+function closeEditSong(){
+  document.getElementById('editOverlay').classList.add('hidden');
+  document.body.classList.remove('edit-open');
+  editingIdx=null;
+}
+function editFormSnapshot(){
+  return JSON.stringify([
+    document.getElementById('editTitle').value,
+    document.getElementById('editArtist').value,
+    document.getElementById('editCategory').value,
+    document.getElementById('editKey').value,
+    document.getElementById('editChart').value
+  ]);
+}
+function saveEditSong(){
+  if(!S.isController || editingIdx===null || !SONGS[editingIdx]) return;
+  var idx=editingIdx;
+  var existing=SONGS[idx];
+  var title=document.getElementById('editTitle').value.trim();
+  if(!title){ editStatus('Title needed.',true); document.getElementById('editTitle').focus(); return; }
+  var chartText=document.getElementById('editChart').value;
+  var sections=null;
+  if(chartText.trim()){
+    sections=parsePasteChart(chartText);
+    if(!sections.length){
+      editStatus('No chart found in that text — check the [Section] headers and chord lines.',true);
+      document.getElementById('editChart').focus();
+      return;
+    }
+  } else if(!existing.noChart){
+    /* Clearing the box must not silently wipe a chart. A song with
+       no chart yet may still save title/key fixes with it empty. */
+    editStatus('Chart is empty — paste a chart, or Cancel to keep the current one.',true);
+    document.getElementById('editChart').focus();
+    return;
+  }
+  var edited=JSON.parse(JSON.stringify(existing));
+  edited.title=title;
+  edited.artist=document.getElementById('editArtist').value.trim()||'Unknown';
+  edited.category=document.getElementById('editCategory').value;
+  edited.origKey=document.getElementById('editKey').value;
+  if(sections){ edited.sections=sections; delete edited.noChart; }
+  edited.editedAt=Date.now();
+  var snapshot=editFormSnapshot();
+  /* Apply here first and push the live state, so the correction is
+     on every phone straight away; the songEdits write below is
+     what makes it stick across reloads. */
+  applyEditedSong(idx,edited);
+  document.getElementById('editSongSub').textContent=title;
+  renderAll(); pushSync();
+  var saveBtn=document.getElementById('editSave');
+  if(!editsRef){
+    setEditMsg('Saved here: '+title+' — live sync is not connected, so it is not stored yet. Open Edit and Save again once connected.');
+    closeEditSong();
+    return;
+  }
+  saveBtn.disabled=true; saveBtn.textContent='Saving…';
+  editStatus('Saving…');
+  var settled=false;
+  var slowTimer=setTimeout(function(){
+    if(settled) return;
+    saveBtn.disabled=false; saveBtn.textContent='Save song';
+    editStatus('Still saving — check the connection. The edit is live on this phone; keep this page open until it syncs, or Save again.',true);
+  },8000);
+  function saveDone(ok){
+    settled=true; clearTimeout(slowTimer);
+    saveBtn.disabled=false; saveBtn.textContent='Save song';
+    if(ok){
+      setEditMsg('Saved: '+title+' — synced to players & singers.');
+      if(editingIdx===idx && editFormSnapshot()===snapshot) closeEditSong();
+      else if(editingIdx===idx) editStatus('Saved. Your newer changes in this form are not saved yet.');
+    } else {
+      setEditMsg('Not stored yet: '+title+' — open Edit and Save again when connected.');
+      if(editingIdx===idx) editStatus('Saved here and sent live, but Firebase did not store it. Check the connection and Save again so it survives reload.',true);
+    }
+  }
+  try{
+    editsRef.child(String(idx)).set(edited).then(
+      function(){ saveDone(true); },
+      function(){ saveDone(false); }
+    );
+  }catch(err){ saveDone(false); }
+}
+document.getElementById('editSave').addEventListener('click',saveEditSong);
+document.getElementById('editCancel').addEventListener('click',closeEditSong);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape' && editingIdx!==null) closeEditSong();
+});
 function renderView(){
   var chart=S.isController && S.screen==='chart';
   var now=S.isController && !chart && S.view==='now';
@@ -2284,28 +2732,14 @@ function renderKeyRequests(){
   bind('data-krpick',function(){ var parts=this.getAttribute('data-krpick').split(':'); var r=findReq(parts[0]); if(r) applySingerKey(r,parts[1]); });
 }
 
-/* Import parser */
-function isChordLine(line){ var toks=line.trim().split(/\s+/).filter(Boolean); if(!toks.length) return false; return toks.every(function(t){ return parseChord(t.replace(/[|]/g,''))!==null || t==='|' || t==='-' ; }); }
+/* Import — same paste-chart parser the Edit song form uses, so a
+   chart pasted here reads back exactly as it was pasted. */
 document.getElementById('importBtn').addEventListener('click',function(){
   var text=document.getElementById('importText').value; var title=document.getElementById('importTitle').value.trim()||'Imported Song';
   if(!text.trim()){ document.getElementById('importMsg').textContent='Paste chart first'; return; }
-  var rawLines=text.split(/\n/); var sections=[]; var cur={name:'Verse 1',lines:[]}; sections.push(cur); var pendingChords=null;
-  function flushChords(lyric){
-    var parts=[]; if(pendingChords){ var toks=pendingChords.trim().split(/\s+/).filter(function(t){return t!=='|';}); toks.forEach(function(c,i){ parts.push(P(c, i===0?lyric:'')); }); if(!lyric && !parts.length) parts.push(P(toks[0]||'','')); }
-    else if(lyric) parts.push(P('',lyric));
-    if(parts.length) cur.lines.push(parts); pendingChords=null;
-  }
-  rawLines.forEach(function(line){
-    var hdr=line.match(/^\s*\[?([A-Za-z ]*(?:Verse|Chorus|Bridge|Intro|Outro|Pre-Chorus|Refrain)[^\]]*)\]?\s*:?\s*$/i);
-    if(hdr && line.trim().length<40 && !isChordLine(line)){ cur={name:hdr[1].trim().replace(/\b\w/g,function(c){return c.toUpperCase();}),lines:[]}; sections.push(cur); return; }
-    if(!line.trim()){ if(pendingChords) flushChords(''); return; }
-    if(isChordLine(line)){ if(pendingChords) flushChords(''); pendingChords=line; return; }
-    flushChords(line.trim());
-  });
-  if(pendingChords) flushChords('');
-  sections=sections.filter(function(s){return s.lines.length;});
+  var sections=parsePasteChart(text);
   if(!sections.length){ document.getElementById('importMsg').textContent='No chords found'; return; }
-  var firstChord='G'; outer: for(var si=0;si<sections.length;si++) for(var li=0;li<sections[si].lines.length;li++) for(var pi=0;pi<sections[si].lines[li].length;pi++) if(sections[si].lines[li][pi].c){ firstChord=parseChord(sections[si].lines[li][pi].c).root; break outer; }
+  var firstChord='G'; outer: for(var si=0;si<sections.length;si++) for(var li=0;li<sections[si].lines.length;li++) for(var pi=0;pi<sections[si].lines[li].length;pi++) if(sections[si].lines[li][pi].c){ var pc=parseChord(sections[si].lines[li][pi].c); if(pc) firstChord=pc.root; break outer; }
   SONGS.push({title:title,artist:'Imported chart',category:'Imported',origKey:firstChord,bpm:72,sections:sections});
   S.song=SONGS.length-1; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); if(S.isController) pushSync();
   document.getElementById('importMsg').textContent='Imported: '+title;
