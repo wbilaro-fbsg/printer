@@ -917,9 +917,11 @@ function P(c,t){ return {c:c,t:t}; }
    repeated sections numbered so each keeps its own lyrics.
    A progression printed in a section label (e.g. "VE A / D / F#m")
    is kept as the section's first chord line. Amazing Grace and
-   Halina't Sama Sama are listed there with no chart on their page,
-   so they carry a "No chart yet" section instead of invented chords.
-   No BPM is shown for these songs: the source does not list one. */
+   Halina't Sama Sama have no chart on their page there, so the
+   charts saved for them on 12 Dec 2026 are baked in below, and
+   Heart of a Servant's section-header chords are placed over its
+   lyrics. No BPM is shown for these songs: the source does not
+   list one. */
 var SONGS=[
 {title:"All Things",artist:"Sovereign Grace Music",category:"Worship",origKey:"C",source:"https://www.chccellgroups.org/songs/all-things",sections:[
 {name:"Intro",lines:[L([P("C","| "),P("C","| ")])]},
@@ -931,8 +933,11 @@ var SONGS=[
 {name:"Verse 3",lines:[L([P("C","Till the day You come in power")]),L([P("Dm/C","Or I reach my final hour")]),L([P("C","You will "),P("F/C","keep "),P("G/C","me"),P("F/C","")]),L([P("C","You’re the author of my story")]),L([P("Dm7","You are faithful, You are for me")]),L([P("C/E","I will "),P("F","praise "),P("Am","You   I "),P("Gsus4","will praise You")])]},
 {name:"Chorus 3",lines:[L([P("C","I know You are working, "),P("G","You are working all things")]),L([P("C/E","All things "),P("F","for "),P("Am","Your "),P("G","glory and my good")]),L([P("C","Lord, You will accomplish "),P("G","everything You promised")]),L([P("C/E","All things "),P("F","for "),P("G","Your "),P("Am","glory and my good")]),L([P("C/E","All things "),P("F","for "),P("G","Your "),P("C","glory and my good")])]},
 ]},
-{title:"Amazing Grace",artist:"John Newton",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/amazing-grace",noChart:true,sections:[
-{name:"No chart yet",lines:[L([P("","Listed at chccellgroups.org, but the song page has no chord chart yet.")])]},
+{title:"Amazing Grace",artist:"John Newton",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/amazing-grace",sections:[
+{name:"Verse 1",lines:[L([P("G","Amazing "),P("C","grace, how "),P("G","sweet the sound")]),L([P("G","That saved a "),P("Em","wretch "),P("D","like me")]),L([P("G","I once was "),P("C","lost, but "),P("G","now am "),P("Em","found")]),L([P("G","Was blind, "),P("D","but now "),P("G","I see")])]},
+{name:"Verse 2",lines:[L([P("G","'Twas "),P("C","grace that "),P("G","taught my heart to fear")]),L([P("G","And grace my "),P("Em","fears "),P("D","relieved")]),L([P("G","How "),P("C","precious did "),P("G","that "),P("Em","grace appear")]),L([P("G","The hour "),P("D","I first "),P("G","believed")])]},
+{name:"Verse 3",lines:[L([P("G","Through "),P("C","many "),P("G","dangers, toils and snares")]),L([P("G","I have "),P("Em","already come"),P("D","")]),L([P("G","'Tis "),P("C","grace hath "),P("G","brought me "),P("Em","safe thus far")]),L([P("G","And grace "),P("D","will lead "),P("G","me home")])]},
+{name:"Verse 4",lines:[L([P("G","When "),P("C","we've been "),P("G","there ten thousand years")]),L([P("G","Bright "),P("Em","shining as "),P("D","the sun")]),L([P("G","We've "),P("C","no less days "),P("G","to sing "),P("Em","God's praise")]),L([P("G","Than when "),P("D","we'd first "),P("G","begun")])]},
 ]},
 {title:"Ang Pasko ay sumapit",artist:"Unknown",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/ang-pasko-ay-sumapit",sections:[
 {name:"Intro",lines:[L([P("Am","| "),P("Am","| "),P("Em","| "),P("B7","| ")]),L([P("Em","| "),P("B7","| ")])]},
@@ -1014,13 +1019,14 @@ var SONGS=[
 {name:"Verse 2",lines:[L([P("D","| "),P("A","| "),P("Bm","| "),P("D","| "),P("G","| ")]),L([P("D","I have seen the "),P("A","things You do")]),L([P("","In a "),P("Bm","sudden hardened hearts "),P("D","begin to "),P("G","move")]),L([P("","And I "),P("D","know that You are "),P("A","good")]),L([P("","In the "),P("Bm","thunders I am "),P("D","under all of "),P("G","You")])]},
 {name:"Bridge",lines:[L([P("G","| "),P("D","| "),P("F#","| "),P("Bm","| "),P("G","| "),P("D","| "),P("Em","| "),P("Asus","| "),P("A","| ")]),L([P("G","All that I am I "),P("D","place in Your hand")]),L([P("F#","All I desire to "),P("Bm","live in Your plan")]),L([P("G","Let mercy surround me and "),P("D","grace overwhelm me")]),L([P("","In my "),P("Em","weakness Lord help me to "),P("Asus","stand"),P("A","")])]},
 ]},
-{title:"Halina't Sama Sama",artist:"Unknown",category:"Praise",origKey:"C",source:"https://www.chccellgroups.org/songs/halinat-sama-sama",noChart:true,sections:[
-{name:"No chart yet",lines:[L([P("","Listed at chccellgroups.org, but the song page has no chord chart yet.")])]},
+{title:"Halina't Sama Sama",artist:"Unknown",category:"Praise",origKey:"C",source:"https://www.chccellgroups.org/songs/halinat-sama-sama",sections:[
+{name:"Intro",lines:[L([P("F","| "),P("Em","| "),P("Am","| "),P("F","| "),P("Em","| "),P("Am","| "),P("Dm","| "),P("G","| "),P("C","| ")])]},
+{name:"Verse",lines:[L([P("C","Halina't "),P("Em","sama-sama")]),L([P("F","Purihin "),P("G","natin Siya")]),L([P("C","Halina't "),P("Em","sama-sama")]),L([P("F","Awitan "),P("G","natin Siya")]),L([P("F","Ipalakpak "),P("Em","ang inyong kamay")]),L([P("F","Itaas at "),P("Em","ikaway")]),L([P("Dm","Lahat ay "),P("G","magsabing "),P("C","Diyos ay buhay")])]},
 ]},
 {title:"Heart of a Servant (Tagalog)",artist:"City Harvest Church",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/heart-of-a-servant-tagalog",sections:[
-{name:"Verse 1",lines:[L([P("G","| "),P("C","| "),P("Cm","| "),P("Em","| "),P("D","| "),P("C","| "),P("D","| ")]),L([P("","SAYO AKO AY LALAPIT,")]),L([P("","DADAMHIN ANG ‘YONG PAG-IBIG")]),L([P("","SUSUNDIN KO ANG IYONG NAIS,")]),L([P("","MUKHA MO ANG SIYANG IBIG")])]},
-{name:"Verse 2",lines:[L([P("G","| "),P("C","| "),P("Cm","| "),P("Em","| "),P("D","| "),P("C","| "),P("D","| ")]),L([P("","DIYOS NG LANGIT AT LUPA,")]),L([P("","SA YAKAP MO’Y UMAASA")]),L([P("","PAG-IBIG MONG DI NAGMAMALIW")]),L([P("","TUNAY KANG KAMANGHA-MANGHA")])]},
-{name:"Chorus",lines:[L([P("G","| "),P("G","| "),P("Em","| "),P("D","| "),P("C","| "),P("Am","| "),P("C","| "),P("D","| ")]),L([P("","O, AKING HESUS, PAG-IBIG NG BUHAY KO")]),L([P("","SASAMA SA’YO SAN KA MAN TUTUNGO")]),L([P("","ANG BUHAY KO’Y TANGING IKAW LAMANG")]),L([P("","AT HABANG BUHAY PAGLILINGKURAN")]),L([P("","SA BAWAT ARAW NA HAHARAPIN KO")]),L([P("","PAGMAMAHAL MO, TANGING SANDIGAN KO")]),L([P("","PUSONG TAPAT SA AKI’Y LIKHAIN")]),L([P("","KRUS MO ANG TANGING YAYAKAPIN")]),L([P("","IKA’Y SUSUNDIN")])]},
+{name:"Verse 1",lines:[L([P("G","SAYO AKO AY LALAPIT,")]),L([P("C","DADAMHIN ANG ‘YONG "),P("Cm","PAG-IBIG")]),L([P("Em","SUSUNDIN KO ANG "),P("D","IYONG NAIS,")]),L([P("C","MUKHA MO ANG "),P("D","SIYANG IBIG")])]},
+{name:"Verse 2",lines:[L([P("G","DIYOS NG LANGIT AT LUPA,")]),L([P("C","SA YAKAP MO’Y "),P("Cm","UMAASA")]),L([P("Em","PAG-IBIG MONG DI "),P("D","NAGMAMALIW")]),L([P("C","TUNAY KANG "),P("D","KAMANGHA-MANGHA")])]},
+{name:"Chorus",lines:[L([P("G","O, AKING HESUS, PAG-IBIG NG BUHAY KO")]),L([P("G","SASAMA SA’YO SAN KA MAN TUTUNGO")]),L([P("Em","ANG BUHAY KO’Y TANGING IKAW LAMANG")]),L([P("D","AT HABANG BUHAY PAGLILINGKURAN")]),L([P("C","SA BAWAT ARAW NA HAHARAPIN KO")]),L([P("Am","PAGMAMAHAL MO, TANGING SANDIGAN KO")]),L([P("C","PUSONG TAPAT SA AKI’Y LIKHAIN")]),L([P("D","KRUS MO ANG TANGING YAYAKAPIN")]),L([P("G","IKA’Y SUSUNDIN")])]},
 ]},
 {title:"Holy Ground",artist:"City Worship",category:"Worship",origKey:"D",source:"https://www.chccellgroups.org/songs/holy-ground",sections:[
 {name:"Verse 1",lines:[L([P("D",""),P("G","Purify these hands, Sanctify my heart")]),L([P("Bm","Let Your presence fill me again and again")]),L([P("G","Lord my heart is open")])]},
@@ -1466,6 +1472,17 @@ var keyReqRef=null;
 var editsRef=null;
 var songEdits={};
 var lastSongEdit=null;
+/* Charts baked into the library on 12 Dec 2026 (Amazing Grace,
+   Halina't Sama Sama, Heart of a Servant — indices 1, 11, 12)
+   supersede any songEdit saved before then, so the baked chart is
+   what displays everywhere; an edit saved after that still wins.
+   The controller also deletes a superseded edit from Firebase. */
+var BAKED_CHARTS_AT=1797074653312;
+var BAKED_CHART_IDX={1:1,11:1,12:1};
+function isSupersededEdit(idx,raw){
+  return !!BAKED_CHART_IDX[idx] &&
+    !(raw && typeof raw.editedAt==='number' && raw.editedAt>BAKED_CHARTS_AT);
+}
 function setSync(mode,text){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; }
 function currentSong(){ return SONGS[S.song]||null; }
 /* One-line song summary for lists. BPM only when the song actually
@@ -1491,6 +1508,7 @@ function ensureFlow(){ var song=currentSong(); if(!song){ S.flow=[]; S.flowIdx=0
    snapshot) never overwrites a newer correction. */
 function applyEditedSong(idx,raw){
   if(typeof idx!=='number' || idx<0 || idx>SONGS.length) return false;
+  if(isSupersededEdit(idx,raw)) return false;
   var normalized=normalizeSong(raw,SONGS[idx]||BASE_SONGS[idx]);
   if(!normalized) return false;
   var prevEdit=songEdits[idx];
@@ -1589,7 +1607,15 @@ function connectFirebase(url){
     editsRef.on('value',function(snap){
       if(editsRef!==myEditsRef) return;
       var v=snap.val()||{}; var changed=false;
-      Object.keys(v).forEach(function(k){ if(applyEditedSong(+k,v[k])) changed=true; });
+      Object.keys(v).forEach(function(k){
+        if(isSupersededEdit(+k,v[k])){
+          /* Clear it for good — the baked chart replaces it. Only
+             the controller writes; other phones just ignore it. */
+          if(S.isController){ try{ var rm=myEditsRef.child(k).remove(); if(rm && rm.catch) rm.catch(function(){}); }catch(e){} }
+          return;
+        }
+        if(applyEditedSong(+k,v[k])) changed=true;
+      });
       if(changed) renderAll();
     });
     if(S.isController){
@@ -2266,7 +2292,9 @@ function saveEditSong(){
   edited.category=document.getElementById('editCategory').value;
   edited.origKey=document.getElementById('editKey').value;
   if(sections){ edited.sections=sections; delete edited.noChart; }
-  edited.editedAt=Date.now();
+  /* A fresh edit must always outrank the baked charts above, even
+     on a phone whose clock is behind. */
+  edited.editedAt=Math.max(Date.now(),BAKED_CHARTS_AT+1);
   var snapshot=editFormSnapshot();
   /* Apply here first and push the live state, so the correction is
      on every phone straight away; the songEdits write below is
