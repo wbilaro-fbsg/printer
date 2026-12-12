@@ -153,13 +153,15 @@ body.player .player-only{display:block!important}
 body.player .playercontrols{display:block}
 
 /* Set list rows */
-.setrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface2);cursor:pointer}
+/* Song rows: title on its own line, meta below it, action in its own
+   column — long meta can never squeeze the title or push the pill out. */
+.setrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface2);cursor:pointer}
 .setrow.now{border-color:var(--accent);outline:2px solid var(--accent);background:var(--surface)}
-.setrow .num{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:900}
+.setrow .num{grid-row:1 / span 2;width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:900}
 .setrow.now .num{background:var(--accent);color:#fff;border-color:var(--accent)}
-.setrow b{flex:1;font-size:15px}
-.setrow small{color:var(--muted);font-weight:700}
-.setrow .setdel{flex:0 0 36px;width:36px;height:36px;min-height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.12);color:inherit;font-weight:900;font-size:16px}
+.setrow b{grid-column:2;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:break-word}
+.setrow small{grid-column:2;min-width:0;color:var(--muted);font-weight:700;line-height:1.35;white-space:normal;overflow-wrap:break-word}
+.setrow .setdel{grid-column:3;grid-row:1 / span 2;width:36px;height:36px;min-height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.12);color:inherit;font-weight:900;font-size:16px}
 
 /* Controller views: steps wizard vs song-list manager */
 .viewtoggle{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 14px}
@@ -186,11 +188,12 @@ body.player .playercontrols{display:block}
 .catchip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;font-weight:800;font-size:13px;padding:8px 16px;min-height:40px}
 .catchip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .liblist{max-height:44vh;overflow-y:auto;margin-top:8px;padding-right:2px}
-.librow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface2);cursor:pointer}
+.librow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface2);cursor:pointer}
 .librow.now{border-color:var(--accent);outline:2px solid var(--accent);background:var(--surface)}
-.librow b{flex:1;font-size:15px;min-width:0}
-.librow small{color:var(--muted);font-weight:700;white-space:nowrap}
-.librow .libact{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font-weight:800;font-size:12px;padding:6px 10px;min-height:36px;white-space:nowrap}
+.librow b{grid-column:1;font-size:15px;line-height:1.25;min-width:0;overflow-wrap:break-word}
+.librow small{grid-column:1;min-width:0;color:var(--muted);font-weight:700;line-height:1.35;white-space:normal;overflow-wrap:break-word}
+.librow .libact{grid-column:2;grid-row:1 / span 2;justify-self:end;max-width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font-weight:800;font-size:12px;padding:6px 10px;min-height:36px;white-space:nowrap}
+@media(max-width:380px){.librow .libact{font-size:11px;padding:6px 8px}}
 .librow .libact.inset{background:var(--accent2);color:#fff;border-color:var(--accent2)}
 
 /* Service schedules */
