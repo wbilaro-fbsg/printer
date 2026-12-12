@@ -182,6 +182,9 @@ body.player .playercontrols{display:block}
 .searchbar input{flex:1;min-width:160px;width:auto}
 .searchbar select{flex:0 0 150px;width:auto}
 .countline{font-size:13px;color:var(--muted);font-weight:700;margin:10px 0 0}
+.catfilter{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.catchip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;font-weight:800;font-size:13px;padding:8px 16px;min-height:40px}
+.catchip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .liblist{max-height:44vh;overflow-y:auto;margin-top:8px;padding-right:2px}
 .librow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface2);cursor:pointer}
 .librow.now{border-color:var(--accent);outline:2px solid var(--accent);background:var(--surface)}
@@ -446,6 +449,7 @@ details{border-top-color:var(--line)}
         <input type="text" id="songSearch" placeholder="Search songs…" aria-label="Search songs">
         <select id="songSort" aria-label="Sort songs"><option value="added">Library order</option><option value="az">A–Z</option></select>
       </div>
+      <div class="catfilter" role="group" aria-label="Filter by category"><button type="button" class="catchip active" data-cat="">All</button><button type="button" class="catchip" data-cat="Praise">Praise</button><button type="button" class="catchip" data-cat="Worship">Worship</button></div>
       <p class="countline" id="songCount"></p>
       <div class="liblist" id="songRow" style="max-height:320px;margin-top:0"></div>
       <details>
@@ -575,6 +579,7 @@ details{border-top-color:var(--line)}
       <div class="kicker" id="heroKicker">Now playing</div>
       <h1 id="songTitle">No songs yet</h1>
       <p id="songMeta"></p>
+      <p id="songSource" class="singer-hide" style="margin-top:6px;font-size:13px"></p>
       <p class="singer-hide" style="margin-top:8px"><span class="pill">Key of <b id="chartKey">—</b></span></p>
     </section>
 
@@ -659,10 +664,12 @@ details{border-top-color:var(--line)}
     </div>
     <div class="card" style="margin-top:16px">
       <h2>All songs <span class="badge" id="mLibCount">0 songs</span></h2>
+      <p class="muted" id="mLibNote" style="margin:4px 0 0"></p>
       <div class="searchbar" style="margin-top:10px">
         <input type="text" id="mSearch" placeholder="Search…" aria-label="Search all songs">
         <select id="mSort" aria-label="Sort songs"><option value="added">Library order</option><option value="az">A–Z</option></select>
       </div>
+      <div class="catfilter" role="group" aria-label="Filter by category"><button type="button" class="catchip active" data-cat="">All</button><button type="button" class="catchip" data-cat="Praise">Praise</button><button type="button" class="catchip" data-cat="Worship">Worship</button></div>
       <p class="countline" id="mCount"></p>
       <div class="liblist" id="mLibList"></div>
       <div style="height:12px"></div>
@@ -841,11 +848,342 @@ function songG2List(){
 function L(parts){ return parts; }
 function P(c,t){ return {c:c,t:t}; }
 
-/* Song library — empty. All previous songs deleted;
-   new songs will be added here when uploaded. */
-var SONGS=[];
+/* Song library — all 40 songs listed at chccellgroups.org/songs
+   (20 Praise, 20 Worship), fetched 12 Dec 2026. Charts transcribed
+   as printed there: section codes expanded (VE=Verse, CH=Chorus,
+   IN=Intro, PR/PC=Pre-Chorus, BR=Bridge, TG=Tag, OU=Outro) and
+   repeated sections numbered so each keeps its own lyrics.
+   A progression printed in a section label (e.g. "VE A / D / F#m")
+   is kept as the section's first chord line. Amazing Grace and
+   Halina't Sama Sama are listed there with no chart on their page,
+   so they carry a "No chart yet" section instead of invented chords.
+   No BPM is shown for these songs: the source does not list one. */
+var SONGS=[
+{title:"All Things",artist:"Sovereign Grace Music",category:"Worship",origKey:"C",source:"https://www.chccellgroups.org/songs/all-things",sections:[
+{name:"Intro",lines:[L([P("C","| "),P("C","| ")])]},
+{name:"Verse 1",lines:[L([P("C","When my heart was cold and lifeless")]),L([P("G","And I wandered in my blindness")]),L([P("C/E","You "),P("F","pursued "),P("C/E","me"),P("F","")]),L([P("C","And before the world was breathing")]),L([P("G","You had chosen to redeem me")]),L([P("C/E","For "),P("F","You loved "),P("Am","me   Lord "),P("Gsus4","You love "),P("G","me")])]},
+{name:"Chorus 1",lines:[L([P("C","I know You are working, "),P("G","You are working all things")]),L([P("C/E","All things "),P("F","for "),P("Am","Your "),P("G","glory and my good")]),L([P("C","Lord, You will accomplish "),P("G","everything You promised")]),L([P("C/E","All things "),P("F","for "),P("G","Your "),P("C","glory and my good")])]},
+{name:"Verse 2",lines:[L([P("Am","Though the enemy is mighty")]),L([P("G","And a thousand fall behind me")]),L([P("C/E","You "),P("F","defend "),P("C/E","me"),P("F","")]),L([P("Am","When the wilderness seems endless")]),L([P("G","And I feel the weight of darkness")]),L([P("C/E","You "),P("F","are with "),P("Am","me   You are "),P("Gsus4","with me")])]},
+{name:"Chorus 2",lines:[L([P("C","I know You are working, "),P("G","You are working all things")]),L([P("C/E","All things "),P("F","for "),P("Am","Your "),P("G","glory and my good")]),L([P("C","Lord, You will accomplish "),P("G","everything You promised")]),L([P("C/E","All things "),P("F","for "),P("G","Your "),P("C","glory and my good")])]},
+{name:"Instrumental",lines:[L([P("C","| "),P("F2","| "),P("Am7","| "),P("G","| ")])]},
+{name:"Verse 3",lines:[L([P("C","Till the day You come in power")]),L([P("Dm/C","Or I reach my final hour")]),L([P("C","You will "),P("F/C","keep "),P("G/C","me"),P("F/C","")]),L([P("C","You’re the author of my story")]),L([P("Dm7","You are faithful, You are for me")]),L([P("C/E","I will "),P("F","praise "),P("Am","You   I "),P("Gsus4","will praise You")])]},
+{name:"Chorus 3",lines:[L([P("C","I know You are working, "),P("G","You are working all things")]),L([P("C/E","All things "),P("F","for "),P("Am","Your "),P("G","glory and my good")]),L([P("C","Lord, You will accomplish "),P("G","everything You promised")]),L([P("C/E","All things "),P("F","for "),P("G","Your "),P("Am","glory and my good")]),L([P("C/E","All things "),P("F","for "),P("G","Your "),P("C","glory and my good")])]},
+]},
+{title:"Amazing Grace",artist:"John Newton",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/amazing-grace",noChart:true,sections:[
+{name:"No chart yet",lines:[L([P("","Listed at chccellgroups.org, but the song page has no chord chart yet.")])]},
+]},
+{title:"Ang Pasko ay sumapit",artist:"Unknown",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/ang-pasko-ay-sumapit",sections:[
+{name:"Intro",lines:[L([P("Am","| "),P("Am","| "),P("Em","| "),P("B7","| ")]),L([P("Em","| "),P("B7","| ")])]},
+{name:"Verse 1",lines:[L([P("Em","Ang Pasko ay sumapit")]),L([P("","Tayo ay "),P("B7","mangagsiawit")]),L([P("","Ng magagandang himig")]),L([P("","Dahil sa ang Diyos ay "),P("Em",""),P("B7","pagi_big")]),L([P("Em","Nang si Kristo'y isilang")]),L([P("E7","May tatlong haring "),P("Am","nagsidalaw")]),L([P("","At ang bawat "),P("Em","isa ay "),P("B7","nagsipaghandog")]),L([P("","Ng tanging "),P("Em","alay")])]},
+{name:"Chorus 1",lines:[L([P("D","Bagong taon ay "),P("G","magbagongbuhay")]),L([P("B7","Nang lumigaya ang "),P("Em","ating bayan")]),L([P("Am","Tayo'y magsikap "),P("Em","upang makamtan")]),L([P("","Natin "),P("F#7","ang "),P("B7","kasaganaan")])]},
+{name:"Verse 2",lines:[L([P("Em","Tayo'y mangagsiawit")]),L([P("","Habang ang mundo'y "),P("B7","tahimik")]),L([P("","Ang araw ay sumapit")]),L([P("","Ng sanggol na dulot ng "),P("Em",""),P("B7","langit")]),L([P("Em","Tayo ay magmahalan")]),L([P("E7","Ating sundin ang gintong "),P("Am","aral")]),L([P("","At magbuhat "),P("Em","ngayon")]),L([P("","Kahit hindi "),P("B7","Pasko ay "),P("Em","magbigayan")])]},
+{name:"Chorus 2",lines:[L([P("D","Bagong taon ay "),P("G","magbagongbuhay")]),L([P("B7","Nang lumigaya ang "),P("Em","ating bayan")]),L([P("Am","Tayo'y magsikap "),P("Em","upang makamtan")]),L([P("","Natin "),P("F#7","ang "),P("B7","kasaganaan")])]},
+{name:"Verse 3",lines:[L([P("Em","Tayo'y mangagsiawit")]),L([P("","Habang ang mundo'y "),P("B7","tahimik")]),L([P("","Ang araw ay sumapit")]),L([P("","Ng sanggol na dulot ng "),P("Em",""),P("B7","langit")]),L([P("Em","Tayo ay magmahalan")]),L([P("E7","Ating sundin ang gintong "),P("Am","aral")]),L([P("","At magbuhat "),P("Em","ngayon")]),L([P("","Kahit hindi "),P("B7","Pasko ay "),P("Em","magbigayan")])]},
+{name:"Outro",lines:[L([P("Am","At magbuhat "),P("Em","ngayon")]),L([P("","Kahit hindi "),P("B7","Pasko ay "),P("Am","magbigayan")]),L([P("Em","| "),P("B7","| "),P("Em","| ")])]},
+]},
+{title:"Center",artist:"BETHEL MUSIC",category:"Worship",origKey:"A",source:"https://www.chccellgroups.org/songs/center",sections:[
+{name:"Verse 1",lines:[L([P("A","Maybe we’ve made this complicated")]),L([P("D","More than it was ever meant to be")]),L([P("F#m","Hasn’t it always been about the same thing")]),L([P("D","Lord, bring us back to simple things")])]},
+{name:"Chorus",lines:[L([P("D","You, be the "),P("F#m","center "),P("A","of it "),P("E","all")]),L([P("","My heart belongs to "),P("D","You")]),L([P("","My "),P("F#m","Savior "),P("A","all in "),P("E","all")]),L([P("","You’re the one I hold on "),P("C#m","to")]),L([P("","For the beauty of Your "),P("F#m","Name")]),L([P("","My soul will live to "),P("D","say Jesus")]),L([P("","I love "),P("E","You")])]},
+{name:"Verse 2",lines:[L([P("A","Teach us to discern the moment")]),L([P("","When to "),P("D","serve and when to sit here at Your feet")]),L([P("F#m","Keep us awake to what’s important")]),L([P("","Just like "),P("D","Mary chose the better thing")])]},
+{name:"Tag",lines:[L([P("F#m","Oh how I love You")]),L([P("C#m","Oh how I love "),P("D","You")]),L([P("","Jesus I love "),P("E","You")])]},
+{name:"Bridge",lines:[L([P("D","My whole life for Your glory")]),L([P("","My whole "),P("E","world for You only")]),L([P("F#m","Everything for the honor of "),P("C#m","Your Name")]),L([P("","If my "),P("D","days tell a story")]),L([P("","Let it "),P("E","be of You only")]),L([P("F#m","Everything for the honor of "),P("C#m","Your Name")])]},
+{name:"Outro",lines:[L([P("A","My soul "),P("D","will choose to say")]),L([P("","Jesus, I "),P("E","love You")]),L([P("","My soul will "),P("A","live to "),P("D","say Jesus, I love You")]),L([P("","Jesus, I "),P("E","love "),P("D","You")])]},
+]},
+{title:"Diyos Ka Sa Amin",artist:"Hope Filipino Worship",category:"Worship",origKey:"E",source:"https://www.chccellgroups.org/songs/diyos-ka-sa-amin",sections:[
+{name:"Intro / Instrumental",lines:[L([P("E","| "),P("A","| "),P("C#m","| "),P("B","| "),P("A","| ")])]},
+{name:"Verse 1",lines:[L([P("E","O "),P("E/G#","Diyos,")]),L([P("","Ikaw ang "),P("A","tunay na "),P("B","dakila sa "),P("E","mundo"),P("E/G#","")]),L([P("","Ikaw nag "),P("A","haring nagmahal "),P("B","ng tulad "),P("C#m","ko")])]},
+{name:"Pre-Chorus 1",lines:[L([P("B","Ginawa Mo'ng "),P("E/G#","lahat")]),L([P("","Pag-ibig "),P("F#m","Mo ay tapat "),P("E/G#","at "),P("B","wagas")])]},
+{name:"Verse 2",lines:[L([P("E","O "),P("E/G#","Diyos,")]),L([P("","Wala nang "),P("A","papantay sa "),P("B","kabutihan "),P("E","Mo"),P("E/G#","")]),L([P("","Ang ngalan "),P("A","Mo'y itataas "),P("B","sa buhay "),P("C#m","ko")])]},
+{name:"Pre-Chorus 2",lines:[L([P("B","Sundin ang "),P("E/G#","loob Mo")]),L([P("","Iparinig "),P("F#m","ang "),P("E/G#","na  -  "),P("A",""),P("B","is Mo")])]},
+{name:"Chorus 1",lines:[L([P("E","Sa lahat ng "),P("E/G#","panahon, "),P("A","Diyos "),P("B","Ka sa amin")]),L([P("","Sa "),P("E","lahat ng "),P("E/G#","oras, "),P("A","nariyan para "),P("B","sa'min")]),L([P("C#m","Panginoong "),P("B","Hesus, "),P("A","purihin "),P("E/G#","Ka")]),L([P("F#m","Dakilain Ka sa "),P("E/G#","buhay  "),P("A",""),P("B","ko")]),L([P("","'Aming Ama")])]},
+{name:"Instrumental to Transpose",lines:[L([P("C#m","| "),P("B","| "),P("E/G#","| "),P("A","| ")]),L([P("C#m","| "),P("B","| "),P("E/G#","| "),P("A","| ")]),L([P("C#m","| "),P("B","| "),P("E/G#","| "),P("A","| ")]),L([P("C#m","| "),P("B","| "),P("C","| "),P("D","| ")])]},
+{name:"Chorus 2",lines:[L([P("F","Sa lahat ng "),P("F/A","panahon, "),P("A#","Diyos "),P("C","Ka sa amin")]),L([P("","Sa "),P("F","lahat ng "),P("F/A","oras, "),P("A#","nariyan para "),P("C","sa'min")]),L([P("Dm","Panginoong "),P("C","Hesus, "),P("A#","purihin "),P("F/A","Ka")]),L([P("Gm","Dakilain Ka sa "),P("F/A","buhay  "),P("A#",""),P("C","ko")]),L([P("","Di "),P("F","nagbabago, "),P("F/A","Diyos Ka "),P("A#","sa amin"),P("C","")]),L([P("F","Tanging "),P("F/A","sandigan, "),P("A#","nariyan para "),P("C","sa'min")]),L([P("Dm","Panginoong "),P("C","Hesus, "),P("A#","maghari "),P("F/A","Ka")]),L([P("Gm","Magliwanag Ka sa "),P("F/A","buhay  "),P("A#",""),P("C","ko")]),L([P("","'Aming Ama")])]},
+{name:"Outro",lines:[L([P("F","| "),P("A#","| "),P("Dm","| "),P("C","| "),P("A#","| ")])]},
+]},
+{title:"Drenched In Love",artist:"Bethel Worship",category:"Praise",origKey:"G",source:"https://www.chccellgroups.org/songs/drenched-in-love",sections:[
+{name:"Chorus",lines:[L([P("G","| "),P("D","| "),P("Em","| "),P("G","| "),P("D","| "),P("G","| ")]),L([P("","Oh precious is the flow, that makes me white as snow")]),L([P("","No other fount I know, I am washed")]),L([P("","I am washed I am drenched in love")])]},
+{name:"Verse 1",lines:[L([P("G","| "),P("C","| "),P("G","| "),P("Em","| "),P("G","| "),P("D","| "),P("G","| ")]),L([P("","Oh our souls atoned by the blood of the lamb")]),L([P("","I’m not a slave to what once held me damned")]),L([P("","How beautiful that cleansing flood")]),L([P("","I am washed I am washed I am drenched in love")])]},
+{name:"Interlude",lines:[L([P("C","| "),P("G","| "),P("C","| "),P("G","| "),P("C","| "),P("G","| "),P("D","| "),P("","(2x)")]),L([P("","Oh oh oh oh oh oh")]),L([P("","Oh oh oh oh oh")])]},
+{name:"Verse 2",lines:[L([P("G","| "),P("C","| "),P("G","| "),P("Em","| "),P("G","| "),P("D","| "),P("G","| ")]),L([P("","All filth made clean in that crimson sea")]),L([P("","I’m not ashamed of what once shackled me")]),L([P("","How infinite, that grace divine")]),L([P("","I am free I am free I am a child of God")])]},
+{name:"Bridge A",lines:[L([P("Em","| "),P("C","| "),P("G","| "),P("D","| "),P("","(4x)")]),L([P("","How priceless, how precious")]),L([P("","There is power in the blood of Jesus")])]},
+{name:"Bridge B",lines:[L([P("Em","| "),P("C","| "),P("G","| "),P("D","| "),P("","(4x)")]),L([P("","Power Power Wonder working power")]),L([P("","in the blood of the lamb")])]},
+{name:"Verse 3",lines:[L([P("G","| "),P("C","| "),P("G","| "),P("Em","| "),P("G","| "),P("D","| "),P("G","| ")]),L([P("","Yeah I was buried deep with Christ My Lord")]),L([P("","Now I’m raised to life forevermore")]),L([P("","My name’s been carved upon your Heart")]),L([P("","No not death no not Hell could ever")]),L([P("","Rip us apart")])]},
+{name:"Outro",lines:[L([P("Em","| "),P("D","| "),P("Em","| "),P("C","| "),P("D","| "),P("G","| ")]),L([P("","I am washed I am washed I am")]),L([P("","drenched in love")]),L([P("","I am washed I am washed I am")]),L([P("","drenched in love")])]},
+]},
+{title:"Faithfulness",artist:"Lakewood Music",category:"Praise",origKey:"C",source:"https://www.chccellgroups.org/songs/faithfulness",sections:[
+{name:"Intro",lines:[L([P("C","| ")])]},
+{name:"Chorus 1",lines:[L([P("C","Your mercies are new every morning")]),L([P("C","Your steadfast love will never end")]),L([P("C","This hope won't fade in the "),P("F",""),P("C","evening")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")])]},
+{name:"Interlude 1",lines:[L([P("C","| "),P("Csus","| "),P("C","| "),P("Csus","| "),P("C","| ")]),L([P("C","| "),P("Csus","| "),P("C","| "),P("Csus","| "),P("C","| ")])]},
+{name:"Verse 1",lines:[L([P("C","Every hour, every minute of my life")]),L([P("","Has been part of Your "),P("Am7","design")]),L([P("","Lord, the "),P("F","whole world's in Your "),P("C","hand")]),L([P("C","Every trial, every battle that I face")]),L([P("","God, You've met me there with "),P("Am7","grace")]),L([P("","Every "),P("F","part has served Your "),P("C","plan")])]},
+{name:"Pre-Chorus 1",lines:[L([P("","Through it "),P("G","all")]),L([P("","You've been "),P("C/E","so, so "),P("F","good")]),L([P("","Kept Your "),P("G","word")]),L([P("","Like You "),P("Am7","said You "),P("F","would")])]},
+{name:"Chorus 2",lines:[L([P("C","Your mercies are new every morning")]),L([P("C","Your steadfast love will never end")]),L([P("C","This hope won't fade in the "),P("F",""),P("C","evening")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")])]},
+{name:"Interlude 2",lines:[L([P("C","| "),P("Csus","| "),P("C","| "),P("Csus","| "),P("C","| ")])]},
+{name:"Verse 2",lines:[L([P("C","Here and now")]),L([P("C","Looking back on where I've been")]),L([P("","Still as good as You were "),P("Am7","then")]),L([P("","There's no "),P("F","limit to Your "),P("C","love")])]},
+{name:"Pre-Chorus 2",lines:[L([P("","Through it "),P("G","all")]),L([P("","You've been "),P("C/E","so, so "),P("F","good")]),L([P("","Kept Your "),P("G","word")]),L([P("","Like You "),P("Am7","said You "),P("F","would")])]},
+{name:"Chorus 3",lines:[L([P("C","Your mercies are new every morning")]),L([P("C","Your steadfast love will never end")]),L([P("C","This hope won't fade in the "),P("F",""),P("C","evening")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")])]},
+{name:"Bridge",lines:[L([P("","Oh oh "),P("Am7","oh")]),L([P("","Oh oh "),P("F","oh oh")]),L([P("C","Oh how great, "),P("Em","oh how great")]),L([P("","Oh oh "),P("Am7","oh")]),L([P("","Oh oh "),P("F","oh oh")]),L([P("C","Lord, how great is Your "),P("Em","faithfulness")]),L([P("","Oh oh "),P("Am7","oh")]),L([P("","Oh oh "),P("F","oh oh")]),L([P("C/G","Oh how great, "),P("G/B","oh how great")]),L([P("","Oh oh "),P("Am7","oh")]),L([P("","Oh oh "),P("F/A","oh oh")]),L([P("C/G","Lord, how great is Your "),P("G","faithfulness"),P("F","")])]},
+{name:"Pre-Chorus 3",lines:[L([P("","Through it "),P("G","all")]),L([P("","You've been "),P("C/E","so, so "),P("F","good")]),L([P("","Kept Your "),P("G","word")]),L([P("","Like You "),P("Am7","said You "),P("F","would")]),L([P("","Through it "),P("G","all")]),L([P("","You've been "),P("C/E","so, so "),P("F","good")]),L([P("","Kept Your "),P("G","word")]),L([P("","Like You "),P("Am7","said You "),P("F","would")])]},
+{name:"Chorus 4",lines:[L([P("","C           N.C              C")]),L([P("","Your mercies are new every morning")]),L([P("","N.C                               C")]),L([P("","Your steadfast love will never end")]),L([P("","N.C")]),L([P("","This hope won't fade in the evening")]),L([P("Am7","Lord, how great is Your faithfulness")]),L([P("C","Your mercies are new every morning")]),L([P("C","Your steadfast love will never end")]),L([P("C","This hope won't fade in the "),P("F",""),P("C","evening")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("Dm",""),P("C/E","faithfulness")]),L([P("Am7","Lord, how "),P("G","great is Your "),P("F",""),P("C","faithfulness")])]},
+{name:"Outro",lines:[L([P("C","| "),P("Csus","| "),P("C","| "),P("Csus","| "),P("C","| ")]),L([P("C","| "),P("Csus","| "),P("C","| "),P("Csus","| "),P("C","| ")])]},
+]},
+{title:"Fall Like Rain",artist:"Unknown",category:"Praise",origKey:"D#",source:"https://www.chccellgroups.org/songs/fall-like-rain",sections:[
+{name:"Verse 1",lines:[L([P("C","God, I live to worship You")]),L([P("G","All my life I offer You")]),L([P("Am","Simple melodies of sacrifice")]),L([P("F","Open hands and open heart")]),L([P("C","You’re the only one I want")]),L([P("G","Your presence is my treasure, my delight")])]},
+{name:"Chorus",lines:[L([P("C","Fall like rain")]),L([P("G","Holy Spirit")]),L([P("Am","Fall like rain")]),L([P("C","Holy Spirit")]),L([P("C","Have Your way")]),L([P("G","Let Your Glory fall down")]),L([P("Am","Let Your Glory fall down")])]},
+{name:"Verse 2",lines:[L([P("C","One thing I ask, one thing I seek")]),L([P("G","So much more than anything")]),L([P("Am","To dwell within Your house for all my days")]),L([P("F","Knowing You is everything")]),L([P("C","So I let go of lesser things")]),L([P("G","You alone are worthy of my praise")]),L([P("Am","Stir in me a passion for Your Name")])]},
+]},
+{title:"Goodness Of God",artist:"Bethel Music",category:"Worship",origKey:"G#",source:"https://www.chccellgroups.org/songs/goodness-of-god",sections:[
+{name:"Verse 1",lines:[L([P("G#","I love you, Lord")]),L([P("","For your "),P("C#","mercy never fails "),P("G#","me")]),L([P("","All my "),P("Fm","days, I’ve been held "),P("C#","in your hands"),P("D#","")]),L([P("","From the moment that I "),P("Fm","wake up"),P("C#","")]),L([P("","Until I lay my "),P("G#","head"),P("D#",""),P("Fm","")]),L([P("","I will "),P("C#","sing of the "),P("D#","goodness of God"),P("G#","")])]},
+{name:"Chorus",lines:[L([P("C#","All my life you have been "),P("G#","faithful")]),L([P("C#","All my life you have been "),P("G#","so, so good"),P("D#","")]),L([P("C#","With every breath that I am "),P("G#","able"),P("D#",""),P("Fm","")]),L([P("","I will sing "),P("C#","of the "),P("D#","goodness of God"),P("G#","")])]},
+{name:"Verse 2",lines:[L([P("G#","I love your voice")]),L([P("","You have "),P("C#","led me through the fire"),P("G#","")]),L([P("","In darkest "),P("Fm","night you are "),P("C#","close like no other"),P("D#","")]),L([P("","I’ve known you as a "),P("Fm","father"),P("C#","")]),L([P("","I’ve known you as a "),P("G#","friend"),P("D#",""),P("Fm","")]),L([P("","I have "),P("C#","lived in the "),P("D#","goodness of God"),P("G#","")])]},
+{name:"Bridge",lines:[L([P("G#","Your goodness is "),P("C#","running after")]),L([P("","It’s "),P("D#","running after me"),P("G#","")]),L([P("G#","Your goodness is "),P("C#","running after")]),L([P("","It’s "),P("D#","running after me"),P("G#","")]),L([P("","With my "),P("G#","life laid down, I’m surrendered "),P("C#","now")]),L([P("","I "),P("D#","give you everything"),P("Fm","")]),L([P("G#","Your goodness is "),P("C#","running after")]),L([P("","It’s "),P("D#","running after me"),P("G#","")])]},
+]},
+{title:"Great Things",artist:"Phil Wickham",category:"Praise",origKey:"G",source:"https://www.chccellgroups.org/songs/great-things",sections:[
+{name:"Intro",lines:[L([P("G","| "),P("Am","| "),P("Em","| "),P("C","| ")])]},
+{name:"Verse 1",lines:[L([P("G","Come let us worship our King")]),L([P("G","Come let us bow at His feet")]),L([P("","He has done "),P("C","great things")]),L([P("G","See what our Savior has done")]),L([P("G","See how His love overcomes")]),L([P("","He has done "),P("C","great things")]),L([P("","He has done "),P("Em","great things"),P("D","")])]},
+{name:"Chorus",lines:[L([P("G","Oh, hero of Heaven, You conquer the grave")]),L([P("","You "),P("Em","free every captive and break every chain")]),L([P("","Oh "),P("C","God, You have done great things")]),L([P("","We "),P("G","dance in Your freedom, awake and alive")]),L([P("","Oh "),P("Em","Jesus, our Savior, Your name lifted high")]),L([P("","Oh "),P("C","God, You have done great things")])]},
+{name:"Verse 2",lines:[L([P("G","You've been faithful through every storm")]),L([P("","You'll be "),P("G","faithful forevermore")]),L([P("","You have done "),P("C","great things")]),L([P("","And I "),P("G","know You will do it again")]),L([P("","For Your "),P("G","promise is \"Yes and amen\"")]),L([P("","You will do "),P("C","great things")]),L([P("","God, You do "),P("Em","great things"),P("D","")])]},
+{name:"Bridge",lines:[L([P("C","Hallelujah "),P("D","God, above it all")]),L([P("Em","Hallelujah "),P("G","God, unshakable")]),L([P("C","Hallelujah, "),P("D","You have done great "),P("Em","things")]),L([P("C","Hallelujah "),P("D","God, above it all")]),L([P("Em","Hallelujah "),P("G","God, unshakable")]),L([P("C","Hallelujah, "),P("D","You have done great "),P("Em","things")]),L([P("","You've done great "),P("D","things")])]},
+{name:"Tag",lines:[L([P("D","You have done "),P("Em","great things")]),L([P("D","Oh God, You do "),P("C","great things")])]},
+]},
+{title:"Greater are You",artist:"City Harvest Church",category:"Worship",origKey:"D",source:"https://www.chccellgroups.org/songs/greater-are-you",sections:[
+{name:"Verse 1",lines:[L([P("D","| "),P("A","| "),P("Bm","| "),P("D","| "),P("G","| ")]),L([P("D","I have read and "),P("A","I have sung")]),L([P("","All the "),P("Bm","songs of Your love and "),P("D","what it’s "),P("G","done")]),L([P("","I have "),P("D","prayed and I have "),P("A","praised")]),L([P("","To the "),P("Bm","best that my "),P("D","abilities "),P("G","allow")])]},
+{name:"Pre-Chorus",lines:[L([P("Em","| "),P("D","| "),P("C","| "),P("A","| ")]),L([P("Em","But my God I know "),P("D","that I’m Your child")]),L([P("","And "),P("C","all You ask of me is to "),P("A","believe")])]},
+{name:"Chorus",lines:[L([P("D","| "),P("A","| "),P("Bm","| "),P("Am","| "),P("D","| "),P("G","| "),P("Em","| "),P("A","| ")]),L([P("D","Greater "),P("A","are You, over "),P("Bm","the worst of pain")]),L([P("Am","Under Your "),P("D","loving "),P("G","rain, I’m "),P("D","restored")]),L([P("","Now "),P("Em","all that I am is "),P("A","Yours")]),L([P("","Stronger are "),P("D","You, You "),P("A","carry me in Your "),P("Bm","embrace")]),L([P("Am","Unchanging through "),P("D","all of my "),P("G","days, My "),P("D","reward")]),L([P("","Is "),P("Em","knowing that I am "),P("A","Yours")]),L([P("","Lord I am "),P("D","Yours")])]},
+{name:"Verse 2",lines:[L([P("D","| "),P("A","| "),P("Bm","| "),P("D","| "),P("G","| ")]),L([P("D","I have seen the "),P("A","things You do")]),L([P("","In a "),P("Bm","sudden hardened hearts "),P("D","begin to "),P("G","move")]),L([P("","And I "),P("D","know that You are "),P("A","good")]),L([P("","In the "),P("Bm","thunders I am "),P("D","under all of "),P("G","You")])]},
+{name:"Bridge",lines:[L([P("G","| "),P("D","| "),P("F#","| "),P("Bm","| "),P("G","| "),P("D","| "),P("Em","| "),P("Asus","| "),P("A","| ")]),L([P("G","All that I am I "),P("D","place in Your hand")]),L([P("F#","All I desire to "),P("Bm","live in Your plan")]),L([P("G","Let mercy surround me and "),P("D","grace overwhelm me")]),L([P("","In my "),P("Em","weakness Lord help me to "),P("Asus","stand"),P("A","")])]},
+]},
+{title:"Halina't Sama Sama",artist:"Unknown",category:"Praise",origKey:"C",source:"https://www.chccellgroups.org/songs/halinat-sama-sama",noChart:true,sections:[
+{name:"No chart yet",lines:[L([P("","Listed at chccellgroups.org, but the song page has no chord chart yet.")])]},
+]},
+{title:"Heart of a Servant (Tagalog)",artist:"City Harvest Church",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/heart-of-a-servant-tagalog",sections:[
+{name:"Verse 1",lines:[L([P("G","| "),P("C","| "),P("Cm","| "),P("Em","| "),P("D","| "),P("C","| "),P("D","| ")]),L([P("","SAYO AKO AY LALAPIT,")]),L([P("","DADAMHIN ANG ‘YONG PAG-IBIG")]),L([P("","SUSUNDIN KO ANG IYONG NAIS,")]),L([P("","MUKHA MO ANG SIYANG IBIG")])]},
+{name:"Verse 2",lines:[L([P("G","| "),P("C","| "),P("Cm","| "),P("Em","| "),P("D","| "),P("C","| "),P("D","| ")]),L([P("","DIYOS NG LANGIT AT LUPA,")]),L([P("","SA YAKAP MO’Y UMAASA")]),L([P("","PAG-IBIG MONG DI NAGMAMALIW")]),L([P("","TUNAY KANG KAMANGHA-MANGHA")])]},
+{name:"Chorus",lines:[L([P("G","| "),P("G","| "),P("Em","| "),P("D","| "),P("C","| "),P("Am","| "),P("C","| "),P("D","| ")]),L([P("","O, AKING HESUS, PAG-IBIG NG BUHAY KO")]),L([P("","SASAMA SA’YO SAN KA MAN TUTUNGO")]),L([P("","ANG BUHAY KO’Y TANGING IKAW LAMANG")]),L([P("","AT HABANG BUHAY PAGLILINGKURAN")]),L([P("","SA BAWAT ARAW NA HAHARAPIN KO")]),L([P("","PAGMAMAHAL MO, TANGING SANDIGAN KO")]),L([P("","PUSONG TAPAT SA AKI’Y LIKHAIN")]),L([P("","KRUS MO ANG TANGING YAYAKAPIN")]),L([P("","IKA’Y SUSUNDIN")])]},
+]},
+{title:"Holy Ground",artist:"City Worship",category:"Worship",origKey:"D",source:"https://www.chccellgroups.org/songs/holy-ground",sections:[
+{name:"Verse 1",lines:[L([P("D",""),P("G","Purify these hands, Sanctify my heart")]),L([P("Bm","Let Your presence fill me again and again")]),L([P("G","Lord my heart is open")])]},
+{name:"Verse 2",lines:[L([P("D","I "),P("G","am standing now, On holy ground")]),L([P("Bm","Holy Spirit meet me again and again")]),L([P("A","Lord my heart is open")])]},
+{name:"Chorus",lines:[L([P("D","Come now, set my heart on fire")]),L([P("Bm7","You are all that I desire")]),L([P("G","I "),P("Asus","just "),P("A","wanna love You forever and ever")])]},
+{name:"Bridge",lines:[L([P("G","I "),P("D/F#","give "),P("Bm7","You everything I have")]),L([P("A","I give You everything I am")]),L([P("G",""),P("D/F#","Nothing "),P("Em7","compares to You, Jesus")]),L([P("A","I pour out my love on You")])]},
+]},
+{title:"Holy Spirit Come",artist:"City Harvest Church",category:"Worship",origKey:"C",source:"https://www.chccellgroups.org/songs/holy-spirit-come",sections:[
+{name:"Verse",lines:[L([P("C","Holy Spirit come")]),L([P("","Come and move in "),P("G","us")]),L([P("","Come and do a "),P("Am","new thing")]),L([P("","In our "),P("Em","hearts")]),L([P("","We want more of "),P("F","You")]),L([P("","We cry out to "),P("C","You")]),L([P("","Holy Spirit "),P("Dm","come")]),L([P("","We want more of "),P("G","You")]),L([P("","We want more of "),P("C","You")])]},
+{name:"Tag",lines:[L([P("C","I want "),P("G","more of You "),P("Am","Holy Spirit")]),L([P("","I want "),P("F","more of "),P("Dm","You in my "),P("G","life")]),L([P("","I want "),P("C","more of "),P("G","You Holy "),P("Am","Spirit")]),L([P("","Nothing "),P("F","else can "),P("G","satisfy"),P("C","")])]},
+{name:"Bridge",lines:[L([P("C","All I want is just to "),P("G","know Your heart")]),L([P("","And would You "),P("Am","keep me here until we're "),P("F","one")])]},
+]},
+{title:"Jesus At The Center",artist:"Israel Houghton",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/jesus-at-the-center",sections:[
+{name:"Verse 1",lines:[L([P("G","Jesus at the "),P("Am","center of it "),P("G","all")]),L([P("C","Jesus at the "),P("G","center of it "),P("D","all")]),L([P("C","From beginning to the "),P("Em","end")]),L([P("D","It will always be, "),P("Em7","it's always been You")]),L([P("C","Jesus, "),P("D","Jesus")])]},
+{name:"Chorus 1",lines:[L([P("G","Nothing else "),P("C","matters, "),P("Am","nothing in this world will "),P("G","do")]),L([P("","Jesus You're "),P("C","the center, "),P("Am","and everything revolves around "),P("Em7","You")]),L([P("","Jesus "),P("D","You at the center of it "),P("G","all"),P("Am7",""),P("Bm7",""),P("Cmaj7","")]),L([P("","at the center of it "),P("G","all"),P("Am7",""),P("Bm7",""),P("Cmaj7","")])]},
+{name:"Verse 2",lines:[L([P("G","So Jesus be "),P("Am","the center of "),P("G","my life")]),L([P("C","Jesus be the "),P("G","center of my "),P("D","life")]),L([P("C","From beginning to the "),P("Em","end")]),L([P("D","It will always be, "),P("Em7","it's always been You")]),L([P("C","Jesus, Oh "),P("D","Jesus")])]},
+{name:"Chorus 2",lines:[L([P("G","Nothing else "),P("C","matters, "),P("Am","nothing in this world will "),P("G","do")]),L([P("","Jesus You're "),P("C","the center, "),P("Am","and everything revolves around "),P("Em7","You")]),L([P("","Jesus "),P("D","You")])]},
+{name:"Bridge",lines:[L([P("D","From my heart to the Heaven")]),L([P("Em7","Jesus be "),P("G","the center")]),L([P("","It's "),P("C","all about You")]),L([P("","Yes it's "),P("D","all about You")])]},
+{name:"Chorus 3",lines:[L([P("C","Nothing "),P("Am","else matters, nothing in "),P("G","this world will do")]),L([P("","Jesus You're "),P("C","the center, "),P("Am","and everything revolves around "),P("Em","You")]),L([P("","Jesus "),P("D","You")])]},
+{name:"Verse 3",lines:[L([P("G","Jesus be the "),P("Am","center of Your "),P("G","Church")]),L([P("C","Jesus be the "),P("G","center of Your "),P("D","Church")]),L([P("C","And every knee will "),P("Em","bow")]),L([P("D","Every tongue shall "),P("Em7","confess You")]),L([P("C","Jesus "),P("D","Jesus")])]},
+{name:"Ending",lines:[L([P("C","Jesus "),P("D","Jesus")]),L([P("C","SP")]),L([P("G","| "),P("C","| "),P("Am","| "),P("D","| ")])]},
+]},
+{title:"Jesus Is The Answer",artist:"Unknown",category:"Worship",origKey:"G",source:"https://www.chccellgroups.org/songs/jesus-is-the-answer",sections:[
+{name:"Verse",lines:[L([P("D","Jesus is the "),P("F#m","answer "),P("G","for the world "),P("D","today.")]),L([P("G","Above him there's no "),P("D","other.")]),L([P("G","Jesus is the "),P("A","way")]),L([P("D","Jesus is the "),P("F#m","answer "),P("G","for the world "),P("D","today.")]),L([P("G","Above him there's no "),P("D","other.")]),L([P("G","Jesus "),P("A","is the "),P("D","way")]),L([P("D","If you have some "),P("F#m","questions in the "),P("G","corners of your "),P("D","mind,")]),L([P("G","Traces of "),P("D","discouragement and "),P("Em","peace you cannot "),P("A","find,")]),L([P("D","Reflections of your "),P("F#m","past seem to "),P("G","face you every "),P("D","day,")]),L([P("","But "),P("G","this one thing I "),P("D","do know:")]),L([P("G","Jesus "),P("A","is the "),P("D","way.")]),L([P("D","I know you've got "),P("F#m","mountains that you "),P("G","think you cannot "),P("D","climb.")]),L([P("G","I know your skies are "),P("D","dark, you "),P("Em","think the Sun won't "),P("A","shine.")]),L([P("D","In case you "),P("F#m","don't know, but the "),P("G","Word of God is "),P("D","true.")]),L([P("","And "),P("G","ev'rything He's "),P("D","promised, "),P("G","He will "),P("A","do it for "),P("D","you.")])]},
+]},
+{title:"Jesus My Everything",artist:"Common Gathering",category:"Worship",origKey:"F#",source:"https://www.chccellgroups.org/songs/jesus-my-everything",sections:[
+{name:"Intro",lines:[L([P("F#","| "),P("B","| "),P("F#/A#","| "),P("B","| ")])]},
+{name:"Verse 1",lines:[L([P("F#","What can "),P("B","satisfy")]),L([P("","What only You can "),P("F#/A#","fill")]),L([P("","The longing to be "),P("B","known again")]),L([P("F#","Desperately I "),P("B","seek")]),L([P("","A cup that won’t run "),P("F#/A#","dry")]),L([P("","Fill me with Your "),P("B","love again")])]},
+{name:"Pre-Chorus 1",lines:[L([P("G#m","Purify "),P("F#/A#","my "),P("B","heart")]),L([P("F#/A#","My one "),P("B","desire")]),L([P("","To "),P("D#m","lay at Your "),P("C#","feet")])]},
+{name:"Chorus 1",lines:[L([P("F#","Jesus, I give to "),P("C#","You")]),L([P("","Every part of "),P("D#m","me")]),L([P("","My "),P("F#/A#",""),P("B","everything")]),L([P("F#","Surrender "),P("F#/A#","all my "),P("C#","crowns")]),L([P("","Count it all as "),P("D#m","loss")]),L([P("","You’re "),P("F#/A#",""),P("B","everything")])]},
+{name:"Verse 2",lines:[L([P("F#","What can bear the "),P("B","weight")]),L([P("","Of all my sin and "),P("F#/A#","shame")]),L([P("","There’s only one found "),P("B","worthy")]),L([P("F#","There upon that "),P("B","tree")]),L([P("","Your blood poured out for "),P("F#/A#","me")]),L([P("","You rose to bring me "),P("B","back to life")])]},
+{name:"Pre-Chorus 2",lines:[L([P("G#m","Purify "),P("F#/A#","my "),P("B","heart")]),L([P("F#/A#","My one "),P("B","desire")]),L([P("","To "),P("D#m","lay at Your "),P("C#","feet")]),L([P("G#m","Purify "),P("F#/A#","my "),P("B","heart")]),L([P("","No "),P("F#/A#","matter the "),P("B","cost")]),L([P("","You’re the "),P("D#m","only song "),P("C#","I sing")])]},
+{name:"Chorus 2",lines:[L([P("F#","Jesus, I give to "),P("C#","You")]),L([P("","Every part of "),P("D#m","me")]),L([P("","My "),P("F#/A#",""),P("B","everything")]),L([P("F#","Surrender "),P("F#/A#","all my "),P("C#","crowns")]),L([P("","Count it all as "),P("D#m","loss")]),L([P("","You’re "),P("F#/A#",""),P("B","everything")]),L([P("F#","Jesus, I give to "),P("C#","You")]),L([P("","Every part of "),P("D#m","me")]),L([P("","My "),P("F#/A#",""),P("B","everything")]),L([P("F#","Surrender "),P("F#/A#","all my "),P("C#","crowns")]),L([P("","Count it all as "),P("D#m","loss")]),L([P("","You’re "),P("F#/A#",""),P("B","everything")])]},
+{name:"Bridge 1",lines:[L([P("","All my "),P("B","hopes and all my dreams")]),L([P("C#","Surrendered at Your feet")]),L([P("","Every "),P("D#m","heartache and defeat")]),L([P("","Lord, "),P("F#/A#","have Your way in me")]),L([P("","All my "),P("B","hopes and all my dreams")]),L([P("C#","Surrendered at Your feet")]),L([P("","Every "),P("D#m","heartache and defeat")]),L([P("","Lord, "),P("F#/A#","have Your way in me")]),L([P("","All my "),P("B","hopes and all my dreams")]),L([P("C#","Surrendered at Your feet")]),L([P("","Every "),P("D#m","heartache and defeat")]),L([P("","Lord, "),P("F#/A#","have Your way in me")]),L([P("","All my "),P("B","hopes and all my dreams")]),L([P("C#","Surrendered at Your feet")]),L([P("","Every "),P("D#m","heartache and defeat")]),L([P("","Lord, "),P("F#/A#","have Your way in me")]),L([P("","All my "),P("B","hopes and all my dreams")]),L([P("C#","Surrendered at Your feet")]),L([P("","Every "),P("D#m","heartache and defeat")]),L([P("","Lord, "),P("F#/A#","have Your way in me")]),L([P("","All my "),P("B","hopes and all my dreams")]),L([P("C#","Surrendered at Your feet")]),L([P("","Every "),P("D#m","heartache and defeat")]),L([P("","Lord, "),P("F#/A#","have Your way in me")])]},
+{name:"Bridge 2",lines:[L([P("","I was "),P("G#m","made to bring You glory")]),L([P("","For "),P("F#/A#","all eternity")]),L([P("D#m","Jesus, You are "),P("C#","worth my "),P("B","e-verything")]),L([P("","You’re all I "),P("C#","need")])]},
+{name:"Chorus 3",lines:[L([P("F#","Jesus, I give to "),P("C#","You")]),L([P("","Every part of "),P("D#m","me")]),L([P("","My "),P("F#/A#",""),P("B","everything")]),L([P("F#","Surrender "),P("F#/A#","all my "),P("C#","crowns")]),L([P("","Count it all as "),P("D#m","loss")]),L([P("","You’re "),P("F#/A#",""),P("B","everything")])]},
+]},
+{title:"Just That Good",artist:"Kristian Stanfill (Passion)",category:"Praise",origKey:"G#",source:"https://www.chccellgroups.org/songs/just-that-good",sections:[
+{name:"Intro",lines:[L([P("Ab","| "),P("Absus","| "),P("Ab","| "),P("Absus","| ")])]},
+{name:"Verse 1",lines:[L([P("Ab","I got the joy of the Lord")]),L([P("Ab","Deep down inside of my soul")]),L([P("Ab","And I can't hide no more")]),L([P("Db","I've gotta praise Him")]),L([P("Ab","I got the joy of the Lord")]),L([P("Ab","Deep down inside of my soul")]),L([P("Ab","And I can't hide no more")]),L([P("Db","I've gotta praise")])]},
+{name:"Pre-Chorus",lines:[L([P("Ab","The One who broke my "),P("Bbm7","chains and bought my freedom")]),L([P("Fm7","What else "),P("Ebsus","can I say but "),P("Db","thank You Jesus")])]},
+{name:"Chorus",lines:[L([P("Ab","'Cause You're just that good, just that faithful")]),L([P("Bbm7","And You're just that kind, I'm so grateful")]),L([P("Fm7","That You saved my "),P("Ebsus","life like You said "),P("Db","You would")]),L([P("Ab","So with my hands up high, heart abandoned")]),L([P("Bbm7","And a faith on fire, singing and dancing")]),L([P("Fm7","'Cause You saved "),P("Ebsus","my life like You "),P("Db","said You would")]),L([P("Db","'Cause You're just, cause You're just that good")]),L([P("","Turnaround 1: "),P("Ab","| "),P("Bbm7","| ")])]},
+{name:"Verse 2",lines:[L([P("Ab","You put a song in my heart")]),L([P("Ab","I sing with all that I've got")]),L([P("Ab","And tell the world who You are")]),L([P("Db","I'm gonna praise You")]),L([P("Ab","You put a song in my heart")]),L([P("Ab","I sing with all that I've got")]),L([P("Ab","And tell the world who You are")]),L([P("Db","I'm gonna praise")]),L([P("","Turnaround 2: "),P("Ab","| "),P("Bbm7","| "),P("Fm7","| "),P("Ebsus","| "),P("Db","| ")])]},
+{name:"Pre-Chorus 2",lines:[L([P("Ab","Praise the One who broke my chains and bought my freedom")]),L([P("Ab","What else can I say but thank You Jesus")])]},
+{name:"Outro",lines:[L([P("Ab","You're just that "),P("Bbm7","good")]),L([P("Fm7","Over and "),P("Ebsus","over and over "),P("Db","again I've seen it")]),L([P("Db","I believe that You're just "),P("Ab","that good")])]},
+]},
+{title:"Kay Buti Buti Mo Panginoon",artist:"Rommel Guevara",category:"Worship",origKey:"D",source:"https://www.chccellgroups.org/songs/kay-buti-buti-mo-panginoon",sections:[
+{name:"Verse",lines:[L([P("D","Kay buti-buti "),P("F#m","mo, "),P("Bm","Panginoon")]),L([P("G","Sa lahat ng "),P("A","oras")]),L([P("G","Sa bawat "),P("A","araw")]),L([P("D","Ika’y laging "),P("F#m","tapat kung "),P("Bm","magmahal")]),L([P("G","Ang iyong kaawa'y")]),L([P("A",""),P("D","Magpawalang-hanggan"),P("A","")])]},
+{name:"Chorus",lines:[L([P("G","Pinupuri, "),P("A","sinasamba "),P("D","kita")]),L([P("","Dakilang "),P("G","Diyos "),P("A","at "),P("Bm","Panginoon")]),L([P("","Tunay "),P("G","ngang ika’y walang "),P("A","katulad")]),L([P("","Tunay "),P("F#m","ngang ika’y di "),P("Bm","nagbabago")]),L([P("G","Mabuting Diyos na sa "),P("A","aki’y "),P("D","nagmamahal"),P("A","")]),L([P("","Notes:")]),L([P("","Magpawalang-hanggan - If you're going back to verse, use A. If you're going")]),L([P("","to the Chorus, use a D7")]),L([P("","Same with \"Mabuting Diyos na sa aki’y nagmamahal\". Going to chorus again, use")]),L([P("","D7. Going to verse, use A.")])]},
+]},
+{title:"Known by You",artist:"Gateway Worship",category:"Worship",origKey:"D",source:"https://www.chccellgroups.org/songs/known-by-you",sections:[
+{name:"Intro 1",lines:[L([P("D","| "),P("D","| "),P("D","| "),P("D","| ")])]},
+{name:"Verse 1",lines:[L([P("D","I could search all this world")]),L([P("","I’d still "),P("D","find there is no one like "),P("G","You")]),L([P("","I could "),P("D","gain everything")]),L([P("","In the "),P("D","end all is lost without "),P("G","You")]),L([P("","O")]),L([P("Bm7","Jesus, all that I "),P("Asus","desire")])]},
+{name:"Chorus",lines:[L([P("D","I want to know You")]),L([P("","I want to know "),P("Asus","You")]),L([P("A","I want to know "),P("Bm7","You")]),L([P("","And be "),P("Asus","known by "),P("G","You")]),L([P("","I’m gonna love "),P("D","You")]),L([P("","Give all my heart to "),P("Asus","You")]),L([P("A","I want to know "),P("Bm7","You")]),L([P("","And be "),P("Asus","known by "),P("G","You")])]},
+{name:"Verse 2",lines:[L([P("D","I am whole, I’m complete")]),L([P("","I’m "),P("D","content just to stay in this "),P("G","place")]),L([P("G","All my "),P("D","guilt, all my shame")]),L([P("","Washed away in Your river of "),P("G","grace")]),L([P("","O "),P("Bm7","Jesus, all that I desire")]),L([P("","REPEAT CHORUS")])]},
+{name:"Intro 2",lines:[L([P("Gmaj7","| "),P("A","| "),P("Bm7","| "),P("D/F#","| "),P("A","| "),P("Gmaj7","| "),P("A","| "),P("Bm7","| "),P("D/F#","| "),P("A","| ")])]},
+{name:"Bridge",lines:[L([P("G2","My devotion, "),P("A(add4)","my affection")]),L([P("Bm7","All my worship")]),L([P("D/F#","I pour it out, "),P("Asus","I pour it out on You")]),L([P("","REPEAT BRIDGE 3X")]),L([P("","Build: "),P("Gmaj7","| "),P("A(add4)","| "),P("Bm7","| "),P("A(add4)","| ")]),L([P("","REPEAT CHORUS")]),L([P("","REPEAT BRIDGE 2X")])]},
+]},
+{title:"Labis Na Galak",artist:"Faith Music Manila",category:"Praise",origKey:"C#",source:"https://www.chccellgroups.org/songs/labis-na-galak",sections:[
+{name:"Intro",lines:[L([P("","Piano & Bass: "),P("C#","| "),P("G#","| "),P("C#","| "),P("G#","| ")]),L([P("","Guitar, Piano & Sustain: "),P("C#","| "),P("","× 8")]),L([P("","Bass: "),P("C#","| "),P("A#","| "),P("C#","| "),P("A#","| "),P("G#","| "),P("","× 8")])]},
+{name:"Verse 1",lines:[L([P("C#","Mga labi ko "),P("F#","O, Diyos "),P("G#","sa'Yo aawit")]),L([P("C#","Ika'y papurihan "),P("F#","sa "),P("G#","kalangitan")]),L([P("C#","Mga labi ko "),P("F#","O Diyos sa "),P("G#","'Yo aawit")]),L([P("C#","Ika'y papurihan "),P("F#","sa "),P("G#","kalangitan")]),L([P("F#","Aking kamay "),P("G#","itataas Ka, "),P("F#","Pangalan Mo'y "),P("G#","luwalhatiin")]),L([P("F#","'Pagkat Ikaw "),P("D#m","O, Diyos ay "),P("G#","dakila.")])]},
+{name:"Chorus 1",lines:[L([P("C#","Napakasayang "),P("F#","magbigay "),P("G#","papuri")]),L([P("C#","Labis na "),P("F#","galak "),P("G#","nararamdaman")]),L([P("C#","Pupurihin Ka "),P("F#","sa bawat "),P("G#","tugtugan")]),L([P("C#","Pupurihin Ka "),P("F#","sa bawat "),P("G#","galaw")]),L([P("F#","Itataas ang "),P("D#m","ngalan Mo "),P("G#","magpakailanman")])]},
+{name:"Instrumental",lines:[L([P("C#","| "),P("","× 4")])]},
+{name:"Verse 2",lines:[L([P("C#","Sa taglay "),P("F#","Mong lakas O, "),P("G#","Diyos purihin Ka")]),L([P("C#","Isisigaw sa "),P("F#","buong mundo "),P("G#","labis Mong gawa")]),L([P("F#","Puso ko ay "),P("G#","tuwang-tuwa, "),P("F#","kasiyahan ay "),P("G#","umaapaw")]),L([P("F#","Katapatan Mo "),P("D#m","O, Diyos ay "),P("G#","dakila.")])]},
+{name:"Chorus 2",lines:[L([P("","Repeat chorus.")])]},
+{name:"Ending",lines:[L([P("C#","| "),P("","× 12")])]},
+]},
+{title:"Living Hope",artist:"Abigail Ginsterblum",category:"Worship",origKey:"C#",source:"https://www.chccellgroups.org/songs/living-hope",sections:[
+{name:"Intro",lines:[L([P("D","| "),P("G","| "),P("D","| "),P("G","| ")])]},
+{name:"Verse 1",lines:[L([P("D","How great the "),P("A","chasm that lay between us")]),L([P("","How high the "),P("G","mountain   "),P("Bm","I could not "),P("A","climb")]),L([P("","In "),P("D","desperation I turned to "),P("A","heaven")]),L([P("","And spoke Your "),P("G","name into "),P("A","the "),P("D","night")]),L([P("","Then through the "),P("G","darkness Your loving "),P("D","kindness")]),L([P("","Tore through the "),P("Bm","shadows of my "),P("A","soul")]),L([P("","The work is "),P("D","finished, the end is "),P("A","written")]),L([P("","Jesus "),P("G","Christ, my "),P("A","Living "),P("D","Hope")]),L([P("D","| "),P("G","| ")])]},
+{name:"Verse 2",lines:[L([P("D","Who could imagine "),P("A","so great a mercy")]),L([P("","What heart could "),P("G","fathom    "),P("Bm","such boundless "),P("A","grace")]),L([P("","The God of "),P("D","ages stepped down from "),P("A","glory")]),L([P("","To wear my "),P("G","sin and "),P("A","bear my "),P("D","shame")]),L([P("","The cross has "),P("G","spoken, I am "),P("D","forgiven")]),L([P("","The King of "),P("Bm","Kings calls me His "),P("A","own")]),L([P("","Beautiful "),P("D","Savior I’m Yours "),P("A","forever")]),L([P("","Jesus "),P("G","Christ, my "),P("A","Living "),P("D","Hope")])]},
+{name:"Chorus 1",lines:[L([P("G","Hallelujah, "),P("D","praise the "),P("A","one who set me "),P("Bm","free")]),L([P("G","Hallelujah, "),P("D","death has "),P("A","lost its grip on "),P("Bm","me")]),L([P("","You have "),P("G","broken every "),P("D","chain, there’s "),P("A","salvation in Your "),P("Bm","Name")]),L([P("","Jesus "),P("G","Christ, my "),P("A","Living "),P("D","Hope")]),L([P("G","Hallelujah, "),P("D","praise the "),P("A","one who set me "),P("Bm","free")]),L([P("G","Hallelujah, "),P("D","death has "),P("A","lost its grip on "),P("Bm","me")]),L([P("","You have "),P("G","broken every "),P("D","chain, there’s "),P("A","salvation in Your "),P("Bm","Name")]),L([P("","Jesus "),P("G","Christ, my "),P("A","Living "),P("D","Hope")]),L([P("D","| "),P("G","| ")])]},
+{name:"Verse 3",lines:[L([P("D","Then came the morning "),P("A","that sealed the promise")]),L([P("","Your buried "),P("G","body    "),P("Bm","began to "),P("A","breathe")]),L([P("","Out of the "),P("D","silence the roaring "),P("A","Lion")]),L([P("","Declared the "),P("G","grave has no "),P("A","claim on "),P("D","me")]),L([P("","Then came the "),P("D","morning that sealed the "),P("A","promise")]),L([P("","Your buried "),P("G","body    "),P("Bm","began to "),P("A","breathe")]),L([P("","Out of the "),P("D","silence the roaring "),P("A","Lion")]),L([P("","Declared the "),P("G","grave has no "),P("A","claim on "),P("Bm","me"),P("D/F#","")]),L([P("","Jesus, "),P("G","Yours is the "),P("A",""),P("D","victory")])]},
+{name:"Chorus 2",lines:[L([P("G",""),P("D","Hallelujah, praise "),P("A","the one who "),P("Bm","set me free")]),L([P("G","Hallelujah, "),P("D","death has "),P("A","lost its grip on "),P("Bm","me")]),L([P("","You have "),P("G","broken every "),P("D","chain, there’s "),P("A","salvation in Your "),P("Bm","Name")]),L([P("A","Jesus "),P("G","Christ, my "),P("A","Living "),P("D","Hope")])]},
+{name:"Final Chorus",lines:[L([P("G","Hallelujah, "),P("D","praise the "),P("A","one who set me "),P("Bm","free")]),L([P("G","Hallelujah, "),P("D","death has "),P("A","lost its grip on "),P("Bm","me")]),L([P("A","You have "),P("G","broken every "),P("D","chain, there’s "),P("A","salvation in Your "),P("Bm","Name")]),L([P("","Jesus "),P("G","Christ, my "),P("A","Living "),P("Bm","Hope"),P("D/F#","")]),L([P("","Jesus "),P("G","Christ, my "),P("A","Living "),P("Bm","Hope"),P("D/F#","")]),L([P("","Oh God, You "),P("G","are my "),P("A","Living "),P("D","Hope")])]},
+]},
+{title:"Malaya",artist:"Passion Generation Worship",category:"Praise",origKey:"D",source:"https://www.chccellgroups.org/songs/malaya",sections:[
+{name:"Verse 1",lines:[L([P("D","| "),P("C","| "),P("G","| "),P("D","| "),P("F","| "),P("G","| "),P("D","| "),P("C","| "),P("G","| "),P("D","| "),P("Em","| "),P("D","| "),P("G","| "),P("A","| ")]),L([P("","Malaya, malayang malayang malaya")]),L([P("","Malaya, malayang malayang malaya")]),L([P("","Malaya, malayang malayang malaya")]),L([P("","Malaya, malayang malayang malaya")])]},
+{name:"Chorus",lines:[L([P("G","| "),P("A","| "),P("F#m","| "),P("Bm","| "),P("Em","| "),P("A","| "),P("D","| "),P("D7","| "),P("G","| "),P("A","| "),P("F#m","| "),P("Bm","| "),P("Em","| "),P("A","| "),P("G","| "),P("D","| "),P("F#","| "),P("Em","| "),P("D","| ")]),L([P("","Ang Diyos sa buhay ko'y gumawa")]),L([P("","naranasan ang Kanyang himala")]),L([P("","Sa sakit at karamdaman ako'y pinalaya")]),L([P("","Ang  kasalanan at ang kalungkutan")]),L([P("","Ay pinawi Niya ng lubusan")]),L([P("","Kapangyarihan ng Diyos ay aking nararanasan")])]},
+{name:"Intro",lines:[L([P("D","| "),P("D","| "),P("C#","| "),P("D","| "),P("C#","| "),P("","(4x)")])]},
+{name:"Verse 2",lines:[L([P("D","| "),P("C","| "),P("G","| "),P("D","| "),P("F","| "),P("G","| "),P("D","| "),P("C","| "),P("G","| "),P("D","| "),P("Em","| "),P("D","| "),P("G","| "),P("A","| ")]),L([P("","Malaya, malayang malayang malaya")]),L([P("","Malaya, malayang malayang malaya")]),L([P("","Malaya, malayang malayang malaya")]),L([P("","Malaya, malayang malayang malaya")])]},
+{name:"Outro",lines:[L([P("G","| "),P("A","| "),P("F#m","| "),P("Bm","| "),P("Em","| "),P("A","| "),P("D","| "),P("D7","| "),P("G","| "),P("A","| "),P("F#m","| "),P("Bm","| "),P("Em","| "),P("A","| "),P("G","| "),P("D","| "),P("F#","| "),P("Em","| "),P("D","| ")]),L([P("","Malayang sumigaw, malayang sumayaw")]),L([P("","Malayang lumundag, malayang lumipad")]),L([P("","Malayang sumigaw, malayang sumayaw")]),L([P("","Kapangyarihan ng Diyos ay aking nararanasan")])]},
+]},
+{title:"Never Let You Go",artist:"City Harvest Church",category:"Worship",origKey:"D",source:"https://www.chccellgroups.org/songs/never-let-you-go",sections:[
+{name:"Intro",lines:[L([P("","D, Bm, G, A")])]},
+{name:"Verse",lines:[L([P("D","Lord, You're "),P("A","more than "),P("Bm","anything")]),L([P("G","You're more than "),P("D","gold, "),P("Em","more than "),P("A","anything")]),L([P("D","Lord, You're "),P("A","everything to "),P("Bm","me")]),L([P("Em","I will never "),P("D","let You go, "),P("G","never ever "),P("A","let You "),P("D","go")])]},
+{name:"Chorus 1",lines:[L([P("","Your love is "),P("G","higher, "),P("A","higher than the "),P("D","heavens")]),L([P("","Your mercy's "),P("G","deeper, "),P("Bm","deeper than the "),P("A","earth")]),L([P("","G      A              D-Bm")]),L([P("","Your grace is wider, wider than the ocean")]),L([P("Em","I will never "),P("D","let You go, "),P("G","never ever "),P("A","let You "),P("D","go")])]},
+{name:"Transition",lines:[L([P("","D, Bm, G, A")])]},
+{name:"Chorus 2",lines:[L([P("","I’m reaching "),P("D","for Your heart")]),L([P("","You hold my "),P("Bm7","life in Your hands")]),L([P("","Drawing me "),P("G","closer to "),P("Em7","You")]),L([P("","I feel Your "),P("Asus4","power "),P("A","renew")]),L([P("","Nothing "),P("Em","compares to this "),P("F#/A#","place")]),L([P("","Where I can "),P("Bm","see You "),P("A","face to "),P("E/G#","face")]),L([P("Em","I worship You in "),P("A","Spirit and in "),P("D","truth")])]},
+]},
+{title:"Nothing Is Impossible",artist:"Planetshakers",category:"Praise",origKey:"C",source:"https://www.chccellgroups.org/songs/nothing-is-impossible",sections:[
+{name:"Chorus 1",lines:[L([P("","Through You I can do anything, I can do all things")]),L([P("","‘Cause it’s You who gives me strength, nothing is impossible")]),L([P("","Through You blind eyes are open, strongholds are broken")]),L([P("","I am living by faith, nothing is impossible")])]},
+{name:"Interlude 1",lines:[L([P("","|")])]},
+{name:"Verse 1",lines:[L([P("","I’m not gonna live by what I see")]),L([P("","I’m not gonna live by what I feel")])]},
+{name:"Pre-Chorus 1",lines:[L([P("","Deep down I know that You’re here with me")]),L([P("","I know that You can do anything")])]},
+{name:"Chorus 2",lines:[L([P("","Through You I can do anything, I can do all things")]),L([P("","‘Cause it’s You who gives me strength, nothing is impossible")]),L([P("","Through You blind eyes are open, strongholds are broken")]),L([P("","I am living by faith, nothing is impossible")])]},
+{name:"Interlude 2",lines:[L([P("","|")])]},
+{name:"Verse 2",lines:[L([P("","I’m not gonna live by what I see")]),L([P("","I’m not gonna live by what I feel")])]},
+{name:"Pre-Chorus 2",lines:[L([P("","Deep down I know that You’re here with me")]),L([P("","I know that You can do anything")])]},
+{name:"Chorus 3",lines:[L([P("","Through You I can do anything, I can do all things")]),L([P("","‘Cause it’s You who gives me strength, nothing is impossible")]),L([P("","Through You blind eyes are open, strongholds are broken")]),L([P("","I am living by faith, nothing is impossible")])]},
+{name:"Interlude 3",lines:[L([P("","|")])]},
+{name:"Bridge 1",lines:[L([P("","I believe, I believe")]),L([P("","I believe, I believe in You")]),L([P("","I believe, I believe")]),L([P("","I believe, I believe in You")])]},
+{name:"Chorus 4",lines:[L([P("","Through You I can do anything, I can do all things")]),L([P("","‘Cause it’s You who gives me strength, nothing is impossible")]),L([P("","Through You blind eyes are open, strongholds are broken")]),L([P("","I am living by faith, nothing is impossible")])]},
+{name:"Bridge 2",lines:[L([P("","I believe, I believe")]),L([P("","I believe, I believe in You")]),L([P("","I believe, I believe")]),L([P("","I believe, I believe in You")])]},
+]},
+{title:"Our God",artist:"Chris Tomlin",category:"Praise",origKey:"G#",source:"https://www.chccellgroups.org/songs/our-god",sections:[
+{name:"Intro",lines:[L([P("","Em   C   G   Bm   x2")])]},
+{name:"Verse 1",lines:[L([P("Em","Water You "),P("C","turned into "),P("G","wine")]),L([P("Em","Opened the "),P("C","eyes of the "),P("G","blind")]),L([P("","There's no one like "),P("Am","You")]),L([P("","None like "),P("D","You")]),L([P("Em","Into the "),P("C","darkness You "),P("G","shine")]),L([P("Em","Out of the "),P("C","ashes we rise"),P("G","")]),L([P("","There's no one "),P("Am","like You")]),L([P("","None like "),P("D","You")])]},
+{name:"Chorus 1",lines:[L([P("Em","Our God is greater")]),L([P("C","Our God is stronger")]),L([P("G","God You are higher than "),P("D/F#","any other")]),L([P("Em","Our God is Healer")]),L([P("C","Awesome in Power")]),L([P("","Our God,"),P("G/B","")]),L([P("","Our God"),P("D","")])]},
+{name:"Verse 2",lines:[L([P("Em","Into the "),P("C","darkness You "),P("G","shine")]),L([P("Em","Out of the "),P("C","ashes we rise"),P("G","")]),L([P("","There's no one like "),P("Am","You")]),L([P("","None like "),P("D","You")])]},
+{name:"Chorus 2",lines:[L([P("Em","Our God is greater")]),L([P("C","Our God is stronger")]),L([P("G","God You are higher than "),P("D/F#","any other")]),L([P("Em","Our God is Healer")]),L([P("C","Awesome in Power")]),L([P("","Our God,"),P("G","")]),L([P("","Our God"),P("D","")]),L([P("Em","Our God is greater")]),L([P("C","Our God is stronger")]),L([P("G","God You are higher than "),P("D/F#","any other")]),L([P("Em","Our God is Healer")]),L([P("C","Awesome in Power")]),L([P("","Our God,"),P("G","")]),L([P("","Our God"),P("D","")])]},
+{name:"Bridge",lines:[L([P("Em","And if our God is for us")]),L([P("C","Then who could ever stop us?")]),L([P("G","And if our God is with us")]),L([P("D/F#","Then what could stand against?")]),L([P("Em","And if our God is for us")]),L([P("C","Then who could ever stop us?")]),L([P("G","And if our God is with us")]),L([P("D/F#","Then what could stand against?")]),L([P("Em",""),P("C",""),P("G",""),P("D/F#","Then what could stand against?")]),L([P("Em","| "),P("C","| "),P("G","| "),P("D/F#","| ")])]},
+{name:"Chorus 3",lines:[L([P("Em","Our God is greater")]),L([P("C","Our God is stronger")]),L([P("G","God You are higher than "),P("D/F#","any other")]),L([P("Em","Our God is Healer")]),L([P("C","Awesome in Power")]),L([P("","Our God,"),P("G","")]),L([P("","Our God"),P("D","")]),L([P("Em","Our God is greater")]),L([P("C","Our God is stronger")]),L([P("G","God You are higher than "),P("D/F#","any other")]),L([P("Em","Our God is Healer")]),L([P("C","Awesome in Power")]),L([P("","Our God,"),P("G","")]),L([P("","Our God"),P("D","")])]},
+{name:"Outro",lines:[L([P("Em","And if our God is for us")]),L([P("C","Then who could ever stop us?")]),L([P("G","And if our God is with us")]),L([P("D/F#","Then what could stand against?")]),L([P("Em","And if our God is for us")]),L([P("C","Then who could ever stop us?")]),L([P("G","And if our God is with us")]),L([P("D/F#","Then what could stand against?")]),L([P("Em",""),P("C",""),P("G",""),P("D/F#","What could stand against?")]),L([P("Em",""),P("C","What could stand "),P("G",""),P("D/F#","against?"),P("C",""),P("Cmaj9","")])]},
+]},
+{title:"Pasko na naman",artist:"Unknown",category:"Praise",origKey:"G",source:"https://www.chccellgroups.org/songs/pasko-na-naman",sections:[
+{name:"Intro",lines:[L([P("Gm","| "),P("Cm","| ")]),L([P("D",""),P("D","Pasko "),P("Bb",""),P("D","na "),P("Gm","naman")])]},
+{name:"Verse 1",lines:[L([P("","O kay tulin ng "),P("D","araw")]),L([P("","Paskong nagdaan")]),L([P("","Tila ba kung kailan "),P("Gm","lang")]),L([P("","Ngayon ay Pasko")]),L([P("","Dapat "),P("Dm",""),P("G",""),P("Cm","pasalamatan")]),L([P("","Ngayon ay "),P("Gm","Pasko")]),L([P("","Tayo "),P("D","ay "),P("G","magawitan")])]},
+{name:"Chorus 1",lines:[L([P("","Pasko, "),P("G",""),P("G","Pasko")]),L([P("","Pasko "),P("G","na namang "),P("D","muli")]),L([P("","Tanging araw")]),L([P("","Na ating "),P("G","pinakamimithi")]),L([P("","Pasko, "),P("G","Pasko")]),L([P("","Pasko "),P("G","na naman "),P("C","muli")]),L([P("","Ang "),P("G","pagi_big "),P("C",""),P("G",""),P("D",""),P("G",""),P("Am","naghahari"),P("D","")])]},
+{name:"Verse 2",lines:[L([P("","Pasko "),P("Gm","na naman")]),L([P("","O kay tulin ng "),P("D","araw")]),L([P("","Paskong nagdaan")]),L([P("","Tila ba kung kailan "),P("Gm","lang")]),L([P("","Ngayon ay Pasko")]),L([P("","Dapat "),P("Dm",""),P("G",""),P("Cm","pasalamatan")]),L([P("","Ngayon ay "),P("Gm","Pasko")]),L([P("","Tayo "),P("D","ay "),P("G","magawitan")])]},
+{name:"Chorus 2",lines:[L([P("","Pasko, "),P("G",""),P("G","Pasko")]),L([P("","Pasko "),P("G","na namang "),P("D","muli")]),L([P("","Tanging araw")]),L([P("","Na ating "),P("G","pinakamimithi")]),L([P("","Pasko, "),P("G","Pasko")]),L([P("","Pasko "),P("G","na naman "),P("C","muli")]),L([P("","Ang "),P("G","pagi_big "),P("C",""),P("G",""),P("D",""),P("G",""),P("Am","naghahari"),P("D","")]),L([P("","Pasko, "),P("G",""),P("G","Pasko")]),L([P("","Pasko "),P("G","na namang "),P("D","muli")]),L([P("","Tanging araw")]),L([P("","Na ating "),P("G","pinakamimithi")]),L([P("","Pasko, "),P("G","Pasko")]),L([P("","Pasko "),P("G","na naman "),P("C","muli")]),L([P("","Ang "),P("G","pagi_big "),P("C",""),P("G",""),P("D",""),P("G","naghaha__ri")])]},
+{name:"Interlude",lines:[L([P("Gm","| "),P("Cm","| "),P("D","| "),P("D","| "),P("Bb","| "),P("D","| ")]),L([P("Gm","| "),P("D","| "),P("Gm","| "),P("Dm","| "),P("G","| "),P("Cm","| ")]),L([P("Gm","| ")]),L([P("D",""),P("G",""),P("G","Pasko, "),P("G","Pasko")])]},
+{name:"Chorus 3",lines:[L([P("","Pasko "),P("G","na namang "),P("D","muli")]),L([P("","Tanging araw")]),L([P("","Na ating "),P("G","pinakamimithi")]),L([P("","Pasko, "),P("G","Pasko")]),L([P("","Pasko "),P("G","na naman "),P("C","muli")]),L([P("","Ang "),P("G","pagi_big "),P("C",""),P("G",""),P("D",""),P("G",""),P("Am","naghahari"),P("D","")]),L([P("","Pasko, "),P("G",""),P("G","Pasko")]),L([P("","Pasko "),P("G","na namang "),P("D","muli")]),L([P("","Tanging araw")]),L([P("","Na ating "),P("G","pinakamimithi")]),L([P("","Pasko, "),P("G","Pasko")]),L([P("","Pasko "),P("G","na naman "),P("C","muli")]),L([P("","Ang "),P("G","pagi_big "),P("C",""),P("G",""),P("D",""),P("G","naghaha__ri")])]},
+]},
+{title:"Power In The Praise",artist:"Gateway Worship",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/power-in-the-praise",sections:[
+{name:"Verse 1",lines:[L([P("A","| "),P("F#m","| "),P("E","| "),P("D","| "),P("","(2x)")]),L([P("A","There’s power found in the song "),P("F#m","of the saints")]),L([P("","Whenever we gather in "),P("E","faith")]),L([P("","He is enthroned "),P("D","upon our praises")]),L([P("A","Rise up, people of God come "),P("F#m","alive")]),L([P("","Burn with a passion and "),P("E","fire")]),L([P("","Now is the time to "),P("D","lift our voices")])]},
+{name:"Chorus",lines:[L([P("A","| "),P("F#m","| "),P("D","| "),P("Bm","| "),P("","(2x)")]),L([P("A","Shout for our God will make a "),P("F#m","way")]),L([P("","Where there seems to be no "),P("D","way")]),L([P("","There’s nothing He can’t "),P("Bm","do")]),L([P("","He’s the God of the breakthrough")]),L([P("F#m","Shout to the "),P("E","victory "),P("A","ahead")]),L([P("","We remind our souls "),P("D","again")]),L([P("","There’s nothing He can’t "),P("Bm","do")]),L([P("","He’s the God of the breakthrough")])]},
+{name:"Verse 2",lines:[L([P("A","| "),P("F#m","| "),P("E","| "),P("D","| "),P("","(2x)")]),L([P("A","There’s freedom, found in His "),P("F#m","presence alone")]),L([P("","Healing and grace "),P("E","overflow")]),L([P("","His goodness and mercy "),P("D","goes on forever")]),L([P("","Jesus, "),P("A","worthy of everything"),P("F#m","")]),L([P("","Worthy of all we can "),P("E","bring")]),L([P("","With the breath in our lungs we will "),P("D","sing forever")])]},
+{name:"Bridge",lines:[L([P("F#m","| "),P("D","| "),P("A","| "),P("E","| "),P("","(4x)")]),L([P("F#m","There’s power in the praise")]),L([P("D","Power in the praise")]),L([P("A","Power in the praise of "),P("E","Jesus")]),L([P("","There’s "),P("F#m","power in the praise")]),L([P("D","Power in the praise")]),L([P("A","Power in the praise of "),P("E","Jesus")]),L([P("F#m","Watch these shackles "),P("D","turn to dust")]),L([P("A","Watch the darkness "),P("E","turn and run")]),L([P("F#m","Faith arise we’ve "),P("D","overcome")]),L([P("","There’s "),P("A","power in the praise of "),P("E","Jesus")]),L([P("F#m","All depression "),P("D","has to go")]),L([P("A","All addiction "),P("E","has no hold")]),L([P("F#m","Every curse has "),P("D","lost control")]),L([P("","There’s "),P("A","power in the praise of "),P("E","Jesus")])]},
+]},
+{title:"Praise",artist:"Elevation Worship",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/praise",sections:[
+{name:"Intro",lines:[L([P("A","Let everything that has breath")]),L([P("","Praise the Lord")]),L([P("","Praise the Lord")])]},
+{name:"Verse 1",lines:[L([P("A","I'll praise in the valley")]),L([P("D","Praise on the "),P("A","mountain")]),L([P("","I'll "),P("E","praise when I'm sure")]),L([P("D","Praise when I'm "),P("A","doubting")]),L([P("","I'll "),P("A","praise when outnumbered")]),L([P("D","Praise when "),P("A","surrounded")]),L([P("","Cause "),P("E","praise is the "),P("D","waters")]),L([P("","My enemies "),P("A","drown in")])]},
+{name:"Pre-Chorus",lines:[L([P("E","As long as I'm breathing")]),L([P("D","I've got a reason to")])]},
+{name:"Chorus",lines:[L([P("F#m","Pra-ise "),P("D","the "),P("A","Lord oh my "),P("E","soul")]),L([P("F#m","Pra-ise "),P("D","the "),P("A","Lord oh my "),P("E","soul")]),L([P("F#m","I won’t be quiet")]),L([P("D","My God is alive")]),L([P("A","How could I "),P("E","keep it inside")])]},
+{name:"Verse 2",lines:[L([P("A","I'll praise when I feel it")]),L([P("","I'll "),P("D","praise when I "),P("A","don't")]),L([P("","I'll "),P("E","praise 'cause I "),P("D","know")]),L([P("","You're still in "),P("A","control")]),L([P("","Cause my "),P("A","praise is a weapon")]),L([P("","It's "),P("D","more than a "),P("A","sound")]),L([P("","My "),P("E","praise is the shout"),P("D","")]),L([P("","That brings Jericho "),P("A","down")])]},
+{name:"Bridge",lines:[L([P("A","I'll praise cause You're sovereign")]),L([P("Bm","Praise cause You reign")]),L([P("C#m","Praise cause You rose")]),L([P("","And "),P("D","defeated the grave")]),L([P("","I'll "),P("A","praise cause You're faithful")]),L([P("Bm","Praise cause You're true")]),L([P("C#m","Praise cause there's nobody")]),L([P("D","Greater than You")])]},
+]},
+{title:"Salvation Belongs To You Live",artist:"Passion",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/salvation-belongs-to-you-live",sections:[
+{name:"Intro",lines:[L([P("A","| "),P("Asus","| "),P("A","| "),P("Asus","| "),P("","(2x)")])]},
+{name:"Verse 1",lines:[L([P("A","| "),P("Bm7","| "),P("D","| "),P("E","| "),P("F#m","| ")]),L([P("A","There's a rain coming")]),L([P("","You'd better get "),P("Bm7","ready")]),L([P("","It'll wash your "),P("D","heart")]),L([P("","It'll dry your "),P("E","eyes")]),L([P("","It'll clean your "),P("F#m","soul")])]},
+{name:"Verse 2",lines:[L([P("A","| "),P("Bm7","| "),P("D","| "),P("E","| "),P("F#m","| ")]),L([P("A","There's a wave growing")]),L([P("","We'd better get "),P("Bm7","ready")]),L([P("","It's carrying "),P("D","love")]),L([P("","It's carrying "),P("E","joy")]),L([P("","It'll carry you "),P("F#m","home")])]},
+{name:"Pre-Chorus",lines:[L([P("Bm7","| "),P("A","| "),P("A","| "),P("D","| "),P("D","| "),P("Bm7","| "),P("A","| "),P("D","| ")]),L([P("Bm7","And our "),P("A","hearts need breaking")]),L([P("A","'Cause the world needs "),P("D","healing")]),L([P("D","And the heavens "),P("Bm7","open")]),L([P("","The curse is "),P("A","broken")]),L([P("","We'll see Your "),P("D","kingdom flood the earth")])]},
+{name:"Chorus",lines:[L([P("A","| "),P("Bm7","| "),P("F#m","| "),P("D","| "),P("A","| "),P("Bm7","| "),P("F#m","| "),P("D","| "),P("A","| ")]),L([P("A","All hail "),P("Bm7","King Jesus")]),L([P("F#m","Salvation "),P("D","belongs to You")]),L([P("A","All power, "),P("Bm7","all glory")]),L([P("","It's "),P("F#m","Yours, it's Yours")]),L([P("D","Forever and ever"),P("A","")])]},
+{name:"Verse 3",lines:[L([P("A","| "),P("Bm7","| "),P("D","| "),P("E","| "),P("F#m","| ")]),L([P("A","There's a song coming")]),L([P("","It's the sound of the "),P("Bm7","nations")]),L([P("","It's a banner of "),P("D","praise")]),L([P("","Of sinners and "),P("E","saints")]),L([P("","An army of love"),P("F#m","")])]},
+{name:"Bridge 1",lines:[L([P("A","| "),P("Asus","| "),P("","(x8)")]),L([P("A","The joy of God "),P("Asus","has come upon us")]),L([P("A","(Sing praise, "),P("Asus","sing praise)")]),L([P("","The "),P("A","heart of God is "),P("Asus","here among us")]),L([P("A","(Sing praise, "),P("Asus","sing praise)")]),L([P("A","Spirit of God you "),P("Asus","burn within us")]),L([P("A","(Sing praise, "),P("Asus","sing praise)")]),L([P("A","Son of God you "),P("Asus","reign forever")]),L([P("A","(Sing praise, "),P("Asus","sing praise)")])]},
+{name:"Bridge 2",lines:[L([P("A","| "),P("Bm7","| "),P("F#m","| "),P("D","| "),P("A","| "),P("D","| "),P("E","| "),P("","(x3)")]),L([P("A","The joy of God "),P("Bm7","has come upon us")]),L([P("F#m","(Sing praise, "),P("D","sing praise)")]),L([P("","The "),P("A","heart of God is "),P("Bm7","here among us")]),L([P("F#m","(Sing praise, "),P("D","sing praise)")]),L([P("A","Spirit of God you "),P("Bm7","burn within us")]),L([P("F#m","(Sing praise, "),P("D","sing praise)")]),L([P("A/C#","Son of God you "),P("D","reign forever")]),L([P("E","(Sing praise, sing praise")])]},
+{name:"Instrumental",lines:[L([P("A","| "),P("Bm7","| "),P("F#m","| "),P("D","| "),P("","(x2)")])]},
+]},
+{title:"Sing Wherever I Go",artist:"We The Kingdom",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/sing-wherever-i-go",sections:[
+{name:"Verse 1",lines:[L([P("A","| "),P("D","| "),P("A","| "),P("E","| "),P("F#m","| "),P("D","| "),P("D","| "),P("A","| ")]),L([P("A","All my life, "),P("D","all I know")]),L([P("A","God's been good, "),P("E","good to my soul")]),L([P("F#m","Mountain high, "),P("D","valley low")]),L([P("","I'm "),P("D","gonna sing "),P("A","wherever I go")])]},
+{name:"Chorus",lines:[L([P("F#m","| "),P("D","| "),P("A","| "),P("E","| "),P("F#m","| "),P("D","| "),P("A","| "),P("E","| "),P("D","| ")]),L([P("F#m","God is for me, He's "),P("D","not against me")]),L([P("","I will "),P("A","hold to the plans He has "),P("E","for me")]),L([P("","When I'm "),P("F#m","broken, He will "),P("D","fix me")]),L([P("","I will "),P("A","call on the "),P("E","name of the "),P("D","Lord")])]},
+{name:"Verse 2",lines:[L([P("F#m","| "),P("D","| "),P("A","| "),P("E","| "),P("F#m","| "),P("D","| "),P("A","| "),P("E","| "),P("D","| ")]),L([P("F#m","He's my heartsong, "),P("D","in my sorrow")]),L([P("","He's my "),P("A","hope and my strength for "),P("E","tomorrow")]),L([P("","When the "),P("F#m","storms rise, all "),P("D","around me")]),L([P("","I will "),P("A","call on the "),P("E","name of the "),P("D","Lord")])]},
+{name:"Bridge",lines:[L([P("D","| "),P("A","| "),P("F#m","| "),P("D","| "),P("A","| ")]),L([P("D","I got joy, joy, joy")]),L([P("","Deep in my "),P("A","soul")]),L([P("F#m","(no lyrics; play one bar, to next stanza)")]),L([P("","I will "),P("D","sing, sing, sing")]),L([P("","Wherever I "),P("A","go")])]},
+]},
+{title:"Sumigaw Sa Galak",artist:"Musikatha",category:"Praise",origKey:"E",source:"https://www.chccellgroups.org/songs/sumigaw-sa-galak",sections:[
+{name:"Intro",lines:[L([P("","|")])]},
+{name:"Chorus",lines:[L([P("E","break "),P("G#m","break ")]),L([P("","Sumigaw sa galak")]),L([P("A","Ang lahat ng "),P("B","nilalang")]),L([P("E","Purihin "),P("G#m","ang Diyos")]),L([P("A","Nang may "),P("B","kagalakan")]),L([P("","(Ulitin Koro)")])]},
+{name:"Verse",lines:[L([P("A","Wagas na "),P("B","papuri")]),L([P("G#m","Sa Kanya ay "),P("C#m","ibigay")]),L([P("A","Purihin Siya")]),L([P("F#m","Awitan Siya")]),L([P("A","Luwalhatiin "),P("B","Siya")]),L([P("","(Ulitin Koro)")]),L([P("","(Ulitin Verse 2 beses)")]),L([P("","(Ulitin Koro 2 beses)")]),L([P("E","pause ")]),L([P("","Sumigaw")])]},
+]},
+{title:"Turn It Up",artist:"Planetshakers",category:"Praise",origKey:"E",source:"https://www.chccellgroups.org/songs/turn-it-up",sections:[
+{name:"Intro",lines:[L([P("E/G#","| "),P("A","| "),P("C#m","| "),P("B","| ")])]},
+{name:"Verse 1",lines:[L([P("E/G#","You are "),P("A","here as we "),P("C#m","lift you "),P("B","up")]),L([P("","You are "),P("E/G#","riding on our "),P("B","praise")]),L([P("E/G#","Be "),P("A","enthroned over "),P("C#m","everything"),P("B","")]),L([P("","You are "),P("E/G#","seated in our "),P("B","praise")])]},
+{name:"Pre-Chorus 1",lines:[L([P("C#m","This is prophetic I can "),P("B","feel it in the air")]),L([P("A","We lift our praise and you "),P("B","change the atmosphere")]),L([P("C#m","With hearts open now "),P("B","everybody singing out")]),L([P("A","Oh!"),P("B","")]),L([P("","I am free!")])]},
+{name:"Chorus 1",lines:[L([P("E","Turn it up this "),P("B","sound of praise")]),L([P("","Make it louder "),P("A","than any other")]),L([P("","Lift him "),P("E","up and shout his "),P("B","name over "),P("C#m","all"),P("A",""),P("B","")])]},
+{name:"Verse 2",lines:[L([P("E/G#","As we praise "),P("A","I can "),P("C#m","feel the "),P("B","change")]),L([P("","As your "),P("E/G#","presence "),P("A","now "),P("C#m","invades"),P("B","")]),L([P("E/G#","Hear the "),P("A","sound of "),P("C#m","the broken "),P("B","chains")]),L([P("","Prison "),P("E/G#","doors are "),P("A","giving "),P("C#m","way"),P("B","")])]},
+{name:"Pre-Chorus 2",lines:[L([P("C#m","This is prophetic I can "),P("B","feel it in the air")]),L([P("A","We lift our praise and you "),P("B","change the atmosphere")]),L([P("C#m","With hearts open now "),P("B","everybody singing out")]),L([P("A","Oh!"),P("B","")]),L([P("","I am free!")])]},
+{name:"Chorus 2",lines:[L([P("E","Turn it up this "),P("B","sound of praise")]),L([P("","Make it louder "),P("A","than any other")]),L([P("","Lift him "),P("E","up and shout his "),P("B","name over "),P("C#m","all"),P("A",""),P("B","")])]},
+{name:"Bridge",lines:[L([P("A","| "),P("B","| "),P("C#m","| "),P("D#/B","| ")]),L([P("E","Our praise goes up")]),L([P("A","Your rain comes down")]),L([P("E","Our praise goes up")]),L([P("A","Your rain comes down")]),L([P("E","Our praise goes up")]),L([P("A","Your rain comes down")]),L([P("E","Our praise goes up")]),L([P("A","Your rain comes down")]),L([P("","With shouts of "),P("C#m","praise we "),P("B","celebrate")]),L([P("E/G#","King of glory "),P("A","enter in")]),L([P("C#m","You are riding on "),P("B","our praise")]),L([P("A","Oh lord")])]},
+{name:"Chorus 3",lines:[L([P("E","Turn it up this "),P("B","sound of praise")]),L([P("","Make it louder "),P("A","than any other")]),L([P("","Lift him "),P("E","up and shout his "),P("B","name over "),P("C#m","all"),P("A",""),P("B","")]),L([P("","Turn it "),P("E","up this sound of "),P("B","praise")]),L([P("","Make it louder "),P("A","than any other")]),L([P("","Lift him "),P("E","up and shout his "),P("B","name over "),P("C#m","all"),P("A",""),P("B",""),P("A","")])]},
+]},
+{title:"Way Maker",artist:"Unknown",category:"Worship",origKey:"E",source:"https://www.chccellgroups.org/songs/way-maker",sections:[
+{name:"Intro",lines:[L([P("E","| "),P("E","| "),P("B","| "),P("B","| "),P("F#","| "),P("F#","| "),P("G#m","| "),P("F#","| ")]),L([P("E","| "),P("E","| "),P("B","| "),P("B","| "),P("F#","| "),P("F#","| "),P("G#m","| "),P("F#","| ")])]},
+{name:"Verse 1",lines:[L([P("","You are here"),P("E","")]),L([P("","Moving in our midst"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m",""),P("F#","")]),L([P("","You are here"),P("E","")]),L([P("","Working in this place"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m",""),P("F#","")]),L([P("","You are here"),P("E","")]),L([P("","Moving in our midst"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m",""),P("F#","")]),L([P("","You are here"),P("E","")]),L([P("","Working in this place"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m","")])]},
+{name:"Chorus 1",lines:[L([P("E","Way maker Miracle worker")]),L([P("","Promise keeper"),P("B","")]),L([P("","Light in the darkness, "),P("F#","My God")]),L([P("","That is who you are"),P("G#m",""),P("F#","")]),L([P("E","Way maker Miracle worker")]),L([P("","Promise keeper"),P("B","")]),L([P("","Light in the darkness, "),P("F#","My God")]),L([P("","That is who you are"),P("G#m","")])]},
+{name:"Verse 2",lines:[L([P("","You are here"),P("E","")]),L([P("","Touching every heart"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m",""),P("F#","")]),L([P("","You are here"),P("E","")]),L([P("","Healing every heart"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m",""),P("F#","")]),L([P("","You are here"),P("E","")]),L([P("","Turning lives around"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m",""),P("F#","")]),L([P("","You are here"),P("E","")]),L([P("","Mending every heart"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m","")])]},
+{name:"Chorus 2",lines:[L([P("E","Way maker Miracle worker")]),L([P("","Promise keeper"),P("B","")]),L([P("","Light in the darkness, "),P("F#","My God")]),L([P("","That is who you are"),P("G#m",""),P("F#","")]),L([P("E","Way maker Miracle worker")]),L([P("","Promise keeper"),P("B","")]),L([P("","Light in the darkness, "),P("F#","My God")]),L([P("","That is who you are"),P("G#m","")])]},
+{name:"Middle Eight",lines:[L([P("","You wipe away all tears"),P("E","")]),L([P("","You mend the broken heart"),P("B","")]),L([P("","You’re the answer to it all"),P("F#","")]),L([P("","Jesus"),P("G#m",""),P("F#","")]),L([P("","You wipe away all tears"),P("E","")]),L([P("","You mend the broken heart"),P("B","")]),L([P("","You’re the answer to it all (to it all)"),P("F#","")]),L([P("","Jesus"),P("G#m","")])]},
+{name:"Chorus 3",lines:[L([P("","Way maker"),P("E","")]),L([P("","Miracle worker"),P("E","")]),L([P("","Promise keeper"),P("B","")]),L([P("","Light in the darkness"),P("F#","")]),L([P("","My God")]),L([P("","That is who you are"),P("G#m",""),P("F#","")]),L([P("","Way maker"),P("E","")]),L([P("","Miracle worker"),P("E","")]),L([P("","Promise keeper"),P("B","")]),L([P("","Light in the darkness"),P("F#","")]),L([P("","My God")]),L([P("","That is who you are"),P("G#m","")])]},
+{name:"Outro",lines:[L([P("","You are here"),P("E","")]),L([P("","Touching every life"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m","")]),L([P("","You are here"),P("E","")]),L([P("","Meeting every need"),P("B","")]),L([P("","I worship you"),P("F#","")]),L([P("","I worship you"),P("G#m","")])]},
+]},
+{title:"Won't Stop Now",artist:"Elevation Worship",category:"Praise",origKey:"C",source:"https://www.chccellgroups.org/songs/wont-stop-now",sections:[
+{name:"Intro",lines:[L([P("C","| ")]),L([P("C","| "),P("F","| "),P("C","| ")]),L([P("Am","| "),P("G","| "),P("F","| ")])]},
+{name:"Verse 1",lines:[L([P("C","I give You glory")]),L([P("","For "),P("F","all You've brought me "),P("C","through")]),L([P("","And now I'm "),P("Am","ready")]),L([P("","For "),P("G","whatever You wanna do"),P("F","")]),L([P("","I'm moving "),P("C","forward")]),L([P("","To "),P("F","follow after "),P("C","You")]),L([P("","And now I'm "),P("Am","ready")]),L([P("","For "),P("G","whatever You wanna do"),P("F","")])]},
+{name:"Chorus",lines:[L([P("C","Your "),P("Dm","presence is an "),P("C","open door")]),L([P("","We want You "),P("Am","Lord")]),L([P("","Like "),P("G","never "),P("F","before")]),L([P("","Your "),P("C","presence "),P("Dm","is an open "),P("C","door")]),L([P("","So come now "),P("F","Lord")]),L([P("","Like "),P("Dm","never "),P("C","before")])]},
+{name:"Verse 2",lines:[L([P("C","In every season")]),L([P("","Your "),P("F","grace has been "),P("C","enough")]),L([P("","And I'm "),P("Am","believing")]),L([P("","The "),P("G","best is yet to "),P("F","come")]),L([P("","The cross "),P("C","before me")]),L([P("","My "),P("F","hope on things "),P("C","above")]),L([P("","And in You "),P("Am","Jesus")]),L([P("","The "),P("G","best is yet to "),P("F","come")])]},
+{name:"Bridge",lines:[L([P("F","I know breakthrough is coming")]),L([P("G","By faith I see a miracle")]),L([P("F","My God made me a promise")]),L([P("","And "),P("G","it won't stop now"),P("C","")]),L([P("F","I know breakthrough is coming")]),L([P("G","By faith I see a miracle")]),L([P("F","My God made me a promise")]),L([P("","And "),P("G","it won't stop now"),P("C","")]),L([P("F","I know breakthrough is coming")]),L([P("G","By faith I see a miracle")]),L([P("F","My God made me a promise")]),L([P("","And "),P("G","it won't stop now"),P("C","")]),L([P("F","I know breakthrough is coming")]),L([P("G","By faith I see a miracle")]),L([P("F","My God made me a promise")]),L([P("","And "),P("G","it won't stop now"),P("C","")])]},
+{name:"Outro",lines:[L([P("F","| "),P("Am","| "),P("G","| "),P("C","| "),P("F","| "),P("Am","| "),P("G","| ")]),L([P("F","| ")])]},
+]},
+{title:"Worthy of It All",artist:"Bethel Music",category:"Worship",origKey:"A",source:"https://www.chccellgroups.org/songs/worthy-of-it-all",sections:[
+{name:"Verse",lines:[L([P("D","All the saints and "),P("E/D","angels, "),P("D","bow before Your "),P("E/D","throne")]),L([P("D","All the elders "),P("E/D","cast their crowns before the "),P("D","Lamb of "),P("E/D","God and "),P("A","sing")])]},
+{name:"Chorus",lines:[L([P("A","You are worthy of it all, you are worthy of it "),P("E","all, Jesus")]),L([P("","For from you are all "),P("D","things, and to you are all "),P("E","things")]),L([P("","You deserve the "),P("A","glory")])]},
+{name:"Bridge",lines:[L([P("A","Day and night, night and day, let "),P("C#m","incense arise")]),L([P("F#m","Day and night, night and day, let "),P("D6","incense arise")]),L([P("A/E","Day and night, night and day, let "),P("E","incense arise")]),L([P("Bm","Day and night, night and day, let "),P("D","incense arise")]),L([P("","(Chords of chorus)")]),L([P("","O – o – o…")]),L([P("","Worthy")])]},
+]},
+{title:"You Are Good",artist:"Bethel Worship",category:"Praise",origKey:"A",source:"https://www.chccellgroups.org/songs/you-are-good",sections:[
+{name:"Verse 1",lines:[L([P("A","| "),P("D","| "),P("F#m","| "),P("A","| "),P("E","| ")]),L([P("A","I want to scream it out")]),L([P("","From every mountain top")]),L([P("D","Your goodness knows no bounds")]),L([P("","Your goodness never stops")]),L([P("F#m","Your mercy follows me")]),L([P("","Your kindness fills my life")]),L([P("A","Your love amazes "),P("E","me")])]},
+{name:"Verse 2",lines:[L([P("A","| "),P("D","| "),P("F#m","| "),P("A","| "),P("E","| ")]),L([P("A","Nothing and no one comes")]),L([P("","Anywhere close to You")]),L([P("D","The earth and oceans deep")]),L([P("","Only reflect this truth")]),L([P("F#m","And in my darkest night")]),L([P("","You shine as bright as day")]),L([P("A","Your love amazes "),P("E","me")])]},
+{name:"Chorus",lines:[L([P("A","| "),P("D","| ")]),L([P("A","I sing because You are good")]),L([P("","And I dance because You are good")]),L([P("","And I "),P("D","shout because You are good")]),L([P("","You are good to me to me")])]},
+{name:"Bridge",lines:[L([P("Bm","| "),P("D","| "),P("A","| ")]),L([P("Bm","With a cry of praise my "),P("D","heart will proclaim")]),L([P("","You are "),P("A","good, You are good")]),L([P("","In the "),P("Bm","sun or rain my life "),P("D","celebrates")]),L([P("","You are "),P("A","good, You are good")])]},
+]},
+{title:"You Know Me",artist:"City Harvest Church",category:"Worship",origKey:"E",source:"https://www.chccellgroups.org/songs/you-know-me",sections:[
+{name:"Verse",lines:[L([P("E","You know me "),P("A/E","Lord")]),L([P("B/E","All of my life is "),P("E","Yours")]),L([P("","I lay my "),P("A","love at Your feet")]),L([P("","My "),P("E/G#","friend and my King")]),L([P("","Your "),P("F#m","voice, it stills my "),P("B","heart")])]},
+{name:"Pre-Chorus",lines:[L([P("A/C#","You’re the "),P("B/D#","One, Who holds "),P("E","my hand")]),L([P("","You’re the "),P("G#m","One, Who "),P("G#","walks beside "),P("C#m","me")]),L([P("","You gave it "),P("F#m","all, to draw "),P("Bsus","me "),P("B","close")])]},
+{name:"Chorus",lines:[L([P("E","Here I am, standing in "),P("B/D#","Your sanctuary")]),L([P("","With outstretched "),P("C#m","hands")]),L([P("","Drinking in Your "),P("G#m","glory")]),L([P("","Where Your "),P("A","love "),P("B/A","overwhelms")]),L([P("","And joy "),P("G#m","overflows"),P("C#m","")]),L([P("","Here’s "),P("F#m","all of me, take "),P("Bsus","all of "),P("B","me")]),L([P("","Here I "),P("E","am, dwelling in our secret "),P("B/D#","place")]),L([P("","All my "),P("C#m","days")]),L([P("","I long to see Your "),P("G#m","face")]),L([P("","As the "),P("A","world fades "),P("B/A","away")]),L([P("","Our "),P("G#m","hearts in "),P("C#m","embrace")]),L([P("","It’s "),P("F#m","You, all I want is "),P("B","You")]),L([P("","Oh to be with "),P("E","You")])]},
+{name:"Bridge",lines:[L([P("A","Lord I give You my "),P("B","heart")]),L([P("","Where can "),P("G#m","I go, from Your "),P("C#m",""),P("B","presence")]),L([P("A","Lord I surrender my "),P("B","all")]),L([P("","Just to be "),P("G#m","here, to be with "),P("C#m","You"),P("B","")]),L([P("","(to be with "),P("A","You)"),P("B",""),P("C#m",""),P("E/G#","")])]},
+]},
+{title:"Your Presence",artist:"Unknown",category:"Worship",origKey:"A",source:"https://www.chccellgroups.org/songs/your-presence",sections:[
+{name:"Intro",lines:[L([P("","Am  G  F  G  x2")])]},
+{name:"Verse 1",lines:[L([P("Am","All of my "),P("G","life I’ve searched for You "),P("F","Lord")]),L([P("","You called me "),P("C/E","to Your "),P("Am","side")]),L([P("","With all of my "),P("G","heart I’m desperate for "),P("F","more")]),L([P("","Your presence "),P("C/E","is my "),P("Dm","life")])]},
+{name:"Pre-Chorus 1",lines:[L([P("C/E","The cry of "),P("G","my heart")]),L([P("Dm","Is to "),P("C/E","be where You "),P("G","are")])]},
+{name:"Chorus 1",lines:[L([P("C","I love Your "),P("G/B","presence")]),L([P("","I "),P("Am","love Your "),P("C/E","presence")]),L([P("","Father where You "),P("Dm","are is "),P("C","where I wanna "),P("G","be")]),L([P("","Hidden in Your "),P("Dm","courts is "),P("C","everything I "),P("G","need")])]},
+{name:"Instrumental 1",lines:[L([P("Am","| "),P("G","| "),P("F","| "),P("G","| ")])]},
+{name:"Verse 2",lines:[L([P("Am","You are my "),P("G","strength, You are my "),P("F","shield")]),L([P("","Surround me "),P("C/E","with Your "),P("Am","song")]),L([P("","All that my "),P("G","soul will know is Your "),P("F","peace")]),L([P("","You hide me "),P("C/E","in Your "),P("Dm","love")])]},
+{name:"Pre-Chorus 2",lines:[L([P("C/E","The cry of "),P("G","my heart")]),L([P("Dm","Is to "),P("C/E","be where You "),P("G","are")])]},
+{name:"Chorus 2",lines:[L([P("C","I love Your "),P("G/B","presence")]),L([P("","I "),P("Am","love Your "),P("C/E","presence")]),L([P("","Father where You "),P("Dm","are is "),P("C","where I wanna "),P("G","be")]),L([P("","Hidden in Your "),P("Dm","courts is "),P("C","everything I "),P("G","need")])]},
+{name:"Chorus 3",lines:[L([P("C","I love Your "),P("G/B","presence")]),L([P("","I "),P("Am","love Your "),P("C/E","presence")]),L([P("","I can hear You "),P("Dm","call, I "),P("C","run into Your "),P("G","arms")]),L([P("","Jesus You are "),P("Dm","all my "),P("C","heart is longing "),P("G","for")])]},
+{name:"Instrumental 2",lines:[L([P("","F  G  Em  Am  x2")])]},
+{name:"Bridge",lines:[L([P("F","Father You are my "),P("G","heart’s desire")]),L([P("","Overwhelmed "),P("Em","I will worship "),P("Am","You")]),L([P("","I will "),P("F","dance to the dance of "),P("G","heaven")]),L([P("","All my "),P("Em","heart be enthralled by "),P("Am","You")]),L([P("","Father "),P("F","You are my heart’s "),P("G","desire")]),L([P("","Overwhelmed "),P("Em","I will worship "),P("Am","You")]),L([P("","I will "),P("F","dance to the dance of "),P("G","heaven")]),L([P("","All my "),P("Em","heart be enthralled by "),P("Am","You"),P("G","")])]},
+{name:"Chorus 4",lines:[L([P("C","I love Your "),P("G/B","presence")]),L([P("","I "),P("Am","love Your "),P("C/E","presence")]),L([P("","Father where You "),P("Dm","are is "),P("C","where I wanna "),P("G","be")]),L([P("","Hidden in Your "),P("Dm","courts is "),P("C","everything I "),P("G","need")])]},
+{name:"Chorus 5",lines:[L([P("C","I love Your "),P("G/B","presence")]),L([P("","I "),P("Am","love Your "),P("C/E","presence")]),L([P("","I can hear You "),P("Dm","call, I "),P("C","run into Your "),P("G","arms")]),L([P("","Jesus You are "),P("Dm","all my "),P("C","heart is longing "),P("G","for")])]},
+{name:"Outro",lines:[L([P("","Am  G  F  G  x2")])]},
+]},
+];
 
-var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[], setIdx:0, view:'now', screen:'tabs', query:'', sort:'added', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null, playerView:'full' };
+var S={ song:0, transpose:0, simplified:true, role:'g1', isController:true, lockedRole:null, flow:[], flowIdx:0, playing:false, speed:100, loop:false, suggestedSteps:null, step:1, setlist:[], setIdx:0, view:'now', screen:'tabs', query:'', sort:'added', cat:'', schedules:[], editSched:null, setName:'', activeSched:null, joinEventId:null, joinEventDate:null, joinEventName:'', accessState:'live', remoteLoaded:false, endedName:'', endedDate:'', keyRequests:[], keyReqChange:null, playerView:'full' };
 function isSingerView(){ return S.role==='singer'; }
 /* The live event is the one schedule made the set list (activeSched),
    and only while its day has not passed. A schedule that merely exists
@@ -871,8 +1209,22 @@ var dbRef=null;
 var keyReqRef=null;
 function setSync(mode,text){ document.getElementById('syncDot').className='dot '+(mode||''); document.getElementById('syncText').textContent=text; }
 function currentSong(){ return SONGS[S.song]||null; }
+/* One-line song summary for lists. BPM only when the song actually
+   has one — the chccellgroups.org charts do not list a tempo, so
+   none is invented for them. */
+function songMetaLine(s){
+  if(!s) return '';
+  var bits=['Key '+s.origKey];
+  if(s.category) bits.push(s.category);
+  if(s.bpm) bits.push(s.bpm+' BPM');
+  if(s.noChart) bits.push('No chart yet');
+  return bits.join(' · ');
+}
 function currentKey(){ var song=currentSong(); if(!song) return '—'; var base=NOTE_IDX[song.origKey]||0; return NOTES[(base+S.transpose+120)%12]; }
-function defaultFlow(song){ if(!song) return []; var names=song.sections.map(function(s){return s.name;}); var order=['Intro','Verse 1','Chorus','Verse 2','Chorus','Bridge','Chorus','Outro']; var f=order.filter(function(n){return names.indexOf(n)>=0;}); return f.length?f:names.slice(); }
+/* Default flow is the whole chart in printed order — every section,
+   including pre-choruses, tags, instrumentals and repeated choruses.
+   The controller can still remove or reorder steps in Set up song. */
+function defaultFlow(song){ if(!song) return []; return song.sections.map(function(s){return s.name;}); }
 function ensureFlow(){ var song=currentSong(); if(!song){ S.flow=[]; S.flowIdx=0; return; } if(!S.flow.length) S.flow=defaultFlow(song); }
 function pushSync(){
   var payload={song:S.song,transpose:S.transpose,simplified:S.simplified,flow:S.flow,flowIdx:S.flowIdx,setlist:S.setlist,setIdx:S.setIdx,setName:S.setName,activeSched:S.activeSched,schedules:S.schedules,ts:Date.now()};
@@ -906,6 +1258,16 @@ function applyState(p,remote){
   if(p.setName!==undefined) S.setName=p.setName||'';
   if(p.activeSched!==undefined) S.activeSched=p.activeSched||null;
   S.transpose=p.transpose||0; S.simplified=!!p.simplified; S.flow=p.flow||[]; S.flowIdx=p.flowIdx||0;
+  /* A flow saved for a different song (or an older library) must not
+     be replayed against this one — fall back to the printed chart. */
+  var songNow=currentSong();
+  if(songNow){
+    var validNames={}; songNow.sections.forEach(function(sec){ validNames[sec.name]=1; });
+    var flowOk=S.flow.length>0;
+    for(var fi2=0;fi2<S.flow.length;fi2++) if(!validNames[S.flow[fi2]]) flowOk=false;
+    if(!flowOk){ S.flow=defaultFlow(songNow); S.flowIdx=0; }
+    S.flowIdx=Math.min(Math.max(S.flowIdx,0),Math.max(0,S.flow.length-1));
+  }
   if(S.song!==prevSong && S.playing) stopPlay(false);
   if(!S.isController){ S.remoteLoaded=true; evaluateAccess(); }
   renderAll();
@@ -1015,9 +1377,10 @@ document.getElementById('backFromChart').addEventListener('click',function(){ cl
 function visibleSongs(){
   var q=(S.query||'').trim().toLowerCase();
   var idx=SONGS.map(function(s,i){ return i; });
+  if(S.cat) idx=idx.filter(function(i){ return SONGS[i].category===S.cat; });
   if(S.sort==='az') idx.sort(function(a,b){ return SONGS[a].title.localeCompare(SONGS[b].title); });
   if(!q) return idx;
-  return idx.filter(function(i){ return SONGS[i].title.toLowerCase().indexOf(q)>=0 || (SONGS[i].artist||'').toLowerCase().indexOf(q)>=0; });
+  return idx.filter(function(i){ var s=SONGS[i]; return s.title.toLowerCase().indexOf(q)>=0 || (s.artist||'').toLowerCase().indexOf(q)>=0 || (s.category||'').toLowerCase().indexOf(q)>=0 || ('key '+(s.origKey||'')).toLowerCase().indexOf(q)>=0; });
 }
 function syncSearchUI(){
   var pairs=[['songSearch','songSort'],['mSearch','mSort']];
@@ -1026,12 +1389,14 @@ function syncSearchUI(){
     if(inp && document.activeElement!==inp && inp.value!==S.query) inp.value=S.query;
     if(sel && sel.value!==S.sort) sel.value=S.sort;
   }
+  var chips=document.querySelectorAll('[data-cat]');
+  for(var c=0;c<chips.length;c++) chips[c].classList.toggle('active',chips[c].getAttribute('data-cat')===(S.cat||''));
 }
 function renderSongs(){
   syncSearchUI();
   var vis=visibleSongs();
   var cnt=document.getElementById('songCount'); if(cnt) cnt.textContent=vis.length+' / '+SONGS.length+' songs';
-  document.getElementById('songRow').innerHTML= vis.length ? vis.map(function(i){ var s=SONGS[i]; return '<div class="librow '+(i===S.song?'now':'')+'" data-song="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small></div>'; }).join('') : '<p class="muted">'+(SONGS.length?'No match':'No songs yet')+'</p>';
+  document.getElementById('songRow').innerHTML= vis.length ? vis.map(function(i){ var s=SONGS[i]; return '<div class="librow '+(i===S.song?'now':'')+'" data-song="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small></div>'; }).join('') : '<p class="muted">'+(SONGS.length?'No match':'No songs yet')+'</p>';
   var btns=document.querySelectorAll('[data-song]'); for(var i=0;i<btns.length;i++){ btns[i].addEventListener('click',function(){ if(!S.isController) return; S.song=+this.getAttribute('data-song'); var pos=S.setlist.indexOf(S.song); if(pos>=0) S.setIdx=pos; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); pushSync(); }); }
 }
 function renderAll(){
@@ -1040,7 +1405,9 @@ function renderAll(){
   document.body.classList.toggle('singer-locked',!!S.lockedRole);
   var song=currentSong();
   document.getElementById('songTitle').textContent=song?song.title:'No songs yet';
-  document.getElementById('songMeta').textContent=!song?'':(isSingerView()?(song.artist):song.artist+' · Key '+song.origKey+' · '+song.bpm+' BPM');
+  document.getElementById('songMeta').textContent=!song?'':(isSingerView()?(song.artist):song.artist+(song.category?' · '+song.category:'')+' · Key '+song.origKey+(song.bpm?' · '+song.bpm+' BPM':''));
+  var srcEl=document.getElementById('songSource');
+  if(srcEl) srcEl.innerHTML=(song&&song.source)?'<a href="'+song.source+'" target="_blank" rel="noopener">Chart from chccellgroups.org ↗</a>':'';
   var hk=document.getElementById('heroKicker'); if(hk) hk.textContent='Now playing';
   document.getElementById('chartKey').textContent=currentKey();
   var g2b=document.getElementById('g2Banner');
@@ -1082,6 +1449,10 @@ function renderFlow(){
   sel.innerHTML=cs?cs.sections.map(function(s){ return '<option>'+s.name+'</option>'; }).join(''):'';
 }
 function sectionByName(n){ var song=currentSong(); if(!song) return null; var secs=song.sections; for(var i=0;i<secs.length;i++) if(secs[i].name===n) return secs[i]; return secs[0]; }
+/* Repeated sections carry numbered names (Chorus 1, Chorus 2…) so
+   each keeps its own lyrics; identity for the player view's
+   print-once rule is therefore the section's content. */
+function sectionSig(sec){ return sec?JSON.stringify(sec.lines):''; }
 function nashville(ch){
   var p=parseChord(ch); if(!p) return '';
   var cs=currentSong(); if(!cs) return ''; var rootIdx=NOTE_IDX[cs.origKey]; var idx=NOTE_IDX[p.root]; if(idx===undefined||rootIdx===undefined) return '';
@@ -1107,13 +1478,15 @@ function renderChart(){
      chart; singer view keeps full lyrics. */
   var dedupe = !S.isController && !singer;
   var currentName = S.flow[S.flowIdx];
+  var currentSig = dedupe ? sectionSig(sectionByName(currentName)) : null;
   S.flow.forEach(function(name,fi){
     var sec=sectionByName(name); if(!sec) return;
-    var isRepeat = dedupe && seen[sec.name]!==undefined;
-    if(seen[sec.name]===undefined) seen[sec.name]=fi;
+    var sig = dedupe ? sectionSig(sec) : sec.name;
+    var isRepeat = dedupe && seen[sig]!==undefined;
+    if(seen[sig]===undefined) seen[sig]=fi;
     if(isRepeat) return;
     dispCount++;
-    var isNow = fi===S.flowIdx || (dedupe && sec.name===currentName);
+    var isNow = fi===S.flowIdx || (dedupe && sig===currentSig);
     var num = dedupe ? dispCount : fi+1;
     html+='<section class="section '+(isNow?'now':'')+'" id="sec-'+fi+'"><div class="sec-head"><b>'+num+' · '+sec.name+'</b><span>'+(isNow?'● Now playing':'')+'</span></div>';
     if(singer){
@@ -1182,8 +1555,8 @@ function scrollToCurrent(){
     /* Player mode removes repeated sections from the chart, so a
        repeat step has no element of its own — scroll to the section's
        first appearance instead. */
-    var name=S.flow[S.flowIdx];
-    for(var i=0;i<S.flow.length;i++){ if(S.flow[i]===name){ t=document.getElementById('sec-'+i); if(t) break; } }
+    var sig=sectionSig(sectionByName(S.flow[S.flowIdx]));
+    for(var i=0;i<S.flow.length;i++){ if(sectionSig(sectionByName(S.flow[i]))===sig){ t=document.getElementById('sec-'+i); if(t) break; } }
   }
   if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1212,7 +1585,7 @@ function renderSetlist(){
     if(!S.setlist.length) return '<p class="muted" style="margin-top:8px">No songs yet</p>';
     return S.setlist.map(function(si,i){
       var s=SONGS[si]; if(!s) return '';
-      return '<div class="setrow '+(i===S.setIdx&&si===S.song?'now':'')+'" data-setgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small>'+(withDel?'<button class="setdel" data-setdel="'+i+'" aria-label="Remove from set list">×</button>':'')+'</div>';
+      return '<div class="setrow '+(i===S.setIdx&&si===S.song?'now':'')+'" data-setgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small>'+(withDel?'<button class="setdel" data-setdel="'+i+'" aria-label="Remove from set list">×</button>':'')+'</div>';
     }).join('');
   }
   function bind(container){
@@ -1406,17 +1779,17 @@ function renderDashboard(){
   document.getElementById('dashEventMeta').textContent=meta.join(' · ');
   var song=curPos>=0?currentSong():null;
   document.getElementById('dashNowTitle').textContent=song?song.title:'—';
-  document.getElementById('dashNowMeta').textContent=song?('Key of '+currentKey()+' · '+song.bpm+' BPM · Song '+(curPos+1)+' of '+songs.length):'—';
+  document.getElementById('dashNowMeta').textContent=song?('Key of '+currentKey()+(song.category?' · '+song.category:'')+(song.bpm?' · '+song.bpm+' BPM':'')+' · Song '+(curPos+1)+' of '+songs.length):'—';
   var nextSong=(curPos>=0&&curPos+1<songs.length)?SONGS[songs[curPos+1]]:null;
   document.getElementById('dashNextTitle').textContent=nextSong?nextSong.title:'—';
-  document.getElementById('dashNextMeta').textContent=nextSong?('Key '+nextSong.origKey+' · '+nextSong.bpm+' BPM'):((curPos>=0&&songs.length&&curPos===songs.length-1)?'Last song':'—');
+  document.getElementById('dashNextMeta').textContent=nextSong?songMetaLine(nextSong):((curPos>=0&&songs.length&&curPos===songs.length-1)?'Last song':'—');
   var hint=document.getElementById('dashHint');
   if(hint) hint.textContent='';
   var box=document.getElementById('dashSetlist');
   if(box){
     box.innerHTML=songs.map(function(si,i){
       var s=SONGS[si]; if(!s) return '';
-      return '<div class="setrow '+(i===curPos?'now':'')+'" data-dashgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small></div>';
+      return '<div class="setrow '+(i===curPos?'now':'')+'" data-dashgo="'+i+'"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small></div>';
     }).join('');
     var rs=box.querySelectorAll('[data-dashgo]');
     for(var i=0;i<rs.length;i++){ rs[i].addEventListener('click',function(){ alignSetlistToLiveEvent(); setSongAt(+this.getAttribute('data-dashgo')); }); }
@@ -1473,12 +1846,14 @@ function renderManage(){
   if(!S.isController) return;
   syncSearchUI();
   document.getElementById('mLibCount').textContent=SONGS.length+(SONGS.length===1?' song':' songs');
+  var libNote=document.getElementById('mLibNote');
+  if(libNote){ var np=0,nw=0; SONGS.forEach(function(s){ if(s.category==='Praise') np++; if(s.category==='Worship') nw++; }); libNote.textContent=np+' Praise · '+nw+' Worship · charts from chccellgroups.org'; }
   var vis=visibleSongs();
   document.getElementById('mCount').textContent=vis.length+' / '+SONGS.length+' songs';
   var list=document.getElementById('mLibList');
   list.innerHTML= vis.length ? vis.map(function(i){
     var s=SONGS[i]; var inSet=S.setlist.indexOf(i)>=0;
-    return '<div class="librow '+(i===S.song?'now':'')+'" data-play="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small><button class="libact '+(inSet?'inset':'')+'" data-settoggle="'+i+'">'+(inSet?'✓ In set list':'+ Set list')+'</button></div>';
+    return '<div class="librow '+(i===S.song?'now':'')+'" data-play="'+i+'"><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small><button class="libact '+(inSet?'inset':'')+'" data-settoggle="'+i+'">'+(inSet?'✓ In set list':'+ Set list')+'</button></div>';
   }).join('') : '<p class="muted">'+(SONGS.length?'No match':'No songs yet')+'</p>';
   var rows=list.querySelectorAll('[data-play]');
   for(var r=0;r<rows.length;r++){ rows[r].addEventListener('click',function(e){ if(e.target.hasAttribute('data-settoggle')) return; playSong(+this.getAttribute('data-play')); }); }
@@ -1510,6 +1885,8 @@ function bindSearchPair(inpId,selId){
   if(sel) sel.addEventListener('change',function(){ S.sort=this.value; renderSongs(); if(S.view==='library') renderManage(); });
 }
 bindSearchPair('songSearch','songSort');
+var catChips=document.querySelectorAll('[data-cat]');
+for(var cc=0;cc<catChips.length;cc++){ catChips[cc].addEventListener('click',function(){ S.cat=this.getAttribute('data-cat')||''; renderSongs(); if(S.view==='library') renderManage(); }); }
 bindSearchPair('mSearch','mSort');
 
 /* Service schedules — dated set lists. A schedule whose day has passed is
@@ -1554,7 +1931,7 @@ function renderSchedules(){
     if(open){
       h+='<div style="margin-top:10px">';
       h+='<label class="muted" for="schedname-'+sc.id+'"><b style="color:var(--ink)">Event name</b></label><div class="row" style="margin-top:6px"><input type="text" id="schedname-'+sc.id+'" data-schedname="'+sc.id+'" value="'+escapeHtml(sc.name).replace(/"/g,'&quot;')+'" placeholder="Event name" aria-label="Edit event name"><button class="btn secondary" data-schedrename="'+sc.id+'" style="flex:0 0 130px">Save name</button></div>';
-      if(sc.songs.length){ h+=sc.songs.map(function(si,i){ var s=SONGS[si]; if(!s) return ''; return '<div class="setrow"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>Key '+s.origKey+' · '+s.bpm+' BPM</small><button class="setdel" data-schedsongdel="'+sc.id+':'+i+'" aria-label="Remove song from schedule">×</button></div>'; }).join(''); }
+      if(sc.songs.length){ h+=sc.songs.map(function(si,i){ var s=SONGS[si]; if(!s) return ''; return '<div class="setrow"><span class="num">'+(i+1)+'</span><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(songMetaLine(s))+'</small><button class="setdel" data-schedsongdel="'+sc.id+':'+i+'" aria-label="Remove song from schedule">×</button></div>'; }).join(''); }
       else h+='<p class="muted">No songs yet</p>';
       h+='<div class="row" style="margin-top:10px"><select data-schedaddsel="'+sc.id+'" aria-label="Song to add to this schedule">'+SONGS.map(function(s,i){ return '<option value="'+i+'">'+escapeHtml(s.title)+'</option>'; }).join('')+'</select><button class="btn secondary" data-schedadd="'+sc.id+'" style="flex:0 0 130px">+ Add song</button></div>';
       h+='<button class="btn secondary" data-schedcopy="'+sc.id+'" style="margin-top:8px">Copy set list</button>';
@@ -1926,7 +2303,7 @@ document.getElementById('importBtn').addEventListener('click',function(){
   sections=sections.filter(function(s){return s.lines.length;});
   if(!sections.length){ document.getElementById('importMsg').textContent='No chords found'; return; }
   var firstChord='G'; outer: for(var si=0;si<sections.length;si++) for(var li=0;li<sections[si].lines.length;li++) for(var pi=0;pi<sections[si].lines[li].length;pi++) if(sections[si].lines[li][pi].c){ firstChord=parseChord(sections[si].lines[li][pi].c).root; break outer; }
-  SONGS.push({title:title,artist:'Imported chart',origKey:firstChord,bpm:72,sections:sections});
+  SONGS.push({title:title,artist:'Imported chart',category:'Imported',origKey:firstChord,bpm:72,sections:sections});
   S.song=SONGS.length-1; S.transpose=0; S.flow=[]; S.flowIdx=0; ensureFlow(); renderAll(); if(S.isController) pushSync();
   document.getElementById('importMsg').textContent='Imported: '+title;
 });
