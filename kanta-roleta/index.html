@@ -77,10 +77,31 @@
   .urlinput{width:100%; min-height:3.25rem; border-radius:14px; border:1px solid var(--border); margin-top:.8rem;
     background:var(--surface-2); color:#fff; padding:.7rem 1rem; font-size:1rem; font-family:ui-monospace,Menlo,monospace; word-break:break-all}
   .roster{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem}
-  .chip{display:inline-flex; align-items:center; gap:.45rem; background:var(--surface-2); border-radius:999px;
-    padding:.35rem .45rem .35rem 1rem; font-size:1.05rem; font-weight:600}
+  .chip{display:inline-flex; align-items:center; gap:.35rem; background:var(--surface-2); border-radius:999px;
+    padding:.3rem .45rem .3rem .9rem; font-size:1.05rem; font-weight:600; max-width:100%; flex-wrap:wrap}
   .chip button{min-height:2.25rem; width:2.25rem; border-radius:999px; border:0; background:transparent; color:var(--dim); font-size:1rem; padding:0}
   .chip button:hover{color:#fff}
+  /* Generation Swap + Boys vs Girls tags on each roster name: the
+     name and its generation chip are one tap target that flips
+     Young / Young at Heart, and the Boy / Girl chip flips on its
+     own. Each tag keeps its own colour so the host can scan the
+     roster and see the two sides at a glance. */
+  .chip .chip-main{width:auto; min-height:2.75rem; display:inline-flex; align-items:center; gap:.45rem;
+    color:#fff; font-size:1.05rem; font-weight:600; padding:0}
+  .chip .chip-gender{width:auto; min-height:2.75rem; display:inline-flex; align-items:center; padding:0}
+  .gen-tag{border-radius:999px; padding:.18rem .6rem; font-size:.78rem; font-weight:800; white-space:nowrap}
+  .gen-tag.young{background:var(--teal); color:#06251f}
+  .gen-tag.heart{background:var(--gold); color:#2a1e00}
+  .gen-tag.boy{background:var(--violet); color:#1e1033}
+  .gen-tag.girl{background:var(--coral); color:#33060d}
+  /* Present tonight / absent: present members play, absent members
+     stay in the roster with their tags saved for next time and are
+     never shuffled or picked. Absent chips dim so the host can see
+     tonight's real roster at a glance. */
+  .chip .chip-present{width:auto; min-height:2.75rem; display:inline-flex; align-items:center; padding:0}
+  .gen-tag.present{background:transparent; border:1.5px solid var(--teal); color:var(--teal)}
+  .gen-tag.absent{background:var(--coral); color:#33060d}
+  .chip.chip-absent{opacity:.55}
   .addrow{display:flex; gap:.6rem; margin-top:1rem; flex-wrap:wrap}
   .addrow > *{min-width:0}
   .addrow input{flex:1 1 220px; min-height:3.25rem; border-radius:14px; border:1px solid var(--border);
@@ -320,67 +341,69 @@
    Sync is Firebase's live listener: instant, no polling. */
 
 /* ---- Songs: the full 169-song Kanta Roleta catalogue (karaoke lyric videos).
-   Every song is also tagged with a genre and a language (English or
-   Tagalog), which the song reveal shows ahead of the title. ---- */
-var SONGS = [{"id": 1, "title": "Ikaw", "artist": "Yeng Constantino", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "youtubeId": "rZBGZwcGME8"}, {"id": 2, "title": "Kahit Maputi Na Ang Buhok Ko", "artist": "Rey Valera", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "youtubeId": "Ym38LjJsE7Q"}, {"id": 3, "title": "Anak", "artist": "Freddie Aguilar", "category": "solo", "difficulty": "easy", "genre": "Folk", "language": "Tagalog", "youtubeId": "zaYOvpl3Y1k"}, {"id": 4, "title": "Hawak Kamay", "artist": "Yeng Constantino", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "youtubeId": "ruwo0yB92Fw"}, {"id": 5, "title": "Torete", "artist": "Moonstar88", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "youtubeId": "QbAWx5RK3ng"}, {"id": 6, "title": "With a Smile", "artist": "Eraserheads", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "D3auxKFNDkw"}, {"id": 7, "title": "Ang Huling El Bimbo", "artist": "Eraserheads", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "youtubeId": "9VL842K38Lo"}, {"id": 9, "title": "Kathang Isip", "artist": "Ben&Ben", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "Tagalog", "youtubeId": "yIW5_g8Rvqo"}, {"id": 10, "title": "Dahil Sa'yo", "artist": "Inigo Pascual", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "youtubeId": "PtaHMuwVw44"}, {"id": 11, "title": "Perfect", "artist": "Ed Sheeran", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "1uIcM77Et2A", "backupId": "2bxdF8mknts"}, {"id": 12, "title": "A Thousand Years", "artist": "Christina Perri", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "xVgsSBIiSvc", "backupId": "-U4bqxYGFS8"}, {"id": 13, "title": "Count On Me", "artist": "Bruno Mars", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "DC3LY7K7WOI"}, {"id": 14, "title": "You Raise Me Up", "artist": "Josh Groban", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "JHWkjgbnEAM", "backupId": "YPK8VkWNXtI"}, {"id": 15, "title": "What a Wonderful World", "artist": "Louis Armstrong", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "youtubeId": "xfzOrYRJWyY", "backupId": "h4mpxW9AN9U"}, {"id": 16, "title": "Can't Help Falling in Love", "artist": "Elvis Presley", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "youtubeId": "1eZ2wl0fS2Q", "backupId": "C8crRx7qTxY"}, {"id": 17, "title": "Stand by Me", "artist": "Ben E. King", "category": "solo", "difficulty": "easy", "genre": "R&B", "language": "English", "youtubeId": "yubOFF9tCxk", "backupId": "tWO88Hz5gbI"}, {"id": 18, "title": "Let It Be", "artist": "The Beatles", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "youtubeId": "SswjdoAAJb8", "backupId": "JBa3110c3TQ"}, {"id": 19, "title": "Hey Jude", "artist": "The Beatles", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "youtubeId": "Pex4LTVjFow", "backupId": "NuEDgE_fyOQ"}, {"id": 20, "title": "Thinking Out Loud", "artist": "Ed Sheeran", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "xTMZOmaIDiI", "backupId": "zKkop-U9UDU"}, {"id": 21, "title": "All of Me", "artist": "John Legend", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "sMVGRShoe9s", "backupId": "xBf1JmaucNY"}, {"id": 22, "title": "Someone Like You", "artist": "Adele", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "ziLic4haqaw", "backupId": "G4aLiGe7KVY"}, {"id": 23, "title": "Make You Feel My Love", "artist": "Adele", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "ZFVBjlMoyPI", "backupId": "FY2I_WV7nM8"}, {"id": 24, "title": "Unchained Melody", "artist": "The Righteous Brothers", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "FaJ3c9VItSM", "backupId": "PRZfsG1-BxI"}, {"id": 25, "title": "Because You Loved Me", "artist": "Celine Dion", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "Fg1CJyrD-5o", "backupId": "RLZBocYF0d0"}, {"id": 26, "title": "Hero", "artist": "Mariah Carey", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "uQLtgbQed4Q", "backupId": "24X332pgZoU"}, {"id": 27, "title": "Greatest Love of All", "artist": "Whitney Houston", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "uHxlGdQEce0", "backupId": "noeUgp6ZT6w"}, {"id": 28, "title": "Wind Beneath My Wings", "artist": "Bette Midler", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "-bslrkif1-8", "backupId": "l1LZt4zP-ik"}, {"id": 29, "title": "Top of the World", "artist": "Carpenters", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "LxKPsEefblc"}, {"id": 30, "title": "Close to You", "artist": "Carpenters", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "2iPepEbNYoA"}, {"id": 31, "title": "Halik", "artist": "Aegis", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "Tagalog", "youtubeId": "kLx5LD2GNDM"}, {"id": 32, "title": "Luha", "artist": "Aegis", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "Tagalog", "youtubeId": "rr0UKhAmydQ"}, {"id": 33, "title": "Pangako", "artist": "Regine Velasquez", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "youtubeId": "iWiyOamLmIM"}, {"id": 34, "title": "Akin Ka Na Lang", "artist": "Morissette", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "youtubeId": "nSjhSMGWlLM"}, {"id": 35, "title": "Bakit Pa", "artist": "Jessa Zaragoza", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "youtubeId": "bGoUsODjpnA"}, {"id": 36, "title": "Sweet Child O' Mine", "artist": "Guns N' Roses", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "TBxAAOOJzL8"}, {"id": 37, "title": "Don't Stop Believin'", "artist": "Journey", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "fnwOW483HvY", "backupId": "RQXBz1xtTJs"}, {"id": 38, "title": "Livin' on a Prayer", "artist": "Bon Jovi", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "jx7aW_YwqoA", "backupId": "9FVEgeylfyM"}, {"id": 39, "title": "Eye of the Tiger", "artist": "Survivor", "category": "challenge", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "bqdqtSMyvsg", "backupId": "Y4em5aLEtZQ"}, {"id": 40, "title": "Total Eclipse of the Heart", "artist": "Bonnie Tyler", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "_CkpjOWybww", "backupId": "iCqjf4PzWM8"}, {"id": 41, "title": "I Will Always Love You", "artist": "Whitney Houston", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "maQL32vRkSE", "backupId": "-YQx2S6zV9Q"}, {"id": 42, "title": "My Heart Will Go On", "artist": "Celine Dion", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "ILUvzNwAi3s", "backupId": "k3KS2460JPM"}, {"id": 43, "title": "Take On Me", "artist": "a-ha", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "youtubeId": "Dc-AMga9eh0", "backupId": "4HUEL_LhJJ8"}, {"id": 44, "title": "Beat It", "artist": "Michael Jackson", "category": "challenge", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "5ptwna24d3Y", "backupId": "0rqoBQkUd50"}, {"id": 45, "title": "We Didn't Start the Fire", "artist": "Billy Joel", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "jdglpqtNX_k"}, {"id": 46, "title": "It's the End of the World as We Know It", "artist": "R.E.M.", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "cftYDD3b-dk", "backupId": "HhgDgSRjdc4"}, {"id": 47, "title": "Defying Gravity", "artist": "Idina Menzel", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "youtubeId": "GOZwJdpmdpw"}, {"id": 48, "title": "And I Am Telling You I'm Not Going", "artist": "Jennifer Hudson", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "youtubeId": "iCOiaVKD21M"}, {"id": 49, "title": "Listen", "artist": "Beyonce", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "ILt18VIWWqM"}, {"id": 50, "title": "Rolling in the Deep", "artist": "Adele", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "youtubeId": "XNMVduB1BLQ", "backupId": "_yIoyFlWtgQ"}, {"id": 51, "title": "Ikaw at Ako", "artist": "Moira Dela Torre", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "youtubeId": "No_G6--z-l8"}, {"id": 52, "title": "Maging Sino Ka Man", "artist": "Rey Valera and Sharon Cuneta", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "youtubeId": "bx78dMkG91k"}, {"id": 53, "title": "Bakit Ngayon Ka Lang", "artist": "Ogie Alcasid and Regine Velasquez", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "Tagalog", "youtubeId": "5937w0SngGw"}, {"id": 54, "title": "Now That I Have You", "artist": "The CompanY", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "-vHDdq6Zvvg"}, {"id": 55, "title": "Kahit Kailan", "artist": "South Border", "category": "duet", "difficulty": "medium", "genre": "R&B", "language": "Tagalog", "youtubeId": "4w7bmUF2Jng"}, {"id": 56, "title": "A Whole New World", "artist": "Peabo Bryson and Regina Belle", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "nPkTPOk1UQ0"}, {"id": 57, "title": "Beauty and the Beast", "artist": "Celine Dion and Peabo Bryson", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "sqpq8rb_EqE"}, {"id": 58, "title": "Endless Love", "artist": "Lionel Richie and Diana Ross", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "X09Is6ypyOY", "backupId": "_-lob9LvthA"}, {"id": 59, "title": "The Prayer", "artist": "Celine Dion and Andrea Bocelli", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "n_d2pVphBSE", "backupId": "TqknQP01K7g"}, {"id": 60, "title": "Shallow", "artist": "Lady Gaga and Bradley Cooper", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "EOKdjU0RQEI", "backupId": "BxSDKYV4Cfk"}, {"id": 61, "title": "Rewrite the Stars", "artist": "Zac Efron and Zendaya", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "bWX5CjxBqIg"}, {"id": 62, "title": "Lucky", "artist": "Jason Mraz and Colbie Caillat", "category": "duet", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "PrGl7tWewSU", "backupId": "iSDkZw7HfiU"}, {"id": 63, "title": "Just Give Me a Reason", "artist": "Pink and Nate Ruess", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "oDmSl2GoZVg", "backupId": "yDJm1swmw9Q"}, {"id": 64, "title": "(I've Had) The Time of My Life", "artist": "Bill Medley and Jennifer Warnes", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "e5ZQqh2zQSs", "backupId": "SBIW9WQdnNs"}, {"id": 65, "title": "Can You Feel the Love Tonight", "artist": "Elton John", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "English", "youtubeId": "bbeMVcJ98iw"}, {"id": 66, "title": "I Finally Found Someone", "artist": "Barbra Streisand and Bryan Adams", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "SUAj1n_gz_8"}, {"id": 67, "title": "Tala", "artist": "Sarah Geronimo", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "youtubeId": "zNXhya_gA9U"}, {"id": 68, "title": "Otso-Otso", "artist": "Bayani Agbayani", "category": "dance", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "youtubeId": "dln-mGxAc0g"}, {"id": 69, "title": "Awitin Mo at Isasayaw Ko", "artist": "VST & Company", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "youtubeId": "woZYQ_QXY0o"}, {"id": 70, "title": "Sumayaw Sumunod", "artist": "Boyfriends", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "youtubeId": "f1M32EFNXP8"}, {"id": 71, "title": "Rock Baby Rock", "artist": "VST & Company", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "youtubeId": "zupqjQvfVOA"}, {"id": 72, "title": "U Can't Touch This", "artist": "MC Hammer", "category": "dance", "difficulty": "medium", "genre": "Hip-Hop", "language": "English", "youtubeId": "01Boyo98Fe8", "backupId": "otCpCn0l4Wo"}, {"id": 73, "title": "Treasure", "artist": "Bruno Mars", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "youtubeId": "4PqhRrSOWwU"}, {"id": 74, "title": "Marry You", "artist": "Bruno Mars", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "0aP9LMmmdi8"}, {"id": 75, "title": "Waka Waka (This Time for Africa)", "artist": "Shakira", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "w1FGntmNmMY", "backupId": "FDaE9SgBtB4"}, {"id": 76, "title": "Try Everything", "artist": "Shakira", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "PgG9mEMd4Wg", "backupId": "CjmLV4aaul4"}, {"id": 77, "title": "Can't Stop the Feeling!", "artist": "Justin Timberlake", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "te0rNbOmpvM"}, {"id": 78, "title": "Happy", "artist": "Pharrell Williams", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "VjvZtRmND6Y"}, {"id": 79, "title": "September", "artist": "Earth, Wind & Fire", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "youtubeId": "tY_wXDDrllk", "backupId": "j2UfCZhGbS0"}, {"id": 80, "title": "Dynamite", "artist": "Taio Cruz", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "fSwyvuBg7qA", "backupId": "vNvyIHr4ybo"}, {"id": 81, "title": "Levitating", "artist": "Dua Lipa", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "youtubeId": "wo3gmzlfGQc", "backupId": "3mSNnfeLLw8"}, {"id": 82, "title": "I Gotta Feeling", "artist": "Black Eyed Peas", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "GzoTgLGX7IM"}, {"id": 83, "title": "Bonggahan", "artist": "Sampaguita", "category": "group", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "youtubeId": "fX8GQgKNaYc"}, {"id": 84, "title": "Tayo'y Magsayawan", "artist": "VST & Company", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "youtubeId": "lr-SosbTGVw"}, {"id": 85, "title": "Pinoy Ako", "artist": "Orange and Lemons", "category": "group", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "youtubeId": "f9-DjRVuzgk", "backupId": "forbATvT2Zk"}, {"id": 86, "title": "Ligaya", "artist": "Eraserheads", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "youtubeId": "nUeoneKUVwU"}, {"id": 87, "title": "Toyang", "artist": "Eraserheads", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "youtubeId": "VykN8jb0MCs"}, {"id": 88, "title": "I Want It That Way", "artist": "Backstreet Boys", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "d0kXgwre-Xs", "backupId": "AcAL-p6jMJ0"}, {"id": 89, "title": "Dancing in the Moonlight", "artist": "Toploader", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "KRP0wt0-pyY", "backupId": "gn0TBsdgS20"}, {"id": 90, "title": "Bye Bye Bye", "artist": "NSYNC", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "PEU9mi7HJsc", "backupId": "lHRop1JtckY"}, {"id": 91, "title": "What Makes You Beautiful", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "wIjLMoq5Gms", "backupId": "oQ1UvBPG1sA"}, {"id": 92, "title": "My Love", "artist": "Westlife", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "spBdocQa1dc", "backupId": "NUniSr5FKfs"}, {"id": 93, "title": "Uptown Girl", "artist": "Westlife", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "w-SOLkI92F0"}, {"id": 94, "title": "As Long as You Love Me", "artist": "Backstreet Boys", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "_VpDR1zb9NY", "backupId": "h0oahkr7dBk"}, {"id": 95, "title": "Step by Step", "artist": "New Kids on the Block", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "nOWGcAZquYs"}, {"id": 96, "title": "MMMBop", "artist": "Hanson", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "AJFBRq8fprc"}, {"id": 97, "title": "We Will Rock You", "artist": "Queen", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "English", "youtubeId": "Wv2Pb1TIRmk", "backupId": "aKt4ka3YPEE"}, {"id": 98, "title": "YMCA", "artist": "Village People", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "English", "youtubeId": "wwQCD7Youiw", "backupId": "SVUWW7U4Fuw"}, {"id": 99, "title": "Wannabe", "artist": "Spice Girls", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "DO1XCUjxrRk", "backupId": "NC7xUrWuyGE"}, {"id": 100, "title": "Love Me Do", "artist": "The Beatles", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "Rcl-0te830g", "backupId": "B8VcWz6Ob4w"}, {"id": 101, "title": "Don't Wait", "artist": "Dashboard Confessional", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "8yQlvJaPfhQ"}, {"id": 102, "title": "The Man Who Can't Be Moved", "artist": "The Script", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "4glikEByW4w", "backupId": "aPMED3avGHk"}, {"id": 103, "title": "Everybody's Changing", "artist": "Keane", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "TT3JCxXxzks", "backupId": "mnvKDXl66OU"}, {"id": 104, "title": "6th Avenue Heartache", "artist": "The Wallflowers", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "cv87z7VDvnM"}, {"id": 105, "title": "You Can't Hurry Love", "artist": "The Supremes", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "VhgubOG0U4U"}, {"id": 106, "title": "Sweet Caroline", "artist": "Neil Diamond", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "4Vgstvv3u1M", "backupId": "-l-Nx9fqxp8"}, {"id": 107, "title": "Under Pressure", "artist": "Queen and David Bowie", "category": "duet", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "QQyXEDX5As8", "backupId": "ZyT8mVwf_40"}, {"id": 108, "title": "Uptown Girl", "artist": "Billy Joel", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "BTLKatPsnlM", "backupId": "gx418mFi308"}, {"id": 109, "title": "Wherever You Will Go", "artist": "The Calling", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "K1Q1tOT5Fh0", "backupId": "yPfZ2kZr9Hc"}, {"id": 110, "title": "Complicated", "artist": "Avril Lavigne", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "y9N9t8QwQLs", "backupId": "xNN372Ud0EE"}, {"id": 111, "title": "Nothing's Gonna Stop Us Now", "artist": "Starship", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "j_ZOGi7ZfVo", "backupId": "fpf7Pzb_kiE"}, {"id": 112, "title": "Here Without You", "artist": "3 Doors Down", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "wG4B4oqG3f0", "backupId": "_kaIOQrLwJM"},
-{"id": 113, "title": "Blinding Lights", "artist": "The Weeknd", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "GgcyCJEEpbg", "backupId": "lpdX-Hxzz_c"},
-{"id": 114, "title": "Shake It Off", "artist": "Taylor Swift", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "lbcmfOjBDjM"},
-{"id": 115, "title": "Roar", "artist": "Katy Perry", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "1kLSyFogW2g"},
-{"id": 116, "title": "Firework", "artist": "Katy Perry", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "youtubeId": "t4TqaMyaLSg", "backupId": "mwBqXgljq7g"},
-{"id": 117, "title": "Counting Stars", "artist": "OneRepublic", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "FyM9Xgk8PC0", "backupId": "q_J8iGKmWUU"},
-{"id": 118, "title": "Shut Up and Dance", "artist": "WALK THE MOON", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "58IIxMygvn0", "backupId": "gVf0XelByNs"},
-{"id": 119, "title": "I Ain't Worried", "artist": "OneRepublic", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "KgMrd7q6AIk"},
-{"id": 120, "title": "Dance Monkey", "artist": "Tones and I", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "7vkIXOoqA88", "backupId": "jp67tX4i54c"},
-{"id": 121, "title": "Wake Me Up", "artist": "Avicii", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "QhbXgmPNFKE", "backupId": "0h_zw-GtBuw"},
-{"id": 122, "title": "Don't Start Now", "artist": "Dua Lipa", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "youtubeId": "WkLVbLJtxCE", "backupId": "kemcxMjA8Ds"},
-{"id": 123, "title": "Flowers", "artist": "Miley Cyrus", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "eR4b3jfcuu8", "backupId": "_GK0lIeH_-M"},
-{"id": 124, "title": "Good as Hell", "artist": "Lizzo", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "yrvE3NQcupo", "backupId": "zwb-buveDZc"},
-{"id": 125, "title": "As It Was", "artist": "Harry Styles", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "_H1aURw8X-Q", "backupId": "qRZ31dAKIe0"},
-{"id": 126, "title": "Save Your Tears", "artist": "The Weeknd", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "LLaAch1GTI8", "backupId": "LQDRSvt9MF8"},
-{"id": 127, "title": "Dancing Queen", "artist": "ABBA", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "English", "youtubeId": "W8GnkMoWFlY", "backupId": "ceB-AHw2o1M"},
-{"id": 128, "title": "Don't Stop Me Now", "artist": "Queen", "category": "group", "difficulty": "hard", "genre": "Rock", "language": "English", "youtubeId": "5yebPm09eM0", "backupId": "Qbjh5QT2Hjs"},
-{"id": 129, "title": "Walking on Sunshine", "artist": "Katrina and the Waves", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "4C-A8-23K44", "backupId": "qwFKGijDcko"},
-{"id": 130, "title": "Girls Just Want to Have Fun", "artist": "Cyndi Lauper", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "rgJk5LsSt9U", "backupId": "jETF8Sp_7KI"},
-{"id": 131, "title": "Dynamite", "artist": "BTS", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "youtubeId": "KblRyYppooQ", "backupId": "hjgF-EiU4i0"},
-{"id": 132, "title": "Best Day of My Life", "artist": "American Authors", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "NsEB_dGVGG0"},
-{"id": 133, "title": "Thunder", "artist": "Imagine Dragons", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "uMpZxbLcZ_0", "backupId": "G-6lEKPirtY"},
-{"id": 134, "title": "High Hopes", "artist": "Panic! At The Disco", "category": "solo", "difficulty": "hard", "genre": "Pop", "language": "English", "youtubeId": "x88xaeyMS-0"},
-{"id": 135, "title": "Call Me Maybe", "artist": "Carly Rae Jepsen", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "1gcko1tm5BY"},
-{"id": 136, "title": "Pompeii", "artist": "Bastille", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "F9ngNA4wJlk"},
-{"id": 137, "title": "This Is Me", "artist": "Keala Settle", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "youtubeId": "euFudK1TEak"},
-{"id": 138, "title": "Cheap Thrills", "artist": "Sia", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "ORpJjXw5fyM"},
-{"id": 139, "title": "Viva la Vida", "artist": "Coldplay", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "FSll_OC0L64"},
-{"id": 140, "title": "Hall of Fame", "artist": "The Script ft. will.i.am", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "OpvbJpr9qrc"},
-{"id": 141, "title": "Butter", "artist": "BTS", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "1WsSY1I17gw"},
-{"id": 142, "title": "Fireflies", "artist": "Owl City", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "xjF3IlDa1Ls"},
-{"id": 143, "title": "Rather Be", "artist": "Clean Bandit ft. Jess Glynne", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "-3SieHmYLb4"},
-{"id": 144, "title": "Adventure of a Lifetime", "artist": "Coldplay", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "youtubeId": "B_nXpPN4c0g"},
-{"id": 145, "title": "Live While We're Young", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "rKrWfymxj5o"},
-{"id": 146, "title": "Best Song Ever", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "youtubeId": "A5tJNnWXif8", "backupId": "pxv8AQjPl5E"},
-{"id": 147, "title": "Come Alive", "artist": "The Greatest Showman Cast", "category": "group", "difficulty": "medium", "genre": "Musical", "language": "English", "youtubeId": "cClG9UyjFQI"},
-{"id": 148, "title": "How Far I'll Go", "artist": "Auli'i Cravalho", "category": "solo", "difficulty": "medium", "genre": "Musical", "language": "English", "youtubeId": "Y3WAPAMIubY", "backupId": "M9dGLoiq0EU"},
-{"id": 149, "title": "Hey Jealousy", "artist": "Gin Blossoms", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "youtubeId": "TAQrts95Ogw", "backupId": "6XogaFyvdAA"},
-{"id": 150, "title": "Found Out About You", "artist": "Gin Blossoms", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "eUxWRYO9XxA", "backupId": "m9g5njVl20U"},
-{"id": 151, "title": "Til I Hear It From You", "artist": "Gin Blossoms", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "youtubeId": "aNbgFRx-odU", "backupId": "JCHonQrLKWc"},
-{"id": 152, "title": "Allison Road", "artist": "Gin Blossoms", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "youtubeId": "dFIapUEu_zc", "backupId": "e8cYr1C5RKM"},
-{"id": 153, "title": "Until I Fall Away", "artist": "Gin Blossoms", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "rDf1FBJDvvw", "backupId": "D7X0BZtJoiA"},
-{"id": 154, "title": "Dancing in the Dark", "artist": "Bruce Springsteen", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "UFEAtofaO14", "backupId": "0BKr8DHuTno"},
-{"id": 155, "title": "Patience", "artist": "Guns N' Roses", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "c2can28Kb3w", "backupId": "yFznaU-BAwk"},
-{"id": 156, "title": "Pasulyap-Sulyap (Rock Version)", "artist": "Tootsie Guevarra", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "youtubeId": "i2D1LXNFx94", "backupId": "rY1v9iPFkbQ"},
-{"id": 157, "title": "Bakit 'Di Totohanin (Rock Version)", "artist": "Carol Banawa", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "youtubeId": "gmp3yUG-Ixo", "backupId": "2GZyiXPAS3M"},
-{"id": 158, "title": "You're The Inspiration (Rock Version)", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "T3OZJ1-Oza0", "backupId": "tFaqTTHJKOY"},
-{"id": 159, "title": "Minsan Lang Kitang Iibigin (Reimagined)", "artist": "Ariel Rivera", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "Tagalog", "youtubeId": "jEBujt51AcE", "backupId": "4qOqUQ8e78g"},
-{"id": 160, "title": "I Knew I Loved You (Punk Rock Version)", "artist": "Savage Garden", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "7dT3YDGoJJ4", "backupId": "Kw-y1q5BzLc"},
-{"id": 161, "title": "Mahal Ka Sa Akin (Rock Version)", "artist": "Tootsie Guevarra", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "youtubeId": "mZJ1_gl5LoA", "backupId": "vowNp8mWovQ"},
-{"id": 162, "title": "Kay Tagal Kitang Hinintay", "artist": "Sponge Cola", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "youtubeId": "e25XlvKe1Wk", "backupId": "VjCOgLu-Buw"},
-{"id": 163, "title": "Hard to Say I'm Sorry", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "rMFaemGTcew", "backupId": "UKQUBjIMwKo"},
-{"id": 164, "title": "If You Leave Me Now", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "youtubeId": "6qoa5eBPNRk", "backupId": "Kf60p5uQKwI"},
-{"id": 165, "title": "Saturday in the Park", "artist": "Chicago", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "English", "youtubeId": "V5ITLsEz1Ac", "backupId": "wT0NEuKky34"},
-{"id": 166, "title": "Colour My World", "artist": "Chicago", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "youtubeId": "iJgyuvTayjg", "backupId": "dkXrSwnRssg"},
-{"id": 167, "title": "Make Me Smile", "artist": "Chicago", "category": "group", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "991_herR4oM", "backupId": "4NBRhP99TlE"},
-{"id": 168, "title": "Beginnings", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "OhKoZbdU2u0", "backupId": "WQrNcG2UJDQ"},
-{"id": 169, "title": "Feelin' Stronger Every Day", "artist": "Chicago", "category": "group", "difficulty": "medium", "genre": "Rock", "language": "English", "youtubeId": "sPAX7XWHKPw", "backupId": "WWEbGzYo-TA"},
-{"id": 170, "title": "Hard Habit to Break", "artist": "Chicago", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "youtubeId": "l-eemu0P3Ps", "backupId": "MC1YiOyDGGU"}];
+   Every song is also tagged with a genre, a language (English or
+   Tagalog) and a year — the year of the famous version in the game —
+   which the song reveal shows ahead of the title, and which the
+   Generation Swap pools below draw from. ---- */
+var SONGS = [{"id": 1, "title": "Ikaw", "artist": "Yeng Constantino", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 2014, "youtubeId": "rZBGZwcGME8"}, {"id": 2, "title": "Kahit Maputi Na Ang Buhok Ko", "artist": "Rey Valera", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 1980, "youtubeId": "Ym38LjJsE7Q"}, {"id": 3, "title": "Anak", "artist": "Freddie Aguilar", "category": "solo", "difficulty": "easy", "genre": "Folk", "language": "Tagalog", "year": 1978, "youtubeId": "zaYOvpl3Y1k"}, {"id": 4, "title": "Hawak Kamay", "artist": "Yeng Constantino", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2006, "youtubeId": "ruwo0yB92Fw"}, {"id": 5, "title": "Torete", "artist": "Moonstar88", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2001, "youtubeId": "QbAWx5RK3ng"}, {"id": 6, "title": "With a Smile", "artist": "Eraserheads", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1994, "youtubeId": "D3auxKFNDkw"}, {"id": 7, "title": "Ang Huling El Bimbo", "artist": "Eraserheads", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "year": 1995, "youtubeId": "9VL842K38Lo"}, {"id": 9, "title": "Kathang Isip", "artist": "Ben&Ben", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "Tagalog", "year": 2017, "youtubeId": "yIW5_g8Rvqo"}, {"id": 10, "title": "Dahil Sa'yo", "artist": "Inigo Pascual", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2016, "youtubeId": "PtaHMuwVw44"}, {"id": 11, "title": "Perfect", "artist": "Ed Sheeran", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2017, "youtubeId": "1uIcM77Et2A", "backupId": "2bxdF8mknts"}, {"id": 12, "title": "A Thousand Years", "artist": "Christina Perri", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2011, "youtubeId": "xVgsSBIiSvc", "backupId": "-U4bqxYGFS8"}, {"id": 13, "title": "Count On Me", "artist": "Bruno Mars", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "DC3LY7K7WOI"}, {"id": 14, "title": "You Raise Me Up", "artist": "Josh Groban", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2003, "youtubeId": "JHWkjgbnEAM", "backupId": "YPK8VkWNXtI"}, {"id": 15, "title": "What a Wonderful World", "artist": "Louis Armstrong", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1967, "youtubeId": "xfzOrYRJWyY", "backupId": "h4mpxW9AN9U"}, {"id": 16, "title": "Can't Help Falling in Love", "artist": "Elvis Presley", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1961, "youtubeId": "1eZ2wl0fS2Q", "backupId": "C8crRx7qTxY"}, {"id": 17, "title": "Stand by Me", "artist": "Ben E. King", "category": "solo", "difficulty": "easy", "genre": "R&B", "language": "English", "year": 1961, "youtubeId": "yubOFF9tCxk", "backupId": "tWO88Hz5gbI"}, {"id": 18, "title": "Let It Be", "artist": "The Beatles", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1970, "youtubeId": "SswjdoAAJb8", "backupId": "JBa3110c3TQ"}, {"id": 19, "title": "Hey Jude", "artist": "The Beatles", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1968, "youtubeId": "Pex4LTVjFow", "backupId": "NuEDgE_fyOQ"}, {"id": 20, "title": "Thinking Out Loud", "artist": "Ed Sheeran", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2014, "youtubeId": "xTMZOmaIDiI", "backupId": "zKkop-U9UDU"}, {"id": 21, "title": "All of Me", "artist": "John Legend", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2013, "youtubeId": "sMVGRShoe9s", "backupId": "xBf1JmaucNY"}, {"id": 22, "title": "Someone Like You", "artist": "Adele", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 2011, "youtubeId": "ziLic4haqaw", "backupId": "G4aLiGe7KVY"}, {"id": 23, "title": "Make You Feel My Love", "artist": "Adele", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2008, "youtubeId": "ZFVBjlMoyPI", "backupId": "FY2I_WV7nM8"}, {"id": 24, "title": "Unchained Melody", "artist": "The Righteous Brothers", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1965, "youtubeId": "FaJ3c9VItSM", "backupId": "PRZfsG1-BxI"}, {"id": 25, "title": "Because You Loved Me", "artist": "Celine Dion", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1996, "youtubeId": "Fg1CJyrD-5o", "backupId": "RLZBocYF0d0"}, {"id": 26, "title": "Hero", "artist": "Mariah Carey", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1993, "youtubeId": "uQLtgbQed4Q", "backupId": "24X332pgZoU"}, {"id": 27, "title": "Greatest Love of All", "artist": "Whitney Houston", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1986, "youtubeId": "uHxlGdQEce0", "backupId": "noeUgp6ZT6w"}, {"id": 28, "title": "Wind Beneath My Wings", "artist": "Bette Midler", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1988, "youtubeId": "-bslrkif1-8", "backupId": "l1LZt4zP-ik"}, {"id": 29, "title": "Top of the World", "artist": "Carpenters", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1973, "youtubeId": "LxKPsEefblc"}, {"id": 30, "title": "Close to You", "artist": "Carpenters", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1970, "youtubeId": "2iPepEbNYoA"}, {"id": 31, "title": "Halik", "artist": "Aegis", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "Tagalog", "year": 1998, "youtubeId": "kLx5LD2GNDM"}, {"id": 32, "title": "Luha", "artist": "Aegis", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "Tagalog", "year": 1998, "youtubeId": "rr0UKhAmydQ"}, {"id": 33, "title": "Pangako", "artist": "Regine Velasquez", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "year": 1999, "youtubeId": "iWiyOamLmIM"}, {"id": 34, "title": "Akin Ka Na Lang", "artist": "Morissette", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "year": 2014, "youtubeId": "nSjhSMGWlLM"}, {"id": 35, "title": "Bakit Pa", "artist": "Jessa Zaragoza", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "year": 1996, "youtubeId": "bGoUsODjpnA"}, {"id": 36, "title": "Sweet Child O' Mine", "artist": "Guns N' Roses", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1987, "youtubeId": "TBxAAOOJzL8"}, {"id": 37, "title": "Don't Stop Believin'", "artist": "Journey", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1981, "youtubeId": "fnwOW483HvY", "backupId": "RQXBz1xtTJs"}, {"id": 38, "title": "Livin' on a Prayer", "artist": "Bon Jovi", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1986, "youtubeId": "jx7aW_YwqoA", "backupId": "9FVEgeylfyM"}, {"id": 39, "title": "Eye of the Tiger", "artist": "Survivor", "category": "challenge", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1982, "youtubeId": "bqdqtSMyvsg", "backupId": "Y4em5aLEtZQ"}, {"id": 40, "title": "Total Eclipse of the Heart", "artist": "Bonnie Tyler", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1983, "youtubeId": "_CkpjOWybww", "backupId": "iCqjf4PzWM8"}, {"id": 41, "title": "I Will Always Love You", "artist": "Whitney Houston", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1992, "youtubeId": "maQL32vRkSE", "backupId": "-YQx2S6zV9Q"}, {"id": 42, "title": "My Heart Will Go On", "artist": "Celine Dion", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1997, "youtubeId": "ILUvzNwAi3s", "backupId": "k3KS2460JPM"}, {"id": 43, "title": "Take On Me", "artist": "a-ha", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 1985, "youtubeId": "Dc-AMga9eh0", "backupId": "4HUEL_LhJJ8"}, {"id": 44, "title": "Beat It", "artist": "Michael Jackson", "category": "challenge", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1983, "youtubeId": "5ptwna24d3Y", "backupId": "0rqoBQkUd50"}, {"id": 45, "title": "We Didn't Start the Fire", "artist": "Billy Joel", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1989, "youtubeId": "jdglpqtNX_k"}, {"id": 46, "title": "It's the End of the World as We Know It", "artist": "R.E.M.", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1987, "youtubeId": "cftYDD3b-dk", "backupId": "HhgDgSRjdc4"}, {"id": 47, "title": "Defying Gravity", "artist": "Idina Menzel", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "year": 2003, "youtubeId": "GOZwJdpmdpw"}, {"id": 48, "title": "And I Am Telling You I'm Not Going", "artist": "Jennifer Hudson", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "year": 2006, "youtubeId": "iCOiaVKD21M"}, {"id": 49, "title": "Listen", "artist": "Beyonce", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 2006, "youtubeId": "ILt18VIWWqM"}, {"id": 50, "title": "Rolling in the Deep", "artist": "Adele", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "XNMVduB1BLQ", "backupId": "_yIoyFlWtgQ"}, {"id": 51, "title": "Ikaw at Ako", "artist": "Moira Dela Torre", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 2019, "youtubeId": "No_G6--z-l8"}, {"id": 52, "title": "Maging Sino Ka Man", "artist": "Rey Valera and Sharon Cuneta", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 1990, "youtubeId": "bx78dMkG91k"}, {"id": 53, "title": "Bakit Ngayon Ka Lang", "artist": "Ogie Alcasid and Regine Velasquez", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "Tagalog", "year": 1994, "youtubeId": "5937w0SngGw"}, {"id": 54, "title": "Now That I Have You", "artist": "The CompanY", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1992, "youtubeId": "-vHDdq6Zvvg"}, {"id": 55, "title": "Kahit Kailan", "artist": "South Border", "category": "duet", "difficulty": "medium", "genre": "R&B", "language": "Tagalog", "year": 1996, "youtubeId": "4w7bmUF2Jng"}, {"id": 56, "title": "A Whole New World", "artist": "Peabo Bryson and Regina Belle", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1992, "youtubeId": "nPkTPOk1UQ0"}, {"id": 57, "title": "Beauty and the Beast", "artist": "Celine Dion and Peabo Bryson", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1991, "youtubeId": "sqpq8rb_EqE"}, {"id": 58, "title": "Endless Love", "artist": "Lionel Richie and Diana Ross", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1981, "youtubeId": "X09Is6ypyOY", "backupId": "_-lob9LvthA"}, {"id": 59, "title": "The Prayer", "artist": "Celine Dion and Andrea Bocelli", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1998, "youtubeId": "n_d2pVphBSE", "backupId": "TqknQP01K7g"}, {"id": 60, "title": "Shallow", "artist": "Lady Gaga and Bradley Cooper", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 2018, "youtubeId": "EOKdjU0RQEI", "backupId": "BxSDKYV4Cfk"}, {"id": 61, "title": "Rewrite the Stars", "artist": "Zac Efron and Zendaya", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2017, "youtubeId": "bWX5CjxBqIg"}, {"id": 62, "title": "Lucky", "artist": "Jason Mraz and Colbie Caillat", "category": "duet", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "PrGl7tWewSU", "backupId": "iSDkZw7HfiU"}, {"id": 63, "title": "Just Give Me a Reason", "artist": "Pink and Nate Ruess", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "oDmSl2GoZVg", "backupId": "yDJm1swmw9Q"}, {"id": 64, "title": "(I've Had) The Time of My Life", "artist": "Bill Medley and Jennifer Warnes", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1987, "youtubeId": "e5ZQqh2zQSs", "backupId": "SBIW9WQdnNs"}, {"id": 65, "title": "Can You Feel the Love Tonight", "artist": "Elton John", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1994, "youtubeId": "bbeMVcJ98iw"}, {"id": 66, "title": "I Finally Found Someone", "artist": "Barbra Streisand and Bryan Adams", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1996, "youtubeId": "SUAj1n_gz_8"}, {"id": 67, "title": "Tala", "artist": "Sarah Geronimo", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2015, "youtubeId": "zNXhya_gA9U"}, {"id": 68, "title": "Otso-Otso", "artist": "Bayani Agbayani", "category": "dance", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "year": 2003, "youtubeId": "dln-mGxAc0g"}, {"id": 69, "title": "Awitin Mo at Isasayaw Ko", "artist": "VST & Company", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1978, "youtubeId": "woZYQ_QXY0o"}, {"id": 70, "title": "Sumayaw Sumunod", "artist": "Boyfriends", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1978, "youtubeId": "f1M32EFNXP8"}, {"id": 71, "title": "Rock Baby Rock", "artist": "VST & Company", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1979, "youtubeId": "zupqjQvfVOA"}, {"id": 72, "title": "U Can't Touch This", "artist": "MC Hammer", "category": "dance", "difficulty": "medium", "genre": "Hip-Hop", "language": "English", "year": 1990, "youtubeId": "01Boyo98Fe8", "backupId": "otCpCn0l4Wo"}, {"id": 73, "title": "Treasure", "artist": "Bruno Mars", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 2013, "youtubeId": "4PqhRrSOWwU"}, {"id": 74, "title": "Marry You", "artist": "Bruno Mars", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "0aP9LMmmdi8"}, {"id": 75, "title": "Waka Waka (This Time for Africa)", "artist": "Shakira", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "w1FGntmNmMY", "backupId": "FDaE9SgBtB4"}, {"id": 76, "title": "Try Everything", "artist": "Shakira", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2016, "youtubeId": "PgG9mEMd4Wg", "backupId": "CjmLV4aaul4"}, {"id": 77, "title": "Can't Stop the Feeling!", "artist": "Justin Timberlake", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2016, "youtubeId": "te0rNbOmpvM"}, {"id": 78, "title": "Happy", "artist": "Pharrell Williams", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "VjvZtRmND6Y"}, {"id": 79, "title": "September", "artist": "Earth, Wind & Fire", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 1978, "youtubeId": "tY_wXDDrllk", "backupId": "j2UfCZhGbS0"}, {"id": 80, "title": "Dynamite", "artist": "Taio Cruz", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "fSwyvuBg7qA", "backupId": "vNvyIHr4ybo"}, {"id": 81, "title": "Levitating", "artist": "Dua Lipa", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 2020, "youtubeId": "wo3gmzlfGQc", "backupId": "3mSNnfeLLw8"}, {"id": 82, "title": "I Gotta Feeling", "artist": "Black Eyed Peas", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "GzoTgLGX7IM"}, {"id": 83, "title": "Bonggahan", "artist": "Sampaguita", "category": "group", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "year": 1977, "youtubeId": "fX8GQgKNaYc"}, {"id": 84, "title": "Tayo'y Magsayawan", "artist": "VST & Company", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1978, "youtubeId": "lr-SosbTGVw"}, {"id": 85, "title": "Pinoy Ako", "artist": "Orange and Lemons", "category": "group", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "year": 2005, "youtubeId": "f9-DjRVuzgk", "backupId": "forbATvT2Zk"}, {"id": 86, "title": "Ligaya", "artist": "Eraserheads", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "year": 1993, "youtubeId": "nUeoneKUVwU"}, {"id": 87, "title": "Toyang", "artist": "Eraserheads", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "year": 1993, "youtubeId": "VykN8jb0MCs"}, {"id": 88, "title": "I Want It That Way", "artist": "Backstreet Boys", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1999, "youtubeId": "d0kXgwre-Xs", "backupId": "AcAL-p6jMJ0"}, {"id": 89, "title": "Dancing in the Moonlight", "artist": "Toploader", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2000, "youtubeId": "KRP0wt0-pyY", "backupId": "gn0TBsdgS20"}, {"id": 90, "title": "Bye Bye Bye", "artist": "NSYNC", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2000, "youtubeId": "PEU9mi7HJsc", "backupId": "lHRop1JtckY"}, {"id": 91, "title": "What Makes You Beautiful", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2011, "youtubeId": "wIjLMoq5Gms", "backupId": "oQ1UvBPG1sA"}, {"id": 92, "title": "My Love", "artist": "Westlife", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2000, "youtubeId": "spBdocQa1dc", "backupId": "NUniSr5FKfs"}, {"id": 93, "title": "Uptown Girl", "artist": "Westlife", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2001, "youtubeId": "w-SOLkI92F0"}, {"id": 94, "title": "As Long as You Love Me", "artist": "Backstreet Boys", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1997, "youtubeId": "_VpDR1zb9NY", "backupId": "h0oahkr7dBk"}, {"id": 95, "title": "Step by Step", "artist": "New Kids on the Block", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1990, "youtubeId": "nOWGcAZquYs"}, {"id": 96, "title": "MMMBop", "artist": "Hanson", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1997, "youtubeId": "AJFBRq8fprc"}, {"id": 97, "title": "We Will Rock You", "artist": "Queen", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1977, "youtubeId": "Wv2Pb1TIRmk", "backupId": "aKt4ka3YPEE"}, {"id": 98, "title": "YMCA", "artist": "Village People", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "English", "year": 1978, "youtubeId": "wwQCD7Youiw", "backupId": "SVUWW7U4Fuw"}, {"id": 99, "title": "Wannabe", "artist": "Spice Girls", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1996, "youtubeId": "DO1XCUjxrRk", "backupId": "NC7xUrWuyGE"}, {"id": 100, "title": "Love Me Do", "artist": "The Beatles", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1962, "youtubeId": "Rcl-0te830g", "backupId": "B8VcWz6Ob4w"}, {"id": 101, "title": "Don't Wait", "artist": "Dashboard Confessional", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2006, "youtubeId": "8yQlvJaPfhQ"}, {"id": 102, "title": "The Man Who Can't Be Moved", "artist": "The Script", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2008, "youtubeId": "4glikEByW4w", "backupId": "aPMED3avGHk"}, {"id": 103, "title": "Everybody's Changing", "artist": "Keane", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2004, "youtubeId": "TT3JCxXxzks", "backupId": "mnvKDXl66OU"}, {"id": 104, "title": "6th Avenue Heartache", "artist": "The Wallflowers", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1996, "youtubeId": "cv87z7VDvnM"}, {"id": 105, "title": "You Can't Hurry Love", "artist": "The Supremes", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1966, "youtubeId": "VhgubOG0U4U"}, {"id": 106, "title": "Sweet Caroline", "artist": "Neil Diamond", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1969, "youtubeId": "4Vgstvv3u1M", "backupId": "-l-Nx9fqxp8"}, {"id": 107, "title": "Under Pressure", "artist": "Queen and David Bowie", "category": "duet", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1981, "youtubeId": "QQyXEDX5As8", "backupId": "ZyT8mVwf_40"}, {"id": 108, "title": "Uptown Girl", "artist": "Billy Joel", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1983, "youtubeId": "BTLKatPsnlM", "backupId": "gx418mFi308"}, {"id": 109, "title": "Wherever You Will Go", "artist": "The Calling", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2001, "youtubeId": "K1Q1tOT5Fh0", "backupId": "yPfZ2kZr9Hc"}, {"id": 110, "title": "Complicated", "artist": "Avril Lavigne", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2002, "youtubeId": "y9N9t8QwQLs", "backupId": "xNN372Ud0EE"}, {"id": 111, "title": "Nothing's Gonna Stop Us Now", "artist": "Starship", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1987, "youtubeId": "j_ZOGi7ZfVo", "backupId": "fpf7Pzb_kiE"}, {"id": 112, "title": "Here Without You", "artist": "3 Doors Down", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2003, "youtubeId": "wG4B4oqG3f0", "backupId": "_kaIOQrLwJM"},
+{"id": 113, "title": "Blinding Lights", "artist": "The Weeknd", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2019, "youtubeId": "GgcyCJEEpbg", "backupId": "lpdX-Hxzz_c"},
+{"id": 114, "title": "Shake It Off", "artist": "Taylor Swift", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2014, "youtubeId": "lbcmfOjBDjM"},
+{"id": 115, "title": "Roar", "artist": "Katy Perry", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "1kLSyFogW2g"},
+{"id": 116, "title": "Firework", "artist": "Katy Perry", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "t4TqaMyaLSg", "backupId": "mwBqXgljq7g"},
+{"id": 117, "title": "Counting Stars", "artist": "OneRepublic", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "FyM9Xgk8PC0", "backupId": "q_J8iGKmWUU"},
+{"id": 118, "title": "Shut Up and Dance", "artist": "WALK THE MOON", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2014, "youtubeId": "58IIxMygvn0", "backupId": "gVf0XelByNs"},
+{"id": 119, "title": "I Ain't Worried", "artist": "OneRepublic", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2022, "youtubeId": "KgMrd7q6AIk"},
+{"id": 120, "title": "Dance Monkey", "artist": "Tones and I", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2019, "youtubeId": "7vkIXOoqA88", "backupId": "jp67tX4i54c"},
+{"id": 121, "title": "Wake Me Up", "artist": "Avicii", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "QhbXgmPNFKE", "backupId": "0h_zw-GtBuw"},
+{"id": 122, "title": "Don't Start Now", "artist": "Dua Lipa", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 2019, "youtubeId": "WkLVbLJtxCE", "backupId": "kemcxMjA8Ds"},
+{"id": 123, "title": "Flowers", "artist": "Miley Cyrus", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2023, "youtubeId": "eR4b3jfcuu8", "backupId": "_GK0lIeH_-M"},
+{"id": 124, "title": "Good as Hell", "artist": "Lizzo", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2016, "youtubeId": "yrvE3NQcupo", "backupId": "zwb-buveDZc"},
+{"id": 125, "title": "As It Was", "artist": "Harry Styles", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2022, "youtubeId": "_H1aURw8X-Q", "backupId": "qRZ31dAKIe0"},
+{"id": 126, "title": "Save Your Tears", "artist": "The Weeknd", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2021, "youtubeId": "LLaAch1GTI8", "backupId": "LQDRSvt9MF8"},
+{"id": 127, "title": "Dancing Queen", "artist": "ABBA", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "English", "year": 1976, "youtubeId": "W8GnkMoWFlY", "backupId": "ceB-AHw2o1M"},
+{"id": 128, "title": "Don't Stop Me Now", "artist": "Queen", "category": "group", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1978, "youtubeId": "5yebPm09eM0", "backupId": "Qbjh5QT2Hjs"},
+{"id": 129, "title": "Walking on Sunshine", "artist": "Katrina and the Waves", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1985, "youtubeId": "4C-A8-23K44", "backupId": "qwFKGijDcko"},
+{"id": 130, "title": "Girls Just Want to Have Fun", "artist": "Cyndi Lauper", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1983, "youtubeId": "rgJk5LsSt9U", "backupId": "jETF8Sp_7KI"},
+{"id": 131, "title": "Dynamite", "artist": "BTS", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 2020, "youtubeId": "KblRyYppooQ", "backupId": "hjgF-EiU4i0"},
+{"id": 132, "title": "Best Day of My Life", "artist": "American Authors", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "NsEB_dGVGG0"},
+{"id": 133, "title": "Thunder", "artist": "Imagine Dragons", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2017, "youtubeId": "uMpZxbLcZ_0", "backupId": "G-6lEKPirtY"},
+{"id": 134, "title": "High Hopes", "artist": "Panic! At The Disco", "category": "solo", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 2018, "youtubeId": "x88xaeyMS-0"},
+{"id": 135, "title": "Call Me Maybe", "artist": "Carly Rae Jepsen", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2012, "youtubeId": "1gcko1tm5BY"},
+{"id": 136, "title": "Pompeii", "artist": "Bastille", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2013, "youtubeId": "F9ngNA4wJlk"},
+{"id": 137, "title": "This Is Me", "artist": "Keala Settle", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "year": 2017, "youtubeId": "euFudK1TEak"},
+{"id": 138, "title": "Cheap Thrills", "artist": "Sia", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2016, "youtubeId": "ORpJjXw5fyM"},
+{"id": 139, "title": "Viva la Vida", "artist": "Coldplay", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2008, "youtubeId": "FSll_OC0L64"},
+{"id": 140, "title": "Hall of Fame", "artist": "The Script ft. will.i.am", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2012, "youtubeId": "OpvbJpr9qrc"},
+{"id": 141, "title": "Butter", "artist": "BTS", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2021, "youtubeId": "1WsSY1I17gw"},
+{"id": 142, "title": "Fireflies", "artist": "Owl City", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "xjF3IlDa1Ls"},
+{"id": 143, "title": "Rather Be", "artist": "Clean Bandit ft. Jess Glynne", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2014, "youtubeId": "-3SieHmYLb4"},
+{"id": 144, "title": "Adventure of a Lifetime", "artist": "Coldplay", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2015, "youtubeId": "B_nXpPN4c0g"},
+{"id": 145, "title": "Live While We're Young", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2012, "youtubeId": "rKrWfymxj5o"},
+{"id": 146, "title": "Best Song Ever", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "A5tJNnWXif8", "backupId": "pxv8AQjPl5E"},
+{"id": 147, "title": "Come Alive", "artist": "The Greatest Showman Cast", "category": "group", "difficulty": "medium", "genre": "Musical", "language": "English", "year": 2017, "youtubeId": "cClG9UyjFQI"},
+{"id": 148, "title": "How Far I'll Go", "artist": "Auli'i Cravalho", "category": "solo", "difficulty": "medium", "genre": "Musical", "language": "English", "year": 2016, "youtubeId": "Y3WAPAMIubY", "backupId": "M9dGLoiq0EU"},
+{"id": 149, "title": "Hey Jealousy", "artist": "Gin Blossoms", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1993, "youtubeId": "TAQrts95Ogw", "backupId": "6XogaFyvdAA"},
+{"id": 150, "title": "Found Out About You", "artist": "Gin Blossoms", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1994, "youtubeId": "eUxWRYO9XxA", "backupId": "m9g5njVl20U"},
+{"id": 151, "title": "Til I Hear It From You", "artist": "Gin Blossoms", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1995, "youtubeId": "aNbgFRx-odU", "backupId": "JCHonQrLKWc"},
+{"id": 152, "title": "Allison Road", "artist": "Gin Blossoms", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1992, "youtubeId": "dFIapUEu_zc", "backupId": "e8cYr1C5RKM"},
+{"id": 153, "title": "Until I Fall Away", "artist": "Gin Blossoms", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1994, "youtubeId": "rDf1FBJDvvw", "backupId": "D7X0BZtJoiA"},
+{"id": 154, "title": "Dancing in the Dark", "artist": "Bruce Springsteen", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1984, "youtubeId": "UFEAtofaO14", "backupId": "0BKr8DHuTno"},
+{"id": 155, "title": "Patience", "artist": "Guns N' Roses", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1989, "youtubeId": "c2can28Kb3w", "backupId": "yFznaU-BAwk"},
+{"id": 156, "title": "Pasulyap-Sulyap (Rock Version)", "artist": "Tootsie Guevarra", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "year": 1997, "youtubeId": "i2D1LXNFx94", "backupId": "rY1v9iPFkbQ"},
+{"id": 157, "title": "Bakit 'Di Totohanin (Rock Version)", "artist": "Carol Banawa", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "year": 1997, "youtubeId": "gmp3yUG-Ixo", "backupId": "2GZyiXPAS3M"},
+{"id": 158, "title": "You're The Inspiration (Rock Version)", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1984, "youtubeId": "T3OZJ1-Oza0", "backupId": "tFaqTTHJKOY"},
+{"id": 159, "title": "Minsan Lang Kitang Iibigin (Reimagined)", "artist": "Ariel Rivera", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "Tagalog", "year": 1991, "youtubeId": "jEBujt51AcE", "backupId": "4qOqUQ8e78g"},
+{"id": 160, "title": "I Knew I Loved You (Punk Rock Version)", "artist": "Savage Garden", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1999, "youtubeId": "7dT3YDGoJJ4", "backupId": "Kw-y1q5BzLc"},
+{"id": 161, "title": "Mahal Ka Sa Akin (Rock Version)", "artist": "Tootsie Guevarra", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "year": 1999, "youtubeId": "mZJ1_gl5LoA", "backupId": "vowNp8mWovQ"},
+{"id": 162, "title": "Kay Tagal Kitang Hinintay", "artist": "Sponge Cola", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "year": 2006, "youtubeId": "e25XlvKe1Wk", "backupId": "VjCOgLu-Buw"},
+{"id": 163, "title": "Hard to Say I'm Sorry", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1982, "youtubeId": "rMFaemGTcew", "backupId": "UKQUBjIMwKo"},
+{"id": 164, "title": "If You Leave Me Now", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1976, "youtubeId": "6qoa5eBPNRk", "backupId": "Kf60p5uQKwI"},
+{"id": 165, "title": "Saturday in the Park", "artist": "Chicago", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1972, "youtubeId": "V5ITLsEz1Ac", "backupId": "wT0NEuKky34"},
+{"id": 166, "title": "Colour My World", "artist": "Chicago", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1970, "youtubeId": "iJgyuvTayjg", "backupId": "dkXrSwnRssg"},
+{"id": 167, "title": "Make Me Smile", "artist": "Chicago", "category": "group", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1970, "youtubeId": "991_herR4oM", "backupId": "4NBRhP99TlE"},
+{"id": 168, "title": "Beginnings", "artist": "Chicago", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1969, "youtubeId": "OhKoZbdU2u0", "backupId": "WQrNcG2UJDQ"},
+{"id": 169, "title": "Feelin' Stronger Every Day", "artist": "Chicago", "category": "group", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1973, "youtubeId": "sPAX7XWHKPw", "backupId": "WWEbGzYo-TA"},
+{"id": 170, "title": "Hard Habit to Break", "artist": "Chicago", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1984, "youtubeId": "l-eemu0P3Ps", "backupId": "MC1YiOyDGGU"}];
 
 var GROUP_COLORS = ["#FF5A6E", "#2DD4BF", "#FFC53D", "#A78BFA"];
 var GROUP_NAMES  = ["Team Birit", "Team Hugot", "Team Videoke", "Team Gold"];
@@ -681,9 +704,45 @@ function emptyGame(){
      still be spun, sung and scored exactly like any other. */
   var broken = (typeof S !== "undefined" && S && S.brokenSongIds) ? S.brokenSongIds.slice() : [];
   var played = (typeof S !== "undefined" && S && S.playedSongIds) ? S.playedSongIds.slice() : [];
+  /* The host's manual tags — generation (Young / Young at Heart)
+     and Boy / Girl — and the grouping mode carry over the same
+     way, through reset and new game, so nobody has to be re-tagged
+     between games. Tags are stored as a list of {name, tag} pairs,
+     never as an object keyed by name: a name with a dot or slash
+     in it would be an illegal Firebase key and break every save. */
+  var genTags = (typeof S !== "undefined" && S && S.genTags) ? S.genTags.slice() : [];
+  var genderTags = (typeof S !== "undefined" && S && S.genderTags) ? S.genderTags.slice() : [];
+  var presentTags = (typeof S !== "undefined" && S && S.presentTags) ? S.presentTags.slice() : [];
+  var roster = (typeof S !== "undefined" && S && S.roster) ? S.roster.slice() : [];
+  var groupMode = (typeof S !== "undefined" && S && S.groupMode) ? S.groupMode : "random";
   return { stage:"lobby", players:[], groups:[], schedule:[], turnIndex:0,
     current:null, usedSongIds:used, brokenSongIds:broken, playedSongIds:played, lastScore:null, timerSeconds:75, endsAt:null,
-    gameMaster:null, gameMasterSings:false, mode:"normal", rev:0, testReturnStage:null };
+    gameMaster:null, gameMasterSings:false, mode:"normal", rev:0, testReturnStage:null,
+    genTags:genTags, genderTags:genderTags, presentTags:presentTags, roster:roster, groupMode:groupMode };
+}
+/* ---- Generation Swap + Boys vs Girls tags ----
+   In setup the host tags every member Young or Young at Heart
+   (never "old") and Boy or Girl, one tap per chip. A Young singer
+   draws from the older pool (1960s-1990s songs) and a Young at
+   Heart singer from the newer pool (2000s-2020s) — the younger
+   generation sings the older songs and vice versa. The Boy/Girl
+   tag only matters for the Boys vs Girls grouping. */
+var GEN_LABEL = { young:"Young", heart:"Young at Heart" };
+var GENDER_LABEL = { boy:"Boy", girl:"Girl" };
+function tagMap(list){
+  var m = {};
+  (list || []).forEach(function(t){ if(t && t.name) m[t.name] = t.tag; });
+  return m;
+}
+function tagList(map){
+  return Object.keys(map || {}).map(function(n){ return { name:n, tag:map[n] }; });
+}
+function playerGen(p){ return (p && (p.gen === "young" || p.gen === "heart")) ? p.gen : null; }
+function songEra(song){ return (song && song.year) ? Math.floor(song.year/10)*10 + "s" : "—"; }
+function eraPool(list, gen){
+  if(gen === "young") return list.filter(function(s){ return s.year && s.year < 2000; });
+  if(gen === "heart") return list.filter(function(s){ return s.year && s.year >= 2000; });
+  return list;
 }
 function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pickRandom(a){ return a.length ? a[Math.floor(Math.random()*a.length)] : undefined; }
@@ -728,16 +787,44 @@ function difficultyBadgeHTML(song){
   return '<span class="diff-badge '+d+'">'+DIFFICULTY_LABEL[d]+'</span>';
 }
 
-function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode){
-  var singers = (gm && !gmSings) ? names.filter(function(n){ return n!==gm; }) : names.slice();
+function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode, genMap, genderMap, groupMode, presentMap){
+  genMap = genMap || {}; genderMap = genderMap || {}; presentMap = presentMap || {};
+  if(groupMode !== "gen" && groupMode !== "gender") groupMode = "random";
+  /* The roster holds ALL members, but only the ones present tonight
+     are shuffled into groups, picked to sing and counted in the
+     schedule. Absent members stay in the roster with their tags
+     saved for next time and are never picked. A Game Master marked
+     absent simply falls away — nobody runs the game by name. */
+  var presentNames = names.filter(function(n){ return presentMap[n] !== "absent"; });
+  if(gm && presentNames.indexOf(gm) < 0) gm = null;
+  var singers = (gm && !gmSings) ? presentNames.filter(function(n){ return n!==gm; }) : presentNames.slice();
+  /* Grouping, picked by the host in setup before the shuffle:
+     Random mixes everyone into 2, 3 or 4 groups as before; Young
+     vs Young at Heart splits the roster by generation tag into
+     Team Young and Team Young at Heart; Boys vs Girls splits by
+     the Boy/Girl tag into Team Boys and Team Girls. In the versus
+     modes the group sizes follow the real tag counts, uneven or
+     not — everyone still sings once and every other rule is the
+     same. */
+  var versusNames = groupMode === "gen" ? ["Team Young", "Team Young at Heart"]
+                  : groupMode === "gender" ? ["Team Boys", "Team Girls"] : null;
+  if(versusNames) groupCount = 2;
   /* Never more groups than singers — an empty group could never
      sing, and a Relay turn for it would end the game on the spot.
      A 2-singer test game simply runs with 2 groups. */
   if(singers.length) groupCount = Math.max(1, Math.min(groupCount, singers.length));
   var shuffled = shuffle(singers);
   var groups = [], players = [], i;
-  for(i=0;i<groupCount;i++) groups.push({ name:GROUP_NAMES[i], points:0, rescueLeft:2 });
-  shuffled.forEach(function(name, idx){ players.push({ name:name, group:idx%groupCount, points:0, swapsLeft:2, sungThisCycle:false }); });
+  for(i=0;i<groupCount;i++) groups.push({ name:versusNames ? versusNames[i] : GROUP_NAMES[i], points:0, rescueLeft:2 });
+  shuffled.forEach(function(name, idx){
+    var gen = genMap[name] === "heart" ? "heart" : "young";
+    var gender = genderMap[name] === "girl" ? "girl" : "boy";
+    var group = groupMode === "gen" ? (gen === "heart" ? 1 : 0)
+              : groupMode === "gender" ? (gender === "girl" ? 1 : 0)
+              : idx % groupCount;
+    if(group >= groupCount) group = groupCount - 1;
+    players.push({ name:name, group:group, points:0, swapsLeft:2, sungThisCycle:false, gen:gen, gender:gender });
+  });
   var n = singers.length;
   /* One round per singer: the schedule is exactly as long as the
      roster — 21 singers means "round 1 of 21", never a fixed 28 —
@@ -768,6 +855,18 @@ function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode){
   g.stage="groups"; g.players=players; g.groups=groups; g.schedule=schedule;
   g.timerSeconds=timerSeconds; g.gameMaster=gm||null; g.gameMasterSings=!!gmSings;
   g.mode = mode || "normal";
+  g.groupMode = groupMode;
+  /* Remember every tag on the roster — the Game Master included,
+     singer or not — merged over whatever was tagged before, so
+     the tags are still there after a reset or a new game. */
+  var allGen = tagMap(g.genTags), allGender = tagMap(g.genderTags), allPresent = tagMap(g.presentTags);
+  names.forEach(function(n){
+    allGen[n] = genMap[n] === "heart" ? "heart" : "young";
+    allGender[n] = genderMap[n] === "girl" ? "girl" : "boy";
+    allPresent[n] = presentMap[n] === "absent" ? "absent" : "present";
+  });
+  g.genTags = tagList(allGen); g.genderTags = tagList(allGender); g.presentTags = tagList(allPresent);
+  g.roster = names.slice();
   if(g.mode === "relay"){
     /* Relay Mode: one song per group. The whole group sings it
        together, members taking turns line by line, and the group
@@ -776,7 +875,7 @@ function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode){
   }
   return g;
 }
-function pickSong(state, category, excludeId){
+function pickSong(state, category, excludeId, gen){
   var pool = SONGS.filter(function(s){ return s.category===category; });
   if(!pool.length) return null;
   var avail = pool.filter(function(s){ return state.usedSongIds.indexOf(s.id)<0 && s.id!==excludeId; });
@@ -793,6 +892,14 @@ function pickSong(state, category, excludeId){
     avail = pool.filter(function(s){ return s.id!==excludeId; });
   }
   avail = preferDifficulty(avail, state);
+  /* Generation Swap works inside the category, difficulty and
+     no-repeat rules above: a Young singer's song comes from the
+     older pool (1960s-1990s), a Young at Heart singer's from the
+     newer pool (2000s-2020s). If that era shelf is empty for this
+     category and difficulty, fall back to any unused song on the
+     shelf so the game never gets stuck. */
+  var era = eraPool(avail, gen);
+  if(era.length) avail = era;
   var chosen = pickRandom(avail);
   if(chosen) state.usedSongIds.push(chosen.id);
   return chosen || null;
@@ -835,7 +942,9 @@ function spinTurn(state){
     groupIdx = state.groups.length ? rdone % state.groups.length : 0;
     var order=[]; state.players.forEach(function(p,idx){ if(p.group===groupIdx) order.push(idx); });
     if(!order.length){ state.stage="finished"; state.current=null; state.endsAt=null; return state; }
-    var rsong = pickSong(state, "group");
+    /* Generation Swap follows the main picked singer — in a relay
+       that is the first singer, who starts the song. */
+    var rsong = pickSong(state, "group", null, playerGen(state.players[order[0]]));
     state.current = { kind:"relay", groupIdx:groupIdx, singerIdxs:[order[0]],
       relayOrder:order, relayPos:0,
       songId: rsong?rsong.id:null, pickedAt: Date.now() };
@@ -871,7 +980,9 @@ function spinTurn(state){
     }
   }
   singerIdxs.forEach(function(idx){ if(state.players[idx]) state.players[idx].sungThisCycle=true; });
-  var song = pickSong(state, kind==="final" ? "challenge" : kind);
+  /* Duet, group and final turns follow the main picked singer's
+     generation tag — singerIdxs[0] — for the era pool. */
+  var song = pickSong(state, kind==="final" ? "challenge" : kind, null, playerGen(state.players[singerIdxs[0]]));
   state.current = { kind:kind, groupIdx:groupIdx, singerIdxs:singerIdxs,
     songId: song?song.id:null, pickedAt: Date.now() };
   return state;
@@ -884,7 +995,9 @@ function swapSong(state){
   var cat = state.current.kind==="final" ? "challenge" : (state.current.kind==="relay" ? "group" : state.current.kind);
   var oldId = state.current.songId;
   state.usedSongIds = state.usedSongIds.filter(function(id){ return id!==oldId; });
-  var song = pickSong(state, cat, oldId);
+  /* The Song Swap replacement follows the same era rule for the
+     main picked singer. */
+  var song = pickSong(state, cat, oldId, playerGen(lead));
   state.current.songId = song ? song.id : oldId;
   state.current.pickedAt = Date.now();
   return state;
@@ -901,6 +1014,13 @@ function rescueSinger(state){
   if(chosen){
     state.current.singerIdxs[0] = chosen.i;
     state.players[chosen.i].sungThisCycle = true;
+    /* The Rescue replacement song follows the same era rule, for
+       the rescuer who is now the main picked singer. */
+    var cat = state.current.kind==="final" ? "challenge" : (state.current.kind==="relay" ? "group" : state.current.kind);
+    var oldId = state.current.songId;
+    state.usedSongIds = state.usedSongIds.filter(function(id){ return id!==oldId; });
+    var song = pickSong(state, cat, oldId, playerGen(chosen.p));
+    state.current.songId = song ? song.id : oldId;
     state.current.pickedAt = Date.now();
   }
   return state;
@@ -967,7 +1087,22 @@ var dbUrl = resolveDbUrl();
 var stateRef = null, lastRev = -1, connError = "";
 var fbDb = null, isConnected = false, hasState = false;
 var listenersAttached = false, infoAttached = false, connRetryTimer = null;
-var setup = { names: DEFAULT_ROSTER.slice(), groupCount: 3, timerSeconds: 75, gm: "", gmSings: false, mode: "normal", error: "" };
+var setup = { names: DEFAULT_ROSTER.slice(), groupCount: 3, timerSeconds: 75, gm: "", gmSings: false, mode: "normal", error: "",
+  gen: {}, gender: {}, present: {}, groupMode: "random" };
+/* Save the host's tags and grouping choice into the shared state
+   while still in the lobby, so they survive a phone reload as well
+   as the shuffle, a reset and a new game. Only once the real state
+   has loaded and only in the lobby — writing before that could
+   overwrite a game already running on the TV. */
+function persistSetupTags(){
+  if(!S) return;
+  S.genTags = tagList(Object.assign(tagMap(S.genTags), setup.gen));
+  S.genderTags = tagList(Object.assign(tagMap(S.genderTags), setup.gender));
+  S.presentTags = tagList(Object.assign(tagMap(S.presentTags), setup.present));
+  S.roster = setup.names.slice();
+  S.groupMode = setup.groupMode;
+  if(hasState && S.stage === "lobby") save();
+}
 /* Song Library / Test Songs — phone-local browsing state. Browsing is
    local to the host phone (no sync, TV stays where it was); only
    tapping Play writes to the shared state, as stage "testing".
@@ -1126,6 +1261,11 @@ function normalize(s){
   s.schedule = toArr(s.schedule); s.usedSongIds = toArr(s.usedSongIds);
   s.brokenSongIds = toArr(s.brokenSongIds);
   s.playedSongIds = toArr(s.playedSongIds);
+  s.genTags = toArr(s.genTags);
+  s.genderTags = toArr(s.genderTags);
+  s.presentTags = toArr(s.presentTags);
+  s.roster = toArr(s.roster);
+  if(s.groupMode !== "gen" && s.groupMode !== "gender") s.groupMode = "random";
   if(s.current){
     s.current.singerIdxs = toArr(s.current.singerIdxs);
     if(s.current.relayOrder !== undefined) s.current.relayOrder = toArr(s.current.relayOrder);
@@ -1349,8 +1489,11 @@ function groupsHTML(){
   });
   return h + '</div>';
 }
-function teamPillsHTML(){
-  return '<div class="team-pills">' + GROUP_NAMES.slice(0,3).map(function(n,i){ return '<span style="color:'+GROUP_COLORS[i]+';border-color:'+GROUP_COLORS[i]+'">'+esc(n)+'</span>'; }).join("") + '</div>';
+function teamPillsHTML(groupMode){
+  var names = groupMode === "gen" ? ["Team Young", "Team Young at Heart"]
+            : groupMode === "gender" ? ["Team Boys", "Team Girls"]
+            : GROUP_NAMES.slice(0,3);
+  return '<div class="team-pills">' + names.map(function(n,i){ return '<span style="color:'+GROUP_COLORS[i]+';border-color:'+GROUP_COLORS[i]+'">'+esc(n)+'</span>'; }).join("") + '</div>';
 }
 /* ---------- Mode chooser ---------- */
 function renderChooser(){
@@ -1385,9 +1528,45 @@ function renderTvLobby(){
 /* ---------- Phone: setup ---------- */
 function renderSetup(){
   clearTimers();
-  var gm = setup.names.indexOf(setup.gm)>=0 ? setup.gm : "";
-  var singerCount = setup.names.length - ((gm && !setup.gmSings) ? 1 : 0);
+  /* Tags and the grouping choice saved in the shared state come
+     back into setup after a reset, a new game or a phone reload —
+     the host never has to re-tag anyone. A tag already set on this
+     phone wins over the saved one. */
+  if(S){
+    /* After a phone reload the roster itself comes back from the
+       shared state, absent members included — but only while this
+       phone still shows the untouched starter roster, so a roster
+       the host is actively editing is never overwritten. */
+    if(hasState && S.roster && S.roster.length
+       && setup.names.join("\n") === DEFAULT_ROSTER.join("\n")
+       && S.roster.join("\n") !== DEFAULT_ROSTER.join("\n")){
+      setup.names = S.roster.slice();
+    }
+    var savedGen = tagMap(S.genTags), savedGender = tagMap(S.genderTags), savedPresent = tagMap(S.presentTags);
+    setup.names.forEach(function(n){
+      if(setup.gen[n] === undefined && savedGen[n]) setup.gen[n] = savedGen[n];
+      if(setup.gender[n] === undefined && savedGender[n]) setup.gender[n] = savedGender[n];
+      if(setup.present[n] === undefined && savedPresent[n]) setup.present[n] = savedPresent[n];
+    });
+    if(hasState && S.groupMode) setup.groupMode = S.groupMode;
+  }
+  var presentNames = setup.names.filter(function(n){ return setup.present[n] !== "absent"; });
+  var presentCount = presentNames.length;
+  /* The Game Master can only be someone present tonight — if the
+     picked Game Master is marked absent, the choice falls away
+     gracefully (and returns if they are marked present again). */
+  var gm = presentNames.indexOf(setup.gm)>=0 ? setup.gm : "";
+  var singerNames = presentNames.filter(function(n){ return !(gm && !setup.gmSings && n===gm); });
+  var singerCount = singerNames.length;
   var sugg = suggestedGroupCount(singerCount);
+  /* Versus grouping sizes follow the real tag counts among the
+     singers (the Game Master who does not sing is not counted). */
+  var youngCount = singerNames.filter(function(n){ return setup.gen[n] !== "heart"; }).length;
+  var heartCount = singerCount - youngCount;
+  var boyCount = singerNames.filter(function(n){ return setup.gender[n] !== "girl"; }).length;
+  var girlCount = singerCount - boyCount;
+  var versusEmpty = (setup.groupMode === "gen" && (!youngCount || !heartCount))
+                 || (setup.groupMode === "gender" && (!boyCount || !girlCount));
   /* Two singers is enough to start — even a small test game should
      be playable. buildGame clamps the group count to the number of
      singers, so a small roster never leaves a group empty. */
@@ -1395,28 +1574,54 @@ function renderSetup(){
   var h = '<div class="screen stage-glow">';
   h += '<p class="kicker">Phone Controller</p><h1 class="title" style="font-size:clamp(2.4rem,7vw,4.5rem)">Kanta Roleta</h1>';
   h += '<p class="lede">You run the game from here — the TV follows everything instantly. Set up the players, then shuffle the groups.</p>';
-  h += teamPillsHTML();
+  h += teamPillsHTML(setup.groupMode);
   h += '<section class="panel" aria-label="Who is playing"><h3>Who\u2019s playing?</h3>';
-  h += '<p>The list below is the starter roster — remove anyone who isn\u2019t here and add the rest.</p>';
+  h += '<p>The full roster — mark anyone who isn\u2019t here tonight Absent, and add any new members below. Nobody is ever deleted.</p>';
+  h += '<p style="margin-top:.6rem"><strong style="color:#fff">Generation Swap:</strong> tap a name to tag them <strong style="color:var(--teal)">Young</strong> or <strong style="color:var(--gold)">Young at Heart</strong> — Young singers get older songs (1960s–1990s), Young at Heart singers get newer songs (2000s–2020s). Tap the Boy/Girl chip to flip that tag, and the Present chip for anyone not here tonight — absent members stay in the roster with their tags saved and are never picked. Tags stay with each person through the shuffle, reset and new game.</p>';
+  h += '<p style="margin-top:.6rem"><strong style="color:#fff">'+presentCount+' present of '+setup.names.length+'</strong></p>';
   h += '<div class="roster">' + setup.names.map(function(n){
-      return '<span class="chip">'+esc(n)+(n===gm?' <span style="background:var(--gold);color:#2a1e00;border-radius:999px;padding:.05rem .5rem;font-size:.75rem;font-weight:800">GM</span>':'')+'<button type="button" data-remove="'+esc(n)+'" aria-label="Remove '+esc(n)+'">\u2715</button></span>';
+      var gen = setup.gen[n] === "heart" ? "heart" : "young";
+      var gender = setup.gender[n] === "girl" ? "girl" : "boy";
+      var present = setup.present[n] !== "absent";
+      return '<span class="chip'+(present?'':' chip-absent')+'">'
+        + '<button type="button" class="chip-main" data-gen="'+esc(n)+'" aria-label="'+esc(n)+', '+GEN_LABEL[gen]+' — tap to change to '+(gen==="young"?"Young at Heart":"Young")+'">'+esc(n)
+        + ' <span class="gen-tag '+gen+'">'+GEN_LABEL[gen]+'</span>'
+        + (n===gm?' <span style="background:var(--gold);color:#2a1e00;border-radius:999px;padding:.05rem .5rem;font-size:.75rem;font-weight:800">GM</span>':'')
+        + '</button>'
+        + '<button type="button" class="chip-gender" data-gender="'+esc(n)+'" aria-label="'+esc(n)+', '+GENDER_LABEL[gender]+' — tap to change to '+(gender==="boy"?"Girl":"Boy")+'"><span class="gen-tag '+gender+'">'+GENDER_LABEL[gender]+'</span></button>'
+        + '<button type="button" class="chip-present" data-present="'+esc(n)+'" aria-pressed="'+present+'" aria-label="'+esc(n)+', '+(present?'present tonight — tap to mark absent':'absent — tap to mark present')+'"><span class="gen-tag '+(present?'present':'absent')+'">'+(present?'Present':'Absent')+'</span></button>'
+        + '</span>';
     }).join("") + '</div>';
   h += '<div class="addrow"><input id="nameInput" type="text" placeholder="Type a name\u2026" aria-label="Player name" autocomplete="off" /><button type="button" class="ghostbtn" id="addBtn" style="background:var(--coral);border-color:transparent">Add</button></div>';
   if(setup.error) h += '<p class="err" role="alert">'+esc(setup.error)+'</p>';
-  h += '<p style="margin-top:.9rem">'+singerCount+' singer'+(singerCount===1?'':'s')+(gm&&!setup.gmSings ? ', plus '+esc(gm)+' running the game' : '')+(singerCount>=minNames ? ' — ready to shuffle.' : ' — need at least '+minNames+' singers to start.')+'</p>';
+  h += '<p style="margin-top:.9rem">'+presentCount+' present of '+setup.names.length+' · '+singerCount+' singer'+(singerCount===1?'':'s')+(gm&&!setup.gmSings ? ', plus '+esc(gm)+' running the game' : '')+(singerCount>=minNames ? ' — ready to shuffle.' : ' — need at least '+minNames+' present singers to start.')+'</p>';
   if(singerCount>=minNames && setup.groupCount>singerCount) h += '<p>With only '+singerCount+' singers, this game will use '+singerCount+' groups.</p>';
   h += '<h3 style="margin-top:1.6rem">Game Master</h3><p>One person runs the game. Pick them, then choose whether they also sing.</p>';
   h += '<div class="addrow"><select id="gmSelect" aria-label="Game Master" style="flex:1;min-height:3.25rem;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:#fff;padding:0 1rem;font-size:1.1rem;font-family:var(--font-display)"><option value="">No Game Master — everyone just plays</option>';
-  setup.names.forEach(function(n){ h += '<option value="'+esc(n)+'"'+(n===gm?' selected':'')+'>'+esc(n)+'</option>'; });
+  presentNames.forEach(function(n){ h += '<option value="'+esc(n)+'"'+(n===gm?' selected':'')+'>'+esc(n)+'</option>'; });
   h += '</select></div>';
   h += '<div class="segrow" role="group" aria-label="Does the Game Master sing?">';
   h += '<button type="button" class="seg" id="gmOnly" aria-pressed="'+(gm && !setup.gmSings)+'">Game Master only — does not sing</button>';
   h += '<button type="button" class="seg" id="gmSings" aria-pressed="'+(gm && setup.gmSings)+'">Game Master also sings</button></div>';
-  h += '<h3 style="margin-top:1.6rem">How many groups?</h3>';
-  if(sugg) h += '<p>Suggested for '+singerCount+' singers: <strong style="color:#fff">'+sugg+' groups</strong> — balanced, sizes differ by at most 1.</p>';
-  h += '<div class="segrow" role="group" aria-label="Number of groups">';
-  [2,3,4].forEach(function(g){ h += '<button type="button" class="seg" data-groups="'+g+'" aria-pressed="'+(setup.groupCount===g)+'" style="'+(setup.groupCount===g?'background:'+GROUP_COLORS[g-2]+';color:#fff':'')+'">'+g+' groups</button>'; });
+  h += '<h3 style="margin-top:1.6rem">Grouping</h3>';
+  h += '<div class="segrow" role="group" aria-label="Grouping mode">';
+  h += '<button type="button" class="seg" data-groupmode="random" aria-pressed="'+(setup.groupMode==="random")+'" style="'+(setup.groupMode==="random"?'background:var(--teal);color:#06251f':'')+'">Random groups</button>';
+  h += '<button type="button" class="seg" data-groupmode="gen" aria-pressed="'+(setup.groupMode==="gen")+'" style="'+(setup.groupMode==="gen"?'background:var(--gold);color:#2a1e00':'')+'">Young vs Young at Heart</button>';
+  h += '<button type="button" class="seg" data-groupmode="gender" aria-pressed="'+(setup.groupMode==="gender")+'" style="'+(setup.groupMode==="gender"?'background:var(--violet);color:#1e1033':'')+'">Boys vs Girls</button>';
   h += '</div>';
+  if(setup.groupMode === "gen"){
+    h += '<p style="margin-top:.7rem"><strong style="color:'+GROUP_COLORS[0]+'">Team Young: '+youngCount+'</strong> · <strong style="color:'+GROUP_COLORS[1]+'">Team Young at Heart: '+heartCount+'</strong> — group sizes follow the tags, so they may be uneven. Everyone still sings once.</p>';
+    if(versusEmpty) h += '<p class="err" role="alert">Tag at least one singer '+(youngCount ? 'Young at Heart' : 'Young')+' above so both teams have someone.</p>';
+  } else if(setup.groupMode === "gender"){
+    h += '<p style="margin-top:.7rem"><strong style="color:'+GROUP_COLORS[0]+'">Team Boys: '+boyCount+'</strong> · <strong style="color:'+GROUP_COLORS[1]+'">Team Girls: '+girlCount+'</strong> — group sizes follow the tags, so they may be uneven. Everyone still sings once.</p>';
+    if(versusEmpty) h += '<p class="err" role="alert">Tag at least one singer as a '+(boyCount ? 'Girl' : 'Boy')+' above so both teams have someone.</p>';
+  } else {
+    h += '<h3 style="margin-top:1.6rem">How many groups?</h3>';
+    if(sugg) h += '<p>Suggested for '+singerCount+' singers: <strong style="color:#fff">'+sugg+' groups</strong> — balanced, sizes differ by at most 1.</p>';
+    h += '<div class="segrow" role="group" aria-label="Number of groups">';
+    [2,3,4].forEach(function(g){ h += '<button type="button" class="seg" data-groups="'+g+'" aria-pressed="'+(setup.groupCount===g)+'" style="'+(setup.groupCount===g?'background:'+GROUP_COLORS[g-2]+';color:#fff':'')+'">'+g+' groups</button>'; });
+    h += '</div>';
+  }
   h += '<h3 style="margin-top:1.6rem">Song length</h3><div class="segrow" role="group" aria-label="Song length">';
   [60,75,90].forEach(function(s){ h += '<button type="button" class="seg teal" data-timer="'+s+'" aria-pressed="'+(setup.timerSeconds===s)+'">'+s+'s</button>'; });
   h += '</div>';
@@ -1428,18 +1633,35 @@ function renderSetup(){
     ? '<p>In Relay Mode each group sings one song together — members take turns line by line, verse by verse, and the group gets one score for the whole song.</p>'
     : '<p>Normal mode: one spin, one singer (or a duet / group song), one score per turn.</p>';
   h += '</section>';
-  h += '<button type="button" class="cta" id="startBtn" data-primary '+(singerCount<minNames?'disabled':'')+'>Shuffle the groups!</button>';
+  h += '<button type="button" class="cta" id="startBtn" data-primary '+((singerCount<minNames||versusEmpty)?'disabled':'')+'>Shuffle the groups!</button>';
   h += libraryButtonHTML();
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '<p class="hint">The TV updates the moment you tap.</p>';
   h += '</div>';
   app.innerHTML = h;
-  app.querySelectorAll("[data-remove]").forEach(function(b){ b.addEventListener("click", function(){ var n=b.getAttribute("data-remove"); setup.names = setup.names.filter(function(x){ return x!==n; }); renderSetup(); }); });
+  app.querySelectorAll("[data-gen]").forEach(function(b){ b.addEventListener("click", function(){
+    var n = b.getAttribute("data-gen");
+    setup.gen[n] = setup.gen[n] === "heart" ? "young" : "heart";
+    persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-gen]").forEach(function(x){ if(x.getAttribute("data-gen")===n) x.focus({preventScroll:true}); });
+  }); });
+  app.querySelectorAll("[data-gender]").forEach(function(b){ b.addEventListener("click", function(){
+    var n = b.getAttribute("data-gender");
+    setup.gender[n] = setup.gender[n] === "girl" ? "boy" : "girl";
+    persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-gender]").forEach(function(x){ if(x.getAttribute("data-gender")===n) x.focus({preventScroll:true}); });
+  }); });
+  app.querySelectorAll("[data-present]").forEach(function(b){ b.addEventListener("click", function(){
+    var n = b.getAttribute("data-present");
+    setup.present[n] = setup.present[n] === "absent" ? "present" : "absent";
+    persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-present]").forEach(function(x){ if(x.getAttribute("data-present")===n) x.focus({preventScroll:true}); });
+  }); });
   var input = document.getElementById("nameInput");
   function addName(){
     var n = (input.value||"").trim(); if(!n) return;
     if(setup.names.some(function(x){ return x.toLowerCase()===n.toLowerCase(); })){ setup.error = n+" is already on the list."; renderSetup(); return; }
-    setup.error=""; setup.names.push(n); renderSetup();
+    setup.error=""; setup.names.push(n); persistSetupTags(); renderSetup();
     var ni = document.getElementById("nameInput"); if(ni) ni.focus();
   }
   document.getElementById("addBtn").addEventListener("click", addName);
@@ -1447,12 +1669,13 @@ function renderSetup(){
   document.getElementById("gmSelect").addEventListener("change", function(e){ setup.gm = e.target.value; renderSetup(); });
   document.getElementById("gmOnly").addEventListener("click", function(){ if(setup.gm){ setup.gmSings=false; renderSetup(); } });
   document.getElementById("gmSings").addEventListener("click", function(){ if(setup.gm){ setup.gmSings=true; renderSetup(); } });
+  app.querySelectorAll("[data-groupmode]").forEach(function(b){ b.addEventListener("click", function(){ setup.groupMode = b.getAttribute("data-groupmode"); persistSetupTags(); renderSetup(); }); });
   app.querySelectorAll("[data-groups]").forEach(function(b){ b.addEventListener("click", function(){ setup.groupCount = parseInt(b.getAttribute("data-groups"),10); renderSetup(); }); });
   app.querySelectorAll("[data-timer]").forEach(function(b){ b.addEventListener("click", function(){ setup.timerSeconds = parseInt(b.getAttribute("data-timer"),10); renderSetup(); }); });
   app.querySelectorAll("[data-mode]").forEach(function(b){ b.addEventListener("click", function(){ setup.mode = b.getAttribute("data-mode"); renderSetup(); }); });
   document.getElementById("startBtn").addEventListener("click", function(){
     ac(); ding();
-    S = buildGame(setup.names, setup.groupCount, setup.timerSeconds, gm||null, setup.gmSings, setup.mode);
+    S = buildGame(setup.names, setup.groupCount, setup.timerSeconds, gm||null, setup.gmSings, setup.mode, setup.gen, setup.gender, setup.groupMode, setup.present);
     save(); render();
   });
   wireLibraryButton();
@@ -1517,10 +1740,39 @@ function renderGroupsPhone(){
   h += groupsHTML();
   h += '<p class="lede" style="margin-top:1rem">'+(S.mode==="relay" ? 'Relay Mode — each group sings one song together, members taking turns line by line' : 'Normal Mode — one singer per turn')+'</p>';
   h += '<button type="button" class="cta" id="goBtn" data-primary style="max-width:34rem">Start Round 1</button>';
+  h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">';
+  h += '<button type="button" class="ghostbtn" id="reshuffleBtn">Shuffle again</button>';
+  h += '<button type="button" class="ghostbtn" id="backSetupBtn">Back to setup — change grouping or tags</button></div>';
   h += libraryButtonHTML();
-  h += '<p class="hint">Groups and the Game Master stay locked for the whole game. The TV is showing these groups now.</p></div>';
+  h += '<p class="hint">Once Round 1 starts, the groups and the Game Master stay locked for the whole game. The TV is showing these groups now.</p></div>';
   app.innerHTML = h;
   document.getElementById("goBtn").addEventListener("click", function(){ ac(); S.stage="idle"; save(); render(); });
+  /* Before the game starts the host can re-shuffle, or go back to
+     setup to change the grouping mode or the tags and shuffle
+     again. Both rebuild from the game on screen — roster, tags,
+     grouping, timer, mode and Game Master — so they work even if
+     this phone was reloaded after the shuffle. */
+  document.getElementById("reshuffleBtn").addEventListener("click", function(){
+    ac(); ding();
+    var names = (S.roster && S.roster.length) ? S.roster.slice() : S.players.map(function(p){ return p.name; });
+    if(S.gameMaster && names.indexOf(S.gameMaster) < 0) names.push(S.gameMaster);
+    S = buildGame(names, S.groups.length, S.timerSeconds, S.gameMaster, S.gameMasterSings, S.mode,
+      tagMap(S.genTags), tagMap(S.genderTags), S.groupMode, tagMap(S.presentTags));
+    save(); render();
+  });
+  document.getElementById("backSetupBtn").addEventListener("click", function(){
+    /* Back to the full roster, absent members included. */
+    setup.names = (S.roster && S.roster.length) ? S.roster.slice() : S.players.map(function(p){ return p.name; });
+    if(S.gameMaster && setup.names.indexOf(S.gameMaster) < 0) setup.names.push(S.gameMaster);
+    setup.gen = tagMap(S.genTags); setup.gender = tagMap(S.genderTags); setup.present = tagMap(S.presentTags);
+    S.players.forEach(function(p){ if(p.gen) setup.gen[p.name] = p.gen; if(p.gender) setup.gender[p.name] = p.gender; });
+    setup.groupMode = S.groupMode || "random";
+    setup.groupCount = Math.max(2, Math.min(4, S.groups.length || 3));
+    setup.timerSeconds = S.timerSeconds || 75;
+    setup.mode = S.mode || "normal";
+    setup.gm = S.gameMaster || ""; setup.gmSings = !!S.gameMasterSings;
+    S = emptyGame(); save(); render();
+  });
   wireLibraryButton();
   wireReset();
   focusPrimary();
@@ -1597,13 +1849,14 @@ function revealBlocksHTML(turn, song, visible){
   }
   /* The song reveal lands one piece at a time, with a beat of
      anticipation between each: the genre appears on its own, then
-     the language, then the song itself. Each piece is its own pair
-     with its own id, so the TV can pop them in one by one while
-     the drum roll keeps building underneath. On the phone all
-     three are visible at once, as before. */
+     the language, then the era, then the song itself. Each piece
+     is its own pair with its own id, so the TV can pop them in
+     one by one while the drum roll keeps building underneath. On
+     the phone all four are visible at once, as before. */
   h += '<div id="revSong" class="reveal-block">'
     + '<div class="reveal-pair" id="revGenre"'+vis+'><p class="reveal-value meta"><span class="reveal-tag">Genre:</span> '+esc(song?song.genre:"—")+'</p></div>'
     + '<div class="reveal-pair" id="revLanguage"'+vis+'><p class="reveal-value meta"><span class="reveal-tag">Language:</span> '+esc(song?song.language:"—")+'</p></div>'
+    + '<div class="reveal-pair" id="revEra"'+vis+'><p class="reveal-value meta"><span class="reveal-tag">Era:</span> '+esc(song?songEra(song):"—")+'</p></div>'
     + '<div class="reveal-pair" id="revSongTitle"'+vis+'><p class="reveal-value song"><span class="reveal-tag">Song:</span> '+esc(song?song.title:"—")+'</p><p class="reveal-sub">'+esc(song?song.artist:"")+'</p>'+(song?difficultyBadgeHTML(song):"")+'</div>'
     + '</div>';
   return h;
@@ -1621,8 +1874,8 @@ function renderPickedTV(){
   app.innerHTML = h;
   /* Reveal pacing, timed from the phone's spin: Group 0s, Singer 3s,
      then the song builds one beat at a time — Genre 6s, Language
-     7.5s, Song 9s — each landing on its own while the drum roll
-     keeps building underneath.
+     7s, Era 8s, Song 9s — each landing on its own while the drum
+     roll keeps building underneath.
      The drum roll is the only reveal sound — it runs start to finish,
      so no dings are layered over it; its crash lands with the song. */
   var base = turn.pickedAt || Date.now();
@@ -1636,7 +1889,8 @@ function renderPickedTV(){
   show("revGroup", base - now);
   show("revSinger", base + 3000 - now);
   show("revGenre", base + 6000 - now);
-  show("revLanguage", base + 7500 - now);
+  show("revLanguage", base + 7000 - now);
+  show("revEra", base + 8000 - now);
   show("revSongTitle", base + 9000 - now);
   var readyDelay = base + 9300 - now;
   if(readyDelay <= 0){
