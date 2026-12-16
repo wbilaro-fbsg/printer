@@ -9,6 +9,10 @@
     <itunes:author>Kuya Will</itunes:author>
     <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-neutral.jpg"/>
     <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <itunes:category text="Religion &amp; Spirituality">
+      <itunes:category text="Christianity"/>
+    </itunes:category>
     <item>
       <title>A Special Episode</title>
       <description>Muse and Jordan explain The Second Reading for new listeners, with a special guest. Music: Life of Riley by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.</description>
