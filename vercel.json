@@ -1,1 +1,1 @@
-{"rewrites":[{"destination":"/api/special-episode","source":"/the-second-reading-special/special-episode.mp3"},{"destination":"/api/special-cover","source":"/the-second-reading-special/cover-neutral.jpg"}]}
+{"rewrites": [{"destination": "/api/special-episode", "source": "/the-second-reading-special/special-episode.mp3"}, {"destination": "/api/special-cover", "source": "/the-second-reading-special/cover-v2.jpg"}]}

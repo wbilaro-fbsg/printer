@@ -7,7 +7,7 @@
     <description>A special episode of The Second Reading.</description>
     <language>en-sg</language>
     <itunes:author>Kuya Will</itunes:author>
-    <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-neutral.jpg"/>
+    <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <itunes:category text="Religion &amp; Spirituality">
@@ -22,7 +22,7 @@
       <guid isPermaLink="false">the-second-reading-special-episode-2026</guid>
       <itunes:duration>379</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
-      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-neutral.jpg"/>
+      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
     </item>
   </channel>
 </rss>
