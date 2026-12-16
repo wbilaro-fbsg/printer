@@ -59,7 +59,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:1
 .btnrow{display:flex;gap:10px;margin-top:12px}
 .btnrow .btn{flex:1}
 .qrbox{text-align:center}
-.qrbox svg{width:min(260px,72vw);height:auto;background:#fff;border-radius:14px;padding:6px}
+.qrbox svg{width:min(320px,82vw);height:auto;background:#fff;border-radius:14px;padding:6px}
 .stall{font-size:24px;font-weight:800;line-height:1.5;letter-spacing:-.01em}
 .stall .n{color:var(--kopi)}
 .total-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1.5px dashed var(--line);
@@ -206,12 +206,20 @@ function seedState(){
 
 var S = null, loaded = false, connOk = false, lastJson = "";
 var params = new URLSearchParams(location.search);
-/* The QR code sends members here with ?mode=member. That page is
-   ordering-only: no Host tab, no settings, no history, no other
-   people's orders, and no visible way out of it. The full UI only
-   appears without the parameter (the host's Space view), where the
-   Host/Order toggle still lets the host pass their phone around. */
-var memberLocked = params.get("mode")==="member";
+/* Entry split — QR/link is the first entry to ORDERING, Vercel is
+   NOT the control UI:
+   - Vercel (printer-phi-two.vercel.app/kopi-round/), plain URL or
+     ?mode=member: ordering-only. No Host tab, no settings, no
+     history, no other people's orders, no visible way out.
+   - Muse Space (any non-Vercel host), no parameter: host control
+     is the default view for Set, with the Host/Order toggle so he
+     can still pass his phone around.
+   - ?mode=host only works off Vercel (the Space). On Vercel there
+     is NO host bypass at all: every parameter still lands in
+     ordering-only, so the public link can never expose control. */
+var modeParam = params.get("mode");
+var isVercel = location.hostname.indexOf("vercel.app") >= 0;
+var memberLocked = modeParam==="member" || isVercel;
 var mode = memberLocked ? "member" : "host";
 var tab = "round", me = null, draft = null, editingVenue = null;
 
@@ -380,24 +388,32 @@ function headerHTML(){
     +'</div>';
 }
 
+var ORDER_URL = "https://printer-phi-two.vercel.app/kopi-round/";
+/* Pre-rendered QR for ORDER_URL, inline so it always renders in the
+   host control view even if the CDN library is unreachable. */
+var ORDER_QR_SVG = '<svg viewBox="0 0 37 37" role="img" aria-label="QR code to order" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM24 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM23 3h2v1h-2zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h3v1h-3zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h3v1h-3zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h2v1h-2zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h2v1h-2zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h2v1h-2zM14 6h2v1h-2zM18 6h1v1h-1zM20 6h6v1h-6zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM15 7h1v1h-1zM19 7h1v1h-1zM24 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h1v1h-1zM13 9h1v1h-1zM21 9h2v1h-2zM24 9h3v1h-3zM3 10h1v1h-1zM8 10h3v1h-3zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM21 10h2v1h-2zM24 10h2v1h-2zM27 10h1v1h-1zM33 10h2v1h-2zM4 11h1v1h-1zM9 11h1v1h-1zM12 11h2v1h-2zM16 11h6v1h-6zM25 11h1v1h-1zM30 11h3v1h-3zM3 12h2v1h-2zM6 12h3v1h-3zM10 12h4v1h-4zM18 12h2v1h-2zM22 12h2v1h-2zM26 12h3v1h-3zM30 12h1v1h-1zM32 12h2v1h-2zM2 13h3v1h-3zM11 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h5v1h-5zM34 13h1v1h-1zM2 14h2v1h-2zM8 14h2v1h-2zM11 14h6v1h-6zM18 14h3v1h-3zM22 14h1v1h-1zM26 14h1v1h-1zM28 14h2v1h-2zM34 14h1v1h-1zM2 15h1v1h-1zM5 15h2v1h-2zM9 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h3v1h-3zM20 15h3v1h-3zM25 15h1v1h-1zM28 15h1v1h-1zM31 15h4v1h-4zM3 16h2v1h-2zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM16 16h5v1h-5zM22 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM5 17h2v1h-2zM10 17h2v1h-2zM13 17h1v1h-1zM15 17h3v1h-3zM19 17h2v1h-2zM24 17h2v1h-2zM27 17h1v1h-1zM29 17h1v1h-1zM31 17h2v1h-2zM34 17h1v1h-1zM2 18h1v1h-1zM6 18h6v1h-6zM13 18h1v1h-1zM25 18h3v1h-3zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM9 19h2v1h-2zM12 19h3v1h-3zM16 19h2v1h-2zM19 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h2v1h-2zM31 19h4v1h-4zM5 20h1v1h-1zM7 20h2v1h-2zM12 20h4v1h-4zM17 20h2v1h-2zM20 20h2v1h-2zM23 20h3v1h-3zM27 20h3v1h-3zM31 20h2v1h-2zM34 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM9 21h3v1h-3zM13 21h2v1h-2zM19 21h2v1h-2zM24 21h1v1h-1zM26 21h2v1h-2zM30 21h3v1h-3zM34 21h1v1h-1zM6 22h4v1h-4zM11 22h2v1h-2zM16 22h2v1h-2zM19 22h4v1h-4zM25 22h3v1h-3zM29 22h3v1h-3zM33 22h2v1h-2zM2 23h2v1h-2zM5 23h1v1h-1zM9 23h4v1h-4zM14 23h2v1h-2zM17 23h1v1h-1zM21 23h1v1h-1zM23 23h5v1h-5zM29 23h2v1h-2zM32 23h1v1h-1zM2 24h1v1h-1zM8 24h4v1h-4zM13 24h2v1h-2zM18 24h3v1h-3zM22 24h3v1h-3zM26 24h1v1h-1zM33 24h1v1h-1zM2 25h1v1h-1zM4 25h2v1h-2zM7 25h1v1h-1zM11 25h4v1h-4zM16 25h2v1h-2zM21 25h2v1h-2zM24 25h1v1h-1zM26 25h1v1h-1zM29 25h1v1h-1zM31 25h2v1h-2zM34 25h1v1h-1zM2 26h3v1h-3zM6 26h3v1h-3zM12 26h7v1h-7zM20 26h1v1h-1zM22 26h1v1h-1zM25 26h7v1h-7zM10 27h4v1h-4zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h6v1h-6zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h3v1h-3zM19 28h1v1h-1zM23 28h4v1h-4zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM25 29h2v1h-2zM30 29h4v1h-4zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM13 31h4v1h-4zM21 31h2v1h-2zM24 31h1v1h-1zM27 31h1v1h-1zM29 31h2v1h-2zM32 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h2v1h-2zM19 32h8v1h-8zM29 32h2v1h-2zM33 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM13 33h6v1h-6zM21 33h1v1h-1zM25 33h1v1h-1zM29 33h4v1h-4zM2 34h7v1h-7zM11 34h1v1h-1zM15 34h2v1h-2zM20 34h1v1h-1zM24 34h3v1h-3zM29 34h1v1h-1zM33 34h1v1h-1z" fill="#000"/></svg>';
 function qrHTML(){
-  var url=(S.joinUrl||"").trim();
-  if(!url){
-    return '<div class="card qrbox"><h2>Everyone orders on their own phone</h2>'
-      +'<p class="sub">Paste this page\'s share link once in Settings, and a QR code '
-      +'will appear here for the group to scan. Until then, tap <b>Order</b> above '
-      +'and pass this phone around.</p>'
-      +'<div class="btnrow"><button class="btn secondary" data-act="tab" data-v="settings">Set up QR link</button></div></div>';
-  }
-  var join=url+(url.indexOf("?")>=0?"&":"?")+"mode=member";
+  var url=(S.joinUrl||"").trim() || ORDER_URL;
+  /* QR encodes the plain Vercel ordering URL — that page itself
+     defaults to ordering-only, so no mode parameter is needed.
+     Strip any stale mode parameter from a previously saved link. */
+  var join=url.replace(/([?&])mode=[^&#]*/g,"$1").replace(/[?&]$/,"").replace(/\?&/,"?");
   var svg="";
-  try{
-    var qr=qrcode(0,"M"); qr.addData(join); qr.make();
-    svg=qr.createSvgTag({cellSize:6,margin:10,scalable:true});
-  }catch(e){ svg=""; }
+  if(join===ORDER_URL) svg=ORDER_QR_SVG;
+  else {
+    try{
+      var qr=qrcode(0,"M"); qr.addData(join); qr.make();
+      svg=qr.createSvgTag({cellSize:6,margin:10,scalable:true});
+    }catch(e){ svg=""; }
+  }
   if(!svg) svg='<p class="sub" style="word-break:break-all">'+esc(join)+'</p>';
-  return '<div class="card qrbox"><h2>Scan to order</h2>'+svg
-    +'<p class="sub">Everyone scans, taps their name, orders at the same time.</p></div>';
+  var active=S.round && S.round.active;
+  return '<div class="card qrbox"><h2>'+(active?"Scan to order":"QR for members to scan")+'</h2>'+svg
+    +'<p class="sub">'+(active
+      ? "Everyone scans, taps their name, orders at the same time."
+      : "Start a round below, then show this QR — members land straight in ordering.")+'</p>'
+    +'<p class="sub" style="word-break:break-all;margin-top:8px;font-weight:700">'+esc(join)+'</p>'
+    +'<div class="btnrow"><button class="btn secondary" data-act="copyjoin" data-v="'+esc(join)+'">Copy join link</button></div></div>';
 }
 
 function hostRoundHTML(){
@@ -405,12 +421,12 @@ function hostRoundHTML(){
   var venueOpts=Object.keys(S.venues).map(function(id){
     return '<option value="'+esc(id)+'"'+(id===r.venueId?" selected":"")+'>'+esc(S.venues[id].name)+'</option>';
   }).join("");
-  var h='<div class="card"><label class="f" style="margin-top:0" for="venueSel">Venue (preset prices)</label>'
+  var h=qrHTML()+'<div class="card"><label class="f" style="margin-top:0" for="venueSel">Venue (preset prices)</label>'
     +'<select id="venueSel" data-change="venue">'+venueOpts+'</select>';
   if(!r.active){
     h+='<p class="note">No round running. Start one and the group can order.</p>'
       +'<div class="btnrow"><button class="btn" data-act="start">Start a round</button></div></div>';
-    return h+qrHTML();
+    return h;
   }
   var orders=r.orders||{}, orderedIds=Object.keys(orders);
   h+='<p class="note">Round started '+new Date(r.startedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})
@@ -432,7 +448,6 @@ function hostRoundHTML(){
     +'<label class="f" for="roundPayNow">PayNow number (optional)</label>'
     +'<input type="text" id="roundPayNow" inputmode="tel" placeholder="PayNow mobile number" value="'+esc(payeeNumber())+'">'
     +'<div class="btnrow"><button class="btn small" data-act="saveroundpayee">Save payee</button></div></div>';
-  h+=qrHTML();
 
   var groups={}, snackGroups={}, cups=0, total=0;
   orderedIds.forEach(function(id){
@@ -520,8 +535,9 @@ function settingsHTML(){
     +'<input type="text" id="hostPayNow" inputmode="tel" placeholder="PayNow mobile number" value="'+esc((S.host&&S.host.payNow)||"")+'">'
     +'<div class="btnrow"><button class="btn small" data-act="savehost">Save host details</button></div></div>'
     +'<div class="card"><h2>QR join link</h2>'
-    +'<p class="sub">Paste this page\'s share link. The QR code on the Host tab will '
-    +'send everyone straight to the order screen.</p>'
+    +'<p class="sub">Paste the Vercel link (printer-phi-two.vercel.app/kopi-round/). '
+    +'That page opens straight into ordering — host control stays here in the Space. '
+    +'The QR code on the Host tab encodes that plain link.</p>'
     +'<label class="f" for="joinUrl">Share link</label>'
     +'<input type="url" id="joinUrl" placeholder="https://…" value="'+esc(S.joinUrl||"")+'">'
     +'<div class="btnrow"><button class="btn small" data-act="savejoin">Save link</button></div></div>';
@@ -779,6 +795,7 @@ document.addEventListener("click",function(e){
     save("round/paid/"+val,now,function(){ r.paid[val]=now; });
   }
   else if(act==="copyamt") copyText(val,"Amount copied — paste into PayNow");
+  else if(act==="copyjoin") copyText(val,"Join link copied");
   else if(act==="me"){ me=val; draft=null; render();
     setTimeout(function(){ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}); },60); }
   else if(act==="usual"){ var u=S.usuals[me]; if(u) submitOrder(newDraft(u)); }
