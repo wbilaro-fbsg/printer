@@ -1,75 +1,62 @@
-export const config = { runtime: "edge" };
-
-const TOTAL = 9163074;
+// Node runtime (not edge): buffered body so Content-Length is preserved for AVPlayer.
+const EPISODES = {"special":{"total":9163074,"prefix":"episode"}};
 const CHUNK = 700000;
-const CHUNKS = 14;
-
-function decodeB64(text) {
-  const bin = atob(text.trim());
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
+async function fetchChunk(origin, prefix, c) {
+  const name = String(c).padStart(2, "0");
+  const r = await fetch(`${origin}/the-second-reading-special/data/${prefix}-${name}.b64`);
+  if (!r.ok) throw new Error(`chunk ${name}: ${r.status}`);
+  return Buffer.from((await r.text()).trim(), "base64");
 }
-
-export default async function handler(req) {
-  const origin = new URL(req.url).origin;
-  let start = 0;
-  let end = TOTAL - 1;
-  let partial = false;
-  const range = req.headers.get("range");
-  if (range) {
-    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-    if (m && (m[1] !== "" || m[2] !== "")) {
-      if (m[1] === "") {
-        const suffix = parseInt(m[2], 10);
-        start = Math.max(0, TOTAL - suffix);
-      } else {
-        start = parseInt(m[1], 10);
-        if (m[2] !== "") end = Math.min(TOTAL - 1, parseInt(m[2], 10));
-      }
-      if (start > end || start >= TOTAL) {
-        return new Response(null, {
-          status: 416,
-          headers: { "Content-Range": `bytes */${TOTAL}` },
-        });
-      }
-      partial = true;
-    }
-  }
-
-  const headers = {
-    "Content-Type": "audio/mpeg",
-    "Content-Length": String(end - start + 1),
-    "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=86400, immutable",
-  };
-  if (partial) headers["Content-Range"] = `bytes ${start}-${end}/${TOTAL}`;
-  if (req.method === "HEAD") {
-    return new Response(null, { status: partial ? 206 : 200, headers });
-  }
-
-  const firstChunk = Math.floor(start / CHUNK);
-  const lastChunk = Math.floor(end / CHUNK);
-  const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        for (let c = firstChunk; c <= lastChunk; c++) {
-          const name = String(c).padStart(2, "0");
-          const res = await fetch(
-            `${origin}/the-second-reading-special/data/episode-${name}.b64`
-          );
-          if (!res.ok) throw new Error(`chunk ${name}: ${res.status}`);
-          const bytes = decodeB64(await res.text());
-          const chunkStart = c * CHUNK;
-          const from = Math.max(0, start - chunkStart);
-          const to = Math.min(bytes.length, end - chunkStart + 1);
-          controller.enqueue(bytes.subarray(from, to));
+export default async function handler(req, res) {
+  try {
+    const host = req.headers.host;
+    const url = new URL(req.url, `https://${host}`);
+    const slug = "special";
+    const ep = EPISODES[slug];
+    if (!ep) { res.statusCode = 404; return res.end("Not found"); }
+    const TOTAL = ep.total;
+    let start = 0, end = TOTAL - 1, partial = false;
+    const range = req.headers.range;
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+      if (m && (m[1] !== "" || m[2] !== "")) {
+        if (m[1] === "") start = Math.max(0, TOTAL - parseInt(m[2], 10));
+        else { start = parseInt(m[1], 10); if (m[2] !== "") end = Math.min(TOTAL - 1, parseInt(m[2], 10)); }
+        if (start > end || start >= TOTAL) {
+          res.statusCode = 416;
+          res.setHeader("Content-Range", `bytes */${TOTAL}`);
+          res.setHeader("Content-Length", "0");
+          return res.end();
         }
-        controller.close();
-      } catch (err) {
-        controller.error(err);
+        partial = true;
       }
-    },
-  });
-  return new Response(stream, { status: partial ? 206 : 200, headers });
+    }
+    const length = end - start + 1;
+    res.statusCode = partial ? 206 : 200;
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", String(length));
+    res.setHeader("Accept-Ranges", "bytes");
+    if (partial) res.setHeader("Content-Range", `bytes ${start}-${end}/${TOTAL}`);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("CDN-Cache-Control", "no-store");
+    if (req.method === "HEAD") return res.end();
+    const origin = `https://${host}`;
+    const first = Math.floor(start / CHUNK), last = Math.floor(end / CHUNK);
+    const idx = []; for (let c = first; c <= last; c++) idx.push(c);
+    const parts = await Promise.all(idx.map(c => fetchChunk(origin, ep.prefix, c)));
+    const out = Buffer.alloc(length);
+    let offset = 0;
+    parts.forEach((bytes, i) => {
+      const cs = idx[i] * CHUNK;
+      const from = Math.max(0, start - cs);
+      const to = Math.min(bytes.length, end - cs + 1);
+      bytes.copy(out, offset, from, to);
+      offset += to - from;
+    });
+    return res.end(out);
+  } catch (err) {
+    res.statusCode = 500;
+    res.setHeader("Content-Length", "0");
+    return res.end();
+  }
 }

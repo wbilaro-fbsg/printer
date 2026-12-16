@@ -7,7 +7,7 @@
     <description>A daily Bible journey for the commute: re-reading the Bible in story order, Genesis to Revelation again, with Muse and Jordan — one portion, one theology point, and one reflection question each weekday.</description>
     <language>en-sg</language>
     <itunes:author>Kuya Will</itunes:author>
-    <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
+    <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v3.jpg"/>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <itunes:category text="Religion &amp; Spirituality">
@@ -21,7 +21,7 @@
       <guid isPermaLink="false">the-second-reading-special-episode-2026</guid>
       <itunes:duration>379</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
-      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
+      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v3.jpg"/>
     </item>
     <item>
       <title>The Second Reading: Genesis 7-11 and Job 1</title>
@@ -31,7 +31,7 @@
       <guid isPermaLink="false">the-second-reading-genesis-7-11-job-1-2026-12-16</guid>
       <itunes:duration>426</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
-      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
+      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v3.jpg"/>
     </item>
     <item>
       <title>The Second Reading: Genesis 1-6</title>
@@ -41,7 +41,7 @@
       <guid isPermaLink="false">the-second-reading-genesis-1-6-2026-12-15</guid>
       <itunes:duration>414</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
-      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
+      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v3.jpg"/>
     </item>
     <item>
       <title>The Second Reading</title>
@@ -51,7 +51,7 @@
       <guid isPermaLink="false">the-second-reading-preview-2026-12-14</guid>
       <itunes:duration>410</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
-      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v2.jpg"/>
+      <itunes:image href="https://printer-phi-two.vercel.app/the-second-reading-special/cover-v3.jpg"/>
     </item>
   </channel>
 </rss>
