@@ -206,7 +206,13 @@ function seedState(){
 
 var S = null, loaded = false, connOk = false, lastJson = "";
 var params = new URLSearchParams(location.search);
-var mode = params.get("mode")==="member" ? "member" : "host";
+/* The QR code sends members here with ?mode=member. That page is
+   ordering-only: no Host tab, no settings, no history, no other
+   people's orders, and no visible way out of it. The full UI only
+   appears without the parameter (the host's Space view), where the
+   Host/Order toggle still lets the host pass their phone around. */
+var memberLocked = params.get("mode")==="member";
+var mode = memberLocked ? "member" : "host";
 var tab = "round", me = null, draft = null, editingVenue = null;
 
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
@@ -262,7 +268,8 @@ function myOrderCardHTML(myName,myOrder,v,locked){
       +'<button class="btn small" data-act="copyamt" data-v="'+amt.toFixed(2)+'">Copy '+money(amt)+'</button>';
     h+='</div>';
   }
-  if(!locked) h+='<p class="note">Need a change? Edit below, or hand the phone to the next person.</p>'
+  if(!locked && memberLocked) h+='<p class="note">Need a change? Edit your order below before orders lock.</p>';
+  else if(!locked) h+='<p class="note">Need a change? Edit below, or hand the phone to the next person.</p>'
     +'<div class="btnrow"><button class="btn secondary" data-act="nextperson">Next person</button></div>';
   return h+'</div>';
 }
@@ -288,7 +295,7 @@ function normalize(v){
   if(!v || typeof v!=="object") return null;
   if(!v.members) v.members=seed.members;
   if(!v.venues) v.venues=seed.venues;
-  if(typeof v.joinUrl!=="string" || !v.joinUrl) v.joinUrl="https://printer-phi-two.vercel.app/kopi-round/";
+  if(typeof v.joinUrl!=="string"||!v.joinUrl) v.joinUrl="https://printer-phi-two.vercel.app/kopi-round/";
   if(!v.host||typeof v.host!=="object") v.host={name:"Will",payNow:""};
   if(!v.host.name) v.host.name="Will";
   if(typeof v.host.payNow!=="string") v.host.payNow="";
@@ -361,10 +368,13 @@ function avatarHTML(m){
   return '<div class="avatar" aria-hidden="true">'+esc(initials)+'</div>';
 }
 function headerHTML(){
-  return '<div class="topbar"><div><h1>Kopi Round</h1>'
-    +'<p class="sub">Cell group coffee orders, no extras, no missing cups.</p></div>'
-    +'<span class="live '+(connOk?"on":"off")+'"><span class="dot"></span>'+(connOk?"Live":"Offline")+'</span></div>'
-    +'<div class="seg">'
+  var h='<div class="topbar"><div><h1>Kopi Round</h1>'
+    +'<p class="sub">'+(memberLocked
+      ? 'Tap your name, pick your drink, done.'
+      : 'Cell group coffee orders, no extras, no missing cups.')+'</p></div>'
+    +'<span class="live '+(connOk?"on":"off")+'"><span class="dot"></span>'+(connOk?"Live":"Offline")+'</span></div>';
+  if(memberLocked) return h;
+  return h+'<div class="seg">'
     +'<button data-act="mode" data-v="host" class="'+(mode==="host"?"active":"")+'">Host</button>'
     +'<button data-act="mode" data-v="member" class="'+(mode==="member"?"active":"")+'">Order</button>'
     +'</div>';
@@ -587,11 +597,13 @@ function memberHTML(){
   var h="";
   if(!me || !S.members[me]){
     h+='<div class="card"><h2>Who are you?</h2>'
-      +'<p class="sub" style="margin-bottom:12px">Tap your name. Using the host\'s phone? '
-      +'Tap whoever is ordering — you can switch person any time.</p><div class="names">';
+      +'<p class="sub" style="margin-bottom:12px">'
+      +(memberLocked ? 'Tap your name to start your order.'
+        : 'Tap your name. Using the host\'s phone? Tap whoever is ordering — you can switch person any time.')
+      +'</p><div class="names">';
     members.forEach(function(m){
       h+='<button class="namebtn" data-act="me" data-v="'+esc(m.id)+'">'
-        +(r.orders[m.id]?'<span class="tick">✓</span>':"")+avatarHTML(m)
+        +(!memberLocked && r.orders[m.id]?'<span class="tick">✓</span>':"")+avatarHTML(m)
         +'<span>'+esc(m.name)+'</span></button>';
     });
     return h+'</div></div>';
@@ -600,17 +612,25 @@ function memberHTML(){
   var myName=S.members[me].name;
   var meMember={id:me,name:myName,photo:S.members[me].photo||""};
 
-  /* Person switcher — order for anyone, even on the host's phone. */
-  h+='<div class="card"><div class="switcher">'+avatarHTML(meMember)
-    +'<div class="grow"><div class="fieldlabel" style="margin:0">Ordering for</div>'
-    +'<select data-change="orderingFor" aria-label="Ordering for">'
-    +members.map(function(m){
-      return '<option value="'+esc(m.id)+'"'+(m.id===me?" selected":"")+'>'+esc(m.name)
-        +(r.orders[m.id]?" ✓":"")+'</option>';
-    }).join("")
-    +'</select></div>'
-    +'<button class="btn small secondary" data-act="nextperson">Next person</button></div>'
-    +'<p class="note">Passing this phone around? Switch the name here and order for the next person — no need to go back.</p></div>';
+  if(memberLocked){
+    /* Own phone via QR: just who you are, with a way to fix a wrong tap. */
+    h+='<div class="card"><div class="switcher">'+avatarHTML(meMember)
+      +'<div class="grow"><div class="fieldlabel" style="margin:0">Ordering as</div>'
+      +'<div style="font-weight:800;font-size:18px">'+esc(myName)+'</div></div>'
+      +'<button class="btn small secondary" data-act="nextperson">Change name</button></div></div>';
+  } else {
+    /* Person switcher — order for anyone, even on the host's phone. */
+    h+='<div class="card"><div class="switcher">'+avatarHTML(meMember)
+      +'<div class="grow"><div class="fieldlabel" style="margin:0">Ordering for</div>'
+      +'<select data-change="orderingFor" aria-label="Ordering for">'
+      +members.map(function(m){
+        return '<option value="'+esc(m.id)+'"'+(m.id===me?" selected":"")+'>'+esc(m.name)
+          +(r.orders[m.id]?" ✓":"")+'</option>';
+      }).join("")
+      +'</select></div>'
+      +'<button class="btn small secondary" data-act="nextperson">Next person</button></div>'
+      +'<p class="note">Passing this phone around? Switch the name here and order for the next person — no need to go back.</p></div>';
+  }
 
   h+=myOrderCardHTML(myName,myOrder,v,r.locked);
 
@@ -689,7 +709,7 @@ function render(){
     return;
   }
   var h=headerHTML();
-  if(mode==="member"){
+  if(memberLocked || mode==="member"){
     h+=memberHTML();
   } else {
     h+='<div class="seg">'
@@ -719,6 +739,14 @@ document.addEventListener("click",function(e){
   if(!el || !S) return;
   var act=el.getAttribute("data-act"), val=el.getAttribute("data-v");
   var r=S.round;
+
+  /* QR member page: ordering actions only — nothing here can reach
+     host controls, settings, history, or anyone else's order. */
+  if(memberLocked){
+    var allowed={me:1,usual:1,drink:1,temp:1,mod:1,qty:1,snack:1,snackqty:1,
+      submit:1,cancelorder:1,copypaynow:1,copyamt:1,nextperson:1};
+    if(!allowed[act]) return;
+  }
 
   if(act==="mode"){ mode=val; draft=null; render(); }
   else if(act==="tab"){ tab=val; render(); }
@@ -880,7 +908,7 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("change",function(e){
   var el=e.target.closest("[data-change]");
-  if(!el || !S) return;
+  if(!el || !S || memberLocked) return;
   if(el.getAttribute("data-change")==="orderingFor"){
     me=el.value; draft=null; render();
   }
