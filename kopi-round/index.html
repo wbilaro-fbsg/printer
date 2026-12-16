@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Kopi Round</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#faf7f2; --card:#ffffff; --ink:#2b1d12; --muted:#7a6a5c; --line:#e9ded2;
+  --kopi:#8a4b1f; --kopi-dark:#6d3a15; --amber:#e8a33d; --amber-soft:#fdf0dc;
+  --teal:#0e7c66; --teal-soft:#e2f2ee; --red:#b3402e; --chip:#f3ece3;
+  --radius:18px; --shadow:0 2px 14px rgba(80,50,20,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171310; --card:#221c17; --ink:#f3eadf; --muted:#b3a08d; --line:#3a3027;
+    --kopi:#e0a05c; --kopi-dark:#f0b978; --amber:#e8a33d; --amber-soft:#3a2c18;
+    --teal:#3ec9a7; --teal-soft:#17352d; --red:#e07a63; --chip:#2c241c;
+    --shadow:0 2px 14px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.45;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:26px;font-weight:800;margin:4px 0 2px;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:800;margin:0 0 10px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;margin-top:6px}
+.live .dot{width:9px;height:9px;border-radius:50%;background:#c9bba8}
+.live.on{color:var(--teal)} .live.on .dot{background:var(--teal)}
+.live.off{color:var(--red)} .live.off .dot{background:var(--red)}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;margin:16px 0 6px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;
+  font-size:15px;padding:11px 6px;border-radius:11px;cursor:pointer;min-height:48px}
+.seg button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+select,input[type=text],input[type=url],input[type=number]{
+  font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);
+  border-radius:12px;padding:12px;min-height:48px;width:100%}
+select{font-weight:700}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+  font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:14px 18px;min-height:52px;
+  background:var(--kopi);color:#fff;width:100%}
+.btn:active{transform:scale(.99)}
+.btn.secondary{background:var(--chip);color:var(--ink)}
+.btn.small{width:auto;min-height:44px;padding:10px 16px;font-size:14px;border-radius:12px}
+.btn.danger{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.btnrow .btn{flex:1}
+.qrbox{text-align:center}
+.qrbox svg{width:min(260px,72vw);height:auto;background:#fff;border-radius:14px;padding:6px}
+.stall{font-size:24px;font-weight:800;line-height:1.5;letter-spacing:-.01em}
+.stall .n{color:var(--kopi)}
+.total-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1.5px dashed var(--line);
+  margin-top:14px;padding-top:12px;font-weight:800}
+.total-line .amt{font-size:26px;white-space:nowrap}
+.person{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.avatar{width:46px;height:46px;border-radius:50%;flex:0 0 46px;display:flex;align-items:center;justify-content:center;
+  background:var(--amber-soft);color:var(--kopi-dark);font-weight:800;font-size:17px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.person .nm{font-weight:800}
+.person .od{color:var(--muted);font-size:14px}
+.person .owed{font-weight:800;font-size:17px;text-align:right}
+.paid-tag{font-size:12px;font-weight:800;color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.namebtn{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 8px;
+  font:inherit;font-weight:800;color:var(--ink);cursor:pointer;min-height:92px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.namebtn .avatar{width:44px;height:44px;flex-basis:44px}
+.namebtn.sel{border-color:var(--kopi);background:var(--amber-soft)}
+.namebtn .tick{position:absolute;top:8px;right:10px;color:var(--teal);font-weight:800}
+.drinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.drinkbtn{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:13px 12px;
+  font:inherit;text-align:left;cursor:pointer;color:var(--ink);min-height:70px}
+.drinkbtn .dn{font-weight:800;font-size:16px;display:block}
+.drinkbtn .dp{color:var(--muted);font-size:13px;font-weight:700}
+.drinkbtn.sel{border-color:var(--kopi);background:var(--amber-soft)}
+.optrow{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;
+  border-radius:999px;padding:11px 18px;cursor:pointer;min-height:48px}
+.opt.sel{background:var(--kopi);border-color:var(--kopi);color:#fff}
+.stepper{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:4px}
+.stepper button{width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);
+  font-size:22px;font-weight:800;cursor:pointer;box-shadow:var(--shadow)}
+.stepper .q{min-width:40px;text-align:center;font-weight:800;font-size:18px}
+.fieldlabel{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+.usual{width:100%;text-align:left;border:1.5px dashed var(--amber);background:var(--amber-soft);
+  border-radius:16px;padding:14px 16px;font:inherit;cursor:pointer;color:var(--ink);min-height:56px}
+.usual b{display:block}
+.usual span{color:var(--muted);font-size:14px}
+.banner{border-radius:14px;padding:13px 16px;font-weight:700;margin-top:14px}
+.banner.lock{background:var(--amber-soft);color:var(--kopi-dark)}
+.banner.ok{background:var(--teal-soft);color:var(--teal)}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-weight:600}
+.hist{padding:13px 0;border-bottom:1px solid var(--line)}
+.hist:last-child{border-bottom:0}
+.hist summary{cursor:pointer;font-weight:800;min-height:36px;padding:6px 0}
+.hist .line{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0;color:var(--muted)}
+.hist .line b{color:var(--ink)}
+.setrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow:last-child{border-bottom:0}
+.setrow .nm{font-weight:700;flex:1;min-width:80px}
+.setrow.hidden-m .nm{color:var(--muted);text-decoration:line-through}
+.iconbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;
+  font-size:13px;border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.iconbtn.red{color:var(--red)}
+.pricegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.pricegrid .pf{display:flex;align-items:center;gap:8px}
+.pricegrid .pf label{flex:1;font-size:14px;font-weight:700}
+.pricegrid .pf input{width:88px;flex:0 0 88px;padding:9px;min-height:44px;text-align:right}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);font-weight:800;padding:13px 22px;border-radius:999px;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.big-owed{font-size:34px;font-weight:800;text-align:center;margin:6px 0}
+.center{text-align:center}
+@media (max-width:420px){ .pricegrid{grid-template-columns:1fr} }
+@media (max-width:380px){ .stall{font-size:21px} .drinks{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* Kopi Round — multi-phone drink ordering for the cell group.
+   Sync: Firebase Realtime Database, same project as Kanta Roleta.
+   That project's rules currently only allow writes under
+   kanta-roleta/state, so Kopi Round keeps its own key inside it:
+   kanta-roleta/state/kopiRound. It never reads or changes any
+   Kanta Roleta game field. If the rules later allow a top-level
+   kopi-round path, change DB_PATH below and nothing else. */
+var DB_BASE = "https://kanta-roleta-default-rtdb.asia-southeast1.firebasedatabase.app";
+var DB_PATH = "kanta-roleta/state/kopiRound";
+
+var DRINKS = [
+  {id:"kopi",      name:"Kopi",         tier:"kopi",  mods:true},
+  {id:"kopi-o",    name:"Kopi O",       tier:"kopi",  mods:true},
+  {id:"kopi-c",    name:"Kopi C",       tier:"kopi",  mods:true},
+  {id:"teh",       name:"Teh",          tier:"kopi",  mods:true},
+  {id:"teh-o",     name:"Teh O",        tier:"kopi",  mods:true},
+  {id:"teh-c",     name:"Teh C",        tier:"kopi",  mods:true},
+  {id:"milo",      name:"Milo",         tier:"milo",  mods:true},
+  {id:"horlicks",  name:"Horlicks",     tier:"milo",  mods:true},
+  {id:"barley",    name:"Barley",       tier:"other", mods:true},
+  {id:"lemon-tea", name:"Lemon Tea",    tier:"other", mods:true},
+  {id:"bandung",   name:"Bandung",      tier:"other", mods:true, icedOnly:true},
+  {id:"sugarcane", name:"Sugarcane",    tier:"other", mods:true, icedOnly:true},
+  {id:"soft-drink",name:"Soft Drink",   tier:"soft",  mods:false, icedOnly:true},
+  {id:"water",     name:"Mineral Water",tier:"water", mods:false, icedOnly:true}
+];
+var SNACKS = [
+  {id:"kaya-toast", name:"Kaya Toast"},
+  {id:"eggs",       name:"Soft-Boiled Eggs"},
+  {id:"pau",        name:"Pau"},
+  {id:"curry-puff", name:"Curry Puff"}
+];
+var MODS = ["Normal","Kosong","Siew Dai","Gao"];
+
+function venueSeed(id,name,kopi,milo,other,soft,water,iced,snacks){
+  var prices={};
+  DRINKS.forEach(function(d){
+    prices[d.id] = d.tier==="kopi"?kopi : d.tier==="milo"?milo : d.tier==="other"?other : d.tier==="soft"?soft : water;
+  });
+  return {id:id,name:name,prices:prices,icedAdd:iced,snacks:snacks};
+}
+var SEED_MEMBERS = ["Ana","Emer","Jen","Pao","Ches","Sofia","Sheila","Will","Weng","Adrian","John","Sha",
+  "Tere","Ai","Mischie","Malyn","Vic","Rene","Kath","Cristy","Joy","Anna","Mitch","Rowena"];
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+function seedState(){
+  var members={};
+  SEED_MEMBERS.forEach(function(n,i){ members[slug(n)]={name:n,hidden:false,photo:"",sort:i}; });
+  var venues={};
+  [ venueSeed("hawker","Hawker Centre",1.20,1.50,1.50,1.20,0.80,0.30,
+      {"kaya-toast":1.80,"eggs":1.60,"pau":1.20,"curry-puff":1.50}),
+    venueSeed("kopitiam","Kopitiam",1.50,1.80,1.80,1.50,1.00,0.30,
+      {"kaya-toast":2.20,"eggs":1.80,"pau":1.50,"curry-puff":1.80}),
+    venueSeed("food-court","Food Court",1.80,2.20,2.20,1.80,1.20,0.40,
+      {"kaya-toast":2.80,"eggs":2.20,"pau":1.80,"curry-puff":2.20})
+  ].forEach(function(v){ venues[v.id]=v; });
+  return { members:members, venues:venues, joinUrl:"https://printer-phi-two.vercel.app/kopi-round/",
+    round:{active:false,venueId:"kopitiam",locked:false,startedAt:0,orders:{},paid:{}},
+    history:{}, usuals:{} };
+}
+
+var S = null, loaded = false, connOk = false, lastJson = "";
+var params = new URLSearchParams(location.search);
+var mode = params.get("mode")==="member" ? "member" : "host";
+var tab = "round", me = null, draft = null, editingVenue = null;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function money(n){ return "$"+(Math.round(n*100)/100).toFixed(2); }
+function drinkById(id){ for(var i=0;i<DRINKS.length;i++) if(DRINKS[i].id===id) return DRINKS[i]; return null; }
+function snackById(id){ for(var i=0;i<SNACKS.length;i++) if(SNACKS[i].id===id) return SNACKS[i]; return null; }
+function venue(){ return (S && S.venues && S.venues[S.round.venueId]) || null; }
+function memberList(includeHidden){
+  if(!S||!S.members) return [];
+  return Object.keys(S.members).map(function(id){
+    var m=S.members[id]; return {id:id,name:m.name,hidden:!!m.hidden,photo:m.photo||"",sort:m.sort||0};
+  }).filter(function(m){ return includeHidden || !m.hidden; })
+    .sort(function(a,b){ return a.sort-b.sort || a.name.localeCompare(b.name); });
+}
+function orderTotal(o,v){
+  if(!o||!v) return 0;
+  var d=drinkById(o.drink); if(!d) return 0;
+  var unit=(v.prices[o.drink]||0) + (o.temp==="iced" && !d.icedOnly ? (v.icedAdd||0) : 0);
+  var t=unit*(o.qty||1);
+  if(o.snack) t += (v.snacks[o.snack]||0)*(o.snackQty||1);
+  return Math.round(t*100)/100;
+}
+function stallLabel(o){
+  var d=drinkById(o.drink); if(!d) return "";
+  var s=d.name;
+  if(o.mod && o.mod!=="Normal") s+=" "+o.mod.toLowerCase();
+  if(o.temp==="iced" && !d.icedOnly) s+=" peng";
+  return s;
+}
+function orderLabel(o){
+  var s=stallLabel(o)+(o.qty>1?" ×"+o.qty:"");
+  if(o.snack){ var sn=snackById(o.snack); if(sn) s+=" + "+sn.name+(o.snackQty>1?" ×"+o.snackQty:""); }
+  return s;
+}
+
+/* ---------- Firebase REST (granular writes, so simultaneous
+   orders from many phones never overwrite each other) ---------- */
+function dbGet(){
+  return fetch(DB_BASE+"/"+DB_PATH+".json").then(function(r){
+    if(!r.ok) throw new Error("http "+r.status); return r.json();
+  });
+}
+function dbPut(path,value){
+  return fetch(DB_BASE+"/"+DB_PATH+(path?"/"+path:"")+".json",{
+    method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)
+  }).then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); });
+}
+function dbDelete(path){
+  return fetch(DB_BASE+"/"+DB_PATH+"/"+path+".json",{method:"DELETE"})
+    .then(function(r){ if(!r.ok) throw new Error("http "+r.status); });
+}
+function normalize(v){
+  var seed=seedState();
+  if(!v || typeof v!=="object") return null;
+  if(!v.members) v.members=seed.members;
+  if(!v.venues) v.venues=seed.venues;
+  if(typeof v.joinUrl!=="string" || !v.joinUrl) v.joinUrl="https://printer-phi-two.vercel.app/kopi-round/";
+  if(!v.round) v.round=seed.round;
+  if(!v.round.orders) v.round.orders={};
+  if(!v.round.paid) v.round.paid={};
+  if(!v.history) v.history={};
+  if(!v.usuals) v.usuals={};
+  return v;
+}
+function poll(){
+  dbGet().then(function(v){
+    connOk=true;
+    if(v==null){
+      if(S){ dbPut("",S).catch(function(){}); }
+      else {
+        S=seedState(); loaded=true; lastJson=JSON.stringify(S);
+        dbPut("",S).catch(function(){});
+        render();
+      }
+      return;
+    }
+    var nv=normalize(v), j=JSON.stringify(nv);
+    loaded=true;
+    if(j!==lastJson){ lastJson=j; S=nv; render(); }
+    else if(!S){ S=nv; render(); }
+  }).catch(function(){
+    var was=connOk; connOk=false;
+    if(!loaded){
+      /* No signal yet: run on local defaults (pass-the-phone still
+         works) and adopt the shared state when it arrives. */
+      S=seedState(); loaded=true; render();
+    } else if(was) render();
+  });
+}
+function save(path,value,optimistic){
+  if(optimistic) optimistic();
+  lastJson=JSON.stringify(S);
+  render();
+  return dbPut(path,value).then(function(){ connOk=true; })
+    .catch(function(){ toast("Couldn't save — check connection"); poll(); });
+}
+
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2400);
+}
+function copyText(text,msg){
+  function done(){ toast(msg||"Copied"); }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast(text); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+}
+
+function avatarHTML(m){
+  if(m.photo) return '<div class="avatar"><img src="'+esc(m.photo)+'" alt=""></div>';
+  var initials=m.name.split(/\s+/).map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
+  return '<div class="avatar" aria-hidden="true">'+esc(initials)+'</div>';
+}
+function headerHTML(){
+  return '<div class="topbar"><div><h1>Kopi Round</h1>'
+    +'<p class="sub">Cell group coffee orders, no extras, no missing cups.</p></div>'
+    +'<span class="live '+(connOk?"on":"off")+'"><span class="dot"></span>'+(connOk?"Live":"Offline")+'</span></div>'
+    +'<div class="seg">'
+    +'<button data-act="mode" data-v="host" class="'+(mode==="host"?"active":"")+'">Host</button>'
+    +'<button data-act="mode" data-v="member" class="'+(mode==="member"?"active":"")+'">Order</button>'
+    +'</div>';
+}
+
+function qrHTML(){
+  var url=(S.joinUrl||"").trim();
+  if(!url){
+    return '<div class="card qrbox"><h2>Everyone orders on their own phone</h2>'
+      +'<p class="sub">Paste this page\'s share link once in Settings, and a QR code '
+      +'will appear here for the group to scan. Until then, tap <b>Order</b> above '
+      +'and pass this phone around.</p>'
+      +'<div class="btnrow"><button class="btn secondary" data-act="tab" data-v="settings">Set up QR link</button></div></div>';
+  }
+  var join=url+(url.indexOf("?")>=0?"&":"?")+"mode=member";
+  var svg="";
+  try{
+    var qr=qrcode(0,"M"); qr.addData(join); qr.make();
+    svg=qr.createSvgTag({cellSize:6,margin:10,scalable:true});
+  }catch(e){ svg=""; }
+  if(!svg) svg='<p class="sub" style="word-break:break-all">'+esc(join)+'</p>';
+  return '<div class="card qrbox"><h2>Scan to order</h2>'+svg
+    +'<p class="sub">Everyone scans, taps their name, orders at the same time.</p></div>';
+}
+
+function hostRoundHTML(){
+  var v=venue(), r=S.round;
+  var venueOpts=Object.keys(S.venues).map(function(id){
+    return '<option value="'+esc(id)+'"'+(id===r.venueId?" selected":"")+'>'+esc(S.venues[id].name)+'</option>';
+  }).join("");
+  var h='<div class="card"><label class="f" style="margin-top:0" for="venueSel">Venue (preset prices)</label>'
+    +'<select id="venueSel" data-change="venue">'+venueOpts+'</select>';
+  if(!r.active){
+    h+='<p class="note">No round running. Start one and the group can order.</p>'
+      +'<div class="btnrow"><button class="btn" data-act="start">Start a round</button></div></div>';
+    return h+qrHTML();
+  }
+  var orders=r.orders||{}, orderedIds=Object.keys(orders);
+  h+='<p class="note">Round started '+new Date(r.startedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})
+    +' · '+orderedIds.length+' ordered'+(r.locked?" · orders locked":"")+'</p>'
+    +'<div class="btnrow">'
+    +(r.locked
+      ? '<button class="btn secondary" data-act="unlock">Unlock orders</button>'
+      : '<button class="btn secondary" data-act="lock">Lock orders</button>')
+    +'<button class="btn danger" data-act="end">End round</button></div></div>';
+  h+=qrHTML();
+
+  var groups={}, snackGroups={}, cups=0, total=0;
+  orderedIds.forEach(function(id){
+    var o=orders[id], label=stallLabel(o);
+    groups[label]=(groups[label]||0)+(o.qty||1);
+    cups+=(o.qty||1); total+=orderTotal(o,v);
+    if(o.snack){ var sn=snackById(o.snack); if(sn) snackGroups[sn.name]=(snackGroups[sn.name]||0)+(o.snackQty||1); }
+  });
+  h+='<div class="card"><h2>For the stall</h2>';
+  if(!orderedIds.length){
+    h+='<div class="empty">No orders yet — share the QR code.</div>';
+  } else {
+    var lines=Object.keys(groups).sort().map(function(k){
+      return esc(k)+' <span class="n">×'+groups[k]+'</span>';
+    }).concat(Object.keys(snackGroups).sort().map(function(k){
+      return esc(k)+' <span class="n">×'+snackGroups[k]+'</span>';
+    }));
+    h+='<div class="stall">'+lines.join("<br>")+'</div>'
+      +'<div class="total-line"><span>'+cups+' cup'+(cups===1?"":"s")+' · pay the stall</span>'
+      +'<span class="amt">'+money(total)+'</span></div>';
+  }
+  h+='</div>';
+
+  var members=memberList(false), byId={};
+  members.forEach(function(m){ byId[m.id]=m; });
+  h+='<div class="card"><h2>Who ordered what</h2>';
+  if(!orderedIds.length) h+='<div class="empty">Nobody yet.</div>';
+  orderedIds.sort(function(a,b){
+    return ((byId[a]||{}).name||a).localeCompare((byId[b]||{}).name||b);
+  }).forEach(function(id){
+    var m=byId[id]||{id:id,name:orders[id].name||id,photo:""};
+    var amt=orderTotal(orders[id],v), paid=!!r.paid[id];
+    h+='<div class="person">'+avatarHTML(m)
+      +'<div class="grow"><div class="nm">'+esc(m.name)+(paid?' <span class="paid-tag">PAID</span>':"")+'</div>'
+      +'<div class="od">'+esc(orderLabel(orders[id]))+'</div></div>'
+      +'<div><div class="owed">'+money(amt)+'</div>'
+      +'<div class="row" style="gap:6px;margin-top:4px">'
+      +'<button class="iconbtn" data-act="copyamt" data-v="'+amt.toFixed(2)+'">Copy $</button>'
+      +'<button class="iconbtn" data-act="paid" data-v="'+esc(id)+'">'+(paid?"Unpaid":"Paid")+'</button>'
+      +'</div></div></div>';
+  });
+  h+='</div>';
+
+  var missing=members.filter(function(m){ return !orders[m.id]; });
+  h+='<div class="card"><h2>Not yet ordered ('+missing.length+')</h2>';
+  if(!missing.length) h+='<p class="sub">Everyone has ordered. Lock it and head to the stall.</p>';
+  else h+='<div class="chips">'+missing.map(function(m){
+    return '<span class="chip">'+esc(m.name)+'</span>'; }).join("")+'</div>'
+    +'<p class="note">Hide names who aren\'t in the cell group under Settings, so this list stays honest.</p>';
+  h+='</div>';
+  return h;
+}
+
+function venueEditorHTML(v){
+  var h='<div style="padding:12px 0 4px"><label class="f" style="margin-top:0">Venue name</label>'
+    +'<input type="text" id="ve-name" value="'+esc(v.name)+'">'
+    +'<div class="fieldlabel">Drink prices (hot)</div><div class="pricegrid">';
+  DRINKS.forEach(function(d){
+    h+='<div class="pf"><label for="ve-'+d.id+'">'+esc(d.name)+'</label>'
+      +'<input type="number" step="0.10" min="0" id="ve-'+d.id+'" value="'+(v.prices[d.id]||0).toFixed(2)+'"></div>';
+  });
+  h+='</div><div class="fieldlabel">Iced (peng) add-on</div><div class="pricegrid">'
+    +'<div class="pf"><label for="ve-iced">Extra for iced</label>'
+    +'<input type="number" step="0.10" min="0" id="ve-iced" value="'+(v.icedAdd||0).toFixed(2)+'"></div></div>'
+    +'<div class="fieldlabel">Snacks</div><div class="pricegrid">';
+  SNACKS.forEach(function(sn){
+    h+='<div class="pf"><label for="ve-sn-'+sn.id+'">'+esc(sn.name)+'</label>'
+      +'<input type="number" step="0.10" min="0" id="ve-sn-'+sn.id+'" value="'+(v.snacks[sn.id]||0).toFixed(2)+'"></div>';
+  });
+  h+='</div><div class="btnrow"><button class="btn small" data-act="savevenue" data-v="'+esc(v.id)+'">Save prices</button></div></div>';
+  return h;
+}
+
+function settingsHTML(){
+  var h='<div class="card"><h2>QR join link</h2>'
+    +'<p class="sub">Paste this page\'s share link. The QR code on the Host tab will '
+    +'send everyone straight to the order screen.</p>'
+    +'<label class="f" for="joinUrl">Share link</label>'
+    +'<input type="url" id="joinUrl" placeholder="https://…" value="'+esc(S.joinUrl||"")+'">'
+    +'<div class="btnrow"><button class="btn small" data-act="savejoin">Save link</button></div></div>';
+
+  h+='<div class="card"><h2>Members</h2>'
+    +'<p class="sub">Hide or remove names that aren\'t in the cell group. '
+    +'Add a photo link any time — initials show until then.</p>';
+  memberList(true).forEach(function(m){
+    h+='<div class="setrow'+(m.hidden?" hidden-m":"")+'">'+avatarHTML(m)
+      +'<span class="nm">'+esc(m.name)+'</span>'
+      +'<button class="iconbtn" data-act="photo" data-v="'+esc(m.id)+'">Photo</button>'
+      +'<button class="iconbtn" data-act="hide" data-v="'+esc(m.id)+'">'+(m.hidden?"Show":"Hide")+'</button>'
+      +'<button class="iconbtn red" data-act="remove" data-v="'+esc(m.id)+'">Remove</button></div>';
+  });
+  h+='<label class="f" for="newName">Add a member</label>'
+    +'<div class="row"><div class="grow"><input type="text" id="newName" placeholder="Name"></div>'
+    +'<button class="btn small" data-act="addmember">Add</button></div></div>';
+
+  h+='<div class="card"><h2>Venue prices</h2>'
+    +'<p class="sub">Preset prices, so nobody types amounts during a round. '
+    +'When you photograph a stall\'s price board, add that place here with its exact prices.</p>';
+  Object.keys(S.venues).forEach(function(id){
+    var v=S.venues[id];
+    h+='<div class="setrow"><span class="nm">'+esc(v.name)
+      +(id===S.round.venueId?' <span class="paid-tag">IN USE</span>':"")+'</span>'
+      +'<button class="iconbtn" data-act="editvenue" data-v="'+esc(id)+'">'
+      +(editingVenue===id?"Close":"Edit prices")+'</button>'
+      +(Object.keys(S.venues).length>1 && id!==S.round.venueId
+        ? '<button class="iconbtn red" data-act="delvenue" data-v="'+esc(id)+'">Delete</button>' : "")
+      +'</div>';
+    if(editingVenue===id) h+=venueEditorHTML(v);
+  });
+  h+='<label class="f" for="newVenue">Add a venue (e.g. the food court near church)</label>'
+    +'<div class="row"><div class="grow"><input type="text" id="newVenue" placeholder="Venue name"></div>'
+    +'<button class="btn small" data-act="addvenue">Add</button></div>'
+    +'<p class="note">A new venue starts with Kopitiam prices — edit them to match the board.</p></div>';
+  return h;
+}
+
+function historyHTML(){
+  var ids=Object.keys(S.history||{}).sort().reverse();
+  var h='<div class="card"><h2>Past rounds</h2>';
+  if(!ids.length) h+='<div class="empty">No past rounds yet. Ended rounds land here with who owed what.</div>';
+  ids.forEach(function(id){
+    var r=S.history[id];
+    var d=new Date(r.endedAt||r.startedAt||0);
+    h+='<details class="hist"><summary>'+d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})
+      +' · '+esc(r.venueName||"")+' · '+money(r.total||0)+'</summary>';
+    Object.keys(r.orders||{}).forEach(function(mid){
+      var o=r.orders[mid];
+      h+='<div class="line"><span><b>'+esc(o.name||mid)+'</b> — '+esc(orderLabel(o))+'</span>'
+        +'<span>'+money(o.amount||0)+((r.paid&&r.paid[mid])?" · paid":" · <b>unpaid</b>")+'</span></div>';
+    });
+    h+='</details>';
+  });
+  return h+'</div>';
+}
+
+function newDraft(from){
+  return { drink:from?from.drink:null, temp:from?from.temp:"hot",
+    mod:from?from.mod:"Normal", qty:from?(from.qty||1):1,
+    snack:from?(from.snack||null):null, snackQty:from?(from.snackQty||1):1 };
+}
+function memberHTML(){
+  var r=S.round, v=venue();
+  if(!r.active){
+    return '<div class="card center"><h2>No round running yet</h2>'
+      +'<p class="sub">When the host starts a round, this screen wakes up by itself. '
+      +'Keep it open.</p></div>';
+  }
+  var members=memberList(false);
+  var h='<div class="card"><h2>Who are you?</h2><div class="names">';
+  members.forEach(function(m){
+    h+='<button class="namebtn'+(me===m.id?" sel":"")+'" data-act="me" data-v="'+esc(m.id)+'">'
+      +(r.orders[m.id]?'<span class="tick">✓</span>':"")+avatarHTML(m)
+      +'<span>'+esc(m.name)+'</span></button>';
+  });
+  h+='</div></div>';
+  if(!me || !S.members[me]) return h;
+  var myOrder=r.orders[me]||null;
+  var myName=S.members[me].name;
+
+  if(r.locked){
+    h+='<div class="banner lock">Orders are locked — the host is at the stall.</div>';
+    if(myOrder){
+      h+='<div class="card center"><p class="sub">'+esc(myName)+', your order</p>'
+        +'<div class="stall">'+esc(orderLabel(myOrder))+'</div>'
+        +'<p class="sub" style="margin-top:8px">You owe the host</p>'
+        +'<div class="big-owed">'+money(orderTotal(myOrder,v))+'</div>'
+        +(r.paid[me]?'<p class="paid-tag">PAID — thank you!</p>':"")+'</div>';
+    } else {
+      h+='<div class="card center"><p class="sub">No order under '+esc(myName)+' this round.</p></div>';
+    }
+    return h;
+  }
+
+  if(!draft) draft=newDraft(myOrder);
+  var usual=S.usuals[me];
+  h+='<div class="card"><h2>'+esc(myName)+'\'s order</h2>';
+  if(usual && !myOrder){
+    h+='<button class="usual" data-act="usual"><b>My usual — one tap</b>'
+      +'<span>'+esc(orderLabel(usual))+' · '+money(orderTotal(usual,v))+'</span></button>'
+      +'<div class="fieldlabel">Or pick something else</div>';
+  }
+  h+='<div class="drinks">';
+  DRINKS.forEach(function(d){
+    h+='<button class="drinkbtn'+(draft.drink===d.id?" sel":"")+'" data-act="drink" data-v="'+d.id+'">'
+      +'<span class="dn">'+esc(d.name)+'</span><span class="dp">'+money(v.prices[d.id]||0)
+      +(d.icedOnly?"":" · peng +"+money(v.icedAdd||0))+'</span></button>';
+  });
+  h+='</div>';
+
+  var d=draft.drink?drinkById(draft.drink):null;
+  if(d){
+    if(!d.icedOnly){
+      h+='<div class="fieldlabel">Hot or iced</div><div class="optrow">'
+        +'<button class="opt'+(draft.temp==="hot"?" sel":"")+'" data-act="temp" data-v="hot">Hot</button>'
+        +'<button class="opt'+(draft.temp==="iced"?" sel":"")+'" data-act="temp" data-v="iced">Iced (peng) +'+money(v.icedAdd||0)+'</button></div>';
+    }
+    if(d.mods){
+      h+='<div class="fieldlabel">Sugar / strength</div><div class="optrow">'
+        +MODS.map(function(m){
+          return '<button class="opt'+(draft.mod===m?" sel":"")+'" data-act="mod" data-v="'+m+'">'+m+'</button>';
+        }).join("")+'</div>';
+    }
+    h+='<div class="fieldlabel">Quantity</div>'
+      +'<div class="stepper"><button data-act="qty" data-v="-1" aria-label="Less">−</button>'
+      +'<span class="q">'+draft.qty+'</span>'
+      +'<button data-act="qty" data-v="1" aria-label="More">+</button></div>';
+    h+='<div class="fieldlabel">Add a snack (optional)</div><div class="optrow">'
+      +'<button class="opt'+(!draft.snack?" sel":"")+'" data-act="snack" data-v="">No snack</button>'
+      +SNACKS.map(function(sn){
+        return '<button class="opt'+(draft.snack===sn.id?" sel":"")+'" data-act="snack" data-v="'+sn.id+'">'
+          +esc(sn.name)+' '+money(v.snacks[sn.id]||0)+'</button>';
+      }).join("")+'</div>';
+    if(draft.snack){
+      h+='<div class="fieldlabel">Snack quantity</div>'
+        +'<div class="stepper"><button data-act="snackqty" data-v="-1" aria-label="Less">−</button>'
+        +'<span class="q">'+draft.snackQty+'</span>'
+        +'<button data-act="snackqty" data-v="1" aria-label="More">+</button></div>';
+    }
+    var total=orderTotal(draft,v);
+    h+='<div class="total-line"><span>'+esc(orderLabel(draft))+'</span>'
+      +'<span class="amt">'+money(total)+'</span></div>'
+      +'<div class="btnrow"><button class="btn" data-act="submit">'
+      +(myOrder?"Update my order":"Send my order")+' · '+money(total)+'</button></div>';
+    if(myOrder){
+      h+='<div class="btnrow"><button class="btn danger" data-act="cancelorder">Remove my order</button></div>';
+    }
+  } else if(myOrder){
+    h+='<div class="banner ok">Your order is in: '+esc(orderLabel(myOrder))
+      +' · '+money(orderTotal(myOrder,v))+' to the host.</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function render(){
+  var app=document.getElementById("app");
+  var ae=document.activeElement;
+  if(ae && /INPUT|TEXTAREA/.test(ae.tagName) && app.contains(ae)) return;
+  if(!loaded || !S){
+    app.innerHTML='<div class="topbar"><div><h1>Kopi Round</h1>'
+      +'<p class="sub">Connecting…</p></div></div>';
+    return;
+  }
+  var h=headerHTML();
+  if(mode==="member"){
+    h+=memberHTML();
+  } else {
+    h+='<div class="seg">'
+      +'<button data-act="tab" data-v="round" class="'+(tab==="round"?"active":"")+'">Round</button>'
+      +'<button data-act="tab" data-v="history" class="'+(tab==="history"?"active":"")+'">History</button>'
+      +'<button data-act="tab" data-v="settings" class="'+(tab==="settings"?"active":"")+'">Settings</button>'
+      +'</div>';
+    h+= tab==="round" ? hostRoundHTML() : tab==="history" ? historyHTML() : settingsHTML();
+  }
+  app.innerHTML=h;
+}
+
+function submitOrder(o){
+  var name=(S.members[me]||{}).name||me;
+  var order={drink:o.drink,temp:o.temp,mod:o.mod,qty:o.qty,
+    snack:o.snack||null,snackQty:o.snackQty||1,name:name,ts:Date.now()};
+  save("round/orders/"+me,order,function(){ S.round.orders[me]=order; });
+  var usual={drink:o.drink,temp:o.temp,mod:o.mod,qty:o.qty,snack:o.snack||null,snackQty:o.snackQty||1};
+  S.usuals[me]=usual;
+  dbPut("usuals/"+me,usual).catch(function(){});
+  toast("Order in — "+orderLabel(order));
+}
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]");
+  if(!el || !S) return;
+  var act=el.getAttribute("data-act"), val=el.getAttribute("data-v");
+  var r=S.round;
+
+  if(act==="mode"){ mode=val; draft=null; render(); }
+  else if(act==="tab"){ tab=val; render(); }
+  else if(act==="start"){
+    var meta={active:true,venueId:r.venueId||"kopitiam",locked:false,startedAt:Date.now(),orders:{},paid:{}};
+    save("round",meta,function(){ S.round=meta; });
+    toast("Round started — show the QR code");
+  }
+  else if(act==="lock") save("round/locked",true,function(){ r.locked=true; });
+  else if(act==="unlock") save("round/locked",false,function(){ r.locked=false; });
+  else if(act==="end"){
+    var v=venue(), orders={}, total=0;
+    Object.keys(r.orders).forEach(function(id){
+      var o=Object.assign({},r.orders[id]); o.amount=orderTotal(o,v);
+      orders[id]=o; total+=o.amount;
+    });
+    var entry={startedAt:r.startedAt,endedAt:Date.now(),venueName:v?v.name:"",
+      orders:orders,paid:r.paid,total:Math.round(total*100)/100};
+    var hid=String(Date.now());
+    if(Object.keys(orders).length){
+      S.history[hid]=entry;
+      dbPut("history/"+hid,entry).catch(function(){});
+    }
+    var meta2={active:false,venueId:r.venueId,locked:false,startedAt:0,orders:{},paid:{}};
+    save("round",meta2,function(){ S.round=meta2; });
+    toast("Round ended and saved to History");
+  }
+  else if(act==="paid"){
+    var now=!r.paid[val];
+    save("round/paid/"+val,now,function(){ r.paid[val]=now; });
+  }
+  else if(act==="copyamt") copyText(val,"Amount copied — paste into PayNow");
+  else if(act==="me"){ me=val; draft=null; render();
+    setTimeout(function(){ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}); },60); }
+  else if(act==="usual"){ var u=S.usuals[me]; if(u) submitOrder(newDraft(u)); }
+  else if(act==="drink"){
+    if(!draft) draft=newDraft(null);
+    draft.drink=val;
+    var d=drinkById(val);
+    if(d && d.icedOnly) draft.temp="iced";
+    if(d && !d.mods) draft.mod="Normal";
+    render();
+  }
+  else if(act==="temp"){ draft.temp=val; render(); }
+  else if(act==="mod"){ draft.mod=val; render(); }
+  else if(act==="qty"){ draft.qty=Math.max(1,Math.min(10,draft.qty+parseInt(val,10))); render(); }
+  else if(act==="snack"){ draft.snack=val||null; if(!val) draft.snackQty=1; render(); }
+  else if(act==="snackqty"){ draft.snackQty=Math.max(1,Math.min(10,draft.snackQty+parseInt(val,10))); render(); }
+  else if(act==="submit"){ if(draft && draft.drink) submitOrder(draft); }
+  else if(act==="cancelorder"){
+    delete r.orders[me]; draft=null; lastJson=JSON.stringify(S); render();
+    dbDelete("round/orders/"+me).then(function(){ toast("Order removed"); })
+      .catch(function(){ toast("Couldn't remove — check connection"); poll(); });
+  }
+  else if(act==="savejoin"){
+    var url=document.getElementById("joinUrl").value.trim();
+    save("joinUrl",url,function(){ S.joinUrl=url; });
+    toast(url?"QR link saved":"Link cleared");
+  }
+  else if(act==="hide"){
+    var m=S.members[val]; m.hidden=!m.hidden;
+    save("members/"+val,m,function(){});
+  }
+  else if(act==="remove"){
+    var nm=(S.members[val]||{}).name||val;
+    delete S.members[val]; lastJson=JSON.stringify(S); render();
+    dbDelete("members/"+val).then(function(){ toast(nm+" removed"); })
+      .catch(function(){ toast("Couldn't remove — check connection"); poll(); });
+  }
+  else if(act==="photo"){
+    var cur=(S.members[val]||{}).photo||"";
+    var old=document.getElementById("photoInput");
+    if(old) old.remove();
+    var wrap=document.createElement("div");
+    wrap.className="card"; wrap.id="photoInput";
+    wrap.innerHTML='<h2>Photo for '+esc((S.members[val]||{}).name||val)+'</h2>'
+      +'<p class="sub">Paste a photo link. Leave empty to go back to initials.</p>'
+      +'<label class="f" for="photoUrl">Photo link</label>'
+      +'<input type="url" id="photoUrl" placeholder="https://…" value="'+esc(cur)+'">'
+      +'<div class="btnrow"><button class="btn small" data-act="savephoto" data-v="'+esc(val)+'">Save photo</button>'
+      +'<button class="btn small secondary" data-act="cancelphoto">Cancel</button></div>';
+    document.getElementById("app").appendChild(wrap);
+    wrap.scrollIntoView({behavior:"smooth"});
+  }
+  else if(act==="savephoto"){
+    S.members[val].photo=document.getElementById("photoUrl").value.trim();
+    save("members/"+val,S.members[val],function(){});
+    toast("Photo saved");
+  }
+  else if(act==="cancelphoto") render();
+  else if(act==="addmember"){
+    var name=document.getElementById("newName").value.trim();
+    if(!name){ toast("Type a name first"); return; }
+    var id=slug(name), base=id, n=2;
+    while(S.members[id]) id=base+"-"+(n++);
+    var maxSort=memberList(true).reduce(function(a,m){return Math.max(a,m.sort);},0);
+    var mem={name:name,hidden:false,photo:"",sort:maxSort+1};
+    save("members/"+id,mem,function(){ S.members[id]=mem; });
+    toast(name+" added");
+  }
+  else if(act==="editvenue"){ editingVenue=(editingVenue===val?null:val); render(); }
+  else if(act==="savevenue"){
+    var v2=S.venues[val];
+    v2.name=document.getElementById("ve-name").value.trim()||v2.name;
+    DRINKS.forEach(function(d){
+      var inp=document.getElementById("ve-"+d.id);
+      if(inp) v2.prices[d.id]=Math.max(0,parseFloat(inp.value)||0);
+    });
+    v2.icedAdd=Math.max(0,parseFloat(document.getElementById("ve-iced").value)||0);
+    SNACKS.forEach(function(sn){
+      var inp=document.getElementById("ve-sn-"+sn.id);
+      if(inp) v2.snacks[sn.id]=Math.max(0,parseFloat(inp.value)||0);
+    });
+    editingVenue=null;
+    save("venues/"+val,v2,function(){});
+    toast(v2.name+" prices saved");
+  }
+  else if(act==="addvenue"){
+    var vn=document.getElementById("newVenue").value.trim();
+    if(!vn){ toast("Type a venue name first"); return; }
+    var vid=slug(vn), vbase=vid, vn2=2;
+    while(S.venues[vid]) vid=vbase+"-"+(vn2++);
+    var tpl=S.venues["kopitiam"]||Object.values(S.venues)[0];
+    var nv=JSON.parse(JSON.stringify(tpl)); nv.id=vid; nv.name=vn;
+    editingVenue=vid;
+    save("venues/"+vid,nv,function(){ S.venues[vid]=nv; });
+    toast(vn+" added — set its prices");
+  }
+  else if(act==="delvenue"){
+    delete S.venues[val]; if(editingVenue===val) editingVenue=null;
+    lastJson=JSON.stringify(S); render();
+    dbDelete("venues/"+val).catch(function(){ poll(); });
+  }
+});
+document.addEventListener("change",function(e){
+  var el=e.target.closest("[data-change]");
+  if(!el || !S) return;
+  if(el.getAttribute("data-change")==="venue"){
+    var vid=el.value;
+    save("round/venueId",vid,function(){ S.round.venueId=vid; });
+  }
+});
+
+render();
+poll();
+setInterval(poll,2500);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) poll(); });
+</script>
+</body>
+</html>
