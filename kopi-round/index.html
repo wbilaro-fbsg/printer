@@ -129,6 +129,12 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:1
 .toast.show{opacity:1}
 .big-owed{font-size:34px;font-weight:800;text-align:center;margin:6px 0}
 .center{text-align:center}
+.paybox{background:var(--teal-soft);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:center}
+.paybox .to{font-weight:800;font-size:17px}
+.paybox .num{font-size:22px;font-weight:800;letter-spacing:.02em;margin:2px 0 8px;word-break:break-all}
+.switcher{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.switcher select{flex:1;min-width:150px;width:auto}
+.orderline{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-weight:700;text-align:left}
 @media (max-width:420px){ .pricegrid{grid-template-columns:1fr} }
 @media (max-width:380px){ .stall{font-size:21px} .drinks{grid-template-columns:1fr 1fr} }
 </style>
@@ -193,8 +199,8 @@ function seedState(){
     venueSeed("food-court","Food Court",1.80,2.20,2.20,1.80,1.20,0.40,
       {"kaya-toast":2.80,"eggs":2.20,"pau":1.80,"curry-puff":2.20})
   ].forEach(function(v){ venues[v.id]=v; });
-  return { members:members, venues:venues, joinUrl:"https://printer-phi-two.vercel.app/kopi-round/",
-    round:{active:false,venueId:"kopitiam",locked:false,startedAt:0,orders:{},paid:{}},
+  return { members:members, venues:venues, joinUrl:"https://printer-phi-two.vercel.app/kopi-round/", host:{name:"Will",payNow:""},
+    round:{active:false,venueId:"kopitiam",locked:false,startedAt:0,orders:{},paid:{},hostName:"Will",payNow:""},
     history:{}, usuals:{} };
 }
 
@@ -237,6 +243,30 @@ function orderLabel(o){
   return s;
 }
 
+function payeeName(){ return (S.round && S.round.hostName) || (S.host && S.host.name) || "Will"; }
+function payeeNumber(){ return ((S.round && S.round.payNow) || "").trim(); }
+function myOrderCardHTML(myName,myOrder,v,locked){
+  if(!myOrder) return "";
+  var amt=orderTotal(myOrder,v), num=payeeNumber(), who=payeeName();
+  var h='<div class="card center" id="myOrderCard"><p class="sub">'+esc(myName)+' — your order is in</p>'
+    +'<div class="stall" style="margin-top:4px">'+esc(orderLabel(myOrder))+'</div>'
+    +'<div class="orderline" style="border-top:1.5px dashed var(--line);margin-top:10px;padding-top:10px">'
+    +'<span>Total to pay</span><span>'+money(amt)+'</span></div>';
+  if(S.round.paid[me]) h+='<p class="paid-tag" style="font-size:15px;margin:8px 0 0">PAID — thank you!</p>';
+  else {
+    h+='<div class="paybox"><div class="to">PayNow / transfer to '+esc(who)+'</div>';
+    if(num) h+='<div class="num">'+esc(num)+'</div>'
+      +'<div class="btnrow" style="margin-top:0"><button class="btn small secondary" data-act="copypaynow" data-v="'+esc(num)+'">Copy number</button>'
+      +'<button class="btn small" data-act="copyamt" data-v="'+amt.toFixed(2)+'">Copy '+money(amt)+'</button></div>';
+    else h+='<p class="sub" style="margin:4px 0 8px">Pay '+esc(who)+' '+money(amt)+' — PayNow number not set yet.</p>'
+      +'<button class="btn small" data-act="copyamt" data-v="'+amt.toFixed(2)+'">Copy '+money(amt)+'</button>';
+    h+='</div>';
+  }
+  if(!locked) h+='<p class="note">Need a change? Edit below, or hand the phone to the next person.</p>'
+    +'<div class="btnrow"><button class="btn secondary" data-act="nextperson">Next person</button></div>';
+  return h+'</div>';
+}
+
 /* ---------- Firebase REST (granular writes, so simultaneous
    orders from many phones never overwrite each other) ---------- */
 function dbGet(){
@@ -259,9 +289,14 @@ function normalize(v){
   if(!v.members) v.members=seed.members;
   if(!v.venues) v.venues=seed.venues;
   if(typeof v.joinUrl!=="string" || !v.joinUrl) v.joinUrl="https://printer-phi-two.vercel.app/kopi-round/";
+  if(!v.host||typeof v.host!=="object") v.host={name:"Will",payNow:""};
+  if(!v.host.name) v.host.name="Will";
+  if(typeof v.host.payNow!=="string") v.host.payNow="";
   if(!v.round) v.round=seed.round;
   if(!v.round.orders) v.round.orders={};
   if(!v.round.paid) v.round.paid={};
+  if(!v.round.hostName) v.round.hostName=v.host.name;
+  if(typeof v.round.payNow!=="string") v.round.payNow=v.host.payNow||"";
   if(!v.history) v.history={};
   if(!v.usuals) v.usuals={};
   return v;
@@ -375,6 +410,18 @@ function hostRoundHTML(){
       ? '<button class="btn secondary" data-act="unlock">Unlock orders</button>'
       : '<button class="btn secondary" data-act="lock">Lock orders</button>')
     +'<button class="btn danger" data-act="end">End round</button></div></div>';
+  var memberOpts=memberList(false).map(function(m){
+    return '<option value="'+esc(m.name)+'"'+(m.name===payeeName()?" selected":"")+'>'+esc(m.name)+'</option>';
+  }).join("");
+  if(memberList(false).every(function(m){return m.name!==payeeName();}))
+    memberOpts='<option value="'+esc(payeeName())+'" selected>'+esc(payeeName())+'</option>'+memberOpts;
+  h+='<div class="card"><h2>Pay the order-taker</h2>'
+    +'<p class="sub">Members see this name'+(payeeNumber()?' and PayNow number':'')+' on their own page with their total. Change it if someone else is taking orders this round.</p>'
+    +'<label class="f" for="roundHost">Order-taker this round</label>'
+    +'<select id="roundHost">'+memberOpts+'</select>'
+    +'<label class="f" for="roundPayNow">PayNow number (optional)</label>'
+    +'<input type="text" id="roundPayNow" inputmode="tel" placeholder="PayNow mobile number" value="'+esc(payeeNumber())+'">'
+    +'<div class="btnrow"><button class="btn small" data-act="saveroundpayee">Save payee</button></div></div>';
   h+=qrHTML();
 
   var groups={}, snackGroups={}, cups=0, total=0;
@@ -415,7 +462,11 @@ function hostRoundHTML(){
       +'<div class="row" style="gap:6px;margin-top:4px">'
       +'<button class="iconbtn" data-act="copyamt" data-v="'+amt.toFixed(2)+'">Copy $</button>'
       +'<button class="iconbtn" data-act="paid" data-v="'+esc(id)+'">'+(paid?"Unpaid":"Paid")+'</button>'
-      +'</div></div></div>';
+      +'</div>'
+      +(r.locked?"":'<div class="row" style="gap:6px;margin-top:6px;justify-content:flex-end">'
+        +'<button class="iconbtn" data-act="editorder" data-v="'+esc(id)+'">Edit</button>'
+        +'<button class="iconbtn red" data-act="cancelmemberorder" data-v="'+esc(id)+'">Cancel</button></div>')
+      +'</div></div>';
   });
   h+='</div>';
 
@@ -450,7 +501,15 @@ function venueEditorHTML(v){
 }
 
 function settingsHTML(){
-  var h='<div class="card"><h2>QR join link</h2>'
+  var h='<div class="card"><h2>Host payment details</h2>'
+    +'<p class="sub">Default order-taker for new rounds. Each member sees their order, '
+    +'their total, and who to PayNow or transfer to. You can change the payee for a single round on the Host tab.</p>'
+    +'<label class="f" for="hostName">Host / order-taker name</label>'
+    +'<input type="text" id="hostName" value="'+esc((S.host&&S.host.name)||"Will")+'">'
+    +'<label class="f" for="hostPayNow">PayNow number (optional)</label>'
+    +'<input type="text" id="hostPayNow" inputmode="tel" placeholder="PayNow mobile number" value="'+esc((S.host&&S.host.payNow)||"")+'">'
+    +'<div class="btnrow"><button class="btn small" data-act="savehost">Save host details</button></div></div>'
+    +'<div class="card"><h2>QR join link</h2>'
     +'<p class="sub">Paste this page\'s share link. The QR code on the Host tab will '
     +'send everyone straight to the order screen.</p>'
     +'<label class="f" for="joinUrl">Share link</label>'
@@ -500,7 +559,8 @@ function historyHTML(){
     var r=S.history[id];
     var d=new Date(r.endedAt||r.startedAt||0);
     h+='<details class="hist"><summary>'+d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})
-      +' · '+esc(r.venueName||"")+' · '+money(r.total||0)+'</summary>';
+      +' · '+esc(r.venueName||"")+' · '+money(r.total||0)+'</summary>'
+      +(r.hostName?'<div class="line"><span>PayNow / transfer to <b>'+esc(r.hostName)+'</b>'+(r.payNow?' · '+esc(r.payNow):'')+'</span></div>':"");
     Object.keys(r.orders||{}).forEach(function(mid){
       var o=r.orders[mid];
       h+='<div class="line"><span><b>'+esc(o.name||mid)+'</b> — '+esc(orderLabel(o))+'</span>'
@@ -524,34 +584,45 @@ function memberHTML(){
       +'Keep it open.</p></div>';
   }
   var members=memberList(false);
-  var h='<div class="card"><h2>Who are you?</h2><div class="names">';
-  members.forEach(function(m){
-    h+='<button class="namebtn'+(me===m.id?" sel":"")+'" data-act="me" data-v="'+esc(m.id)+'">'
-      +(r.orders[m.id]?'<span class="tick">✓</span>':"")+avatarHTML(m)
-      +'<span>'+esc(m.name)+'</span></button>';
-  });
-  h+='</div></div>';
-  if(!me || !S.members[me]) return h;
+  var h="";
+  if(!me || !S.members[me]){
+    h+='<div class="card"><h2>Who are you?</h2>'
+      +'<p class="sub" style="margin-bottom:12px">Tap your name. Using the host\'s phone? '
+      +'Tap whoever is ordering — you can switch person any time.</p><div class="names">';
+    members.forEach(function(m){
+      h+='<button class="namebtn" data-act="me" data-v="'+esc(m.id)+'">'
+        +(r.orders[m.id]?'<span class="tick">✓</span>':"")+avatarHTML(m)
+        +'<span>'+esc(m.name)+'</span></button>';
+    });
+    return h+'</div></div>';
+  }
   var myOrder=r.orders[me]||null;
   var myName=S.members[me].name;
+  var meMember={id:me,name:myName,photo:S.members[me].photo||""};
+
+  /* Person switcher — order for anyone, even on the host's phone. */
+  h+='<div class="card"><div class="switcher">'+avatarHTML(meMember)
+    +'<div class="grow"><div class="fieldlabel" style="margin:0">Ordering for</div>'
+    +'<select data-change="orderingFor" aria-label="Ordering for">'
+    +members.map(function(m){
+      return '<option value="'+esc(m.id)+'"'+(m.id===me?" selected":"")+'>'+esc(m.name)
+        +(r.orders[m.id]?" ✓":"")+'</option>';
+    }).join("")
+    +'</select></div>'
+    +'<button class="btn small secondary" data-act="nextperson">Next person</button></div>'
+    +'<p class="note">Passing this phone around? Switch the name here and order for the next person — no need to go back.</p></div>';
+
+  h+=myOrderCardHTML(myName,myOrder,v,r.locked);
 
   if(r.locked){
-    h+='<div class="banner lock">Orders are locked — the host is at the stall.</div>';
-    if(myOrder){
-      h+='<div class="card center"><p class="sub">'+esc(myName)+', your order</p>'
-        +'<div class="stall">'+esc(orderLabel(myOrder))+'</div>'
-        +'<p class="sub" style="margin-top:8px">You owe the host</p>'
-        +'<div class="big-owed">'+money(orderTotal(myOrder,v))+'</div>'
-        +(r.paid[me]?'<p class="paid-tag">PAID — thank you!</p>':"")+'</div>';
-    } else {
-      h+='<div class="card center"><p class="sub">No order under '+esc(myName)+' this round.</p></div>';
-    }
+    h='<div class="banner lock">Orders are locked — '+esc(payeeName())+' is at the stall.</div>'+h;
+    if(!myOrder) h+='<div class="card center"><p class="sub">No order under '+esc(myName)+' this round.</p></div>';
     return h;
   }
 
   if(!draft) draft=newDraft(myOrder);
   var usual=S.usuals[me];
-  h+='<div class="card"><h2>'+esc(myName)+'\'s order</h2>';
+  h+='<div class="card"><h2>'+(myOrder?"Change ":"")+esc(myName)+'\'s order</h2>';
   if(usual && !myOrder){
     h+='<button class="usual" data-act="usual"><b>My usual — one tap</b>'
       +'<span>'+esc(orderLabel(usual))+' · '+money(orderTotal(usual,v))+'</span></button>'
@@ -597,14 +668,12 @@ function memberHTML(){
     var total=orderTotal(draft,v);
     h+='<div class="total-line"><span>'+esc(orderLabel(draft))+'</span>'
       +'<span class="amt">'+money(total)+'</span></div>'
+      +'<p class="note center">Pay '+esc(payeeName())+(payeeNumber()?' by PayNow to '+esc(payeeNumber()):'')+' after ordering.</p>'
       +'<div class="btnrow"><button class="btn" data-act="submit">'
-      +(myOrder?"Update my order":"Send my order")+' · '+money(total)+'</button></div>';
+      +(myOrder?"Update order":"Send order")+' for '+esc(myName)+' · '+money(total)+'</button></div>';
     if(myOrder){
-      h+='<div class="btnrow"><button class="btn danger" data-act="cancelorder">Remove my order</button></div>';
+      h+='<div class="btnrow"><button class="btn danger" data-act="cancelorder">Remove '+esc(myName)+'\'s order</button></div>';
     }
-  } else if(myOrder){
-    h+='<div class="banner ok">Your order is in: '+esc(orderLabel(myOrder))
-      +' · '+money(orderTotal(myOrder,v))+' to the host.</div>';
   }
   h+='</div>';
   return h;
@@ -613,7 +682,7 @@ function memberHTML(){
 function render(){
   var app=document.getElementById("app");
   var ae=document.activeElement;
-  if(ae && /INPUT|TEXTAREA/.test(ae.tagName) && app.contains(ae)) return;
+  if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && app.contains(ae)) return;
   if(!loaded || !S){
     app.innerHTML='<div class="topbar"><div><h1>Kopi Round</h1>'
       +'<p class="sub">Connecting…</p></div></div>';
@@ -642,6 +711,7 @@ function submitOrder(o){
   S.usuals[me]=usual;
   dbPut("usuals/"+me,usual).catch(function(){});
   toast("Order in — "+orderLabel(order));
+  setTimeout(function(){ var c=document.getElementById("myOrderCard"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },80);
 }
 
 document.addEventListener("click",function(e){
@@ -653,7 +723,7 @@ document.addEventListener("click",function(e){
   if(act==="mode"){ mode=val; draft=null; render(); }
   else if(act==="tab"){ tab=val; render(); }
   else if(act==="start"){
-    var meta={active:true,venueId:r.venueId||"kopitiam",locked:false,startedAt:Date.now(),orders:{},paid:{}};
+    var meta={active:true,venueId:r.venueId||"kopitiam",locked:false,startedAt:Date.now(),orders:{},paid:{},hostName:(S.host&&S.host.name)||"Will",payNow:(S.host&&S.host.payNow)||""};
     save("round",meta,function(){ S.round=meta; });
     toast("Round started — show the QR code");
   }
@@ -665,14 +735,14 @@ document.addEventListener("click",function(e){
       var o=Object.assign({},r.orders[id]); o.amount=orderTotal(o,v);
       orders[id]=o; total+=o.amount;
     });
-    var entry={startedAt:r.startedAt,endedAt:Date.now(),venueName:v?v.name:"",
+    var entry={startedAt:r.startedAt,endedAt:Date.now(),venueName:v?v.name:"",hostName:payeeName(),payNow:payeeNumber(),
       orders:orders,paid:r.paid,total:Math.round(total*100)/100};
     var hid=String(Date.now());
     if(Object.keys(orders).length){
       S.history[hid]=entry;
       dbPut("history/"+hid,entry).catch(function(){});
     }
-    var meta2={active:false,venueId:r.venueId,locked:false,startedAt:0,orders:{},paid:{}};
+    var meta2={active:false,venueId:r.venueId,locked:false,startedAt:0,orders:{},paid:{},hostName:(S.host&&S.host.name)||"Will",payNow:(S.host&&S.host.payNow)||""};
     save("round",meta2,function(){ S.round=meta2; });
     toast("Round ended and saved to History");
   }
@@ -702,6 +772,31 @@ document.addEventListener("click",function(e){
     delete r.orders[me]; draft=null; lastJson=JSON.stringify(S); render();
     dbDelete("round/orders/"+me).then(function(){ toast("Order removed"); })
       .catch(function(){ toast("Couldn't remove — check connection"); poll(); });
+  }
+  else if(act==="copypaynow") copyText(val,"PayNow number copied");
+  else if(act==="nextperson"){ me=null; draft=null; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else if(act==="editorder"){ mode="member"; me=val; draft=newDraft(r.orders[val]||null); render();
+    window.scrollTo({top:0,behavior:"smooth"}); }
+  else if(act==="cancelmemberorder"){
+    var cnm=(S.members[val]||{}).name||val;
+    delete r.orders[val]; if(me===val) draft=null; lastJson=JSON.stringify(S); render();
+    dbDelete("round/orders/"+val).then(function(){ toast(cnm+"'s order cancelled"); })
+      .catch(function(){ toast("Couldn't cancel — check connection"); poll(); });
+  }
+  else if(act==="savehost"){
+    var hn=document.getElementById("hostName").value.trim()||"Will";
+    var hp=document.getElementById("hostPayNow").value.trim();
+    var host={name:hn,payNow:hp};
+    save("host",host,function(){ S.host=host; });
+    toast("Host details saved");
+  }
+  else if(act==="saveroundpayee"){
+    var rn=document.getElementById("roundHost").value;
+    var rp=document.getElementById("roundPayNow").value.trim();
+    r.hostName=rn; r.payNow=rp; lastJson=JSON.stringify(S); render();
+    dbPut("round/hostName",rn).catch(function(){});
+    dbPut("round/payNow",rp).then(function(){ toast("Members now pay "+rn); })
+      .catch(function(){ toast("Couldn't save — check connection"); poll(); });
   }
   else if(act==="savejoin"){
     var url=document.getElementById("joinUrl").value.trim();
@@ -786,7 +881,10 @@ document.addEventListener("click",function(e){
 document.addEventListener("change",function(e){
   var el=e.target.closest("[data-change]");
   if(!el || !S) return;
-  if(el.getAttribute("data-change")==="venue"){
+  if(el.getAttribute("data-change")==="orderingFor"){
+    me=el.value; draft=null; render();
+  }
+  else if(el.getAttribute("data-change")==="venue"){
     var vid=el.value;
     save("round/venueId",vid,function(){ S.round.venueId=vid; });
   }
