@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Emer &amp; Jen — Baby Shower Games</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fdf6ec;color:#2e3a3a}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:8px 0 2px;color:#147d82;text-align:center}
+.sub{text-align:center;color:#7a6a58;margin:0 0 18px}
+.card{background:#fff;border:1px solid #f0e2cd;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(90,60,20,.06)}
+h2{margin:0 0 10px;font-size:19px;color:#147d82}
+input,select,textarea{width:100%;padding:14px;border:1.5px solid #e3d5bd;border-radius:12px;font-size:16px;margin:6px 0;background:#fffdf8}
+label{font-size:13px;font-weight:600;color:#7a6a58}
+button{border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer;background:#147d82;color:#fff;width:100%;margin:6px 0}
+button.coral{background:#f2765c}button.ghost{background:#f3e8d3;color:#5a4a35}button:disabled{opacity:.45}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.choice{padding:26px 8px;font-size:20px;border-radius:18px}
+.choice.mommy{background:#f2765c}.choice.daddy{background:#147d82}
+.choice.sel{outline:4px solid #2e3a3a;outline-offset:2px}
+.q{font-size:22px;font-weight:700;text-align:center;line-height:1.35;margin:10px 0}
+.qnum{text-align:center;color:#a08b6d;font-weight:700;letter-spacing:.08em;font-size:13px}
+.big{text-align:center;font-size:20px;font-weight:800}
+.row{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #f3e8d3}
+.row:last-child{border:0}.pts{font-weight:800;color:#147d82}
+.qr{text-align:center;background:#fff}.qr svg{width:min(280px,75vw);height:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{background:#f3e8d3;color:#5a4a35;padding:12px 4px;font-size:14px}
+.tabs button.on{background:#147d82;color:#fff}
+.note{font-size:13px;color:#7a6a58;text-align:center}
+.advice{font-size:17px;line-height:1.5;font-style:italic}
+.pill{display:inline-block;background:#e6f2f2;color:#147d82;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+</style></head><body><div class="wrap">
+<h1>🍼 Emer &amp; Jen</h1><p class="sub">Baby Shower Games · Mommy or Daddy?</p>
+<div id="app"><div class="card"><p class="big">Loading…</p></div></div>
+<p class="note" id="foot"></p></div>
+<script>
+var DB="https://kanta-roleta-default-rtdb.asia-southeast1.firebasedatabase.app/kanta-roleta/state/babyShower";
+var QUESTIONS=[
+"Who suggested the baby's name?","Who will spoil the baby the most?","Who wants the most kids?",
+"Who will sleep more soundly?","Who will change more diapers?","Who will be more nervous when contractions start?",
+"Who will be the fun parent?","Who will read more books to the baby?","Who will the baby resemble more?",
+"Who was the bigger baby at birth?","Who will teach the baby to play sports?","Who will take more photos of the baby?",
+"Who will be the more patient parent?","Who will be the disciplinarian?","Who can sing better lullabies?",
+"Who will give the baby more sugary treats?"];
+var HOST=new URLSearchParams(location.search).get("host")==="1";
+var GUEST_URL=location.origin+location.pathname;
+var me=localStorage.getItem("bs_id"); if(!me){me="p"+Math.random().toString(36).slice(2,10);localStorage.setItem("bs_id",me);}
+var myName=localStorage.getItem("bs_name")||"";
+var S=null, tab="game";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function put(p,v){return fetch(DB+"/"+p+".json",{method:"PUT",body:JSON.stringify(v)}).then(poll)}
+function patch(p,v){return fetch(DB+"/"+p+".json",{method:"PATCH",body:JSON.stringify(v)}).then(poll)}
+function del(p){return fetch(DB+"/"+p+".json",{method:"DELETE"}).then(poll)}
+function poll(){return fetch(DB+".json").then(function(r){return r.json()}).then(function(d){S=d||{};render()}).catch(function(){})}
+function game(){return S.game||{phase:"lobby",q:0,answers:{}}}
+function players(){return S.players||{}}
+function votes(q){return (S.votes&&S.votes[q])||{}}
+function scores(){var sc={};Object.keys(players()).forEach(function(id){sc[id]=0});
+ var ans=game().answers||{};Object.keys(ans).forEach(function(q){var v=votes(q);
+  Object.keys(v).forEach(function(id){if(v[id]===ans[q]&&sc[id]!=null)sc[id]++})});return sc}
+function board(){var sc=scores();return Object.keys(players()).map(function(id){
+ return{name:players()[id].name,pts:sc[id]||0}}).sort(function(a,b){return b.pts-a.pts})}
+function boardHTML(){var b=board();if(!b.length)return'<p class="note">No players yet — scan the QR!</p>';
+ return b.map(function(r,i){return'<div class="row"><span>'+(i+1)+'. '+esc(r.name)+'</span><span class="pts">'+r.pts+' pts</span></div>'}).join("")}
+function qrHTML(){try{var q=qrcode(0,"M");q.addData(GUEST_URL);q.make();
+ return q.createSvgTag({cellSize:6,margin:10,scalable:true})}catch(e){return""}}
+
+/* ---------- GUEST ---------- */
+function renderGuest(){
+ var g=game(),h="";
+ if(!myName){
+  h+='<div class="card"><h2>Join the game</h2><label>Your name</label>'+
+  '<input id="nm" placeholder="e.g. Sha" autocomplete="name">'+
+  '<button onclick="join()">Join</button></div>';
+ }else{
+  h+='<div class="tabs"><button class="'+(tab==="game"?"on":"")+'" onclick="tab=\'game\';render()">Mommy or Daddy</button>'+
+  '<button class="'+(tab==="pred"?"on":"")+'" onclick="tab=\'pred\';render()">Predictions</button>'+
+  '<button class="'+(tab==="adv"?"on":"")+'" onclick="tab=\'adv\';render()">Advice</button></div>';
+  if(tab==="game"){
+   if(g.phase==="lobby")h+='<div class="card"><p class="big">Hi '+esc(myName)+'! 👋</p><p class="note">Waiting for the host to start…<br>'+Object.keys(players()).length+' player(s) in.</p></div>';
+   else if(g.phase==="final"){var b=board();h+='<div class="card"><h2>🏆 Final leaderboard</h2>'+boardHTML()+
+     (b.length?'<p class="big">Winner: '+esc(b[0].name)+'!</p>':"")+'</div>'}
+   else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
+    h+='<div class="card"><div class="qnum">QUESTION '+(q+1)+' / 16</div><div class="q">'+esc(QUESTIONS[q])+'</div>';
+    if(g.phase==="reveal"&&ans){
+     h+='<p class="big">Answer: '+(ans==="mommy"?"💋 Mommy (Jen)":"👨 Daddy (Emer)")+'</p>'+
+     '<p class="note">'+(my===ans?"✅ You got it! +1":my?"❌ You picked "+my:"You didn't vote")+'</p>';
+    }else{
+     h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">💋<br>Mommy<br><small>Jen</small></button>'+
+     '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">👨<br>Daddy<br><small>Emer</small></button></div>'+
+     '<p class="note">'+(my?"Locked in — you can still change before reveal.":"Tap your guess!")+'</p>';
+    }
+    h+='</div><div class="card"><h2>Leaderboard</h2>'+boardHTML()+'</div>';
+   }
+   if(g.featuredAdvice)h+='<div class="card"><h2>💌 Advice for Emer &amp; Jen</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>';
+  }
+  if(tab==="pred"){var p=(S.predictions||{})[me]||{};
+   h+='<div class="card"><h2>🔮 Baby predictions</h2><p class="note">Baby is 3 months in the tummy — take your best guess!</p>'+
+   '<label>Gender</label><select id="pg"><option value="">—</option><option '+(p.gender==="Boy"?"selected":"")+'>Boy</option><option '+(p.gender==="Girl"?"selected":"")+'>Girl</option></select>'+
+   '<label>Due date</label><input id="pd" type="date" value="'+esc(p.due||"")+'">'+
+   '<label>Birth weight</label><input id="pw" placeholder="e.g. 3.2 kg" value="'+esc(p.weight||"")+'">'+
+   '<label>Looks like</label><select id="pl"><option value="">—</option><option '+(p.looks==="Emer"?"selected":"")+'>Emer</option><option '+(p.looks==="Jen"?"selected":"")+'>Jen</option><option '+(p.looks==="Both"?"selected":"")+'>Both</option></select>'+
+   '<label>First word</label><input id="pf" placeholder="e.g. Mama" value="'+esc(p.firstWord||"")+'">'+
+   '<label>Name suggestion</label><input id="pn" placeholder="Your name idea" value="'+esc(p.nameIdea||"")+'">'+
+   '<button onclick="savePred()">Save predictions</button><p class="note" id="predmsg"></p></div>';
+  }
+  if(tab==="adv"){
+   h+='<div class="card"><h2>💌 Advice for Emer &amp; Jen</h2>'+
+   '<textarea id="adv" rows="4" placeholder="Funny or sincere — your best parenting advice…"></textarea>'+
+   '<button class="coral" onclick="saveAdvice()">Send advice card</button><p class="note" id="advmsg"></p></div>';
+  }
+ }
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("foot").textContent=myName?"Playing as "+myName:"";
+}
+function join(){var n=document.getElementById("nm").value.trim();if(!n)return;
+ myName=n;localStorage.setItem("bs_name",n);put("players/"+me,{name:n,joined:Date.now()})}
+function vote(c){put("votes/"+game().q+"/"+me,c)}
+function savePred(){put("predictions/"+me,{name:myName,gender:val("pg"),due:val("pd"),weight:val("pw"),
+ looks:val("pl"),firstWord:val("pf"),nameIdea:val("pn")}).then(function(){
+ var e=document.getElementById("predmsg");if(e)e.textContent="Saved! ✅"})}
+function saveAdvice(){var t=val("adv").trim();if(!t)return;
+ put("advice/"+me+"_"+Date.now(),{name:myName,text:t,ts:Date.now()}).then(function(){
+ var e=document.getElementById("advmsg");if(e)e.textContent="Sent! ✅";var a=document.getElementById("adv");if(a)a.value=""})}
+function val(id){var e=document.getElementById(id);return e?e.value:""}
+
+/* ---------- HOST ---------- */
+function renderHost(){
+ var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0};
+ Object.keys(v).forEach(function(id){counts[v[id]]++});
+ var h='<div class="card qr"><h2>Guests scan to join</h2>'+qrHTML()+
+ '<p class="note">'+esc(GUEST_URL)+'</p><p><span class="pill">'+Object.keys(players()).length+' players joined</span></p></div>';
+ h+='<div class="card"><h2>🎮 Host control</h2>';
+ if(g.phase==="lobby")h+='<p class="note">Jen sits &amp; judges, Emer plays. Start when everyone is in.</p>'+
+  '<button onclick="setGame({phase:\'question\',q:0})">▶ Start Mommy or Daddy</button>';
+ else if(g.phase==="final")h+='<p class="big">🏆 Game finished</p>'+boardHTML();
+ else{
+  h+='<div class="qnum">QUESTION '+(q+1)+' / 16 · '+g.phase.toUpperCase()+'</div><div class="q">'+esc(QUESTIONS[q])+'</div>'+
+  '<p class="note">Votes: 💋 Mommy '+counts.mommy+' · 👨 Daddy '+counts.daddy+' · '+
+  Object.keys(v).length+'/'+Object.keys(players()).length+' voted</p>';
+  if(g.phase==="question"){
+   h+='<p class="note">Ask Emer &amp; Jen, then tap their answer to reveal:</p><div class="choices">'+
+   '<button class="choice mommy" onclick="reveal(\'mommy\')">💋 Mommy</button>'+
+   '<button class="choice daddy" onclick="reveal(\'daddy\')">👨 Daddy</button></div>';
+  }else{
+   h+='<p class="big">Answer: '+(((g.answers||{})[q]==="mommy")?"💋 Mommy (Jen)":"👨 Daddy (Emer)")+'</p>';
+   if(q<15)h+='<button onclick="setGame({phase:\'question\',q:'+(q+1)+'})">Next question →</button>';
+   else h+='<button class="coral" onclick="setGame({phase:\'final\'})">🏆 Show final leaderboard</button>';
+  }
+ }
+ h+='<button class="ghost" onclick="if(confirm(\'Reset everything? Players, votes, predictions, advice all cleared.\'))resetAll()">↺ Reset all</button></div>';
+ h+='<div class="card"><h2>Leaderboard</h2>'+boardHTML()+'</div>';
+ var preds=S.predictions||{};
+ h+='<div class="card"><h2>🔮 Predictions ('+Object.keys(preds).length+')</h2>'+
+ (Object.keys(preds).map(function(id){var p=preds[id];return'<div class="row"><span><b>'+esc(p.name)+'</b><br><small>'+
+  [p.gender,p.due,p.weight,p.looks?"looks like "+p.looks:"",p.firstWord?"first word: "+p.firstWord:"",
+   p.nameIdea?"name: "+p.nameIdea:""].filter(Boolean).map(esc).join(" · ")+'</small></span></div>'}).join("")||'<p class="note">None yet.</p>')+'</div>';
+ var adv=S.advice||{};
+ h+='<div class="card"><h2>💌 Advice cards ('+Object.keys(adv).length+')</h2>'+
+ (Object.keys(adv).map(function(id){var a=adv[id];return'<div class="row"><span><b>'+esc(a.name)+'</b>: '+esc(a.text)+
+  '</span><button style="width:auto;padding:8px 12px" onclick="feature(\''+id+'\')">Show</button></div>'}).join("")||'<p class="note">None yet.</p>')+
+ (g.featuredAdvice?'<button class="ghost" onclick="patch(\'game\',{featuredAdvice:null})">Hide shown advice</button>':"")+'</div>';
+ h+='<div class="card"><button class="ghost" onclick="exportAll()">📋 Copy results (leaderboard + predictions + advice)</button><p class="note" id="expmsg"></p></div>';
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("foot").textContent="Host view — don't share this link, share the QR.";
+}
+function setGame(v){patch("game",v)}
+function reveal(a){var g=game();var ans=Object.assign({},g.answers||{});ans[g.q]=a;
+ patch("game",{phase:"reveal",answers:ans})}
+function feature(id){var a=(S.advice||{})[id];if(a)patch("game",{featuredAdvice:a})}
+function resetAll(){del("").then(function(){put("game",{phase:"lobby",q:0,answers:{}})})}
+function exportAll(){var t="EMER & JEN BABY SHOWER\n\nLeaderboard:\n"+
+ board().map(function(r,i){return(i+1)+". "+r.name+" — "+r.pts+" pts"}).join("\n")+
+ "\n\nPredictions:\n"+Object.keys(S.predictions||{}).map(function(id){var p=S.predictions[id];
+  return p.name+": "+[p.gender,p.due,p.weight,p.looks,p.firstWord,p.nameIdea].filter(Boolean).join(", ")}).join("\n")+
+ "\n\nAdvice:\n"+Object.keys(S.advice||{}).map(function(id){var a=S.advice[id];return a.name+": "+a.text}).join("\n");
+ navigator.clipboard.writeText(t).then(function(){document.getElementById("expmsg").textContent="Copied! ✅"})}
+function render(){HOST?renderHost():renderGuest()}
+poll();setInterval(poll,1500);
+</script></body></html>
