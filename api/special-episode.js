@@ -1,5 +1,5 @@
 // Node runtime (not edge): buffered body so Content-Length is preserved for AVPlayer.
-const EPISODES = {"special":{"total":9163074,"prefix":"episode"}};
+const EPISODES = {"special":{"total":10361751,"prefix":"episode"}};
 const CHUNK = 700000;
 async function fetchChunk(origin, prefix, c) {
   const name = String(c).padStart(2, "0");
