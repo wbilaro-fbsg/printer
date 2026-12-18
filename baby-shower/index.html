@@ -77,7 +77,7 @@ body.tv>div.wrap>h1,body.tv>div.wrap>.sub,body.tv #foot{display:none}
 .tv-board.many .tv-rank{font-size:clamp(16px,1.4vw,26px)}
 .tv-empty{text-align:center;font-size:clamp(20px,1.8vw,34px);font-weight:800;color:#7a6a58;margin:auto}
 .tv-winner{text-align:center;font-size:clamp(36px,4vw,76px);font-weight:900;color:#147d82;line-height:1.15;margin:auto}
-.tv-advice{margin-top:1.6vh;background:#fff8ec;border:2px solid #f0e2cd;border-radius:18px;padding:1.4vh 1.2vw;font-size:clamp(17px,1.5vw,28px);line-height:1.4}
+.tv-advice{max-height:18vh;overflow:hidden;margin-top:1.6vh;background:#fff8ec;border:2px solid #f0e2cd;border-radius:18px;padding:1.4vh 1.2vw;font-size:clamp(17px,1.5vw,28px);line-height:1.4}
 .tv-advice b{color:#147d82}
 @media (max-width:820px){
  body.tv{overflow:auto;height:auto}
@@ -133,7 +133,7 @@ body.tv>div.wrap>h1,body.tv>div.wrap>.sub,body.tv #foot{display:none}
 .tv-sched .cur{background:#147d82;color:#fff;border-radius:999px;padding:.12em .65em}.tv-sched .cur b{color:#fff}
 .tv-sched .done{opacity:.45;text-decoration:line-through}
 body.tv .tv-grid{height:calc(100% - 21vh)}
-.tv-prog-list{font-size:clamp(15px,1.35vw,25px);line-height:1.5;font-weight:700;text-align:left}
+.tv-qr svg{width:min(30vh,26vw);max-height:34vh}.tv-prog-list{columns:2;column-gap:2vw;font-size:clamp(12px,1.05vw,19px);line-height:1.45;font-weight:700;text-align:left}
 .tv-prog-list b{color:#147d82}.tv-prog-list .cur{background:#e6f2f2;border-radius:10px;padding:0 .4em}
 .tv-prog-list .done{opacity:.45;text-decoration:line-through}
 </style></head><body><div class="wrap">
@@ -242,12 +242,14 @@ function votes(q){return (S.votes&&S.votes[q])||{}}
 function scores(){var sc={};Object.keys(players()).forEach(function(id){sc[id]=0});
  var ans=game().answers||{};Object.keys(ans).forEach(function(q){var v=votes(q);
   Object.keys(v).forEach(function(id){if(v[id]===ans[q]&&sc[id]!=null)sc[id]++})});return sc}
-function board(){var sc=scores();return Object.keys(players()).map(function(id){
+function board(){var sc=scores();var b=Object.keys(players()).map(function(id){
  var d=sc[id]||0,ph=physTotal(id);return{id:id,name:players()[id].name,digital:d,physical:ph,pts:d+ph}})
- .sort(function(a,b){return b.pts-a.pts||b.digital-a.digital})}
+ .sort(function(a,b){return b.pts-a.pts||b.digital-a.digital||a.name.localeCompare(b.name)});
+ b.forEach(function(r){r.rank=1+b.filter(function(x){return x.pts>r.pts}).length});return b}
 function boardHTML(){var b=board();if(!b.length)return'<p class="note">No players yet — scan the QR!</p>';
- return b.map(function(r,i){return'<div class="row"><span>'+(i+1)+'. '+esc(r.name)+
+ return b.map(function(r,i){return'<div class="row"><span>'+r.rank+'. '+esc(r.name)+
   '<br><small>physical '+r.physical+' · digital '+r.digital+'</small></span><span class="pts">'+r.pts+' pts</span></div>'}).join("")}
+function winnerNames(b){if(!b.length||b[0].pts===0)return"";return b.filter(function(r){return r.pts===b[0].pts}).map(function(r){return r.name}).join(" & ")}
 function qrHTML(){try{var q=qrcode(0,"M");q.addData(GUEST_URL);q.make();
  return q.createSvgTag({cellSize:6,margin:10,scalable:true})}catch(e){return""}}
 function copyGuestLink(){var done=function(){var e=document.getElementById("copymsg");if(e)e.textContent="Copied! ✅"};
@@ -314,7 +316,7 @@ function renderGuest(){
  document.getElementById("foot").textContent=myName?"Playing as "+myName:"";
 }
 function join(){var n=document.getElementById("nm").value.trim();if(!n)return;
- myName=n;localStorage.setItem("bs_name",n);if(document.activeElement)document.activeElement.blur();put("players/"+me,{name:n,joined:Date.now()})}
+ myName=n;justJoined=Date.now();localStorage.setItem("bs_name",n);if(document.activeElement)document.activeElement.blur();put("players/"+me,{name:n,joined:Date.now()})}
 function vote(c){pendingVote={q:game().q,choice:c};render();put("votes/"+game().q+"/"+me,c)}
 function savePred(){if(document.activeElement)document.activeElement.blur();put("predictions/"+me,{name:myName,gender:val("pg"),due:val("pd"),weight:val("pw"),
  looks:val("pl"),firstWord:val("pf"),nameIdea:val("pn")}).then(function(){
@@ -409,7 +411,7 @@ function renderTV(){
   left+='<div class="tv-advice">💌 <b>Advice for Emer &amp; Jen:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
  var medals=["🥇","🥈","🥉"];
  var rows=b.length?b.slice(0,16).map(function(r,i){
-  return'<div class="tv-row'+(i<3?" top"+(i+1):"")+'"><span class="tv-rank">'+(medals[i]||(i+1))+'</span>'+
+  return'<div class="tv-row'+(r.rank<=3?" top"+r.rank:"")+'"><span class="tv-rank">'+(medals[r.rank-1]||r.rank)+'</span>'+
   '<span class="tv-name">'+esc(r.name)+'</span><span class="tv-pts">'+r.pts+' pts</span></div>'}).join("")
   :'<div class="tv-empty">No players yet —<br>scan the QR to join!</div>';
  if(b.length>16)rows+='<div class="tv-status">+ '+(b.length-16)+' more players</div>';
@@ -427,8 +429,8 @@ function setPhysGame(id){var g=null;PHYSICAL.forEach(function(x){if(x.id===id)g=
 function timerCtl(act){var p=phys(),t=Object.assign({},p.timer||{});
  if(act==="start"){t.running=true;t.endsAt=Date.now()+timerLeft()*1000}
  if(act==="pause"){t.left=timerLeft();t.running=false;t.endsAt=0}
- if(act==="reset"){t.left=t.dur||60;t.running=false;t.endsAt=0}
- if(act==="plus"){t.dur=(t.dur||60)+30;t.left=timerLeft()+30;if(t.running)t.endsAt=Date.now()+t.left*1000}
+ if(act==="reset"){t.dur=physGame().dur;t.left=t.dur;t.running=false;t.endsAt=0}
+ if(act==="plus"){t.left=timerLeft()+30;if(t.running)t.endsAt=Date.now()+t.left*1000}
  patch("physical",{timer:t})}
 function addPts(pid,n){var gid=physGame().id,pp=JSON.parse(JSON.stringify(physPoints()));
  pp[gid]=pp[gid]||{};pp[gid][pid]=Math.max(0,(pp[gid][pid]||0)+n);
@@ -458,12 +460,14 @@ function advForm(){return '<div class="card"><h2>💌 Advice for Emer &amp; Jen<
  '<textarea id="adv" rows="4" placeholder="Funny or sincere — your best parenting advice…"></textarea>'+
  '<button class="coral" onclick="saveAdvice()">Send advice card</button><p class="note" id="advmsg"></p></div>'}
 
+var lastMode=null,justJoined=0;
 function renderGuest(){
  var g=game(),h="",m=mode();
- if(!myName){
+ if(m!==lastMode){lastMode=m;tab=(m==="predictions"?"pred":m==="advice"?"adv":"game")}
+ if(!myName||(S&&!players()[me]&&Date.now()-justJoined>5000)){
   h+='<div class="card join-card" data-fix="keyboard-join-v2"><h2>Join the game</h2><label>Your name</label>'+
-  '<input id="nm" placeholder="e.g. Sha" autocomplete="name" enterkeyhint="go" onkeydown="if(event.key===\'Enter\')join()">'+
-  '<button onclick="join()">Join</button></div><div class="card flow"><h2>🎉 Program</h2>'+flowHTML()+'</div>';
+  '<input id="nm" placeholder="e.g. Sha" autocomplete="name" enterkeyhint="go" value="'+esc(myName)+'" onkeydown="if(event.key===\'Enter\')join()">'+
+  '<button onclick="join()">Join</button>'+(myName?'<p class="note">Tap Join to re-enter the game.</p>':'')+'</div><div class="card flow"><h2>🎉 Program</h2>'+flowHTML()+'</div>';
  }else if(tab==="pred"){h+=guestTabs()+nowNextHTML()+predForm()}
  else if(tab==="adv"){h+=guestTabs()+nowNextHTML()+advForm()}
  else{
@@ -486,7 +490,7 @@ function renderGuest(){
   else{ /* mommy */
    if(g.phase==="lobby")h+='<div class="card"><p class="big">📱 Mommy or Daddy?</p><p class="note">Waiting for host to start the finale…</p></div>';
    else if(g.phase==="final"){var b2=board();h+='<div class="card"><h2>🏆 Final overall leaderboard</h2>'+boardHTML()+
-     (b2.length?'<p class="big">Winner: '+esc(b2[0].name)+'!</p>':"")+'</div>'}
+     (b2.length?'<p class="big">Winner: '+esc(winnerNames(b2))+(b2.filter(function(r){return r.pts===b2[0].pts}).length>1?' — tie!':'!')+'</p>':"")+'</div>'}
    else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
     if(pendingVote&&pendingVote.q===q&&!my)my=pendingVote.choice;
     var vq=votes(q),answered=Object.keys(vq).length+(my&&!vq[me]?1:0),totalP=Object.keys(players()).length;
@@ -614,7 +618,7 @@ function renderTV(){
   (g.featuredAdvice?'<div class="tv-advice">💌 "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>':
    '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">'+esc(GUEST_URL)+'</div></div>');
  }else if(m==="leaderboard"){title="Overall leaderboard";
-  left='<div class="tv-winner">🏆<br>'+(b.length&&b[0].pts>0?esc(b[0].name)+" leads!":"Overall Leaderboard")+
+  left='<div class="tv-winner">🏆<br>'+(b.length&&b[0].pts>0?esc(winnerNames(b))+" leads!":"Overall Leaderboard")+
   '<div class="tv-status">Physical + digital points combined</div></div>';
  }else{title="Mommy or Daddy? · seated finale";
   if(g.phase==="lobby"){
@@ -622,7 +626,7 @@ function renderTV(){
    '<div class="tv-join">Mommy or Daddy?</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
    '<div class="tv-status">'+total+' players in — waiting for host…</div></div>';
   }else if(g.phase==="final"){
-   left='<div class="tv-winner">🏆<br>'+(b.length?esc(b[0].name)+" wins overall!":"Game finished")+
+   left='<div class="tv-winner">🏆<br>'+(b.length?esc(winnerNames(b))+(b.filter(function(r){return r.pts===b[0].pts}).length>1?" tie overall!":" wins overall!"):"Game finished")+
    (b.length?'<div class="tv-status">'+b[0].pts+' points (physical '+b[0].physical+' + digital '+b[0].digital+')</div>':"")+'</div>';
   }else{
    var mp=voted?Math.round(counts.mommy/voted*100):0,dp=voted?Math.round(counts.daddy/voted*100):0;
