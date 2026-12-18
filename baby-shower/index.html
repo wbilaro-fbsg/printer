@@ -111,6 +111,28 @@ body.tv>div.wrap>h1,body.tv>div.wrap>.sub,body.tv #foot{display:none}
 .tv-instr{font-size:clamp(22px,2.3vw,42px);line-height:1.4;font-weight:700;text-align:center}
 .tv-flow{font-size:clamp(17px,1.7vw,30px);line-height:1.65;font-weight:700}
 .tv-flow b{color:#147d82}
+
+.program-now{background:#147d82;color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.program-now .lbl{font-size:11px;font-weight:900;letter-spacing:.12em;opacity:.85}
+.program-now .ttl{font-size:20px;font-weight:900;line-height:1.25}
+.program-now .nxt{font-size:14px;font-weight:700;opacity:.92;margin-top:4px}
+.seg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:#2e3a3a;border:2px solid #f0e2cd;padding:10px 12px;margin:6px 0;font-size:14px}
+.seg .tm{font-weight:900;color:#147d82;min-width:52px}
+.seg .st{margin-left:auto;font-weight:900}
+.seg.current{background:#e6f2f2;border-color:#147d82;box-shadow:0 0 0 2px #147d82 inset}
+.seg.done{opacity:.55}.seg.done .ttl2{text-decoration:line-through}
+.nownext{background:#e6f2f2;border:2px solid #bfe0e0;border-radius:14px;padding:10px 14px;font-weight:800;color:#147d82;margin-bottom:12px;line-height:1.45}
+.tv-program{margin-top:1.2vh;background:#fff;border:2px solid #f0e2cd;border-radius:18px;padding:1vh 1.2vw}
+.tv-program .tv-now{display:flex;justify-content:space-between;gap:2vw;font-weight:900;font-size:clamp(18px,1.7vw,32px);color:#147d82}
+.tv-program .tv-now .next{color:#7a6a58;text-align:right}
+.tv-sched{display:flex;flex-wrap:wrap;gap:.35vh .9vw;margin-top:.7vh;font-size:clamp(12px,1.02vw,19px);font-weight:700;color:#7a6a58;line-height:1.35}
+.tv-sched span{white-space:nowrap}.tv-sched b{color:#147d82}
+.tv-sched .cur{background:#147d82;color:#fff;border-radius:999px;padding:.12em .65em}.tv-sched .cur b{color:#fff}
+.tv-sched .done{opacity:.45;text-decoration:line-through}
+body.tv .tv-grid{height:calc(100% - 21vh)}
+.tv-prog-list{font-size:clamp(15px,1.35vw,25px);line-height:1.5;font-weight:700;text-align:left}
+.tv-prog-list b{color:#147d82}.tv-prog-list .cur{background:#e6f2f2;border-radius:10px;padding:0 .4em}
+.tv-prog-list .done{opacity:.45;text-decoration:line-through}
 </style></head><body><div class="wrap">
 <h1>🍼 Emer &amp; Jen</h1><p class="sub">Baby Shower Games · Physical + Digital</p>
 <div id="app"><div class="card"><p class="big">Loading…</p></div></div>
@@ -141,19 +163,51 @@ var PHYSICAL=[
 {id:"talk",icon:"👶",name:"Baby Talk — Hard Mode",time:"12:15",dur:60,
  instr:"No words, only baby sounds + gestures. Team guesses the full phrase in 60 seconds per turn.",
  score:"Host taps +2 per phrase guessed."}];
-var FLOW=[
-["10:30","Guests arrive · QR join, predictions + advice","digital"],
-["10:45","Opening + prayer (assigned)",""],
-["10:55","🎈 Balloon Baby Relay","physical"],
-["11:05","🧷 Diaper the Balloon","physical"],
-["11:15","😴 Don't Wake the Baby","physical"],
-["11:25","Lunch · predictions + advice on phones","digital"],
-["12:05","🍼 Baby Bottle Chug","physical"],
-["12:15","👶 Baby Talk — Hard Mode","physical"],
-["12:30","📱 Mommy or Daddy finale (16 Qs)","digital"],
-["12:45","Gifts · 1:05 closing prayer + photo · 1:40 pack-up",""]];
-function flowHTML(){return FLOW.map(function(f){return'<div class="row"><span><b>'+f[0]+'</b> '+esc(f[1])+'</span>'+
- (f[2]?'<span class="tag '+(f[2]==="physical"?"phys":"")+'">'+f[2].toUpperCase()+'</span>':"")+'</div>'}).join("")}
+var PROGRAM=[
+{time:"10:00",title:"Setup — Set + Pao",short:"Setup",mode:"lobby"},
+{time:"10:30",title:"Guests arrive · QR join, predictions + advice",short:"Guests + QR",mode:"lobby"},
+{time:"10:45",title:"Opening + prayer (assigned)",short:"Opening + prayer",mode:"lobby"},
+{time:"10:55",title:"🎈 Balloon Baby Relay",short:"🎈 Relay",mode:"physical",game:"relay"},
+{time:"11:05",title:"🧷 Diaper the Balloon",short:"🧷 Diaper Balloon",mode:"physical",game:"diaper"},
+{time:"11:15",title:"😴 Don't Wake the Baby",short:"😴 Don't Wake Baby",mode:"physical",game:"wake"},
+{time:"11:25",title:"Lunch · predictions + advice on phones",short:"Lunch",mode:"predictions"},
+{time:"12:05",title:"🍼 Baby Bottle Chug",short:"🍼 Bottle Chug",mode:"physical",game:"bottle"},
+{time:"12:15",title:"👶 Baby Talk — Hard Mode",short:"👶 Baby Talk",mode:"physical",game:"talk"},
+{time:"12:30",title:"📱 Mommy or Daddy finale (16 Qs)",short:"📱 Mommy or Daddy",mode:"mommy"},
+{time:"12:45",title:"Gifts",short:"Gifts",mode:"leaderboard"},
+{time:"1:05",title:"Closing prayer (assigned) + group photo",short:"Closing + photo",mode:"leaderboard"},
+{time:"1:15",title:"Cake · mingle · photos",short:"Cake + photos",mode:"leaderboard"},
+{time:"1:40",title:"Pack-up begins",short:"Pack-up",mode:"leaderboard"},
+{time:"2:00",title:"Program ends — room booked till 3:00, buffer / mingle / pack-up, no rush",short:"Ends 2:00 · buffer till 3:00",mode:"leaderboard"}];
+function segIdx(){var i=(S&&S.segment!=null)?S.segment:1;return Math.max(0,Math.min(PROGRAM.length-1,i))}
+function curSeg(){return PROGRAM[segIdx()]}
+function nextSeg(){return PROGRAM[segIdx()+1]||null}
+function goSegment(i){i=Math.max(0,Math.min(PROGRAM.length-1,i));var seg=PROGRAM[i];
+ if(seg.mode==="physical"){var g=null;PHYSICAL.forEach(function(x){if(x.id===seg.game)g=x});
+  patch("",{segment:i,mode:"physical",physical:{gameId:seg.game,timer:{dur:g.dur,left:g.dur,running:false,endsAt:0}}})}
+ else patch("",{segment:i,mode:seg.mode})}
+function nextSegment(){goSegment(segIdx()+1)}
+function flowHTML(){var cur=segIdx();return PROGRAM.map(function(f,i){
+ return '<div class="row"><span>'+(i<cur?"✅ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</span></div>'}).join("")+
+ '<p class="note">Room booked 10:00am–3:00pm · program 10:30–2:00 · extra hour is buffer, no rush.</p>'}
+function nowNextHTML(){var c=curSeg(),n=nextSeg();
+ return '<div class="nownext">▶️ Now '+c.time+' · '+esc(c.title)+(n?'<br>⏭️ Next '+n.time+' · '+esc(n.title):'<br>🏁 Last segment')+'</div>'}
+function hostProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
+ var h='<div class="card"><h2>🎉 Program sequence</h2><div class="program-now"><div class="lbl">NOW · '+c.time+'</div><div class="ttl">'+esc(c.title)+'</div>'+
+ (n?'<div class="nxt">Next '+n.time+' · '+esc(n.title)+'</div>':'<div class="nxt">Last segment</div>')+'</div>';
+ if(n)h+='<button class="coral" onclick="nextSegment()">⏭️ Next: '+n.time+' '+esc(n.short)+' →</button>';
+ h+=PROGRAM.map(function(f,i){
+  return '<button class="seg'+(i===cur?" current":i<cur?" done":"")+'" onclick="goSegment('+i+')"><span class="tm">'+f.time+'</span><span class="ttl2">'+esc(f.title)+'</span><span class="st">'+(i<cur?"✅":i===cur?"▶️ NOW":"")+'</span></button>'}).join("");
+ h+='<p class="note">Tap any segment to switch guests + TV. Room booked 10:00am–3:00pm — program ends ~2:00, extra hour buffer/mingle/pack-up. Don\'t stretch it.</p></div>';
+ return h}
+function tvProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
+ return '<div class="tv-program"><div class="tv-now"><span>▶️ NOW '+c.time+' · '+esc(c.title)+'</span>'+
+ '<span class="next">'+(n?"⏭️ NEXT "+n.time+" · "+esc(n.short):"🏁 Last segment")+'</span></div>'+
+ '<div class="tv-sched">'+PROGRAM.map(function(f,i){
+  return '<span class="'+(i===cur?"cur":i<cur?"done":"")+'"><b>'+f.time+'</b> '+esc(f.short)+'</span>'}).join("")+'</div></div>'}
+function tvProgListHTML(){var cur=segIdx();
+ return '<div class="tv-prog-list">'+PROGRAM.map(function(f,i){
+  return '<div class="'+(i===cur?"cur":i<cur?"done":"")+'">'+(i<cur?"✅ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</div>'}).join("")+'</div>'}
 function mode(){if(S&&S.mode)return S.mode;var g=game();return g.phase==="lobby"?"lobby":"mommy"}
 function phys(){return (S&&S.physical)||{gameId:"relay",timer:{dur:120,left:120,running:false,endsAt:0}}}
 function physGame(){var id=phys().gameId;for(var i=0;i<PHYSICAL.length;i++)if(PHYSICAL[i].id===id)return PHYSICAL[i];return PHYSICAL[0]}
@@ -355,9 +409,9 @@ function renderTV(){
  document.getElementById("foot").textContent="";
 }
 /* ===== Balanced physical + digital modes (override views) ===== */
-function setMode(m){patch("",{mode:m})}
+function setMode(m){var seg={lobby:1,predictions:6,advice:6,mommy:9,leaderboard:10}[m];patch("",seg!=null?{mode:m,segment:seg}:{mode:m})}
 function setPhysGame(id){var g=null;PHYSICAL.forEach(function(x){if(x.id===id)g=x});
- patch("",{mode:"physical",physical:{gameId:id,timer:{dur:g.dur,left:g.dur,running:false,endsAt:0}}})}
+ var segMap={relay:3,diaper:4,wake:5,bottle:7,talk:8};patch("",{segment:segMap[id],mode:"physical",physical:{gameId:id,timer:{dur:g.dur,left:g.dur,running:false,endsAt:0}}})}
 function timerCtl(act){var p=phys(),t=Object.assign({},p.timer||{});
  if(act==="start"){t.running=true;t.endsAt=Date.now()+timerLeft()*1000}
  if(act==="pause"){t.left=timerLeft();t.running=false;t.endsAt=0}
@@ -398,10 +452,10 @@ function renderGuest(){
   h+='<div class="card join-card" data-fix="keyboard-join-v2"><h2>Join the game</h2><label>Your name</label>'+
   '<input id="nm" placeholder="e.g. Sha" autocomplete="name" enterkeyhint="go" onkeydown="if(event.key===\'Enter\')join()">'+
   '<button onclick="join()">Join</button></div><div class="card flow"><h2>🎉 Program</h2>'+flowHTML()+'</div>';
- }else if(tab==="pred"){h+=guestTabs()+predForm()}
- else if(tab==="adv"){h+=guestTabs()+advForm()}
+ }else if(tab==="pred"){h+=guestTabs()+nowNextHTML()+predForm()}
+ else if(tab==="adv"){h+=guestTabs()+nowNextHTML()+advForm()}
  else{
-  h+=guestTabs();
+  h+=guestTabs()+nowNextHTML();
   if(m==="lobby"){
    h+='<div class="card"><p class="big">Hi '+esc(myName)+'! 👋</p><p class="note">'+Object.keys(players()).length+
    ' player(s) in. Physical games in the room, digital on your phone — balanced!</p></div>'+
@@ -456,8 +510,8 @@ function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0},m=mode();
  Object.keys(v).forEach(function(id){counts[v[id]]++});
  var h='<div class="card"><a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener" style="display:block;text-align:center;background:#2e3a3a;color:#fff;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;text-decoration:none">📺 Open TV display</a><p class="note">Monitor/TV: current game, timer, QR, overall leaderboard. Display only.</p></div>';
+ h+=hostProgramHTML();
  h+=hostMenu();
- h+='<div class="card flow"><h2>🎉 Balanced run sheet</h2>'+flowHTML()+'</div>';
  if(m==="lobby"){
   h+='<div class="card qr"><h2>Guests scan to join</h2>'+qrHTML()+'<p class="note">'+esc(GUEST_URL)+
   '</p><p><span class="pill">'+Object.keys(players()).length+' players joined</span></p></div>';
@@ -516,7 +570,7 @@ function renderHost(){
  document.getElementById("app").innerHTML=h;
  document.getElementById("foot").textContent="Host view — don't share this link, share the QR.";
 }
-function resetAll(){del("").then(function(){put("",{mode:"lobby",game:{phase:"lobby",q:0,answers:{}}})})}
+function resetAll(){del("").then(function(){put("",{mode:"lobby",segment:1,game:{phase:"lobby",q:0,answers:{}}})})}
 function exportAll(){var t="EMER & JEN BABY SHOWER\n\nOverall leaderboard (physical + digital):\n"+
  board().map(function(r,i){return(i+1)+". "+r.name+" — "+r.pts+" pts (physical "+r.physical+", digital "+r.digital+")"}).join("\n")+
  "\n\nPredictions:\n"+Object.keys(S.predictions||{}).map(function(id){var p=S.predictions[id];
@@ -534,7 +588,7 @@ function renderTV(){
   '<div class="tv-join">Emer &amp; Jen Baby Shower</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
   '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in</div>'+
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+
-  '</div><div class="tv-flow">'+FLOW.slice(0,6).map(function(f){return '<b>'+f[0]+'</b> '+esc(f[1])+'<br>'}).join("")+'</div>';
+  '</div>'+tvProgListHTML();
  }else if(m==="physical"){var pg=physGame();title="Physical game · "+pg.time;
   left='<div class="tv-qnum">PHYSICAL GAME · PHONES DOWN, PLAY IN THE ROOM</div>'+
   '<div class="tv-q">'+pg.icon+' '+esc(pg.name)+'</div><div class="tv-instr">'+esc(pg.instr)+'</div>'+timerHTML("tv-timer")+
@@ -588,7 +642,7 @@ function renderTV(){
  '<div class="tv-head"><div class="tv-title">🍼 Emer &amp; Jen<small>'+esc(title)+'</small></div>'+
  '<div class="tv-live">● LIVE · '+total+' player'+(total===1?"":"s")+'</div></div>'+
  '<div class="tv-grid"><div class="tv-panel">'+left+'</div>'+
- '<div class="tv-panel"><h2>🏆 Overall Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>';
+ '<div class="tv-panel"><h2>🏆 Overall Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>'+tvProgramHTML();
  document.getElementById("foot").textContent="";
 }
 setInterval(function(){document.querySelectorAll(".timer-val").forEach(function(e){
