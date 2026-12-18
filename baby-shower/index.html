@@ -125,17 +125,13 @@ body.tv>div.wrap>h1,body.tv>div.wrap>.sub,body.tv #foot{display:none}
 .seg.current{background:#e2eef7;border-color:#2f6690;box-shadow:0 0 0 2px #2f6690 inset}
 .seg.done{opacity:.55}.seg.done .ttl2{text-decoration:line-through}
 .nownext{background:#e2eef7;border:2px solid #b7d4ea;border-radius:14px;padding:10px 14px;font-weight:800;color:#2f6690;margin-bottom:12px;line-height:1.45}
-.tv-program{margin-top:1.2vh;background:#fff;border:2px solid #e2d0b4;border-radius:18px;padding:1vh 1.2vw}
-.tv-program .tv-now{display:flex;justify-content:space-between;gap:2vw;font-weight:900;font-size:clamp(18px,1.7vw,32px);color:#2f6690}
-.tv-program .tv-now .next{color:#7d6753;text-align:right}
-.tv-sched{display:flex;flex-wrap:wrap;gap:.35vh .9vw;margin-top:.7vh;font-size:clamp(12px,1.02vw,19px);font-weight:700;color:#7d6753;line-height:1.35}
-.tv-sched span{white-space:nowrap}.tv-sched b{color:#2f6690}
-.tv-sched .cur{background:#2f6690;color:#fff;border-radius:999px;padding:.12em .65em}.tv-sched .cur b{color:#fff}
-.tv-sched .done{opacity:.45;text-decoration:line-through}
-body.tv .tv-grid{height:calc(100% - 21vh)}
-.tv-qr svg{width:min(30vh,26vw);max-height:34vh}.tv-prog-list{columns:2;column-gap:2vw;font-size:clamp(12px,1.05vw,19px);line-height:1.45;font-weight:700;text-align:left}
-.tv-prog-list b{color:#2f6690}.tv-prog-list .cur{background:#e2eef7;border-radius:10px;padding:0 .4em}
-.tv-prog-list .done{opacity:.45;text-decoration:line-through}
+.tv-program{margin-top:1.4vh;background:rgba(255,252,246,.97);border:2px solid #e2d0b4;border-radius:22px;padding:1.4vh 2vw;display:flex;align-items:center;justify-content:space-between;gap:3vw}
+.tv-program .tv-now-lbl{font-size:clamp(12px,1vw,18px);font-weight:900;letter-spacing:.18em;color:#a97c50}
+.tv-program .tv-now-ttl{font-size:clamp(26px,2.6vw,48px);font-weight:900;line-height:1.1;color:#2f6690;white-space:nowrap}
+.tv-program .tv-next{text-align:right;font-size:clamp(15px,1.35vw,25px);font-weight:800;color:#7d6753;white-space:nowrap}
+.tv-program .tv-next b{color:#8b5e3c}
+body.tv .tv-grid{height:calc(100% - 17vh)}
+.tv-qr svg{width:min(40vh,30vw);max-height:48vh}
 
 /* ---- brown + blue baby theme ---- */
 body{background:
@@ -193,7 +189,6 @@ input:focus,select:focus,textarea:focus{outline:3px solid #b7d4ea;border-color:#
 .tv-row.top1{background:#f6e8cb}.tv-row.top2{background:#e2eef7}.tv-row.top3{background:#f1e3d2}
 .tv-names span{background:#e2eef7;color:#2f6690}
 .tv-program{border-color:#e2d0b4;background:rgba(255,252,246,.97)}
-.tv-sched .cur{background:#2f6690}
 .tv-advice{background:#fdf7ea;border-color:#e2d0b4}
 .flow .tag{background:#e2eef7;color:#2f6690}.flow .tag.phys{background:#f1e3d2;color:#6f4525}
 </style></head><body><div class="wrap">
@@ -263,14 +258,10 @@ function hostProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
   return '<button class="seg'+(i===cur?" current":i<cur?" done":"")+'" onclick="goSegment('+i+')"><span class="tm">'+f.time+'</span><span class="ttl2">'+esc(f.title)+'</span><span class="st">'+(i<cur?"✓":i===cur?"▶️ NOW":"")+'</span></button>'}).join("");
  h+='<p class="note">Tap any segment to switch guests + TV. Room booked 10:00am–3:00pm — program ends ~2:00, extra hour buffer/mingle/pack-up. Don\'t stretch it.</p></div>';
  return h}
-function tvProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
- return '<div class="tv-program"><div class="tv-now"><span>▶️ NOW '+c.time+' · '+esc(c.title)+'</span>'+
- '<span class="next">'+(n?"» NEXT "+n.time+" · "+esc(n.short):"Last segment")+'</span></div>'+
- '<div class="tv-sched">'+PROGRAM.map(function(f,i){
-  return '<span class="'+(i===cur?"cur":i<cur?"done":"")+'"><b>'+f.time+'</b> '+esc(f.short)+'</span>'}).join("")+'</div></div>'}
-function tvProgListHTML(){var cur=segIdx();
- return '<div class="tv-prog-list">'+PROGRAM.map(function(f,i){
-  return '<div class="'+(i===cur?"cur":i<cur?"done":"")+'">'+(i<cur?"✓ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</div>'}).join("")+'</div>'}
+function tvProgramHTML(){var c=curSeg(),n=nextSeg();
+ return '<div class="tv-program"><div><div class="tv-now-lbl">NOW · '+c.time+'</div>'+
+ '<div class="tv-now-ttl">'+esc(c.short)+'</div></div>'+
+ '<div class="tv-next">'+(n?'Next up<br><b>'+n.time+' · '+esc(n.short)+'</b>':'Last segment')+'</div></div>'}
 function mode(){if(S&&S.mode)return S.mode;var g=game();return g.phase==="lobby"?"lobby":"mommy"}
 function phys(){return (S&&S.physical)||{gameId:"relay",timer:{dur:120,left:120,running:false,endsAt:0}}}
 function physGame(){var id=phys().gameId;for(var i=0;i<PHYSICAL.length;i++)if(PHYSICAL[i].id===id)return PHYSICAL[i];return PHYSICAL[0]}
@@ -660,7 +651,7 @@ function renderTV(){
   '<div class="tv-join">Emer &amp; Jen Baby Shower</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
   '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in</div>'+
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+
-  '</div>'+tvProgListHTML();
+  '</div>';
  }else if(m==="physical"){var pg=physGame();title="Physical game · "+pg.time;
   left='<div class="tv-qnum">PHYSICAL GAME · PHONES DOWN, PLAY IN THE ROOM</div>'+
   '<div class="tv-q">'+pg.icon+' '+esc(pg.name)+'</div><div class="tv-instr">'+esc(pg.instr)+'</div>'+timerHTML("tv-timer")+
