@@ -3,82 +3,82 @@
 <title>Emer &amp; Jen — Baby Shower Games</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
-*{box-sizing:border-box}html{min-height:100dvh}body{min-height:100dvh;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fdf6ec;color:#2e3a3a}
+*{box-sizing:border-box}html{min-height:100dvh}body{min-height:100dvh;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f1e5;color:#3d2c1e}
 .wrap{max-width:560px;margin:0 auto;padding:14px 16px calc(32px + env(safe-area-inset-bottom))}
-h1{font-size:28px;margin:8px 0 2px;color:#147d82;text-align:center}
-.sub{text-align:center;color:#7a6a58;margin:0 0 18px}
-.card{background:#fff;border:1px solid #f0e2cd;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(90,60,20,.06)}
-h2{margin:0 0 10px;font-size:19px;color:#147d82}
-input,select,textarea{width:100%;padding:14px;scroll-margin-top:12px;border:1.5px solid #e3d5bd;border-radius:12px;font-size:16px;margin:6px 0;background:#fffdf8}
-label{font-size:13px;font-weight:600;color:#7a6a58}
-button{border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer;background:#147d82;color:#fff;width:100%;margin:6px 0}
-button.coral{background:#f2765c}button.ghost{background:#f3e8d3;color:#5a4a35}button:disabled{opacity:.45}
+h1{font-size:28px;margin:8px 0 2px;color:#2f6690;text-align:center}
+.sub{text-align:center;color:#7d6753;margin:0 0 18px}
+.card{background:#fff;border:1px solid #e2d0b4;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(90,60,20,.06)}
+h2{margin:0 0 10px;font-size:19px;color:#2f6690}
+input,select,textarea{width:100%;padding:14px;scroll-margin-top:12px;border:1.5px solid #dcc7a6;border-radius:12px;font-size:16px;margin:6px 0;background:#fffcf5}
+label{font-size:13px;font-weight:600;color:#7d6753}
+button{border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer;background:#2f6690;color:#fff;width:100%;margin:6px 0}
+button.coral{background:#8b5e3c}button.ghost{background:#efe0c9;color:#5c4033}button:disabled{opacity:.45}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .choice{padding:26px 8px;font-size:20px;border-radius:18px}
-.choice.mommy{background:#f2765c}.choice.daddy{background:#147d82}
-.choice.sel{outline:4px solid #2e3a3a;outline-offset:2px}
+.choice.mommy{background:#8b5e3c}.choice.daddy{background:#2f6690}
+.choice.sel{outline:4px solid #3d2c1e;outline-offset:2px}
 .q{font-size:22px;font-weight:700;text-align:center;line-height:1.35;margin:10px 0}
-.qnum{text-align:center;color:#a08b6d;font-weight:700;letter-spacing:.08em;font-size:13px}
+.qnum{text-align:center;color:#a98a68;font-weight:700;letter-spacing:.08em;font-size:13px}
 .big{text-align:center;font-size:20px;font-weight:800}
-.row{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #f3e8d3}
-.row:last-child{border:0}.pts{font-weight:800;color:#147d82}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{background:#f3e8d3;color:#5a4a35;padding:12px 4px;font-size:14px}
-.tabs button.on{background:#147d82;color:#fff}
-.note{font-size:13px;color:#7a6a58;text-align:center}
+.row{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #efe0c9}
+.row:last-child{border:0}.pts{font-weight:800;color:#2f6690}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{background:#efe0c9;color:#5c4033;padding:12px 4px;font-size:14px}
+.tabs button.on{background:#2f6690;color:#fff}
+.note{font-size:13px;color:#7d6753;text-align:center}
 .advice{font-size:17px;line-height:1.5;font-style:italic}
-.pill{display:inline-block;background:#e6f2f2;color:#147d82;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.pill{display:inline-block;background:#e2eef7;color:#2f6690;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .guest-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.guest-link .url{flex:1;min-width:180px;font-size:13px;font-weight:700;color:#5a4a35;word-break:break-all}
+.guest-link .url{flex:1;min-width:180px;font-size:13px;font-weight:700;color:#5c4033;word-break:break-all}
 .guest-link button,.guest-link a{width:auto;margin:0;padding:9px 13px;font-size:13px;border-radius:10px;text-decoration:none;font-weight:800}
-.guest-link a{background:#2e3a3a;color:#fff}
+.guest-link a{background:#3d2c1e;color:#fff}
 
 /* ---------- TV / big-screen leaderboard (?tv=1) ---------- */
-body.tv{height:100dvh;overflow:hidden;background:#fdf6ec}
+body.tv{height:100dvh;overflow:hidden;background:#f8f1e5}
 body.tv .wrap{max-width:none;height:100dvh;padding:2.2vh 2.6vw;display:flex;flex-direction:column}
 body.tv>div.wrap>h1,body.tv>div.wrap>.sub,body.tv #foot{display:none}
 #app{flex:1;min-height:0}
 .tv-head{display:flex;justify-content:space-between;align-items:center;gap:2vw;margin-bottom:1.6vh}
-.tv-title{font-size:clamp(28px,3.2vw,58px);font-weight:900;color:#147d82;line-height:1}
-.tv-title small{display:block;font-size:clamp(14px,1.25vw,24px);color:#7a6a58;font-weight:700;margin-top:.4vh}
-.tv-live{font-size:clamp(14px,1.2vw,22px);font-weight:800;color:#fff;background:#f2765c;border-radius:999px;padding:.55em 1em;white-space:nowrap}
+.tv-title{font-size:clamp(28px,3.2vw,58px);font-weight:900;color:#2f6690;line-height:1}
+.tv-title small{display:block;font-size:clamp(14px,1.25vw,24px);color:#7d6753;font-weight:700;margin-top:.4vh}
+.tv-live{font-size:clamp(14px,1.2vw,22px);font-weight:800;color:#fff;background:#8b5e3c;border-radius:999px;padding:.55em 1em;white-space:nowrap}
 .tv-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:1.6vw;height:calc(100% - 9vh);min-height:0}
-.tv-panel{background:#fff;border:2px solid #f0e2cd;border-radius:26px;padding:2.4vh 2vw;box-shadow:0 8px 28px rgba(90,60,20,.08);min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.tv-panel{background:#fff;border:2px solid #e2d0b4;border-radius:26px;padding:2.4vh 2vw;box-shadow:0 8px 28px rgba(90,60,20,.08);min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .tv-panel h2{font-size:clamp(22px,2vw,38px);margin:0 0 1.4vh}
-.tv-qnum{font-size:clamp(15px,1.25vw,24px);font-weight:900;letter-spacing:.12em;color:#a08b6d;text-align:center}
-.tv-q{font-size:clamp(34px,3.4vw,66px);font-weight:900;line-height:1.14;text-align:center;color:#2e3a3a;margin:1.6vh 0 2.4vh}
+.tv-qnum{font-size:clamp(15px,1.25vw,24px);font-weight:900;letter-spacing:.12em;color:#a98a68;text-align:center}
+.tv-q{font-size:clamp(34px,3.4vw,66px);font-weight:900;line-height:1.14;text-align:center;color:#3d2c1e;margin:1.6vh 0 2.4vh}
 .tv-vote{margin:1.5vh 0}
 .tv-vote-top{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(22px,2vw,38px);font-weight:900}
 .tv-vote-top .n{font-size:clamp(30px,3vw,56px)}
-.tv-bar{height:clamp(20px,3.2vh,36px);background:#f3e8d3;border-radius:999px;overflow:hidden;margin-top:.7vh}
+.tv-bar{height:clamp(20px,3.2vh,36px);background:#efe0c9;border-radius:999px;overflow:hidden;margin-top:.7vh}
 .tv-fill{height:100%;border-radius:999px;transition:width .5s ease;min-width:0}
-.tv-fill.mommy{background:#f2765c}.tv-fill.daddy{background:#147d82}
-.tv-vote.win{outline:4px solid #2e3a3a;outline-offset:8px;border-radius:16px}
+.tv-fill.mommy{background:#8b5e3c}.tv-fill.daddy{background:#2f6690}
+.tv-vote.win{outline:4px solid #3d2c1e;outline-offset:8px;border-radius:16px}
 .tv-answer{text-align:center;font-size:clamp(30px,3vw,56px);font-weight:900;border-radius:20px;padding:1.8vh 1vw;margin-top:2vh;color:#fff}
-.tv-answer.mommy{background:#f2765c}.tv-answer.daddy{background:#147d82}
-.tv-status{text-align:center;font-size:clamp(18px,1.6vw,30px);font-weight:800;color:#7a6a58;margin-top:1.6vh}
+.tv-answer.mommy{background:#8b5e3c}.tv-answer.daddy{background:#2f6690}
+.tv-status{text-align:center;font-size:clamp(18px,1.6vw,30px);font-weight:800;color:#7d6753;margin-top:1.6vh}
 .tv-qr{text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .tv-qr svg{width:min(42vh,34vw);height:auto;max-height:52vh}
-.tv-join{font-size:clamp(24px,2.4vw,44px);font-weight:900;color:#147d82;margin-top:1.2vh}
-.tv-url{font-size:clamp(15px,1.3vw,24px);font-weight:700;color:#7a6a58;word-break:break-all}
+.tv-join{font-size:clamp(24px,2.4vw,44px);font-weight:900;color:#2f6690;margin-top:1.2vh}
+.tv-url{font-size:clamp(15px,1.3vw,24px);font-weight:700;color:#7d6753;word-break:break-all}
 .tv-names{display:flex;flex-wrap:wrap;gap:.6vw;justify-content:center;margin-top:1.4vh}
-.tv-names span{background:#e6f2f2;color:#147d82;font-weight:800;border-radius:999px;padding:.35em .8em;font-size:clamp(15px,1.3vw,24px)}
+.tv-names span{background:#e2eef7;color:#2f6690;font-weight:800;border-radius:999px;padding:.35em .8em;font-size:clamp(15px,1.3vw,24px)}
 .tv-board{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
-.tv-row{display:flex;align-items:center;gap:1vw;border-bottom:2px solid #f3e8d3;padding:.9vh .4vw}
+.tv-row{display:flex;align-items:center;gap:1vw;border-bottom:2px solid #efe0c9;padding:.9vh .4vw}
 .tv-row:last-child{border:0}
-.tv-rank{font-size:clamp(22px,2vw,38px);font-weight:900;color:#a08b6d;width:2.2em;text-align:center;flex:none}
+.tv-rank{font-size:clamp(22px,2vw,38px);font-weight:900;color:#a98a68;width:2.2em;text-align:center;flex:none}
 .tv-name{flex:1;font-size:clamp(24px,2.3vw,44px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tv-pts{font-size:clamp(26px,2.6vw,50px);font-weight:900;color:#147d82;white-space:nowrap}
-.tv-row.top1{background:#fff4d6;border-radius:18px}
+.tv-pts{font-size:clamp(26px,2.6vw,50px);font-weight:900;color:#2f6690;white-space:nowrap}
+.tv-row.top1{background:#f6e8cb;border-radius:18px}
 .tv-row.top2{background:#f6f1e7;border-radius:18px}
-.tv-row.top3{background:#fdeee7;border-radius:18px}
+.tv-row.top3{background:#f1e3d2;border-radius:18px}
 .tv-board.many .tv-row{padding:.45vh .4vw}
 .tv-board.many .tv-name{font-size:clamp(18px,1.6vw,30px)}
 .tv-board.many .tv-pts{font-size:clamp(19px,1.8vw,34px)}
 .tv-board.many .tv-rank{font-size:clamp(16px,1.4vw,26px)}
-.tv-empty{text-align:center;font-size:clamp(20px,1.8vw,34px);font-weight:800;color:#7a6a58;margin:auto}
-.tv-winner{text-align:center;font-size:clamp(36px,4vw,76px);font-weight:900;color:#147d82;line-height:1.15;margin:auto}
-.tv-advice{max-height:18vh;overflow:hidden;margin-top:1.6vh;background:#fff8ec;border:2px solid #f0e2cd;border-radius:18px;padding:1.4vh 1.2vw;font-size:clamp(17px,1.5vw,28px);line-height:1.4}
-.tv-advice b{color:#147d82}
+.tv-empty{text-align:center;font-size:clamp(20px,1.8vw,34px);font-weight:800;color:#7d6753;margin:auto}
+.tv-winner{text-align:center;font-size:clamp(36px,4vw,76px);font-weight:900;color:#2f6690;line-height:1.15;margin:auto}
+.tv-advice{max-height:18vh;overflow:hidden;margin-top:1.6vh;background:#fdf7ea;border:2px solid #e2d0b4;border-radius:18px;padding:1.4vh 1.2vw;font-size:clamp(17px,1.5vw,28px);line-height:1.4}
+.tv-advice b{color:#2f6690}
 @media (max-width:820px){
  body.tv{overflow:auto;height:auto}
  body.tv .wrap{height:auto;min-height:100dvh}
@@ -92,52 +92,112 @@ body.tv>div.wrap>h1,body.tv>div.wrap>.sub,body.tv #foot{display:none}
 .choice .face{width:88px;height:88px;display:block;margin:0 auto 8px}
 .face-sm{width:44px;height:44px}
 .face-tv{width:1.7em;height:1.7em;margin-right:.35em}
-.locked{background:#e6f2f2;border:2px solid #147d82;border-radius:16px;padding:14px;text-align:center;font-size:17px;font-weight:800;color:#147d82;margin:12px 0}
-.locked .sub2{display:block;font-size:14px;color:#5a4a35;font-weight:700;margin-top:4px}
-.answered{text-align:center;font-size:20px;font-weight:900;color:#2e3a3a;background:#fff4d6;border-radius:14px;padding:12px;margin:12px 0}
-@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(242,118,92,.0)}50%{box-shadow:0 0 0 8px rgba(242,118,92,.45)}}
+.locked{background:#e2eef7;border:2px solid #2f6690;border-radius:16px;padding:14px;text-align:center;font-size:17px;font-weight:800;color:#2f6690;margin:12px 0}
+.locked .sub2{display:block;font-size:14px;color:#5c4033;font-weight:700;margin-top:4px}
+.answered{text-align:center;font-size:20px;font-weight:900;color:#3d2c1e;background:#f6e8cb;border-radius:14px;padding:12px;margin:12px 0}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(139,94,60,.0)}50%{box-shadow:0 0 0 8px rgba(139,94,60,.45)}}
 .pulse{animation:pulseGlow 1s ease-in-out infinite}
 .tv-vote-top>span:first-child{display:flex;align-items:center}
 .tv-answer .face{width:1.5em;height:1.5em;margin-right:.3em}
 
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu button{background:#f3e8d3;color:#5a4a35;padding:13px 6px;font-size:14px}
-.menu button.on{background:#147d82;color:#fff}.menu button.wide{grid-column:1/-1}
-.flow{font-size:14px;line-height:1.55}.flow b{color:#147d82}.flow .tag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#e6f2f2;color:#147d82}
-.flow .tag.phys{background:#fdeee7;color:#c24e35}
-.timer{font-size:56px;font-weight:900;text-align:center;color:#147d82;font-variant-numeric:tabular-nums;line-height:1.1}
-.timer.done{color:#f2765c}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu button{background:#efe0c9;color:#5c4033;padding:13px 6px;font-size:14px}
+.menu button.on{background:#2f6690;color:#fff}.menu button.wide{grid-column:1/-1}
+.flow{font-size:14px;line-height:1.55}.flow b{color:#2f6690}.flow .tag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#e2eef7;color:#2f6690}
+.flow .tag.phys{background:#f1e3d2;color:#6f4525}
+.timer{font-size:56px;font-weight:900;text-align:center;color:#2f6690;font-variant-numeric:tabular-nums;line-height:1.1}
+.timer.done{color:#8b5e3c}
 .tbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tbtns button{padding:12px 4px;font-size:14px}
-.score-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #f3e8d3}
+.score-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #efe0c9}
 .score-row .nm{flex:1;font-weight:700}.score-row button{width:auto;padding:9px 13px;margin:0;font-size:15px}
-.tv-timer{font-size:clamp(64px,9vw,150px);font-weight:900;text-align:center;color:#147d82;font-variant-numeric:tabular-nums;line-height:1.05}
-.tv-timer.done{color:#f2765c}
+.tv-timer{font-size:clamp(64px,9vw,150px);font-weight:900;text-align:center;color:#2f6690;font-variant-numeric:tabular-nums;line-height:1.05}
+.tv-timer.done{color:#8b5e3c}
 .tv-instr{font-size:clamp(22px,2.3vw,42px);line-height:1.4;font-weight:700;text-align:center}
 .tv-flow{font-size:clamp(17px,1.7vw,30px);line-height:1.65;font-weight:700}
-.tv-flow b{color:#147d82}
+.tv-flow b{color:#2f6690}
 
-.program-now{background:#147d82;color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.program-now{background:#2f6690;color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .program-now .lbl{font-size:11px;font-weight:900;letter-spacing:.12em;opacity:.85}
 .program-now .ttl{font-size:20px;font-weight:900;line-height:1.25}
 .program-now .nxt{font-size:14px;font-weight:700;opacity:.92;margin-top:4px}
-.seg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:#2e3a3a;border:2px solid #f0e2cd;padding:10px 12px;margin:6px 0;font-size:14px}
-.seg .tm{font-weight:900;color:#147d82;min-width:52px}
+.seg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:#3d2c1e;border:2px solid #e2d0b4;padding:10px 12px;margin:6px 0;font-size:14px}
+.seg .tm{font-weight:900;color:#2f6690;min-width:52px}
 .seg .st{margin-left:auto;font-weight:900}
-.seg.current{background:#e6f2f2;border-color:#147d82;box-shadow:0 0 0 2px #147d82 inset}
+.seg.current{background:#e2eef7;border-color:#2f6690;box-shadow:0 0 0 2px #2f6690 inset}
 .seg.done{opacity:.55}.seg.done .ttl2{text-decoration:line-through}
-.nownext{background:#e6f2f2;border:2px solid #bfe0e0;border-radius:14px;padding:10px 14px;font-weight:800;color:#147d82;margin-bottom:12px;line-height:1.45}
-.tv-program{margin-top:1.2vh;background:#fff;border:2px solid #f0e2cd;border-radius:18px;padding:1vh 1.2vw}
-.tv-program .tv-now{display:flex;justify-content:space-between;gap:2vw;font-weight:900;font-size:clamp(18px,1.7vw,32px);color:#147d82}
-.tv-program .tv-now .next{color:#7a6a58;text-align:right}
-.tv-sched{display:flex;flex-wrap:wrap;gap:.35vh .9vw;margin-top:.7vh;font-size:clamp(12px,1.02vw,19px);font-weight:700;color:#7a6a58;line-height:1.35}
-.tv-sched span{white-space:nowrap}.tv-sched b{color:#147d82}
-.tv-sched .cur{background:#147d82;color:#fff;border-radius:999px;padding:.12em .65em}.tv-sched .cur b{color:#fff}
+.nownext{background:#e2eef7;border:2px solid #b7d4ea;border-radius:14px;padding:10px 14px;font-weight:800;color:#2f6690;margin-bottom:12px;line-height:1.45}
+.tv-program{margin-top:1.2vh;background:#fff;border:2px solid #e2d0b4;border-radius:18px;padding:1vh 1.2vw}
+.tv-program .tv-now{display:flex;justify-content:space-between;gap:2vw;font-weight:900;font-size:clamp(18px,1.7vw,32px);color:#2f6690}
+.tv-program .tv-now .next{color:#7d6753;text-align:right}
+.tv-sched{display:flex;flex-wrap:wrap;gap:.35vh .9vw;margin-top:.7vh;font-size:clamp(12px,1.02vw,19px);font-weight:700;color:#7d6753;line-height:1.35}
+.tv-sched span{white-space:nowrap}.tv-sched b{color:#2f6690}
+.tv-sched .cur{background:#2f6690;color:#fff;border-radius:999px;padding:.12em .65em}.tv-sched .cur b{color:#fff}
 .tv-sched .done{opacity:.45;text-decoration:line-through}
 body.tv .tv-grid{height:calc(100% - 21vh)}
 .tv-qr svg{width:min(30vh,26vw);max-height:34vh}.tv-prog-list{columns:2;column-gap:2vw;font-size:clamp(12px,1.05vw,19px);line-height:1.45;font-weight:700;text-align:left}
-.tv-prog-list b{color:#147d82}.tv-prog-list .cur{background:#e6f2f2;border-radius:10px;padding:0 .4em}
+.tv-prog-list b{color:#2f6690}.tv-prog-list .cur{background:#e2eef7;border-radius:10px;padding:0 .4em}
 .tv-prog-list .done{opacity:.45;text-decoration:line-through}
+
+/* ---- brown + blue baby theme ---- */
+body{background:
+ radial-gradient(circle at 12% 8%,rgba(127,179,217,.28) 0 90px,transparent 91px),
+ radial-gradient(circle at 88% 4%,rgba(201,162,122,.30) 0 70px,transparent 71px),
+ radial-gradient(rgba(127,179,217,.35) 2.2px,transparent 2.6px),
+ radial-gradient(rgba(169,124,80,.30) 2px,transparent 2.4px),
+ linear-gradient(180deg,#f3ead9 0,#f8f1e5 34%,#eaf3fa 100%);
+ background-size:auto,auto,54px 54px,54px 54px,auto;background-position:0 0,0 0,0 0,27px 27px,0 0}
+body.tv{background:
+ radial-gradient(circle at 8% 0%,rgba(127,179,217,.35) 0 160px,transparent 161px),
+ radial-gradient(circle at 96% 6%,rgba(201,162,122,.35) 0 130px,transparent 131px),
+ radial-gradient(rgba(127,179,217,.30) 2.4px,transparent 2.8px),
+ linear-gradient(180deg,#f3ead9,#eaf3fa);
+ background-size:auto,auto,64px 64px,auto}
+h1{color:#5c4033;letter-spacing:.01em}
+h1 .ic{width:34px;height:34px;vertical-align:-7px}
+.sub{color:#7d6753;margin-bottom:4px}
+.baby-strip{display:flex;justify-content:center;gap:14px;margin:2px 0 10px}
+.baby-strip .ic{width:30px;height:30px;filter:drop-shadow(0 2px 3px rgba(92,64,51,.18))}
+.ic{width:1.15em;height:1.15em;vertical-align:-.18em}
+.card{background:rgba(255,252,246,.96);border:1.5px solid #e2d0b4;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(92,64,51,.10)}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;
+ background:radial-gradient(circle at 10px -4px,#7fb3d9 9px,transparent 10px),radial-gradient(circle at 32px -4px,#c9a27a 9px,transparent 10px);
+ background-size:44px 12px;background-repeat:repeat-x;opacity:.85}
+.card>*:first-child{margin-top:4px}
+h2{color:#2f6690}
+button{background:linear-gradient(180deg,#3a76a6,#2f6690);border-radius:999px;box-shadow:0 3px 10px rgba(47,102,144,.25)}
+button.coral{background:linear-gradient(180deg,#a97c50,#8b5e3c);box-shadow:0 3px 10px rgba(139,94,60,.30)}
+button.ghost{background:#efe0c9;color:#5c4033;box-shadow:none}
+input,select,textarea{border-color:#cdb894;background:#fffdf8}
+input:focus,select:focus,textarea:focus{outline:3px solid #b7d4ea;border-color:#7fb3d9}
+.choice.mommy{background:linear-gradient(180deg,#a97c50,#8b5e3c)}
+.choice.daddy{background:linear-gradient(180deg,#5b93bd,#2f6690)}
+.choice{outline:2px dashed rgba(255,255,255,.75);outline-offset:-9px}
+.choice.sel{outline:4px solid #3d2c1e;outline-offset:2px}
+.face{border-color:#f8f1e5}
+.tabs button,.menu button{background:#efe0c9;color:#5c4033;box-shadow:none}
+.tabs button.on,.menu button.on{background:linear-gradient(180deg,#3a76a6,#2f6690);color:#fff}
+.pill{background:#e2eef7;color:#2f6690}
+.nownext{background:#e2eef7;border-color:#b7d4ea;color:#2f6690}
+.program-now{background:linear-gradient(135deg,#5c4033,#8b5e3c 55%,#2f6690)}
+.seg{border-color:#e2d0b4}.seg.current{background:#e2eef7;border-color:#2f6690;box-shadow:0 0 0 2px #2f6690 inset}
+.locked{background:#e2eef7;border-color:#2f6690;color:#2f6690}
+.timer,.tv-timer{color:#2f6690}.timer.done,.tv-timer.done{color:#8b5e3c}
+.tv-title{color:#5c4033}.tv-title .ic{width:.95em;height:.95em;vertical-align:-.1em}
+.tv-live{background:#8b5e3c}
+.tv-panel{background:rgba(255,252,246,.97);border-color:#e2d0b4;position:relative}
+.tv-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;
+ background:radial-gradient(circle at 14px -6px,#7fb3d9 12px,transparent 13px),radial-gradient(circle at 44px -6px,#c9a27a 12px,transparent 13px);
+ background-size:60px 16px;background-repeat:repeat-x;opacity:.85}
+.tv-fill.mommy{background:linear-gradient(90deg,#c9a27a,#8b5e3c)}
+.tv-fill.daddy{background:linear-gradient(90deg,#7fb3d9,#2f6690)}
+.tv-answer.mommy{background:#8b5e3c}.tv-answer.daddy{background:#2f6690}
+.tv-row.top1{background:#f6e8cb}.tv-row.top2{background:#e2eef7}.tv-row.top3{background:#f1e3d2}
+.tv-names span{background:#e2eef7;color:#2f6690}
+.tv-program{border-color:#e2d0b4;background:rgba(255,252,246,.97)}
+.tv-sched .cur{background:#2f6690}
+.tv-advice{background:#fdf7ea;border-color:#e2d0b4}
+.flow .tag{background:#e2eef7;color:#2f6690}.flow .tag.phys{background:#f1e3d2;color:#6f4525}
 </style></head><body><div class="wrap">
-<h1>🍼 Emer &amp; Jen</h1><p class="sub">Baby Shower Games · Physical + Digital</p>
+<h1><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M8 3h8l4 5-3 2v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-6L4 8z' fill='#7fb3d9'/><path d='M8 3a4 4 0 0 0 8 0' fill='none' stroke='#8b5e3c' stroke-width='1.8'/><circle cx='10' cy='17' r='1' fill='#fff'/><circle cx='14' cy='17' r='1' fill='#fff'/></svg> Emer &amp; Jen</h1><p class="sub">Baby Shower Games · Physical + Digital</p><div class="baby-strip" aria-hidden="true"><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='12' cy='8' rx='6' ry='7' fill='#7fb3d9'/><path d='M12 15l-1 2h2z' fill='#8b5e3c'/><path d='M12 17c0 2-2 2-2 4' fill='none' stroke='#8b5e3c' stroke-width='1.5'/></svg><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M8 3h8l4 5-3 2v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-6L4 8z' fill='#7fb3d9'/><path d='M8 3a4 4 0 0 0 8 0' fill='none' stroke='#8b5e3c' stroke-width='1.8'/><circle cx='10' cy='17' r='1' fill='#fff'/><circle cx='14' cy='17' r='1' fill='#fff'/></svg><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='6' cy='6' r='3' fill='#a97c50'/><circle cx='18' cy='6' r='3' fill='#a97c50'/><circle cx='6' cy='6' r='1.4' fill='#e8d5bd'/><circle cx='18' cy='6' r='1.4' fill='#e8d5bd'/><circle cx='12' cy='11' r='6' fill='#b98a5e'/><ellipse cx='12' cy='13.5' rx='3' ry='2.2' fill='#f0e0c8'/><circle cx='10' cy='10' r='.9' fill='#3d2c1e'/><circle cx='14' cy='10' r='.9' fill='#3d2c1e'/><ellipse cx='12' cy='12.6' rx='1.1' ry='.8' fill='#5c4033'/><path d='M5 21a7 4.5 0 0 1 14 0z' fill='#a97c50'/></svg><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M10 2h4l-.5 3h-3z' fill='#c9a27a'/><rect x='8' y='5' width='8' height='3' rx='1' fill='#8b5e3c'/><path d='M9 8h6l1 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8z' fill='#dceef8' stroke='#7fb3d9' stroke-width='1.4'/><path d='M9 15h6' stroke='#7fb3d9' stroke-width='1.6'/></svg><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 8a4.5 4.5 0 0 1-1 9z' fill='#dceef8' stroke='#7fb3d9' stroke-width='1.4'/></svg><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='9' cy='14' rx='3.4' ry='5' fill='#c9a27a' transform='rotate(-12 9 14)'/><circle cx='5.5' cy='7' r='1.5' fill='#c9a27a'/><circle cx='8.5' cy='5.8' r='1.6' fill='#c9a27a'/><circle cx='11.5' cy='6.2' r='1.4' fill='#c9a27a'/><ellipse cx='17' cy='16' rx='2.6' ry='4' fill='#7fb3d9' transform='rotate(12 17 16)'/><circle cx='20' cy='10.5' r='1.2' fill='#7fb3d9'/><circle cx='17.5' cy='9.5' r='1.3' fill='#7fb3d9'/></svg><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3l2.5 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.3 2.9 1.2-5.9L3.5 9.3l6-.7z' fill='#c9a27a'/></svg></div>
 <div id="app"><div class="card"><p class="big">Loading…</p></div></div>
 <p class="note" id="foot"></p></div>
 <script>
@@ -151,32 +211,32 @@ var QUESTIONS=[
 "Who will give the baby more sugary treats?"];
 
 var PHYSICAL=[
-{id:"relay",icon:"🎈",name:"Balloon Baby Relay",time:"10:55",dur:120,
+{id:"relay",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='12' cy='8' rx='6' ry='7' fill='#7fb3d9'/><path d='M12 15l-1 2h2z' fill='#8b5e3c'/><path d='M12 17c0 2-2 2-2 4' fill='none' stroke='#8b5e3c' stroke-width='1.5'/></svg>",name:"Balloon Baby Relay",time:"10:55",dur:120,
  instr:"Teams relay the balloon baby between knees — no hands! Drop it = baby falls, restart that leg. First team home wins.",
  score:"Host taps +5 for each winning-team player, +2 runners-up."},
-{id:"diaper",icon:"🧷",name:"Diaper the Balloon",time:"11:05",dur:120,
+{id:"diaper",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M8 3h8l4 5-3 2v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-6L4 8z' fill='#7fb3d9'/><path d='M8 3a4 4 0 0 0 8 0' fill='none' stroke='#8b5e3c' stroke-width='1.8'/><circle cx='10' cy='17' r='1' fill='#fff'/><circle cx='14' cy='17' r='1' fill='#fff'/></svg>",name:"Diaper the Balloon",time:"11:05",dur:120,
  instr:"Pairs tape a tissue diaper on the balloon baby without popping it. Fastest neat diaper wins — Jen judges!",
  score:"Host taps +5 winners, +2 runners-up."},
-{id:"wake",icon:"😴",name:"Don't Wake the Baby",time:"11:15",dur:180,
+{id:"wake",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M19 14A8 8 0 1 1 10 5a6.5 6.5 0 0 0 9 9z' fill='#c9a27a'/><path d='M18 4l.7 1.8L20.5 6.5l-1.8.7L18 9l-.7-1.8L15.5 6.5l1.8-.7z' fill='#7fb3d9'/></svg>",name:"Don't Wake the Baby",time:"11:15",dur:180,
  instr:"Pass the balloon baby gently while music plays. Music stops = holder does a toddler dance. Don't pop, don't drop!",
  score:"Host taps +1 each round survived, +5 last one standing."},
-{id:"bottle",icon:"🍼",name:"Baby Bottle Chug",time:"12:05",dur:60,
+{id:"bottle",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M10 2h4l-.5 3h-3z' fill='#c9a27a'/><rect x='8' y='5' width='8' height='3' rx='1' fill='#8b5e3c'/><path d='M9 8h6l1 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8z' fill='#dceef8' stroke='#7fb3d9' stroke-width='1.4'/><path d='M9 15h6' stroke='#7fb3d9' stroke-width='1.6'/></svg>",name:"Baby Bottle Chug",time:"12:05",dur:60,
  instr:"Volunteers drink from a baby bottle — no hands! Fastest empty bottle wins.",
  score:"Host taps +5 winner, +2 runners-up."},
-{id:"talk",icon:"👶",name:"Baby Talk — Hard Mode",time:"12:15",dur:60,
+{id:"talk",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='6' cy='6' r='3' fill='#a97c50'/><circle cx='18' cy='6' r='3' fill='#a97c50'/><circle cx='6' cy='6' r='1.4' fill='#e8d5bd'/><circle cx='18' cy='6' r='1.4' fill='#e8d5bd'/><circle cx='12' cy='11' r='6' fill='#b98a5e'/><ellipse cx='12' cy='13.5' rx='3' ry='2.2' fill='#f0e0c8'/><circle cx='10' cy='10' r='.9' fill='#3d2c1e'/><circle cx='14' cy='10' r='.9' fill='#3d2c1e'/><ellipse cx='12' cy='12.6' rx='1.1' ry='.8' fill='#5c4033'/><path d='M5 21a7 4.5 0 0 1 14 0z' fill='#a97c50'/></svg>",name:"Baby Talk — Hard Mode",time:"12:15",dur:60,
  instr:"No words, only baby sounds + gestures. Team guesses the full phrase in 60 seconds per turn.",
  score:"Host taps +2 per phrase guessed."}];
 var PROGRAM=[
 {time:"10:00",title:"Setup — Set + Pao",short:"Setup",mode:"lobby"},
 {time:"10:30",title:"Guests arrive · QR join, predictions + advice",short:"Guests + QR",mode:"lobby"},
 {time:"10:45",title:"Opening + prayer (assigned)",short:"Opening + prayer",mode:"lobby"},
-{time:"10:55",title:"🎈 Balloon Baby Relay",short:"🎈 Relay",mode:"physical",game:"relay"},
-{time:"11:05",title:"🧷 Diaper the Balloon",short:"🧷 Diaper Balloon",mode:"physical",game:"diaper"},
-{time:"11:15",title:"😴 Don't Wake the Baby",short:"😴 Don't Wake Baby",mode:"physical",game:"wake"},
+{time:"10:55",title:"Balloon Baby Relay",short:"Relay",mode:"physical",game:"relay"},
+{time:"11:05",title:"Diaper the Balloon",short:"Diaper Balloon",mode:"physical",game:"diaper"},
+{time:"11:15",title:"Don't Wake the Baby",short:"Don't Wake Baby",mode:"physical",game:"wake"},
 {time:"11:25",title:"Lunch · predictions + advice on phones",short:"Lunch",mode:"predictions"},
-{time:"12:05",title:"🍼 Baby Bottle Chug",short:"🍼 Bottle Chug",mode:"physical",game:"bottle"},
-{time:"12:15",title:"👶 Baby Talk — Hard Mode",short:"👶 Baby Talk",mode:"physical",game:"talk"},
-{time:"12:30",title:"📱 Mommy or Daddy finale (16 Qs)",short:"📱 Mommy or Daddy",mode:"mommy"},
+{time:"12:05",title:"Baby Bottle Chug",short:"Bottle Chug",mode:"physical",game:"bottle"},
+{time:"12:15",title:"Baby Talk — Hard Mode",short:"Baby Talk",mode:"physical",game:"talk"},
+{time:"12:30",title:"Mommy or Daddy finale (16 Qs)",short:"Mommy or Daddy",mode:"mommy"},
 {time:"12:45",title:"Gifts",short:"Gifts",mode:"leaderboard"},
 {time:"1:05",title:"Closing prayer (assigned) + group photo",short:"Closing + photo",mode:"leaderboard"},
 {time:"1:15",title:"Cake · mingle · photos",short:"Cake + photos",mode:"leaderboard"},
@@ -191,26 +251,26 @@ function goSegment(i){i=Math.max(0,Math.min(PROGRAM.length-1,i));var seg=PROGRAM
  else patch("",{segment:i,mode:seg.mode})}
 function nextSegment(){goSegment(segIdx()+1)}
 function flowHTML(){var cur=segIdx();return PROGRAM.map(function(f,i){
- return '<div class="row"><span>'+(i<cur?"✅ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</span></div>'}).join("")+
+ return '<div class="row"><span>'+(i<cur?"✓ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</span></div>'}).join("")+
  '<p class="note">Room booked 10:00am–3:00pm · program 10:30–2:00 · extra hour is buffer, no rush.</p>'}
 function nowNextHTML(){var c=curSeg(),n=nextSeg();
- return '<div class="nownext">▶️ Now '+c.time+' · '+esc(c.title)+(n?'<br>⏭️ Next '+n.time+' · '+esc(n.title):'<br>🏁 Last segment')+'</div>'}
+ return '<div class="nownext">▶️ Now '+c.time+' · '+esc(c.title)+(n?'<br>» Next '+n.time+' · '+esc(n.title):'<br>Last segment')+'</div>'}
 function hostProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
- var h='<div class="card"><h2>🎉 Program sequence</h2><div class="program-now"><div class="lbl">NOW · '+c.time+'</div><div class="ttl">'+esc(c.title)+'</div>'+
+ var h='<div class="card"><h2>Program sequence</h2><div class="program-now"><div class="lbl">NOW · '+c.time+'</div><div class="ttl">'+esc(c.title)+'</div>'+
  (n?'<div class="nxt">Next '+n.time+' · '+esc(n.title)+'</div>':'<div class="nxt">Last segment</div>')+'</div>';
- if(n)h+='<button class="coral" onclick="nextSegment()">⏭️ Next: '+n.time+' '+esc(n.short)+' →</button>';
+ if(n)h+='<button class="coral" onclick="nextSegment()">» Next: '+n.time+' '+esc(n.short)+' →</button>';
  h+=PROGRAM.map(function(f,i){
-  return '<button class="seg'+(i===cur?" current":i<cur?" done":"")+'" onclick="goSegment('+i+')"><span class="tm">'+f.time+'</span><span class="ttl2">'+esc(f.title)+'</span><span class="st">'+(i<cur?"✅":i===cur?"▶️ NOW":"")+'</span></button>'}).join("");
+  return '<button class="seg'+(i===cur?" current":i<cur?" done":"")+'" onclick="goSegment('+i+')"><span class="tm">'+f.time+'</span><span class="ttl2">'+esc(f.title)+'</span><span class="st">'+(i<cur?"✓":i===cur?"▶️ NOW":"")+'</span></button>'}).join("");
  h+='<p class="note">Tap any segment to switch guests + TV. Room booked 10:00am–3:00pm — program ends ~2:00, extra hour buffer/mingle/pack-up. Don\'t stretch it.</p></div>';
  return h}
 function tvProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
  return '<div class="tv-program"><div class="tv-now"><span>▶️ NOW '+c.time+' · '+esc(c.title)+'</span>'+
- '<span class="next">'+(n?"⏭️ NEXT "+n.time+" · "+esc(n.short):"🏁 Last segment")+'</span></div>'+
+ '<span class="next">'+(n?"» NEXT "+n.time+" · "+esc(n.short):"Last segment")+'</span></div>'+
  '<div class="tv-sched">'+PROGRAM.map(function(f,i){
   return '<span class="'+(i===cur?"cur":i<cur?"done":"")+'"><b>'+f.time+'</b> '+esc(f.short)+'</span>'}).join("")+'</div></div>'}
 function tvProgListHTML(){var cur=segIdx();
  return '<div class="tv-prog-list">'+PROGRAM.map(function(f,i){
-  return '<div class="'+(i===cur?"cur":i<cur?"done":"")+'">'+(i<cur?"✅ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</div>'}).join("")+'</div>'}
+  return '<div class="'+(i===cur?"cur":i<cur?"done":"")+'">'+(i<cur?"✓ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</div>'}).join("")+'</div>'}
 function mode(){if(S&&S.mode)return S.mode;var g=game();return g.phase==="lobby"?"lobby":"mommy"}
 function phys(){return (S&&S.physical)||{gameId:"relay",timer:{dur:120,left:120,running:false,endsAt:0}}}
 function physGame(){var id=phys().gameId;for(var i=0;i<PHYSICAL.length;i++)if(PHYSICAL[i].id===id)return PHYSICAL[i];return PHYSICAL[0]}
@@ -252,14 +312,14 @@ function boardHTML(){var b=board();if(!b.length)return'<p class="note">No player
 function winnerNames(b){if(!b.length||b[0].pts===0)return"";return b.filter(function(r){return r.pts===b[0].pts}).map(function(r){return r.name}).join(" & ")}
 function qrHTML(){try{var q=qrcode(0,"M");q.addData(GUEST_URL);q.make();
  return q.createSvgTag({cellSize:6,margin:10,scalable:true})}catch(e){return""}}
-function copyGuestLink(){var done=function(){var e=document.getElementById("copymsg");if(e)e.textContent="Copied! ✅"};
+function copyGuestLink(){var done=function(){var e=document.getElementById("copymsg");if(e)e.textContent="Copied! ✓"};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(GUEST_URL).then(done).catch(function(){fallbackCopy();done()});
  else{fallbackCopy();done()}}
 function fallbackCopy(){var t=document.createElement("textarea");t.value=GUEST_URL;document.body.appendChild(t);t.select();
  try{document.execCommand("copy")}catch(e){}document.body.removeChild(t)}
-function guestLinkHTML(){return '<div class="card" style="padding:12px 14px"><div class="guest-link"><span class="url">👥 Guest link: '+esc(GUEST_URL)+'</span>'+
- '<button class="ghost" onclick="copyGuestLink()">📋 Copy</button>'+
- '<a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener">📺 TV display</a>'+
+function guestLinkHTML(){return '<div class="card" style="padding:12px 14px"><div class="guest-link"><span class="url">Guest link: '+esc(GUEST_URL)+'</span>'+
+ '<button class="ghost" onclick="copyGuestLink()">Copy</button>'+
+ '<a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener">TV display</a>'+
  '<span class="pill">'+Object.keys(players()).length+' joined</span></div>'+
  '<p class="note" style="margin:6px 0 0">Guests scan the big QR on the TV. <span id="copymsg"></span></p></div>'}
 
@@ -275,8 +335,8 @@ function renderGuest(){
   '<button class="'+(tab==="pred"?"on":"")+'" onclick="tab=\'pred\';render()">Predictions</button>'+
   '<button class="'+(tab==="adv"?"on":"")+'" onclick="tab=\'adv\';render()">Advice</button></div>';
   if(tab==="game"){
-   if(g.phase==="lobby")h+='<div class="card"><p class="big">Hi '+esc(myName)+'! 👋</p><p class="note">Waiting for the host to start…<br>'+Object.keys(players()).length+' player(s) in.</p></div>';
-   else if(g.phase==="final"){var b=board();h+='<div class="card"><h2>🏆 Final leaderboard</h2>'+boardHTML()+
+   if(g.phase==="lobby")h+='<div class="card"><p class="big">Hi '+esc(myName)+'! </p><p class="note">Waiting for the host to start…<br>'+Object.keys(players()).length+' player(s) in.</p></div>';
+   else if(g.phase==="final"){var b=board();h+='<div class="card"><h2>★ Final leaderboard</h2>'+boardHTML()+
      (b.length?'<p class="big">Winner: '+esc(b[0].name)+'!</p>':"")+'</div>'}
    else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
     if(pendingVote&&pendingVote.q===q&&!my)my=pendingVote.choice;
@@ -284,20 +344,20 @@ function renderGuest(){
     h+='<div class="card"><div class="qnum">QUESTION '+(q+1)+' / 16</div><div class="q">'+esc(QUESTIONS[q])+'</div>';
     if(g.phase==="reveal"&&ans){
      h+='<p class="big">'+face(ans,"face-sm")+' Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</p>'+
-     '<p class="big">'+(my===ans?"✅ You got it! +1":my?"❌ You picked "+(my==="mommy"?"Mommy":"Daddy"):"You didn't vote")+'</p>'+
+     '<p class="big">'+(my===ans?"✓ You got it! +1":my?"✕ You picked "+(my==="mommy"?"Mommy":"Daddy"):"You didn't vote")+'</p>'+
      '<div class="locked">Your score: '+(scores()[me]||0)+' pts<span class="sub2">Waiting for host — next question coming…</span></div>';
     }else{
-     h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">'+face("mommy")+(my==="mommy"?"✅ ":"")+'Mommy<br><small>Jen</small></button>'+
-     '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">'+face("daddy")+(my==="daddy"?"✅ ":"")+'Daddy<br><small>Emer</small></button></div>';
-     if(my)h+='<div class="locked">✅ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Waiting for host reveal… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
+     h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">'+face("mommy")+(my==="mommy"?"✓ ":"")+'Mommy<br><small>Jen</small></button>'+
+     '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">'+face("daddy")+(my==="daddy"?"✓ ":"")+'Daddy<br><small>Emer</small></button></div>';
+     if(my)h+='<div class="locked">✓ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Waiting for host reveal… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
      else h+='<p class="note">Tap Jen or Emer — your guess locks in instantly.<br>'+answered+'/'+totalP+' answered</p>';
     }
     h+='</div><div class="card"><h2>Leaderboard</h2>'+boardHTML()+'</div>';
    }
-   if(g.featuredAdvice)h+='<div class="card"><h2>💌 Advice for Emer &amp; Jen</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>';
+   if(g.featuredAdvice)h+='<div class="card"><h2>Advice for Emer &amp; Jen</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>';
   }
   if(tab==="pred"){var p=(S.predictions||{})[me]||{};
-   h+='<div class="card"><h2>🔮 Baby predictions</h2><p class="note">Baby is 3 months in the tummy — take your best guess!</p>'+
+   h+='<div class="card"><h2>Baby predictions</h2><p class="note">Baby is 3 months in the tummy — take your best guess!</p>'+
    '<label>Gender</label><select id="pg"><option value="">—</option><option '+(p.gender==="Boy"?"selected":"")+'>Boy</option><option '+(p.gender==="Girl"?"selected":"")+'>Girl</option></select>'+
    '<label>Due date</label><input id="pd" type="date" value="'+esc(p.due||"")+'">'+
    '<label>Birth weight</label><input id="pw" placeholder="e.g. 3.2 kg" value="'+esc(p.weight||"")+'">'+
@@ -307,7 +367,7 @@ function renderGuest(){
    '<button onclick="savePred()">Save predictions</button><p class="note" id="predmsg"></p></div>';
   }
   if(tab==="adv"){
-   h+='<div class="card"><h2>💌 Advice for Emer &amp; Jen</h2>'+
+   h+='<div class="card"><h2>Advice for Emer &amp; Jen</h2>'+
    '<textarea id="adv" rows="4" placeholder="Funny or sincere — your best parenting advice…"></textarea>'+
    '<button class="coral" onclick="saveAdvice()">Send advice card</button><p class="note" id="advmsg"></p></div>';
   }
@@ -320,50 +380,50 @@ function join(){var n=document.getElementById("nm").value.trim();if(!n)return;
 function vote(c){pendingVote={q:game().q,choice:c};render();put("votes/"+game().q+"/"+me,c)}
 function savePred(){if(document.activeElement)document.activeElement.blur();put("predictions/"+me,{name:myName,gender:val("pg"),due:val("pd"),weight:val("pw"),
  looks:val("pl"),firstWord:val("pf"),nameIdea:val("pn")}).then(function(){
- var e=document.getElementById("predmsg");if(e)e.textContent="Saved! ✅"})}
+ var e=document.getElementById("predmsg");if(e)e.textContent="Saved! ✓"})}
 function saveAdvice(){var t=val("adv").trim();if(!t)return;if(document.activeElement)document.activeElement.blur();
  put("advice/"+me+"_"+Date.now(),{name:myName,text:t,ts:Date.now()}).then(function(){
- var e=document.getElementById("advmsg");if(e)e.textContent="Sent! ✅";var a=document.getElementById("adv");if(a)a.value=""})}
+ var e=document.getElementById("advmsg");if(e)e.textContent="Sent! ✓";var a=document.getElementById("adv");if(a)a.value=""})}
 function val(id){var e=document.getElementById(id);return e?e.value:""}
 
 /* ---------- HOST ---------- */
 function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0};
  Object.keys(v).forEach(function(id){counts[v[id]]++});
- var h='<div class="card"><a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener" style="display:block;text-align:center;background:#2e3a3a;color:#fff;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;text-decoration:none">📺 Open TV leaderboard</a><p class="note">Open this on the monitor/TV — big leaderboard, question &amp; QR. Display only.</p></div>';
+ var h='<div class="card"><a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener" style="display:block;text-align:center;background:#3d2c1e;color:#fff;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;text-decoration:none">Open TV leaderboard</a><p class="note">Open this on the monitor/TV — big leaderboard, question &amp; QR. Display only.</p></div>';
  h+=guestLinkHTML();
- h+='<div class="card"><h2>🎮 Host control</h2>';
+ h+='<div class="card"><h2>Host control</h2>';
  if(g.phase==="lobby")h+='<p class="note">Jen sits &amp; judges, Emer plays. Start when everyone is in.</p>'+
   '<button onclick="setGame({phase:\'question\',q:0})">▶ Start Mommy or Daddy</button>';
- else if(g.phase==="final")h+='<p class="big">🏆 Game finished</p>'+boardHTML();
+ else if(g.phase==="final")h+='<p class="big">★ Game finished</p>'+boardHTML();
  else{
   var answeredH=Object.keys(v).length,totalH=Object.keys(players()).length,allIn=totalH>0&&answeredH>=totalH;
   h+='<div class="qnum">QUESTION '+(q+1)+' / 16 · '+g.phase.toUpperCase()+'</div><div class="q">'+esc(QUESTIONS[q])+'</div>'+
   '<div class="answered">'+answeredH+' / '+totalH+' answered</div>'+
   '<p class="note">Votes: Mommy (Jen) '+counts.mommy+' · Daddy (Emer) '+counts.daddy+'</p>';
   if(g.phase==="question"){
-   h+='<p class="big">'+(allIn?"🎉 Everyone answered! Reveal now 👇":"Ask Emer &amp; Jen, then tap their answer to reveal:")+'</p><div class="choices">'+
+   h+='<p class="big">'+(allIn?"Everyone answered! Reveal now ":"Ask Emer &amp; Jen, then tap their answer to reveal:")+'</p><div class="choices">'+
    '<button class="choice mommy'+(allIn?" pulse":"")+'" onclick="reveal(\'mommy\')">'+face("mommy")+'Mommy<br><small>Jen</small></button>'+
    '<button class="choice daddy'+(allIn?" pulse":"")+'" onclick="reveal(\'daddy\')">'+face("daddy")+'Daddy<br><small>Emer</small></button></div>';
   }else{
    h+='<p class="big">'+face((g.answers||{})[q],"face-sm")+' Answer: '+(((g.answers||{})[q]==="mommy")?"Mommy (Jen)":"Daddy (Emer)")+'</p>';
    if(q<15)h+='<button class="coral pulse" onclick="setGame({phase:\'question\',q:'+(q+1)+'})">▶ Next question '+(q+2)+' / 16 →</button>';
-   else h+='<button class="coral" onclick="setGame({phase:\'final\'})">🏆 Show final leaderboard</button>';
+   else h+='<button class="coral" onclick="setGame({phase:\'final\'})">★ Show final leaderboard</button>';
   }
  }
  h+='<button class="ghost" onclick="if(confirm(\'Reset everything? Players, votes, predictions, advice all cleared.\'))resetAll()">↺ Reset all</button></div>';
  h+='<div class="card"><h2>Leaderboard</h2>'+boardHTML()+'</div>';
  var preds=S.predictions||{};
- h+='<div class="card"><h2>🔮 Predictions ('+Object.keys(preds).length+')</h2>'+
+ h+='<div class="card"><h2>Predictions ('+Object.keys(preds).length+')</h2>'+
  (Object.keys(preds).map(function(id){var p=preds[id];return'<div class="row"><span><b>'+esc(p.name)+'</b><br><small>'+
   [p.gender,p.due,p.weight,p.looks?"looks like "+p.looks:"",p.firstWord?"first word: "+p.firstWord:"",
    p.nameIdea?"name: "+p.nameIdea:""].filter(Boolean).map(esc).join(" · ")+'</small></span></div>'}).join("")||'<p class="note">None yet.</p>')+'</div>';
  var adv=S.advice||{};
- h+='<div class="card"><h2>💌 Advice cards ('+Object.keys(adv).length+')</h2>'+
+ h+='<div class="card"><h2>Advice cards ('+Object.keys(adv).length+')</h2>'+
  (Object.keys(adv).map(function(id){var a=adv[id];return'<div class="row"><span><b>'+esc(a.name)+'</b>: '+esc(a.text)+
   '</span><button style="width:auto;padding:8px 12px" onclick="feature(\''+id+'\')">Show</button></div>'}).join("")||'<p class="note">None yet.</p>')+
  (g.featuredAdvice?'<button class="ghost" onclick="patch(\'game\',{featuredAdvice:null})">Hide shown advice</button>':"")+'</div>';
- h+='<div class="card"><button class="ghost" onclick="exportAll()">📋 Copy results (leaderboard + predictions + advice)</button><p class="note" id="expmsg"></p></div>';
+ h+='<div class="card"><button class="ghost" onclick="exportAll()">Copy results (leaderboard + predictions + advice)</button><p class="note" id="expmsg"></p></div>';
  document.getElementById("app").innerHTML=h;
  document.getElementById("foot").textContent="Host view — guests join via the TV QR or guest link.";
 }
@@ -377,7 +437,7 @@ function exportAll(){var t="EMER & JEN BABY SHOWER\n\nLeaderboard:\n"+
  "\n\nPredictions:\n"+Object.keys(S.predictions||{}).map(function(id){var p=S.predictions[id];
   return p.name+": "+[p.gender,p.due,p.weight,p.looks,p.firstWord,p.nameIdea].filter(Boolean).join(", ")}).join("\n")+
  "\n\nAdvice:\n"+Object.keys(S.advice||{}).map(function(id){var a=S.advice[id];return a.name+": "+a.text}).join("\n");
- navigator.clipboard.writeText(t).then(function(){document.getElementById("expmsg").textContent="Copied! ✅"})}
+ navigator.clipboard.writeText(t).then(function(){document.getElementById("expmsg").textContent="Copied! ✓"})}
 
 /* ---------- TV DISPLAY (display only) ---------- */
 function renderTV(){
@@ -392,7 +452,7 @@ function renderTV(){
   '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in — waiting for the host to start…</div>'+
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+'</div>';
  }else if(g.phase==="final"){
-  left='<div class="tv-winner">🏆<br>'+(b.length?esc(b[0].name)+" wins!":"Game finished")+
+  left='<div class="tv-winner">★<br>'+(b.length?esc(b[0].name)+" wins!":"Game finished")+
   (b.length?'<div class="tv-status">'+b[0].pts+' points — congratulations!</div>':"")+'</div>';
  }else{
   var mp=voted?Math.round(counts.mommy/voted*100):0,dp=voted?Math.round(counts.daddy/voted*100):0;
@@ -405,21 +465,21 @@ function renderTV(){
   if(g.phase==="reveal"&&ans)
    left+='<div class="tv-answer '+ans+'">'+face(ans)+ 'Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</div>';
   else
-   left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now 🎉':' — tap Jen or Emer on your phone!')+'</div>';
+   left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now ✦':' — tap Jen or Emer on your phone!')+'</div>';
  }
  if(g.featuredAdvice)
-  left+='<div class="tv-advice">💌 <b>Advice for Emer &amp; Jen:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
- var medals=["🥇","🥈","🥉"];
+  left+='<div class="tv-advice"><b>Advice for Emer &amp; Jen:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
+ var medals=["1","2","3"];
  var rows=b.length?b.slice(0,16).map(function(r,i){
   return'<div class="tv-row'+(r.rank<=3?" top"+r.rank:"")+'"><span class="tv-rank">'+(medals[r.rank-1]||r.rank)+'</span>'+
   '<span class="tv-name">'+esc(r.name)+'</span><span class="tv-pts">'+r.pts+' pts</span></div>'}).join("")
   :'<div class="tv-empty">No players yet —<br>scan the QR to join!</div>';
  if(b.length>16)rows+='<div class="tv-status">+ '+(b.length-16)+' more players</div>';
  document.getElementById("app").innerHTML=
- '<div class="tv-head"><div class="tv-title">🍼 Emer &amp; Jen<small>Baby Shower · Mommy or Daddy?</small></div>'+
+ '<div class="tv-head"><div class="tv-title"><svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3h8l4 5-3 2v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-6L4 8z\" fill=\"#7fb3d9\"/><path d=\"M8 3a4 4 0 0 0 8 0\" fill=\"none\" stroke=\"#8b5e3c\" stroke-width=\"1.8\"/><circle cx=\"10\" cy=\"17\" r=\"1\" fill=\"#fff\"/><circle cx=\"14\" cy=\"17\" r=\"1\" fill=\"#fff\"/></svg> Emer &amp; Jen<small>Baby Shower · Mommy or Daddy?</small></div>'+
  '<div class="tv-live">● LIVE · '+total+' player'+(total===1?"":"s")+'</div></div>'+
  '<div class="tv-grid"><div class="tv-panel">'+left+'</div>'+
- '<div class="tv-panel"><h2>🏆 Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>';
+ '<div class="tv-panel"><h2>★ Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>';
  document.getElementById("foot").textContent="";
 }
 /* ===== Balanced physical + digital modes (override views) ===== */
@@ -448,7 +508,7 @@ function guestTabs(){return '<div class="tabs"><button class="'+(tab==="game"?"o
  '<button class="'+(tab==="pred"?"on":"")+'" onclick="tab=\'pred\';render()">Predictions</button>'+
  '<button class="'+(tab==="adv"?"on":"")+'" onclick="tab=\'adv\';render()">Advice</button></div>'}
 function predForm(){var p=(S.predictions||{})[me]||{};
- return '<div class="card"><h2>🔮 Baby predictions</h2><p class="note">Baby is 3 months in the tummy — best guess!</p>'+
+ return '<div class="card"><h2>Baby predictions</h2><p class="note">Baby is 3 months in the tummy — best guess!</p>'+
  '<label>Gender</label><select id="pg"><option value="">—</option><option '+(p.gender==="Boy"?"selected":"")+'>Boy</option><option '+(p.gender==="Girl"?"selected":"")+'>Girl</option></select>'+
  '<label>Due date</label><input id="pd" type="date" value="'+esc(p.due||"")+'">'+
  '<label>Birth weight</label><input id="pw" placeholder="e.g. 3.2 kg" value="'+esc(p.weight||"")+'">'+
@@ -456,7 +516,7 @@ function predForm(){var p=(S.predictions||{})[me]||{};
  '<label>First word</label><input id="pf" placeholder="e.g. Mama" value="'+esc(p.firstWord||"")+'">'+
  '<label>Name suggestion</label><input id="pn" placeholder="Your name idea" value="'+esc(p.nameIdea||"")+'">'+
  '<button onclick="savePred()">Save predictions</button><p class="note" id="predmsg"></p></div>'}
-function advForm(){return '<div class="card"><h2>💌 Advice for Emer &amp; Jen</h2>'+
+function advForm(){return '<div class="card"><h2>Advice for Emer &amp; Jen</h2>'+
  '<textarea id="adv" rows="4" placeholder="Funny or sincere — your best parenting advice…"></textarea>'+
  '<button class="coral" onclick="saveAdvice()">Send advice card</button><p class="note" id="advmsg"></p></div>'}
 
@@ -467,29 +527,29 @@ function renderGuest(){
  if(!myName||(S&&!players()[me]&&Date.now()-justJoined>5000)){
   h+='<div class="card join-card" data-fix="keyboard-join-v2"><h2>Join the game</h2><label>Your name</label>'+
   '<input id="nm" placeholder="e.g. Sha" autocomplete="name" enterkeyhint="go" value="'+esc(myName)+'" onkeydown="if(event.key===\'Enter\')join()">'+
-  '<button onclick="join()">Join</button>'+(myName?'<p class="note">Tap Join to re-enter the game.</p>':'')+'</div><div class="card flow"><h2>🎉 Program</h2>'+flowHTML()+'</div>';
+  '<button onclick="join()">Join</button>'+(myName?'<p class="note">Tap Join to re-enter the game.</p>':'')+'</div><div class="card flow"><h2>Program</h2>'+flowHTML()+'</div>';
  }else if(tab==="pred"){h+=guestTabs()+nowNextHTML()+predForm()}
  else if(tab==="adv"){h+=guestTabs()+nowNextHTML()+advForm()}
  else{
   h+=guestTabs()+nowNextHTML();
   if(m==="lobby"){
-   h+='<div class="card"><p class="big">Hi '+esc(myName)+'! 👋</p><p class="note">'+Object.keys(players()).length+
+   h+='<div class="card"><p class="big">Hi '+esc(myName)+'! </p><p class="note">'+Object.keys(players()).length+
    ' player(s) in. Physical games in the room, digital on your phone — balanced!</p></div>'+
-   '<div class="card flow"><h2>🎉 Program</h2>'+flowHTML()+'</div>'+predForm();
+   '<div class="card flow"><h2>Program</h2>'+flowHTML()+'</div>'+predForm();
   }else if(m==="physical"){var pg=physGame();
    h+='<div class="card"><div class="qnum">PHYSICAL GAME · '+pg.time+'</div><div class="q">'+pg.icon+' '+esc(pg.name)+'</div>'+
    '<p class="big" style="font-size:17px;line-height:1.45">'+esc(pg.instr)+'</p>'+timerHTML("timer")+
-   (winnerName()?'<div class="locked">🏆 Winner: '+esc(winnerName())+'</div>':'<p class="note">Phones down — play in the room! Host scores on TV.</p>')+
-   '</div><div class="card"><h2>🏆 Overall leaderboard</h2>'+boardHTML()+'</div>';
+   (winnerName()?'<div class="locked">★ Winner: '+esc(winnerName())+'</div>':'<p class="note">Phones down — play in the room! Host scores on TV.</p>')+
+   '</div><div class="card"><h2>★ Overall leaderboard</h2>'+boardHTML()+'</div>';
   }else if(m==="predictions"){h+=predForm()}
   else if(m==="advice"){h+=advForm()+
-   (g.featuredAdvice?'<div class="card"><h2>💌 Shown advice</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>':"")}
+   (g.featuredAdvice?'<div class="card"><h2>Shown advice</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>':"")}
   else if(m==="leaderboard"){var b=board();
-   h+='<div class="card"><h2>🏆 Overall leaderboard</h2><p class="note">Physical + digital points combined</p>'+boardHTML()+
+   h+='<div class="card"><h2>★ Overall leaderboard</h2><p class="note">Physical + digital points combined</p>'+boardHTML()+
    (b.length&&b[0].pts>0?'<p class="big">Leading: '+esc(b[0].name)+'!</p>':"")+'</div>'}
   else{ /* mommy */
-   if(g.phase==="lobby")h+='<div class="card"><p class="big">📱 Mommy or Daddy?</p><p class="note">Waiting for host to start the finale…</p></div>';
-   else if(g.phase==="final"){var b2=board();h+='<div class="card"><h2>🏆 Final overall leaderboard</h2>'+boardHTML()+
+   if(g.phase==="lobby")h+='<div class="card"><p class="big">Mommy or Daddy?</p><p class="note">Waiting for host to start the finale…</p></div>';
+   else if(g.phase==="final"){var b2=board();h+='<div class="card"><h2>★ Final overall leaderboard</h2>'+boardHTML()+
      (b2.length?'<p class="big">Winner: '+esc(winnerNames(b2))+(b2.filter(function(r){return r.pts===b2[0].pts}).length>1?' — tie!':'!')+'</p>':"")+'</div>'}
    else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
     if(pendingVote&&pendingVote.q===q&&!my)my=pendingVote.choice;
@@ -497,17 +557,17 @@ function renderGuest(){
     h+='<div class="card"><div class="qnum">QUESTION '+(q+1)+' / 16</div><div class="q">'+esc(QUESTIONS[q])+'</div>';
     if(g.phase==="reveal"&&ans){
      h+='<p class="big">'+face(ans,"face-sm")+' Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</p>'+
-     '<p class="big">'+(my===ans?"✅ You got it! +1":my?"❌ You picked "+(my==="mommy"?"Mommy":"Daddy"):"You didn't vote")+'</p>'+
+     '<p class="big">'+(my===ans?"✓ You got it! +1":my?"✕ You picked "+(my==="mommy"?"Mommy":"Daddy"):"You didn't vote")+'</p>'+
      '<div class="locked">Your overall score: '+((board().filter(function(r){return r.id===me})[0]||{}).pts||0)+' pts<span class="sub2">Waiting for host — next question coming…</span></div>';
     }else{
-     h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">'+face("mommy")+(my==="mommy"?"✅ ":"")+'Mommy<br><small>Jen</small></button>'+
-     '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">'+face("daddy")+(my==="daddy"?"✅ ":"")+'Daddy<br><small>Emer</small></button></div>';
-     if(my)h+='<div class="locked">✅ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Waiting for host reveal… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
+     h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">'+face("mommy")+(my==="mommy"?"✓ ":"")+'Mommy<br><small>Jen</small></button>'+
+     '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">'+face("daddy")+(my==="daddy"?"✓ ":"")+'Daddy<br><small>Emer</small></button></div>';
+     if(my)h+='<div class="locked">✓ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Waiting for host reveal… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
      else h+='<p class="note">Tap Jen or Emer — your guess locks in instantly.<br>'+answered+'/'+totalP+' answered</p>';
     }
-    h+='</div><div class="card"><h2>🏆 Overall leaderboard</h2>'+boardHTML()+'</div>';
+    h+='</div><div class="card"><h2>★ Overall leaderboard</h2>'+boardHTML()+'</div>';
    }
-   if(g.featuredAdvice)h+='<div class="card"><h2>💌 Advice for Emer &amp; Jen</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>';
+   if(g.featuredAdvice)h+='<div class="card"><h2>Advice for Emer &amp; Jen</h2><p class="advice">"'+esc(g.featuredAdvice.text)+'"</p><p class="note">— '+esc(g.featuredAdvice.name)+'</p></div>';
   }
  }
  document.getElementById("app").innerHTML=h;
@@ -516,10 +576,10 @@ function renderGuest(){
 
 function hostMenu(){var m=mode();
  function b(id,label){return '<button class="'+(m===id?"on":"")+'" onclick="setMode(\''+id+'\')">'+label+'</button>'}
- return '<div class="card"><h2>🎮 Host menu — guests + TV follow</h2><div class="menu">'+
- b("lobby","👋 Lobby (TV QR)")+b("physical","🎈 Physical game")+
- b("predictions","🔮 Predictions")+b("advice","💌 Advice")+
- b("mommy","📱 Mommy or Daddy")+b("leaderboard","🏆 Leaderboard")+'</div>'+
+ return '<div class="card"><h2>Host menu — guests + TV follow</h2><div class="menu">'+
+ b("lobby","Lobby (TV QR)")+b("physical","Physical game")+
+ b("predictions","Predictions")+b("advice","Advice")+
+ b("mommy","Mommy or Daddy")+b("leaderboard","★ Leaderboard")+'</div>'+
  '<p class="note">Balance: physical before + after lunch · predictions/advice arrival + lunch · Mommy or Daddy seated finale 12:30</p></div>'}
 
 function renderHost(){
@@ -529,54 +589,54 @@ function renderHost(){
  h+=guestLinkHTML();
  h+=hostMenu();
  if(m==="physical"){var pg=physGame(),pp=(physPoints()[pg.id]||{});
-  h+='<div class="card"><h2>🎈 Physical games</h2><div class="menu">'+
+  h+='<div class="card"><h2>Physical games</h2><div class="menu">'+
   PHYSICAL.map(function(x){return '<button class="'+(x.id===pg.id?"on":"")+'" onclick="setPhysGame(\''+x.id+'\')">'+x.icon+' '+x.time+' '+esc(x.name)+'</button>'}).join("")+'</div>'+
   '<div class="q">'+pg.icon+' '+esc(pg.name)+'</div><p class="note">'+esc(pg.instr)+'<br><b>'+esc(pg.score)+'</b></p>'+timerHTML("timer")+
   '<div class="tbtns"><button onclick="timerCtl(\'start\')">▶ Start</button><button class="ghost" onclick="timerCtl(\'pause\')">⏸ Pause</button><button class="ghost" onclick="timerCtl(\'reset\')">↺ Timer</button></div>'+
   '<button class="ghost" onclick="timerCtl(\'plus\')">+30 seconds</button>'+
-  (winnerName()?'<div class="locked">🏆 Winner: '+esc(winnerName())+'</div>':"")+
+  (winnerName()?'<div class="locked">★ Winner: '+esc(winnerName())+'</div>':"")+
   '<h2 style="margin-top:14px">Tap points</h2>'+
   (Object.keys(players()).map(function(id){return '<div class="score-row"><span class="nm">'+esc(players()[id].name)+
    '<br><small>this game '+(pp[id]||0)+' · overall '+((board().filter(function(r){return r.id===id})[0]||{}).pts||0)+'</small></span>'+
    '<button class="ghost" onclick="addPts(\''+id+'\',-1)">−1</button><button onclick="addPts(\''+id+'\',1)">+1</button>'+
    '<button class="coral" onclick="addPts(\''+id+'\',5)">+5</button>'+
-   '<button class="ghost" onclick="declareWinner(\''+id+'\')">🏆</button></div>'}).join("")||'<p class="note">No players yet — Lobby first, guests scan TV QR.</p>')+
+   '<button class="ghost" onclick="declareWinner(\''+id+'\')">★</button></div>'}).join("")||'<p class="note">No players yet — Lobby first, guests scan TV QR.</p>')+
   '<button class="ghost" onclick="if(confirm(\'Reset points for this physical game only?\'))resetPhysicalGame()">↺ Reset this game points</button></div>';
  }
  if(m==="mommy"){
-  h+='<div class="card"><h2>📱 Mommy or Daddy finale</h2>';
+  h+='<div class="card"><h2>Mommy or Daddy finale</h2>';
   if(g.phase==="lobby")h+='<p class="note">Jen sits &amp; judges, Emer plays. Start when everyone is seated.</p>'+
    '<button onclick="setGame({phase:\'question\',q:0})">▶ Start Mommy or Daddy</button>';
-  else if(g.phase==="final")h+='<p class="big">🏆 Finished</p>'+boardHTML();
+  else if(g.phase==="final")h+='<p class="big">★ Finished</p>'+boardHTML();
   else{
    var answeredH=Object.keys(v).length,totalH=Object.keys(players()).length,allIn=totalH>0&&answeredH>=totalH;
    h+='<div class="qnum">QUESTION '+(q+1)+' / 16 · '+g.phase.toUpperCase()+'</div><div class="q">'+esc(QUESTIONS[q])+'</div>'+
    '<div class="answered">'+answeredH+' / '+totalH+' answered</div>'+
    '<p class="note">Votes: Mommy (Jen) '+counts.mommy+' · Daddy (Emer) '+counts.daddy+'</p>';
    if(g.phase==="question"){
-    h+='<p class="big">'+(allIn?"🎉 Everyone answered! Reveal now 👇":"Ask Emer &amp; Jen, then tap their answer to reveal:")+'</p><div class="choices">'+
+    h+='<p class="big">'+(allIn?"Everyone answered! Reveal now ":"Ask Emer &amp; Jen, then tap their answer to reveal:")+'</p><div class="choices">'+
     '<button class="choice mommy'+(allIn?" pulse":"")+'" onclick="reveal(\'mommy\')">'+face("mommy")+'Mommy<br><small>Jen</small></button>'+
     '<button class="choice daddy'+(allIn?" pulse":"")+'" onclick="reveal(\'daddy\')">'+face("daddy")+'Daddy<br><small>Emer</small></button></div>';
    }else{
     h+='<p class="big">'+face((g.answers||{})[q],"face-sm")+' Answer: '+(((g.answers||{})[q]==="mommy")?"Mommy (Jen)":"Daddy (Emer)")+'</p>';
     if(q<15)h+='<button class="coral pulse" onclick="setGame({phase:\'question\',q:'+(q+1)+'})">▶ Next question '+(q+2)+' / 16 →</button>';
-    else h+='<button class="coral" onclick="setGame({phase:\'final\'})">🏆 Show final leaderboard</button>';
+    else h+='<button class="coral" onclick="setGame({phase:\'final\'})">★ Show final leaderboard</button>';
    }
   }
   h+='<button class="ghost" onclick="if(confirm(\'Reset Mommy or Daddy only? Physical points stay.\'))resetMommy()">↺ Reset Mommy or Daddy only</button></div>';
  }
- h+='<div class="card"><h2>🏆 Overall leaderboard</h2><p class="note">Physical + digital combined</p>'+boardHTML()+'</div>';
+ h+='<div class="card"><h2>★ Overall leaderboard</h2><p class="note">Physical + digital combined</p>'+boardHTML()+'</div>';
  var preds=S.predictions||{};
- h+='<div class="card"><h2>🔮 Predictions ('+Object.keys(preds).length+')</h2>'+
+ h+='<div class="card"><h2>Predictions ('+Object.keys(preds).length+')</h2>'+
  (Object.keys(preds).map(function(id){var p=preds[id];return'<div class="row"><span><b>'+esc(p.name)+'</b><br><small>'+
   [p.gender,p.due,p.weight,p.looks?"looks like "+p.looks:"",p.firstWord?"first word: "+p.firstWord:"",
    p.nameIdea?"name: "+p.nameIdea:""].filter(Boolean).map(esc).join(" · ")+'</small></span></div>'}).join("")||'<p class="note">None yet.</p>')+'</div>';
  var adv=S.advice||{};
- h+='<div class="card"><h2>💌 Advice cards ('+Object.keys(adv).length+')</h2>'+
+ h+='<div class="card"><h2>Advice cards ('+Object.keys(adv).length+')</h2>'+
  (Object.keys(adv).map(function(id){var a=adv[id];return'<div class="row"><span><b>'+esc(a.name)+'</b>: '+esc(a.text)+
   '</span><button style="width:auto;padding:8px 12px" onclick="feature(\''+id+'\')">Show</button></div>'}).join("")||'<p class="note">None yet.</p>')+
  (g.featuredAdvice?'<button class="ghost" onclick="patch(\'game\',{featuredAdvice:null})">Hide shown advice</button>':"")+'</div>';
- h+='<div class="card"><button class="ghost" onclick="exportAll()">📋 Copy results (overall + predictions + advice)</button><p class="note" id="expmsg"></p>'+
+ h+='<div class="card"><button class="ghost" onclick="exportAll()">Copy results (overall + predictions + advice)</button><p class="note" id="expmsg"></p>'+
  '<button class="ghost" onclick="if(confirm(\'Reset ALL physical points? Digital stays.\'))resetPhysicalAll()">↺ Reset all physical points</button>'+
  '<button class="ghost" onclick="if(confirm(\'Reset everything? Players, votes, predictions, advice, points all cleared.\'))resetAll()">↺ Reset all</button></div>';
  document.getElementById("app").innerHTML=h;
@@ -588,7 +648,7 @@ function exportAll(){var t="EMER & JEN BABY SHOWER\n\nOverall leaderboard (physi
  "\n\nPredictions:\n"+Object.keys(S.predictions||{}).map(function(id){var p=S.predictions[id];
   return p.name+": "+[p.gender,p.due,p.weight,p.looks,p.firstWord,p.nameIdea].filter(Boolean).join(", ")}).join("\n")+
  "\n\nAdvice:\n"+Object.keys(S.advice||{}).map(function(id){var a=S.advice[id];return a.name+": "+a.text}).join("\n");
- navigator.clipboard.writeText(t).then(function(){document.getElementById("expmsg").textContent="Copied! ✅"})}
+ navigator.clipboard.writeText(t).then(function(){document.getElementById("expmsg").textContent="Copied! ✓"})}
 
 function renderTV(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0},m=mode();
@@ -604,21 +664,21 @@ function renderTV(){
  }else if(m==="physical"){var pg=physGame();title="Physical game · "+pg.time;
   left='<div class="tv-qnum">PHYSICAL GAME · PHONES DOWN, PLAY IN THE ROOM</div>'+
   '<div class="tv-q">'+pg.icon+' '+esc(pg.name)+'</div><div class="tv-instr">'+esc(pg.instr)+'</div>'+timerHTML("tv-timer")+
-  (winnerName()?'<div class="tv-answer daddy">🏆 Winner: '+esc(winnerName())+'</div>':
+  (winnerName()?'<div class="tv-answer daddy">★ Winner: '+esc(winnerName())+'</div>':
    '<div class="tv-status">'+esc(pg.score)+'</div>');
  }else if(m==="predictions"){title="Predictions · on your phones";
   var preds=Object.values(S.predictions||{}),boy=preds.filter(function(p){return p.gender==="Boy"}).length,
   girl=preds.filter(function(p){return p.gender==="Girl"}).length;
-  left='<div class="tv-q">🔮 Baby Predictions</div><div class="tv-instr">Baby is 3 months in the tummy!<br>On your phone: gender, due date, weight, looks like, first word, name idea.</div>'+
-  '<div class="tv-status">'+preds.length+' predictions in · 👦 Boy '+boy+' · 👧 Girl '+girl+'</div>'+
+  left='<div class="tv-q">Baby Predictions</div><div class="tv-instr">Baby is 3 months in the tummy!<br>On your phone: gender, due date, weight, looks like, first word, name idea.</div>'+
+  '<div class="tv-status">'+preds.length+' predictions in · Boy '+boy+' · Girl '+girl+'</div>'+
   '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">'+esc(GUEST_URL)+'</div></div>';
  }else if(m==="advice"){title="Advice · on your phones";
-  left='<div class="tv-q">💌 Advice for Emer &amp; Jen</div><div class="tv-instr">Send a funny or sincere advice card from your phone.</div>'+
+  left='<div class="tv-q">Advice for Emer &amp; Jen</div><div class="tv-instr">Send a funny or sincere advice card from your phone.</div>'+
   '<div class="tv-status">'+Object.keys(S.advice||{}).length+' advice cards in</div>'+
-  (g.featuredAdvice?'<div class="tv-advice">💌 "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>':
+  (g.featuredAdvice?'<div class="tv-advice">"'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>':
    '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">'+esc(GUEST_URL)+'</div></div>');
  }else if(m==="leaderboard"){title="Overall leaderboard";
-  left='<div class="tv-winner">🏆<br>'+(b.length&&b[0].pts>0?esc(winnerNames(b))+" leads!":"Overall Leaderboard")+
+  left='<div class="tv-winner">★<br>'+(b.length&&b[0].pts>0?esc(winnerNames(b))+" leads!":"Overall Leaderboard")+
   '<div class="tv-status">Physical + digital points combined</div></div>';
  }else{title="Mommy or Daddy? · seated finale";
   if(g.phase==="lobby"){
@@ -626,7 +686,7 @@ function renderTV(){
    '<div class="tv-join">Mommy or Daddy?</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
    '<div class="tv-status">'+total+' players in — waiting for host…</div></div>';
   }else if(g.phase==="final"){
-   left='<div class="tv-winner">🏆<br>'+(b.length?esc(winnerNames(b))+(b.filter(function(r){return r.pts===b[0].pts}).length>1?" tie overall!":" wins overall!"):"Game finished")+
+   left='<div class="tv-winner">★<br>'+(b.length?esc(winnerNames(b))+(b.filter(function(r){return r.pts===b[0].pts}).length>1?" tie overall!":" wins overall!"):"Game finished")+
    (b.length?'<div class="tv-status">'+b[0].pts+' points (physical '+b[0].physical+' + digital '+b[0].digital+')</div>':"")+'</div>';
   }else{
    var mp=voted?Math.round(counts.mommy/voted*100):0,dp=voted?Math.round(counts.daddy/voted*100):0;
@@ -639,22 +699,22 @@ function renderTV(){
    if(g.phase==="reveal"&&ans)
     left+='<div class="tv-answer '+ans+'">'+face(ans)+'Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</div>';
    else
-    left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now 🎉':' — tap Jen or Emer on your phone!')+'</div>';
+    left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now ✦':' — tap Jen or Emer on your phone!')+'</div>';
   }
  }
  if(g.featuredAdvice&&m!=="advice")
-  left+='<div class="tv-advice">💌 <b>Advice:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
- var medals=["🥇","🥈","🥉"];
+  left+='<div class="tv-advice"><b>Advice:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
+ var medals=["1","2","3"];
  var rows=b.length?b.slice(0,16).map(function(r,i){
   return'<div class="tv-row'+(i<3?" top"+(i+1):"")+'"><span class="tv-rank">'+(medals[i]||(i+1))+'</span>'+
-  '<span class="tv-name">'+esc(r.name)+' <small style="font-size:.45em;color:#7a6a58">P'+r.physical+' · D'+r.digital+'</small></span><span class="tv-pts">'+r.pts+' pts</span></div>'}).join("")
+  '<span class="tv-name">'+esc(r.name)+' <small style="font-size:.45em;color:#7d6753">P'+r.physical+' · D'+r.digital+'</small></span><span class="tv-pts">'+r.pts+' pts</span></div>'}).join("")
   :'<div class="tv-empty">No players yet —<br>scan the QR to join!</div>';
  if(b.length>16)rows+='<div class="tv-status">+ '+(b.length-16)+' more players</div>';
  document.getElementById("app").innerHTML=
- '<div class="tv-head"><div class="tv-title">🍼 Emer &amp; Jen<small>'+esc(title)+'</small></div>'+
+ '<div class="tv-head"><div class="tv-title"><svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3h8l4 5-3 2v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-6L4 8z\" fill=\"#7fb3d9\"/><path d=\"M8 3a4 4 0 0 0 8 0\" fill=\"none\" stroke=\"#8b5e3c\" stroke-width=\"1.8\"/><circle cx=\"10\" cy=\"17\" r=\"1\" fill=\"#fff\"/><circle cx=\"14\" cy=\"17\" r=\"1\" fill=\"#fff\"/></svg> Emer &amp; Jen<small>'+esc(title)+'</small></div>'+
  '<div class="tv-live">● LIVE · '+total+' player'+(total===1?"":"s")+'</div></div>'+
  '<div class="tv-grid"><div class="tv-panel">'+left+'</div>'+
- '<div class="tv-panel"><h2>🏆 Overall Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>'+tvProgramHTML();
+ '<div class="tv-panel"><h2>★ Overall Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>'+tvProgramHTML();
  document.getElementById("foot").textContent="";
 }
 setInterval(function(){document.querySelectorAll(".timer-val").forEach(function(e){
