@@ -22,12 +22,15 @@ button.coral{background:#f2765c}button.ghost{background:#f3e8d3;color:#5a4a35}bu
 .big{text-align:center;font-size:20px;font-weight:800}
 .row{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid #f3e8d3}
 .row:last-child{border:0}.pts{font-weight:800;color:#147d82}
-.qr{text-align:center;background:#fff}.qr svg{width:min(280px,75vw);height:auto}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{background:#f3e8d3;color:#5a4a35;padding:12px 4px;font-size:14px}
 .tabs button.on{background:#147d82;color:#fff}
 .note{font-size:13px;color:#7a6a58;text-align:center}
 .advice{font-size:17px;line-height:1.5;font-style:italic}
 .pill{display:inline-block;background:#e6f2f2;color:#147d82;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.guest-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guest-link .url{flex:1;min-width:180px;font-size:13px;font-weight:700;color:#5a4a35;word-break:break-all}
+.guest-link button,.guest-link a{width:auto;margin:0;padding:9px 13px;font-size:13px;border-radius:10px;text-decoration:none;font-weight:800}
+.guest-link a{background:#2e3a3a;color:#fff}
 
 /* ---------- TV / big-screen leaderboard (?tv=1) ---------- */
 body.tv{height:100dvh;overflow:hidden;background:#fdf6ec}
@@ -247,6 +250,16 @@ function boardHTML(){var b=board();if(!b.length)return'<p class="note">No player
   '<br><small>physical '+r.physical+' · digital '+r.digital+'</small></span><span class="pts">'+r.pts+' pts</span></div>'}).join("")}
 function qrHTML(){try{var q=qrcode(0,"M");q.addData(GUEST_URL);q.make();
  return q.createSvgTag({cellSize:6,margin:10,scalable:true})}catch(e){return""}}
+function copyGuestLink(){var done=function(){var e=document.getElementById("copymsg");if(e)e.textContent="Copied! ✅"};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(GUEST_URL).then(done).catch(function(){fallbackCopy();done()});
+ else{fallbackCopy();done()}}
+function fallbackCopy(){var t=document.createElement("textarea");t.value=GUEST_URL;document.body.appendChild(t);t.select();
+ try{document.execCommand("copy")}catch(e){}document.body.removeChild(t)}
+function guestLinkHTML(){return '<div class="card" style="padding:12px 14px"><div class="guest-link"><span class="url">👥 Guest link: '+esc(GUEST_URL)+'</span>'+
+ '<button class="ghost" onclick="copyGuestLink()">📋 Copy</button>'+
+ '<a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener">📺 TV display</a>'+
+ '<span class="pill">'+Object.keys(players()).length+' joined</span></div>'+
+ '<p class="note" style="margin:6px 0 0">Guests scan the big QR on the TV. <span id="copymsg"></span></p></div>'}
 
 /* ---------- GUEST ---------- */
 function renderGuest(){
@@ -316,8 +329,7 @@ function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0};
  Object.keys(v).forEach(function(id){counts[v[id]]++});
  var h='<div class="card"><a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener" style="display:block;text-align:center;background:#2e3a3a;color:#fff;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;text-decoration:none">📺 Open TV leaderboard</a><p class="note">Open this on the monitor/TV — big leaderboard, question &amp; QR. Display only.</p></div>';
- h+='<div class="card qr"><h2>Guests scan to join</h2>'+qrHTML()+
- '<p class="note">'+esc(GUEST_URL)+'</p><p><span class="pill">'+Object.keys(players()).length+' players joined</span></p></div>';
+ h+=guestLinkHTML();
  h+='<div class="card"><h2>🎮 Host control</h2>';
  if(g.phase==="lobby")h+='<p class="note">Jen sits &amp; judges, Emer plays. Start when everyone is in.</p>'+
   '<button onclick="setGame({phase:\'question\',q:0})">▶ Start Mommy or Daddy</button>';
@@ -351,7 +363,7 @@ function renderHost(){
  (g.featuredAdvice?'<button class="ghost" onclick="patch(\'game\',{featuredAdvice:null})">Hide shown advice</button>':"")+'</div>';
  h+='<div class="card"><button class="ghost" onclick="exportAll()">📋 Copy results (leaderboard + predictions + advice)</button><p class="note" id="expmsg"></p></div>';
  document.getElementById("app").innerHTML=h;
- document.getElementById("foot").textContent="Host view — don't share this link, share the QR.";
+ document.getElementById("foot").textContent="Host view — guests join via the TV QR or guest link.";
 }
 function setGame(v){patch("game",v)}
 function reveal(a){var g=game();var ans=Object.assign({},g.answers||{});ans[g.q]=a;
@@ -501,7 +513,7 @@ function renderGuest(){
 function hostMenu(){var m=mode();
  function b(id,label){return '<button class="'+(m===id?"on":"")+'" onclick="setMode(\''+id+'\')">'+label+'</button>'}
  return '<div class="card"><h2>🎮 Host menu — guests + TV follow</h2><div class="menu">'+
- b("lobby","👋 Lobby / QR")+b("physical","🎈 Physical game")+
+ b("lobby","👋 Lobby (TV QR)")+b("physical","🎈 Physical game")+
  b("predictions","🔮 Predictions")+b("advice","💌 Advice")+
  b("mommy","📱 Mommy or Daddy")+b("leaderboard","🏆 Leaderboard")+'</div>'+
  '<p class="note">Balance: physical before + after lunch · predictions/advice arrival + lunch · Mommy or Daddy seated finale 12:30</p></div>'}
@@ -509,13 +521,9 @@ function hostMenu(){var m=mode();
 function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0},m=mode();
  Object.keys(v).forEach(function(id){counts[v[id]]++});
- var h='<div class="card"><a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener" style="display:block;text-align:center;background:#2e3a3a;color:#fff;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;text-decoration:none">📺 Open TV display</a><p class="note">Monitor/TV: current game, timer, QR, overall leaderboard. Display only.</p></div>';
- h+=hostProgramHTML();
+ var h=hostProgramHTML();
+ h+=guestLinkHTML();
  h+=hostMenu();
- if(m==="lobby"){
-  h+='<div class="card qr"><h2>Guests scan to join</h2>'+qrHTML()+'<p class="note">'+esc(GUEST_URL)+
-  '</p><p><span class="pill">'+Object.keys(players()).length+' players joined</span></p></div>';
- }
  if(m==="physical"){var pg=physGame(),pp=(physPoints()[pg.id]||{});
   h+='<div class="card"><h2>🎈 Physical games</h2><div class="menu">'+
   PHYSICAL.map(function(x){return '<button class="'+(x.id===pg.id?"on":"")+'" onclick="setPhysGame(\''+x.id+'\')">'+x.icon+' '+x.time+' '+esc(x.name)+'</button>'}).join("")+'</div>'+
@@ -528,7 +536,7 @@ function renderHost(){
    '<br><small>this game '+(pp[id]||0)+' · overall '+((board().filter(function(r){return r.id===id})[0]||{}).pts||0)+'</small></span>'+
    '<button class="ghost" onclick="addPts(\''+id+'\',-1)">−1</button><button onclick="addPts(\''+id+'\',1)">+1</button>'+
    '<button class="coral" onclick="addPts(\''+id+'\',5)">+5</button>'+
-   '<button class="ghost" onclick="declareWinner(\''+id+'\')">🏆</button></div>'}).join("")||'<p class="note">No players yet — Lobby/QR first.</p>')+
+   '<button class="ghost" onclick="declareWinner(\''+id+'\')">🏆</button></div>'}).join("")||'<p class="note">No players yet — Lobby first, guests scan TV QR.</p>')+
   '<button class="ghost" onclick="if(confirm(\'Reset points for this physical game only?\'))resetPhysicalGame()">↺ Reset this game points</button></div>';
  }
  if(m==="mommy"){
@@ -568,7 +576,7 @@ function renderHost(){
  '<button class="ghost" onclick="if(confirm(\'Reset ALL physical points? Digital stays.\'))resetPhysicalAll()">↺ Reset all physical points</button>'+
  '<button class="ghost" onclick="if(confirm(\'Reset everything? Players, votes, predictions, advice, points all cleared.\'))resetAll()">↺ Reset all</button></div>';
  document.getElementById("app").innerHTML=h;
- document.getElementById("foot").textContent="Host view — don't share this link, share the QR.";
+ document.getElementById("foot").textContent="Host view — guests join via the TV QR or guest link.";
 }
 function resetAll(){del("").then(function(){put("",{mode:"lobby",segment:1,game:{phase:"lobby",q:0,answers:{}}})})}
 function exportAll(){var t="EMER & JEN BABY SHOWER\n\nOverall leaderboard (physical + digital):\n"+
