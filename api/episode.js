@@ -1,5 +1,5 @@
 // Node runtime (not edge): buffered body so Content-Length is preserved for AVPlayer.
-const EPISODES = {"genesis-22-26":{"total":6973869,"prefix":"genesis-22-26"},"genesis-17-21":{"total":7308478,"prefix":"genesis-17-21"},"genesis-12-16":{"total":6404432,"prefix":"genesis-12-16"},"genesis-7-11-job-1":{"total":6811106,"prefix":"genesis-7-11-job-1"},"genesis-1-6":{"total":6638180,"prefix":"genesis-1-6"},"preview":{"total":6586494,"prefix":"preview"}};
+const EPISODES = {"genesis-27-31":{"total":6685101,"prefix":"genesis-27-31"},"genesis-22-26":{"total":6973869,"prefix":"genesis-22-26"},"genesis-17-21":{"total":7308478,"prefix":"genesis-17-21"},"genesis-12-16":{"total":6404432,"prefix":"genesis-12-16"},"genesis-7-11-job-1":{"total":6811106,"prefix":"genesis-7-11-job-1"},"genesis-1-6":{"total":6638180,"prefix":"genesis-1-6"},"preview":{"total":6586494,"prefix":"preview"}};
 const CHUNK = 700000;
 async function fetchChunk(origin, prefix, c) {
   const name = String(c).padStart(2, "0");
