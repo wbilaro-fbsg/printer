@@ -262,6 +262,7 @@
   html[data-hatch-target="tv"] .tv-score .p{font-size:1.1rem}
   html[data-hatch-target="tv"] .confetti{font-size:1.2rem}
   html[data-hatch-target="tv"] .topbar{padding:2px 0}
+  html[data-hatch-target="tv"] .tv-topbar .brand{font-size:.92rem}
   html[data-hatch-target="tv"] .tv-top-timer{font-size:1.35rem}
   html[data-hatch-target="tv"] .bar-row{margin:4px auto;max-width:760px}
   html[data-hatch-target="tv"] .bar-track{height:20px}
@@ -289,6 +290,27 @@
     html[data-hatch-target="tv"] .tv-role-word{font-size:1.7rem}
     html[data-hatch-target="tv"] .tv-role-line{font-size:1rem}
   }
+  /* Bilingual: English big, Tagalog smaller underneath (Both mode) */
+  .tl-sub{display:block;font-size:.6em;line-height:1.3;color:var(--muted);font-weight:800;margin-top:3px;letter-spacing:0;text-transform:none}
+  .tl-inline{font-size:.78em;color:inherit;opacity:.72;font-weight:800}
+  .tv-q .tl-sub,.tv-q-small .tl-sub{font-size:.52em}
+  .tv-role-label .tl-sub{font-size:.62em}
+  .tv-role-line .tl-sub{font-size:.85em}
+  .rb-label .tl-sub{font-size:.55em}
+  .rb-line .tl-sub{font-size:.88em}
+  .q-main{display:block}
+  .gloss{text-align:center;font-weight:900;color:var(--cyan);font-size:1.1rem;margin:8px 0 2px;line-height:1.4}
+  .gloss .tl-sub{font-size:.8em}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:999px;padding:10px 12px;font-weight:900;min-height:48px;font-size:.92rem}
+  .seg button.on{background:var(--gold);color:#17102e;border-color:var(--gold)}
+  .lang-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px}
+  .lang-card strong{font-family:"Baloo 2",sans-serif;font-size:1.1rem}
+  .cat-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  .cat-row .seg{flex:1 1 100%}
+  .cat-row .seg button{flex:1 1 0;text-align:center;border-radius:18px}
+  #host-question .tl-sub{font-size:.62em}
+  html[data-hatch-target="tv"] .tv-q .tl-sub{font-size:.5em}
   button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid var(--cyan);outline-offset:2px}
 </style>
 </head>
@@ -301,18 +323,18 @@
 
   <div class="mode-grid">
     <div class="mode-card clickable" id="card-tv" role="button" tabindex="0" aria-label="Open TV Display">
-      <h2>📺 TV Display</h2>
-      <button class="btn-tv" id="btn-mode-tv" tabindex="-1">Open TV Display</button>
+      <h2 data-en="📺 TV Display" data-tl="📺 Pang-TV na Screen">📺 TV Display</h2>
+      <button class="btn-tv" id="btn-mode-tv" tabindex="-1" data-en="Open TV Display" data-tl="Buksan ang TV Display" data-bi="inline">Open TV Display</button>
     </div>
     <div class="mode-card clickable" id="card-host" role="button" tabindex="0" aria-label="Open Host Controller">
-      <h2>🎛️ Host Controller</h2>
-      <button class="btn-host" id="btn-mode-host" tabindex="-1">Open Host Controller</button>
+      <h2 data-en="🎛️ Host Controller" data-tl="🎛️ Kontrol ng Host">🎛️ Host Controller</h2>
+      <button class="btn-host" id="btn-mode-host" tabindex="-1" data-en="Open Host Controller" data-tl="Buksan ang Kontrol ng Host" data-bi="inline">Open Host Controller</button>
     </div>
     <div class="mode-card clickable" id="card-aud" role="button" tabindex="0" aria-label="Join as Player">
-      <h2>🙋 Audience Player</h2>
+      <h2 data-en="🙋 Player" data-tl="🙋 Manlalaro">🙋 Player</h2>
       <div class="qr-join">
         <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180" loading="lazy">
-        <strong>Scan to join as Player</strong>
+        <strong data-en="Scan to join as Player" data-tl="I-scan para sumali bilang Player">Scan to join as Player</strong>
       </div>
     </div>
   </div>
@@ -339,85 +361,94 @@
 <!-- ============ HOST ============ -->
 <section id="view-host" class="hidden">
   <div class="topbar">
-    <div class="brand">🎛️ Host Controller</div>
-    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home>← Modes</button></div>
+    <div class="brand" data-en="🎛️ Host Controller" data-tl="🎛️ Kontrol ng Host" data-bi="inline">🎛️ Host Controller</div>
+    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home data-en="← Modes" data-tl="← Mga Mode" data-bi="inline">← Modes</button></div>
   </div>
   <div class="wrap">
+    <div class="card lang-card">
+      <div><strong data-en="🌐 Language" data-tl="🌐 Wika">🌐 Language</strong>
+      <div class="muted" data-en="TV and all phones follow this" data-tl="Susundan ito ng TV at lahat ng phone">TV and all phones follow this</div></div>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="both">Both · Pareho</button>
+        <button type="button" data-lang="tl">Tagalog</button>
+      </div>
+    </div>
     <div class="tabs" role="tablist">
-      <button data-tab="setup" class="on">👥 Players</button>
-      <button data-tab="henyo">🤔 Henyo</button>
-      <button data-tab="judge">⚖️ Judgmental</button>
-      <button data-tab="scores">🏆 Scores</button>
+      <button data-tab="setup" class="on" data-en="👥 Players" data-tl="👥 Mga Manlalaro" data-bi="inline">👥 Players</button>
+      <button data-tab="henyo" data-en="🤔 Henyo" data-tl="🤔 Henyo" data-bi="inline">🤔 Henyo</button>
+      <button data-tab="judge" data-en="⚖️ Judgmental" data-tl="⚖️ Judgmental" data-bi="inline">⚖️ Judgmental</button>
+      <button data-tab="scores" data-en="🏆 Scores" data-tl="🏆 Mga Puntos" data-bi="inline">🏆 Scores</button>
     </div>
 
     <div id="tab-setup">
       <div class="card join-qr-card">
-        <h2>📷 Join QR</h2>
-        <p class="muted" style="margin:0">Family scans this with their phone camera to join as Player. Tap the QR to make it big, then hold your phone up for them.</p>
+        <h2 data-en="📷 Join QR" data-tl="📷 QR para Sumali">📷 Join QR</h2>
+        <p class="muted" style="margin:0" data-en="Family scans this with their phone camera to join as Player. Tap the QR to make it big, then hold your phone up for them." data-tl="I-scan ito ng pamilya gamit ang camera ng phone nila para sumali. I-tap ang QR para lumaki, tapos itaas ang phone mo.">Family scans this with their phone camera to join as Player. Tap the QR to make it big, then hold your phone up for them.</p>
         <button class="join-qr-btn" id="btn-join-qr" type="button" aria-label="Enlarge Join QR code">
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=480x480&amp;margin=16&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="220" height="220">
-          <strong>Scan to join as Player</strong>
-          <span class="join-qr-tap">Tap to enlarge</span>
+          <strong data-en="Scan to join as Player" data-tl="I-scan para sumali bilang Player">Scan to join as Player</strong>
+          <span class="join-qr-tap" data-en="Tap to enlarge" data-tl="I-tap para lumaki" data-bi="inline">Tap to enlarge</span>
         </button>
       </div>
       <div class="card">
-        <h2>Players (<span id="roster-count">0</span>)</h2>
-        <p class="muted">Edit the list before the game. Tap ✕ to remove someone.</p>
+        <h2><span data-en="Players" data-tl="Mga Manlalaro" data-bi="inline">Players</span> (<span id="roster-count">0</span>)</h2>
+        <p class="muted" data-en="Edit the list before the game. Tap ✕ to remove someone." data-tl="Ayusin ang listahan bago maglaro. I-tap ang ✕ para magtanggal.">Edit the list before the game. Tap ✕ to remove someone.</p>
         <div class="chips" id="roster-chips"></div>
         <div class="row" style="margin-top:14px">
           <input type="text" id="add-name" placeholder="Add a name…" style="flex:1;min-width:160px">
-          <button class="bigbtn btn-gold" id="btn-add-name">＋ Add</button>
+          <button class="bigbtn btn-gold" id="btn-add-name" data-en="＋ Add" data-tl="＋ Idagdag" data-bi="inline">＋ Add</button>
         </div>
-        <h3 style="margin-top:18px">Joined on their phones (<span id="joined-count">0</span>)</h3>
-        <p class="muted">Only joined players can be picked for a Henyo pair. Tap ✕ to remove a stale phone.</p>
+        <h3 style="margin-top:18px"><span data-en="Joined on their phones" data-tl="Nakasali na sa phone nila" data-bi="inline">Joined on their phones</span> (<span id="joined-count">0</span>)</h3>
+        <p class="muted" data-en="Only joined players can be picked for a Henyo pair. Tap ✕ to remove a stale phone." data-tl="Mga nakasali lang ang puwedeng piliin sa Henyo. I-tap ang ✕ para tanggalin ang lumang phone.">Only joined players can be picked for a Henyo pair. Tap ✕ to remove a stale phone.</p>
         <div class="chips" id="joined-chips"></div>
       </div>
       <div class="card">
-        <h3>Game Master (optional)</h3>
-        <p class="muted">The Game Master runs the game. If “also plays” is off, they're removed from pairs and voting lists.</p>
+        <h3 data-en="Game Master (optional)" data-tl="Game Master (opsyonal)">Game Master (optional)</h3>
+        <p class="muted" data-en="The Game Master runs the game. If also-plays is off, they are removed from pairs and guessing lists." data-tl="Ang Game Master ang nagpapatakbo ng laro. Kung naka-off ang also-plays, wala siya sa pares at listahan ng huhulaan.">The Game Master runs the game.</p>
         <div class="row">
           <select id="gm-select" style="flex:1;min-width:180px"></select>
-          <label style="font-weight:800;display:flex;gap:8px;align-items:center;padding:10px"><input type="checkbox" id="gm-plays" style="width:22px;height:22px"> GM also plays</label>
+          <label style="font-weight:800;display:flex;gap:8px;align-items:center;padding:10px"><input type="checkbox" id="gm-plays" style="width:22px;height:22px"> <span data-en="GM also plays" data-tl="Kasali rin ang GM" data-bi="inline">GM also plays</span></label>
         </div>
       </div>
       <div class="card">
-        <h3>Game flow</h3>
+        <h3 data-en="Game flow" data-tl="Daloy ng laro">Game flow</h3>
         <div class="row">
-          <button class="bigbtn btn-cyan" id="btn-goto-henyo">Start with Henyo →</button>
-          <button class="bigbtn btn-pink" id="btn-goto-judge">Start with Judgmental →</button>
-          <button class="bigbtn btn-ghost" id="btn-show-lobby">Show Lobby on TV</button>
+          <button class="bigbtn btn-cyan" id="btn-goto-henyo" data-en="Start with Henyo →" data-tl="Simulan sa Henyo →" data-bi="inline">Start with Henyo →</button>
+          <button class="bigbtn btn-pink" id="btn-goto-judge" data-en="Start with Judgmental →" data-tl="Simulan sa Judgmental →" data-bi="inline">Start with Judgmental →</button>
+          <button class="bigbtn btn-ghost" id="btn-show-lobby" data-en="Show Lobby on TV" data-tl="Ipakita ang Lobby sa TV" data-bi="inline">Show Lobby on TV</button>
         </div>
       </div>
     </div>
 
     <div id="tab-henyo" class="hidden">
       <div class="card">
-        <h2>🤔 Pinoy Henyo — Christmas Edition</h2>
+        <h2 data-en="🤔 Pinoy Henyo — Christmas Edition" data-tl="🤔 Pinoy Henyo — Edisyong Pasko">🤔 Pinoy Henyo — Christmas Edition</h2>
         <p class="muted" id="henyo-joined" style="margin-top:0"></p>
         <div class="row">
-          <label style="font-weight:900;color:var(--cyan)">GUESSER · Taga-hula<br><span class="muted" style="font-size:.85rem">Hindi niya nakikita ang salita. Siya ang nagtatanong.</span><br><select id="sel-guesser" style="margin-top:6px"></select></label>
-          <label style="font-weight:900;color:var(--pink)">ANSWERER · Taga-sagot<br><span class="muted" style="font-size:.85rem">Siya lang ang nakakakita ng salita. Oo / Hindi / Pwede lang ang sagot.</span><br><select id="sel-answerer" style="margin-top:6px"></select></label>
+          <label style="font-weight:900;color:var(--cyan)"><span id="lbl-guesser">GUESSER</span><br><span class="muted" style="font-size:.85rem" id="lbl-guesser-line">You don't see the word. Ask questions.</span><br><select id="sel-guesser" style="margin-top:6px"></select></label>
+          <label style="font-weight:900;color:var(--pink)"><span id="lbl-answerer">ANSWERER</span><br><span class="muted" style="font-size:.85rem" id="lbl-answerer-line">Only you see the word. Answer only Yes / No / Maybe.</span><br><select id="sel-answerer" style="margin-top:6px"></select></label>
         </div>
         <div class="row" style="margin-top:12px">
-          <button class="bigbtn btn-gold" id="btn-random-pair">🎲 Spin a Pair</button>
-          <button class="bigbtn btn-cyan" id="btn-swap-roles">⇄ Swap Roles</button>
+          <button class="bigbtn btn-gold" id="btn-random-pair" data-en="🎲 Spin a Pair" data-tl="🎲 Pumili ng Pares" data-bi="inline">🎲 Spin a Pair</button>
+          <button class="bigbtn btn-cyan" id="btn-swap-roles" data-en="⇄ Swap Roles" data-tl="⇄ Palitan ang Role" data-bi="inline">⇄ Swap Roles</button>
         </div>
         <div class="row" style="margin-top:12px">
-          <label style="font-weight:900">You (host) are<br><select id="sel-host-name" style="margin-top:6px"></select></label>
+          <label style="font-weight:900"><span data-en="You (host) are" data-tl="Ikaw (host) ay" data-bi="inline">You (host) are</span><br><select id="sel-host-name" style="margin-top:6px"></select></label>
         </div>
         <p class="muted" style="margin-top:12px" id="host-word-label">Secret word (host only — only the ANSWERER sees it on their own phone):</p>
-        <div class="secret-word" id="host-word">—</div>
+        <div class="secret-word" id="host-word">—</div><p class="gloss" id="host-word-gloss"></p>
         <p class="muted" id="host-cat" style="text-align:center">Category: —</p>
         <div class="henyo-warning hidden" id="henyo-warning" role="alert" aria-live="polite"></div>
         <div class="row" style="justify-content:center">
-          <button class="bigbtn btn-green" id="btn-henyo-start">▶ Start Round (2:00)</button>
-          <button class="bigbtn btn-cyan" id="btn-henyo-nextword">🔀 Next Word</button>
-          <button class="bigbtn btn-ghost" id="btn-henyo-reveal">👁 Reveal Word to Everyone</button>
+          <button class="bigbtn btn-green" id="btn-henyo-start" data-en="▶ Start Round (2:00)" data-tl="▶ Simulan ang Round (2:00)" data-bi="inline">▶ Start Round (2:00)</button>
+          <button class="bigbtn btn-cyan" id="btn-henyo-nextword" data-en="🔀 Next Word" data-tl="🔀 Susunod na Salita" data-bi="inline">🔀 Next Word</button>
+          <button class="bigbtn btn-ghost" id="btn-henyo-reveal" data-en="👁 Reveal Word to Everyone" data-tl="👁 Ipakita ang Salita sa Lahat" data-bi="inline">👁 Reveal Word to Everyone</button>
         </div>
         <div class="row" style="justify-content:center;margin-top:10px">
-          <button class="bigbtn btn-gold" id="btn-henyo-guessed">✅ Guessed! +5 each</button>
-          <button class="bigbtn btn-red" id="btn-henyo-pass">⏭ Pass</button>
-          <button class="bigbtn btn-ghost" id="btn-guess-plus">Guess count ＋ (<span id="guess-count">0</span>)</button>
+          <button class="bigbtn btn-gold" id="btn-henyo-guessed" data-en="✅ Guessed! +5 each" data-tl="✅ Nahulaan! +5 bawat isa" data-bi="inline">✅ Guessed! +5 each</button>
+          <button class="bigbtn btn-red" id="btn-henyo-pass" data-en="⏭ Pass" data-tl="⏭ Pass" data-bi="inline">⏭ Pass</button>
+          <button class="bigbtn btn-ghost" id="btn-guess-plus"><span data-en="Guess count ＋" data-tl="Bilang ng hula ＋" data-bi="inline">Guess count ＋</span> (<span id="guess-count">0</span>)</button>
         </div>
         <p class="muted" id="henyo-status" style="text-align:center"></p>
       </div>
@@ -425,34 +456,41 @@
 
     <div id="tab-judge" class="hidden">
       <div class="card">
-        <h2>⚖️ Bawal Judgmental — Pasko Version</h2>
-        <p class="muted">Question <span id="judge-num">1</span> of 18 · Participants guess ONE person. Whoever guesses the correct answer wins — being most-guessed gives no points.</p>
+        <h2 data-en="⚖️ Bawal Judgmental — Guess Who?" data-tl="⚖️ Bawal Judgmental — Hulaan Kung Sino">⚖️ Bawal Judgmental — Guess Who?</h2>
+        <div class="cat-row"><strong data-en="Questions" data-tl="Mga Tanong" data-bi="inline">Questions</strong>
+        <div class="seg" role="group" aria-label="Question category">
+          <button type="button" data-judgecat="all" id="cat-all">All</button>
+          <button type="button" data-judgecat="general" id="cat-general">General</button>
+          <button type="button" data-judgecat="christmas" id="cat-christmas">Christmas</button>
+        </div></div>
+        <p class="muted" id="judge-counter" style="margin:6px 0"></p>
+        <p class="muted" data-en="Everyone guesses ONE person. Whoever guesses the correct answer wins — being most-guessed gives no points." data-tl="Bawat isa, isang tao ang huhulaan. Ang makahula ng tamang sagot ang panalo — walang puntos ang pinakamaraming nahulaan.">Everyone guesses ONE person. Whoever guesses the correct answer wins — being most-guessed gives no points.</p>
         <div class="secret-word" id="host-question" style="font-size:1.5rem;border-color:var(--pink);color:var(--ink)">—</div>
         <p class="muted" id="judge-votes-info" style="text-align:center;font-size:1.05rem">0 guesses in</p>
         <div class="judge-live-list" id="judge-live-list"></div>
-        <h3 style="margin-top:18px">✅ Correct answer — host only</h3>
-        <p class="muted" style="margin-top:0">Pick the correct answer here. It is <b style="color:var(--ink)">not shown on the TV or participant phones</b> until you reveal. You can pick it before asking, or after the guesses are in.</p>
+        <h3 style="margin-top:18px" data-en="✅ Correct answer — host only" data-tl="✅ Tamang sagot — host lang">✅ Correct answer — host only</h3>
+        <p class="muted" style="margin-top:0" data-en="Pick the correct answer here. It is not shown on the TV or player phones until you reveal. Pick it before asking, or after the guesses are in." data-tl="Piliin dito ang tamang sagot. Hindi ito makikita sa TV o phone ng mga player hanggang i-reveal mo. Puwede bago magtanong o pagkatapos ng mga hula.">Pick the correct answer here.</p>
         <div class="answer-grid" id="judge-answer-grid"></div>
         <p class="muted" id="judge-answer-info" style="text-align:center;margin-top:10px">No correct answer picked yet.</p>
         <div class="henyo-warning hidden" id="judge-warning" role="alert" aria-live="polite"></div>
         <div class="row" style="justify-content:center;margin-top:12px">
           <button class="bigbtn btn-pink" id="btn-judge-start">▶ Ask this Question</button>
-          <button class="bigbtn btn-cyan" id="btn-judge-togglevotes">📊 Show / Hide Live Guesses</button>
-          <button class="bigbtn btn-gold" id="btn-judge-reveal">✅ Reveal Correct Answer &amp; Winners</button>
+          <button class="bigbtn btn-cyan" id="btn-judge-togglevotes" data-en="📊 Show / Hide Live Guesses" data-tl="📊 Ipakita / Itago ang mga Hula" data-bi="inline">📊 Show / Hide Live Guesses</button>
+          <button class="bigbtn btn-gold" id="btn-judge-reveal" data-en="✅ Reveal Correct Answer &amp; Winners" data-tl="✅ I-reveal ang Tamang Sagot at mga Panalo" data-bi="inline">✅ Reveal Correct Answer &amp; Winners</button>
           <button class="bigbtn btn-green" id="btn-judge-next">Next Question →</button>
         </div>
         <div id="judge-result"></div>
-        <p class="muted" style="text-align:center">Each participant who guessed the correct answer gets <b style="color:var(--ink)">+2 points</b>. The correct-answer person gets no points just for being the answer, and the most-guessed person gets no points for being most-guessed.</p>
+        <p class="muted" style="text-align:center" data-en="Each player who guessed the correct answer gets +2 points. The correct-answer person gets no points just for being the answer, and the most-guessed person gets no points for being most-guessed." data-tl="Bawat player na nakahula ng tamang sagot ay may +2 puntos. Walang puntos ang tamang sagot na tao o ang pinakamaraming nahulaan.">Each player who guessed the correct answer gets +2 points.</p>
       </div>
     </div>
 
     <div id="tab-scores" class="hidden">
       <div class="card">
-        <h2>🏆 Scoreboard</h2>
+        <h2 data-en="🏆 Scoreboard" data-tl="🏆 Talaan ng Puntos">🏆 Scoreboard</h2>
         <div id="host-scores"></div>
         <div class="row" style="margin-top:14px">
-          <button class="bigbtn btn-gold" id="btn-champion">👑 Crown the Champion on TV</button>
-          <button class="bigbtn btn-ghost" id="btn-show-scores">Show Scoreboard on TV</button>
+          <button class="bigbtn btn-gold" id="btn-champion" data-en="👑 Crown the Champion on TV" data-tl="👑 Ipakita ang Kampeon sa TV" data-bi="inline">👑 Crown the Champion on TV</button>
+          <button class="bigbtn btn-ghost" id="btn-show-scores" data-en="Show Scoreboard on TV" data-tl="Ipakita ang Puntos sa TV" data-bi="inline">Show Scoreboard on TV</button>
           <button class="bigbtn btn-red" id="btn-reset">↺ Reset Game</button>
         </div>
       </div>
@@ -460,15 +498,15 @@
 
     <div class="host-reset-zone" id="host-reset-zone">
       <button class="bigbtn btn-reset-global" id="btn-reset-global" type="button">↺ Reset Game</button>
-      <p class="host-reset-hint">Clears scores, rounds &amp; guesses — keeps players &amp; Game Master</p>
+      <p class="host-reset-hint" data-en="Clears scores, rounds &amp; guesses — keeps players, Game Master, language &amp; question category" data-tl="Buburahin ang puntos, rounds at mga hula — mananatili ang mga player, Game Master, wika at kategorya">Clears scores, rounds &amp; guesses — keeps players &amp; Game Master</p>
     </div>
   </div>
   <div id="qr-overlay" class="qr-overlay hidden" role="dialog" aria-modal="true" aria-label="Join QR code, enlarged">
-    <button class="qr-close" id="btn-qr-close" type="button">✕ Close</button>
+    <button class="qr-close" id="btn-qr-close" type="button" data-en="✕ Close" data-tl="✕ Isara" data-bi="inline">✕ Close</button>
     <div class="qr-overlay-box">
       <img src="https://api.qrserver.com/v1/create-qr-code/?size=720x720&amp;margin=20&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="480" height="480">
-      <strong>Scan to join as Player</strong>
-      <span>Tap anywhere to close</span>
+      <strong data-en="Scan to join as Player" data-tl="I-scan para sumali bilang Player">Scan to join as Player</strong>
+      <span data-en="Tap anywhere to close" data-tl="I-tap kahit saan para isara" data-bi="inline">Tap anywhere to close</span>
     </div>
   </div>
 </section>
@@ -476,21 +514,21 @@
 <!-- ============ AUDIENCE ============ -->
 <section id="view-aud" class="hidden">
   <div class="topbar">
-    <div class="brand">🙋 Player</div>
+    <div class="brand" data-en="🙋 Player" data-tl="🙋 Manlalaro" data-bi="inline">🙋 Player</div>
     <span class="conn linking" data-conn>Linking…</span>
   </div>
   <div class="wrap">
     <div id="aud-join" class="card">
-      <h2>What's your name?</h2>
-      <p class="muted">Type your own name to join — check the spelling so you don't join as someone else. This phone is yours for the whole game.</p>
+      <h2 data-en="What's your name?" data-tl="Ano ang pangalan mo?">What's your name?</h2>
+      <p class="muted" data-en="Type your own name to join — check the spelling so you don't join as someone else. This phone is yours for the whole game." data-tl="I-type ang pangalan mo para sumali — tingnan ang spelling para hindi ka sumali bilang iba. Sa iyo ang phone na ito buong laro.">Type your own name to join.</p>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
         <input type="text" id="aud-name-input" placeholder="Type your name" autocomplete="name" autocapitalize="words" maxlength="30" style="font-size:1.2rem;padding:16px;text-align:center;width:100%">
-        <p id="aud-join-error" class="hidden" style="color:var(--red);font-weight:800;text-align:center;margin:0">Please type your name — at least 2 letters.</p>
-        <button class="bigbtn btn-pink" id="btn-aud-join" style="font-size:1.2rem;min-height:60px;width:100%">Join</button>
+        <p id="aud-join-error" class="hidden" style="color:var(--red);font-weight:800;text-align:center;margin:0" data-en="Please type your name — at least 2 letters." data-tl="I-type ang pangalan mo — hindi bababa sa 2 letra.">Please type your name — at least 2 letters.</p>
+        <button class="bigbtn btn-pink" id="btn-aud-join" style="font-size:1.2rem;min-height:60px;width:100%" data-en="Join" data-tl="Sumali" data-bi="inline">Join</button>
       </div>
     </div>
     <div id="aud-play" class="hidden">
-      <div class="card myscore">You are <span id="aud-me" style="color:var(--cyan)"></span> · Your score: <b id="aud-score">0</b> pts <span id="aud-change-wrap"></span></div>
+      <div class="card myscore"><span id="aud-you-label">You are</span> <span id="aud-me" style="color:var(--cyan)"></span> · <span id="aud-score-label">Your score</span>: <b id="aud-score">0</b> pts <span id="aud-change-wrap"></span></div>
       <div id="aud-main"></div>
     </div>
   </div>
@@ -502,46 +540,114 @@
 /* ================= DATA ================= */
 var DEFAULT_ROSTER = ["Ana","Emer","Jen","Pao","Ches","Sofia","Sheila","Will","Weng","Adrian","John","Sha","Tere","Ai","Mischie","Malyn","Vic","Rene","Kath","Cristy","Joy"];
 var HENYO_WORDS = [
-  {w:"Bibingka",c:"Christmas Food / Noche Buena"},{w:"Puto Bumbong",c:"Christmas Food / Noche Buena"},
-  {w:"Hamon",c:"Christmas Food / Noche Buena"},{w:"Queso de Bola",c:"Christmas Food / Noche Buena"},
-  {w:"Lechon",c:"Christmas Food / Noche Buena"},{w:"Fruit Salad",c:"Christmas Food / Noche Buena"},
-  {w:"Leche Flan",c:"Christmas Food / Noche Buena"},{w:"Buko Salad",c:"Christmas Food / Noche Buena"},
-  {w:"Morcon",c:"Christmas Food / Noche Buena"},
-  {w:"Ang Pasko Ay Sumapit",c:"Christmas Song"},{w:"Jingle Bells",c:"Christmas Song"},
-  {w:"Pasko Na Naman",c:"Christmas Song"},{w:"Christmas in Our Hearts",c:"Christmas Song"},
-  {w:"Sa Maybahay Ang Aming Bati",c:"Christmas Song"},{w:"Star ng Pasko",c:"Christmas Song"},
-  {w:"Kumukutikutitap",c:"Christmas Song"},{w:"Pasko Na Sinta Ko",c:"Christmas Song"},
-  {w:"Mano Po Ninong",c:"Christmas Song"},
-  {w:"Santa Claus",c:"Christmas Character / Person"},{w:"Jose Mari Chan",c:"Christmas Character / Person"},
-  {w:"Rudolph",c:"Christmas Character / Person"},{w:"Frosty the Snowman",c:"Christmas Character / Person"},
-  {w:"Baby Jesus",c:"Christmas Character / Person"},{w:"Tatlong Hari",c:"Christmas Character / Person"},
-  {w:"Carolers",c:"Christmas Character / Person"},{w:"Reindeer",c:"Christmas Character / Person"},
-  {w:"Angel",c:"Christmas Character / Person"},
-  {w:"Parol",c:"Christmas Object / Tradition"},{w:"Simbang Gabi",c:"Christmas Object / Tradition"},
-  {w:"Noche Buena",c:"Christmas Object / Tradition"},{w:"Belen",c:"Christmas Object / Tradition"},
-  {w:"Christmas Tree",c:"Christmas Object / Tradition"},{w:"Christmas Lights",c:"Christmas Object / Tradition"},
-  {w:"Aguinaldo",c:"Christmas Object / Tradition"},{w:"Monito Monita",c:"Christmas Object / Tradition"},
-  {w:"Videoke",c:"Christmas Object / Tradition"}
+  {w:"Bibingka",c:"Christmas Food",g:"Filipino rice cake baked in banana leaves"},
+  {w:"Puto Bumbong",c:"Christmas Food",g:"purple steamed rice cake"},
+  {w:"Hamon",c:"Christmas Food",g:"Christmas ham"},
+  {w:"Queso de Bola",c:"Christmas Food",g:"round ball of cheese"},
+  {w:"Lechon",c:"Christmas Food",g:"whole roast pig"},
+  {w:"Fruit Salad",c:"Christmas Food",g:"sweet creamy fruit dessert"},
+  {w:"Leche Flan",c:"Christmas Food",g:"caramel custard dessert"},
+  {w:"Buko Salad",c:"Christmas Food",g:"young coconut fruit dessert"},
+  {w:"Morcon",c:"Christmas Food",g:"Filipino stuffed beef roll"},
+  {w:"Ang Pasko Ay Sumapit",c:"Christmas Song",g:"classic Filipino Christmas carol"},
+  {w:"Jingle Bells",c:"Christmas Song",g:"famous English Christmas song"},
+  {w:"Pasko Na Naman",c:"Christmas Song",g:"Filipino Christmas song — “It's Christmas again”"},
+  {w:"Christmas in Our Hearts",c:"Christmas Song",g:"Jose Mari Chan Christmas song"},
+  {w:"Sa Maybahay Ang Aming Bati",c:"Christmas Song",g:"traditional Filipino carolling song"},
+  {w:"Star ng Pasko",c:"Christmas Song",g:"“Star of Christmas” — Filipino Christmas song"},
+  {w:"Kumukutikutitap",c:"Christmas Song",g:"Filipino Christmas song about twinkling lights"},
+  {w:"Pasko Na Sinta Ko",c:"Christmas Song",g:"Filipino Christmas love song"},
+  {w:"Mano Po Ninong",c:"Christmas Song",g:"Christmas song about visiting your godfather (ninong)"},
+  {w:"Santa Claus",c:"Christmas Character / Person",g:"jolly gift-giver in red"},
+  {w:"Jose Mari Chan",c:"Christmas Character / Person",g:"singer famous for Christmas songs"},
+  {w:"Rudolph",c:"Christmas Character / Person",g:"reindeer with a glowing red nose"},
+  {w:"Frosty the Snowman",c:"Christmas Character / Person",g:"snowman who comes to life"},
+  {w:"Baby Jesus",c:"Christmas Character / Person",g:"the baby in the manger"},
+  {w:"Tatlong Hari",c:"Christmas Character / Person",g:"the Three Kings / Wise Men"},
+  {w:"Carolers",c:"Christmas Character / Person",g:"people who sing Christmas songs house to house"},
+  {w:"Reindeer",c:"Christmas Character / Person",g:"animals that pull Santa's sleigh"},
+  {w:"Angel",c:"Christmas Character / Person",g:"messenger with wings"},
+  {w:"Parol",c:"Christmas Object / Tradition",g:"Filipino star-shaped Christmas lantern"},
+  {w:"Simbang Gabi",c:"Christmas Object / Tradition",g:"series of dawn Masses before Christmas"},
+  {w:"Noche Buena",c:"Christmas Object / Tradition",g:"Christmas Eve family feast"},
+  {w:"Belen",c:"Christmas Object / Tradition",g:"nativity scene"},
+  {w:"Christmas Tree",c:"Christmas Object / Tradition",g:"decorated tree with lights and ornaments"},
+  {w:"Christmas Lights",c:"Christmas Object / Tradition",g:"colourful blinking lights"},
+  {w:"Aguinaldo",c:"Christmas Object / Tradition",g:"Christmas money gift from godparents and elders"},
+  {w:"Monito Monita",c:"Christmas Object / Tradition",g:"Secret Santa gift exchange"},
+  {w:"Videoke",c:"Christmas Object / Tradition",g:"karaoke singing with lyrics on screen"}
 ];
+/* Bawal Judgmental bank: the first 18 are the original Christmas questions
+   in their original order (a live game mid-list keeps its place); the rest
+   are general family questions for any gathering. en = English (big),
+   tl = Tagalog (smaller underneath), cat = christmas | general. */
 var JUDGE_QS = [
-  "Sino ang pinaka-maagang mag-decorate ng Christmas tree?",
-  "Sino ang pinaka-malakas kumanta ng videoke?",
-  "Sino ang pinaka-mahilig sa Noche Buena?",
-  "Sino ang pinaka-generous magbigay ng aguinaldo?",
-  "Sino ang pinaka-mahilig magbalot ng regalo?",
-  "Sino ang laging unang dumating sa party?",
-  "Sino ang pinaka-magaling sumayaw?",
-  "Sino ang pinaka-mahilig sa lechon?",
-  "Sino ang pinaka-excited sa exchange gift?",
-  "Sino ang pinaka-mahilig mag-picture?",
-  "Sino ang pinaka-mahilig sa Christmas songs?",
-  "Sino ang pinaka-mabilis makaubos ng fruit salad?",
-  "Sino ang pinaka-mahusay magluto?",
-  "Sino ang pinaka-mahilig mag-Simbang Gabi?",
-  "Sino ang pinaka-cheerful tuwing Pasko?",
-  "Sino ang pinaka-mahilig sa Monito Monita?",
-  "Sino ang pinaka-energetic sa party games?",
-  "Sino ang Reyna o Hari ng Christmas Party?"
+  {en:"Who decorates the Christmas tree the earliest?",tl:"Sino ang pinaka-maagang mag-decorate ng Christmas tree?",cat:"christmas"},
+  {en:"Who sings videoke the loudest?",tl:"Sino ang pinaka-malakas kumanta ng videoke?",cat:"christmas"},
+  {en:"Who loves Noche Buena (the Christmas Eve feast) the most?",tl:"Sino ang pinaka-mahilig sa Noche Buena?",cat:"christmas"},
+  {en:"Who is most generous with aguinaldo (Christmas money gifts)?",tl:"Sino ang pinaka-generous magbigay ng aguinaldo?",cat:"christmas"},
+  {en:"Who loves wrapping gifts the most?",tl:"Sino ang pinaka-mahilig magbalot ng regalo?",cat:"christmas"},
+  {en:"Who is always the first to arrive at a party?",tl:"Sino ang laging unang dumating sa party?",cat:"christmas"},
+  {en:"Who dances the best?",tl:"Sino ang pinaka-magaling sumayaw?",cat:"christmas"},
+  {en:"Who loves lechon (roast pig) the most?",tl:"Sino ang pinaka-mahilig sa lechon?",cat:"christmas"},
+  {en:"Who is most excited about the exchange gift?",tl:"Sino ang pinaka-excited sa exchange gift?",cat:"christmas"},
+  {en:"Who loves taking photos the most?",tl:"Sino ang pinaka-mahilig mag-picture?",cat:"christmas"},
+  {en:"Who loves Christmas songs the most?",tl:"Sino ang pinaka-mahilig sa Christmas songs?",cat:"christmas"},
+  {en:"Who finishes the fruit salad the fastest?",tl:"Sino ang pinaka-mabilis makaubos ng fruit salad?",cat:"christmas"},
+  {en:"Who cooks the best?",tl:"Sino ang pinaka-mahusay magluto?",cat:"christmas"},
+  {en:"Who loves Simbang Gabi (early-morning Christmas Mass) the most?",tl:"Sino ang pinaka-mahilig mag-Simbang Gabi?",cat:"christmas"},
+  {en:"Who is most cheerful at Christmas?",tl:"Sino ang pinaka-cheerful tuwing Pasko?",cat:"christmas"},
+  {en:"Who loves Monito Monita (Secret Santa) the most?",tl:"Sino ang pinaka-mahilig sa Monito Monita?",cat:"christmas"},
+  {en:"Who has the most energy in party games?",tl:"Sino ang pinaka-energetic sa party games?",cat:"christmas"},
+  {en:"Who is the King or Queen of the Christmas Party?",tl:"Sino ang Reyna o Hari ng Christmas Party?",cat:"christmas"},
+  {en:"Who wakes up the earliest?",tl:"Sino ang pinakamaagang gumising?",cat:"general"},
+  {en:"Who is always late?",tl:"Sino ang laging nahuhuli sa oras?",cat:"general"},
+  {en:"Who falls asleep first while watching TV?",tl:"Sino ang unang nakakatulog habang nanonood ng TV?",cat:"general"},
+  {en:"Who is always hungry?",tl:"Sino ang laging gutom?",cat:"general"},
+  {en:"Who takes the longest afternoon nap?",tl:"Sino ang pinakamahabang matulog sa hapon?",cat:"general"},
+  {en:"Who is first to say “I'm tired”?",tl:"Sino ang unang nagsasabing “Pagod na ako”?",cat:"general"},
+  {en:"Who checks the weather every day?",tl:"Sino ang araw-araw tumitingin ng weather?",cat:"general"},
+  {en:"Who is always ready first in the morning?",tl:"Sino ang laging unang handa sa umaga?",cat:"general"},
+  {en:"Who eats the most rice?",tl:"Sino ang pinakamaraming kumain ng kanin?",cat:"general"},
+  {en:"Who loves spicy food the most?",tl:"Sino ang pinakagustong-gusto ang maanghang na pagkain?",cat:"general"},
+  {en:"Who always asks for dessert?",tl:"Sino ang laging humihingi ng dessert?",cat:"general"},
+  {en:"Who could finish a whole pizza?",tl:"Sino ang kayang ubusin ang isang buong pizza?",cat:"general"},
+  {en:"Who drinks the most coffee or tea?",tl:"Sino ang pinakamaraming uminom ng kape o tsaa?",cat:"general"},
+  {en:"Who always wants extra sauce?",tl:"Sino ang laging gusto ng extra sauce?",cat:"general"},
+  {en:"Who is first to try new food?",tl:"Sino ang unang sumusubok ng bagong pagkain?",cat:"general"},
+  {en:"Who cooks the best fried egg?",tl:"Sino ang pinakamagaling magprito ng itlog?",cat:"general"},
+  {en:"Who always loses the remote?",tl:"Sino ang laging nakakawala ng remote?",cat:"general"},
+  {en:"Who sings in the shower?",tl:"Sino ang kumakanta habang naliligo?",cat:"general"},
+  {en:"Who takes the longest to get ready to go out?",tl:"Sino ang pinakamatagal mag-ayos bago umalis?",cat:"general"},
+  {en:"Who always forgets to turn off the lights?",tl:"Sino ang laging nakakalimutang patayin ang ilaw?",cat:"general"},
+  {en:"Who keeps their things the neatest?",tl:"Sino ang pinakamaayos sa gamit?",cat:"general"},
+  {en:"Who always leaves their shoes by the door?",tl:"Sino ang laging nag-iiwan ng sapatos sa may pinto?",cat:"general"},
+  {en:"Who waters the plants most often?",tl:"Sino ang pinakamadalas magdilig ng halaman?",cat:"general"},
+  {en:"Who is best at fixing things at home?",tl:"Sino ang pinakamagaling mag-ayos ng mga bagay sa bahay?",cat:"general"},
+  {en:"Who replies to messages the fastest?",tl:"Sino ang pinakamabilis sumagot ng message?",cat:"general"},
+  {en:"Who takes the most selfies?",tl:"Sino ang pinakamaraming selfie?",cat:"general"},
+  {en:"Whose phone always has low battery?",tl:"Sino ang laging low-battery ang phone?",cat:"general"},
+  {en:"Who is best at fixing Wi-Fi problems?",tl:"Sino ang pinakamagaling mag-ayos ng Wi-Fi?",cat:"general"},
+  {en:"Who always forgets their charger?",tl:"Sino ang laging nakakalimot ng charger?",cat:"general"},
+  {en:"Who watches the most videos online?",tl:"Sino ang pinakamaraming pinapanood na video online?",cat:"general"},
+  {en:"Who types the fastest?",tl:"Sino ang pinakamabilis mag-type?",cat:"general"},
+  {en:"Who always has the most apps open?",tl:"Sino ang laging pinakamaraming bukas na app?",cat:"general"},
+  {en:"Who laughs the loudest?",tl:"Sino ang pinakamalakas tumawa?",cat:"general"},
+  {en:"Who dances even without music?",tl:"Sino ang sumasayaw kahit walang music?",cat:"general"},
+  {en:"Who tells the longest stories?",tl:"Sino ang pinakamahabang magkuwento?",cat:"general"},
+  {en:"Who is best at imitating voices?",tl:"Sino ang pinakamagaling gumaya ng boses?",cat:"general"},
+  {en:"Who makes everyone laugh the most?",tl:"Sino ang pinakanagpapatawa sa lahat?",cat:"general"},
+  {en:"Who whistles the best?",tl:"Sino ang pinakamagaling sumipol?",cat:"general"},
+  {en:"Who is best at board games?",tl:"Sino ang pinakamagaling sa board games?",cat:"general"},
+  {en:"Who remembers everyone's birthday?",tl:"Sino ang nakakaalala ng birthday ng lahat?",cat:"general"},
+  {en:"Who packs their bag the earliest before a trip?",tl:"Sino ang pinakamaagang mag-impake bago ang biyahe?",cat:"general"},
+  {en:"Who gets lost even with a map?",tl:"Sino ang naliligaw kahit may mapa?",cat:"general"},
+  {en:"Who always brings snacks on a trip?",tl:"Sino ang laging may dalang snacks sa biyahe?",cat:"general"},
+  {en:"Who takes the most photos when travelling?",tl:"Sino ang pinakamaraming litrato kapag nagbibiyahe?",cat:"general"},
+  {en:"Who always finishes homework or work first?",tl:"Sino ang laging unang natatapos sa homework o trabaho?",cat:"general"},
+  {en:"Who asks the most questions?",tl:"Sino ang pinakamaraming magtanong?",cat:"general"},
+  {en:"Who is best at remembering directions?",tl:"Sino ang pinakamagaling makaalala ng direksyon?",cat:"general"},
+  {en:"Who wants to visit the most places?",tl:"Sino ang gustong puntahan ang pinakamaraming lugar?",cat:"general"}
 ];
 var JOIN_URL = "https://printer-phi-two.vercel.app/pinoy-henyo/?mode=audience";
 var DB_URL = "https://pinoy-henyo-70363-default-rtdb.asia-southeast1.firebasedatabase.app/";
@@ -549,8 +655,8 @@ var DB_PATH = "pinoy-henyo-judgmental/state";
 
 /* ================= STATE ================= */
 function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", answerer:"", timeLeft:120, running:false, guessCount:0, revealed:false, wordIdx:-1, usedWords:[]}; }
-function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false}; }
-function defaultState(){ return { phase:"lobby", roster:DEFAULT_ROSTER.slice(), gm:"", gmPlays:true, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{} }; }
+function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false, seen:[]}; }
+function defaultState(){ return { phase:"lobby", roster:DEFAULT_ROSTER.slice(), gm:"", gmPlays:true, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, lang:"both", judgeCat:"all" }; }
 var S = defaultState();
 var view = "entry";           // entry | tv | host | aud
 var myName = "";
@@ -563,6 +669,66 @@ var timerInt = null, lastTickWrite = 0;
    phone reloads before reveal, the host simply picks it again. */
 var hostCorrectAnswer = "";
 function pendingCorrect(){ return S.judgmental.revealed ? (S.judgmental.correctAnswer||"") : hostCorrectAnswer; }
+
+/* ================= LANGUAGE (English first, Tagalog second) =================
+   Host picks English / Both / Tagalog; the choice is one additive field
+   (S.lang) synced to TV + every phone. Default Both: English big,
+   Tagalog smaller underneath. Never Tagalog-only in Both mode. */
+function langMode(){ return (S.lang==="en"||S.lang==="tl"||S.lang==="both") ? S.lang : "both"; }
+function bi(en,tl,inline){
+  var m=langMode();
+  if(m==="en"||!tl||tl===en) return esc(en);
+  if(m==="tl") return esc(tl);
+  return esc(en)+(inline?' <span class="tl-inline">'+esc(tl)+'</span>':'<span class="tl-sub">'+esc(tl)+'</span>');
+}
+function biText(en,tl){ var m=langMode(); if(m==="en"||!tl||tl===en) return en; if(m==="tl") return tl; return en+" · "+tl; }
+function applyStaticLang(){
+  document.querySelectorAll("[data-en]").forEach(function(el){
+    el.innerHTML=bi(el.getAttribute("data-en"),el.getAttribute("data-tl")||"",el.getAttribute("data-bi")==="inline");
+  });
+}
+/* Henyo category names, bilingual. Old saved states carry the long form
+   ("Christmas Food / Noche Buena"); map every form to the same pair. */
+function catInfo(c){
+  var k=String(c||"").toLowerCase();
+  if(k.indexOf("food")>=0) return {en:"Christmas Food",tl:"Pagkaing Pasko"};
+  if(k.indexOf("song")>=0) return {en:"Christmas Song",tl:"Awiting Pasko"};
+  if(k.indexOf("character")>=0||k.indexOf("person")>=0) return {en:"Christmas Character / Person",tl:"Tauhan sa Pasko"};
+  if(k.indexOf("object")>=0||k.indexOf("tradition")>=0) return {en:"Christmas Object / Tradition",tl:"Bagay o Tradisyon sa Pasko"};
+  return {en:c||"Christmas Edition",tl:"Edisyong Pasko"};
+}
+function catHTML(c){ var i=catInfo(c); return bi(i.en,i.tl,true); }
+/* The English gloss for a secret word, looked up locally by word name so it
+   works for a word already in play and is only ever rendered on the
+   ANSWERER's phone (and the host's, unless the host is the guesser). */
+function wordGloss(word){
+  var found="";
+  HENYO_WORDS.forEach(function(x){ if(x.w===word) found=x.g||""; });
+  return found;
+}
+function glossHTML(word){
+  var g=wordGloss(word); if(!g) return "";
+  return bi("Hint: "+g,"Pahiwatig: "+g);
+}
+/* Judgmental question, English big + Tagalog smaller underneath. */
+function judgeQ(idx){ return JUDGE_QS[idx]||JUDGE_QS[0]; }
+function questionHTML(idx){
+  var q=judgeQ(idx), m=langMode();
+  if(m==="en") return '<span class="q-main">'+esc(q.en)+'</span>';
+  if(m==="tl") return '<span class="q-main">'+esc(q.tl)+'</span>';
+  return '<span class="q-main">'+esc(q.en)+'</span><span class="tl-sub">'+esc(q.tl)+'</span>';
+}
+function judgeCatMode(){ return (S.judgeCat==="general"||S.judgeCat==="christmas"||S.judgeCat==="all") ? S.judgeCat : "all"; }
+function judgePool(){
+  var cat=judgeCatMode(), out=[];
+  JUDGE_QS.forEach(function(q,i){ if(cat==="all"||q.cat===cat) out.push(i); });
+  return out;
+}
+function judgeCatLabel(cat){
+  if(cat==="general") return biText("General","Pangkalahatan");
+  if(cat==="christmas") return biText("Christmas","Pasko");
+  return biText("All","Lahat");
+}
 
 function playableRoster(){ return S.roster.filter(function(n){ return !(S.gm && !S.gmPlays && sameName(n,S.gm)); }); }
 /* ---- names / presence ----
@@ -595,15 +761,15 @@ function pairIsValid(){ var h=S.henyo; return !!normName(h.guesser) && !!normNam
 /* Plain-language reasons Start Round is blocked. Empty array = good to go. */
 function henyoStartBlockers(){
   var h=S.henyo, out=[], eligible=eligiblePlayers();
-  if(eligible.length<2) out.push("Only "+eligible.length+" player"+(eligible.length===1?" has":"s have")+" joined on a phone — at least 2 must join (scan the Join QR on the Players tab) before a round can start.");
-  if(!normName(h.guesser)) out.push("Pick a GUESSER · Taga-hula first.");
-  if(!normName(h.answerer)) out.push("Pick an ANSWERER · Taga-sagot first.");
+  if(eligible.length<2) out.push(biText("Only "+eligible.length+" player"+(eligible.length===1?" has":"s have")+" joined on a phone — at least 2 must join (scan the Join QR on the Players tab) before a round can start.",eligible.length+" manlalaro pa lang ang nakasali sa phone — kailangan ng hindi bababa sa 2 (i-scan ang Join QR sa Players tab) bago magsimula."));
+  if(!normName(h.guesser)) out.push(biText("Pick a GUESSER first.","Pumili muna ng TAGA-HULA."));
+  if(!normName(h.answerer)) out.push(biText("Pick an ANSWERER first.","Pumili muna ng TAGA-SAGOT."));
   if(normName(h.guesser) && normName(h.answerer) && sameName(h.guesser,h.answerer))
-    out.push(h.guesser+" can't be both GUESSER and ANSWERER — pick two different people.");
+    out.push(biText(h.guesser+" can't be both GUESSER and ANSWERER — pick two different people.","Hindi puwedeng si "+h.guesser+" ang TAGA-HULA at TAGA-SAGOT — pumili ng dalawang magkaibang tao."));
   if(normName(h.guesser) && !isJoined(h.guesser))
-    out.push(h.guesser+" hasn't joined yet — they need to scan the Join QR on the Players tab and type their name, or their phone can't show their role.");
+    out.push(biText(h.guesser+" hasn't joined yet — they need to scan the Join QR on the Players tab and type their name, or their phone can't show their role.","Hindi pa nakasali si "+h.guesser+" — kailangan niyang i-scan ang Join QR sa Players tab at i-type ang pangalan."));
   if(normName(h.answerer) && !sameName(h.guesser,h.answerer) && !isJoined(h.answerer))
-    out.push(h.answerer+" hasn't joined yet — the word can't reach their phone until they scan the Join QR on the Players tab and type their name.");
+    out.push(biText(h.answerer+" hasn't joined yet — the word can't reach their phone until they scan the Join QR on the Players tab and type their name.","Hindi pa nakasali si "+h.answerer+" — hindi makakarating ang salita sa phone niya hangga't hindi niya na-scan ang Join QR."));
   return out;
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -634,17 +800,17 @@ function expectedGuessers(){
 function judgeRevealBlockers(){
   var j=S.judgmental, out=[];
   if(j.revealed) return out;
-  if(!j.active) out.push("Tap Ask this Question to open guessing on participant phones first.");
-  if(!hostCorrectAnswer) out.push("Pick the correct answer first (host only, above) — reveal is blocked until you do. Participants never see your pick before reveal.");
-  else if(!playableRoster().some(function(n){return sameName(n,hostCorrectAnswer);})) out.push(hostCorrectAnswer+" is not in the guessable player list anymore — pick the correct answer again.");
-  if(voteTotal()===0) out.push("No guesses in yet — ask the question and let participants guess one person on their phones first. With zero guesses there is no winner and no points.");
+  if(!j.active) out.push(biText("Tap Ask this Question to open guessing on player phones first.","I-tap muna ang Itanong Ito para buksan ang paghula sa phone ng mga player."));
+  if(!hostCorrectAnswer) out.push(biText("Pick the correct answer first (host only, above) — reveal is blocked until you do. Players never see your pick before reveal.","Piliin muna ang tamang sagot (host lang, sa taas) — hindi puwedeng mag-reveal hangga't wala. Hindi makikita ng mga player ang pinili mo bago ang reveal."));
+  else if(!playableRoster().some(function(n){return sameName(n,hostCorrectAnswer);})) out.push(biText(hostCorrectAnswer+" is not in the guessable player list anymore — pick the correct answer again.","Wala na si "+hostCorrectAnswer+" sa listahan ng puwedeng hulaan — pumili ulit ng tamang sagot."));
+  if(voteTotal()===0) out.push(biText("No guesses in yet — ask the question and let players guess one person on their phones first. With zero guesses there is no winner and no points.","Wala pang hula — itanong muna at hayaang humula ang mga player sa phone nila. Walang hula, walang panalo at walang puntos."));
   return out;
 }
-function guessWord(c){ return c+" guess"+(c===1?"":"es"); }
+function guessWord(c){ return c+" "+biText("guess"+(c===1?"":"es"),"hula"); }
 function mostGuessedText(){ var mg=mostGuessed(); if(!mg.names.length) return ""; return mg.names.map(esc).join(" &amp; ")+" ("+guessWord(mg.c)+(mg.names.length>1?" each":"")+")"; }
 
 /* ================= FIREBASE ================= */
-function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){ el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking"); el.textContent = st==="live"?"● Live":st==="offline"?"● Offline · Tap to retry":"Linking…"; if(st==="offline"){ el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("title","Tap to retry connection"); el.style.cursor="pointer"; } else { el.removeAttribute("title"); el.style.cursor=""; } }); }
+function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){ el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking"); el.textContent = st==="live"?"● Live":st==="offline"?(langMode()==="tl"?"● Offline · I-tap ulit":"● Offline · Tap to retry"):(langMode()==="tl"?"Kumokonekta…":"Linking…"); if(st==="offline"){ el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("title","Tap to retry connection"); el.style.cursor="pointer"; } else { el.removeAttribute("title"); el.style.cursor=""; } }); }
 function retryFirebaseConnection(){
   if(connState==="live") return;
   setConn("linking"); dbReady=false;
@@ -683,7 +849,13 @@ function initFirebase(){
         S.henyo.guesser=S.henyo.guesser?canonicalName(S.henyo.guesser):""; S.henyo.answerer=S.henyo.answerer?canonicalName(S.henyo.answerer):"";
         if(S.judgmental.winners && !Array.isArray(S.judgmental.winners)) S.judgmental.winners=Object.keys(S.judgmental.winners).sort().map(function(k){return S.judgmental.winners[k];});
         if(!Array.isArray(S.judgmental.winners)) S.judgmental.winners=[];
-        S.judgmental.correctAnswer=S.judgmental.correctAnswer?canonicalName(S.judgmental.correctAnswer):""; }
+        S.judgmental.correctAnswer=S.judgmental.correctAnswer?canonicalName(S.judgmental.correctAnswer):"";
+        if(S.judgmental.seen && !Array.isArray(S.judgmental.seen)) S.judgmental.seen=Object.keys(S.judgmental.seen).sort(function(a,b){return a-b;}).map(function(k){return S.judgmental.seen[k];});
+        if(!Array.isArray(S.judgmental.seen)) S.judgmental.seen=[];
+        S.judgmental.seen=S.judgmental.seen.filter(function(i){return typeof i==="number"&&i>=0&&i<JUDGE_QS.length;});
+        if(typeof S.judgmental.qIdx!=="number"||S.judgmental.qIdx<0||S.judgmental.qIdx>=JUDGE_QS.length) S.judgmental.qIdx=0;
+        if(S.lang!=="en"&&S.lang!=="tl"&&S.lang!=="both") S.lang="both";
+        if(S.judgeCat!=="general"&&S.judgeCat!=="christmas"&&S.judgeCat!=="all") S.judgeCat="all"; }
       dbReady = true; setConn("live"); renderAll();
     }, function(){ setConn("offline"); });
     setTimeout(function(){ if(!dbReady) setConn("offline"); }, 6000);
@@ -788,10 +960,61 @@ function henyoReveal(){ if(S.henyo.status!=="playing") return; stopTimer(); S.he
 /* Ask: guesses start fresh. A correct answer the host already picked is
    KEPT, so the host may set it before asking. Re-asking after a reveal is
    refused — Next Question is the way on, so points can never double-award. */
+function markSeen(idx){
+  var j=S.judgmental; if(!Array.isArray(j.seen)) j.seen=[];
+  if(j.seen.indexOf(idx)<0) j.seen.push(idx);
+}
 function judgeAsk(){
   var j=S.judgmental; if(j.revealed) return false;
   S.phase="judgmental"; j.active=true; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.scored=false; j.votes={};
+  markSeen(j.qIdx);
   pushAll(); return true;
+}
+/* Next question: drawn at random from the host's chosen pool (All /
+   General / Christmas) with no repeats until that pool has cycled.
+   A legacy game (no seen list yet, already mid-Christmas-list) seeds
+   seen with the questions up to the current one, since the old version
+   walked them in order — so nothing already asked comes straight back. */
+function drawNextQuestion(){
+  var j=S.judgmental, pool=judgePool();
+  if(!Array.isArray(j.seen)) j.seen=[];
+  if(!j.seen.length && j.qIdx>0){ for(var i=0;i<=j.qIdx;i++) j.seen.push(i); }
+  markSeen(j.qIdx);
+  var unseen=pool.filter(function(i){ return j.seen.indexOf(i)<0; });
+  if(!unseen.length){
+    /* Pool cycled: forget this pool's history, keep other pools'. */
+    j.seen=j.seen.filter(function(i){ return pool.indexOf(i)<0; });
+    unseen=pool.filter(function(i){ return i!==j.qIdx; });
+    if(!unseen.length) unseen=pool.slice();
+  }
+  j.qIdx=unseen[Math.floor(Math.random()*unseen.length)];
+  markSeen(j.qIdx);
+  return j.qIdx;
+}
+/* Language toggle: ONE additive field written on its own, so switching
+   language mid-game can never overwrite scores, guesses or players. */
+function setLang(lang){
+  if(lang!=="en"&&lang!=="tl"&&lang!=="both") return;
+  S.lang=lang; dbSet("lang",lang); renderAll();
+}
+/* Category choice: also additive. If guessing hasn't opened and the
+   current question isn't in the new pool, draw one from it right away;
+   mid-guessing or after reveal the current question is left untouched
+   and the new pool applies from Next Question. Only the category and
+   (when drawing) the question fields are written — never scores. */
+function setJudgeCat(cat){
+  if(cat!=="general"&&cat!=="christmas"&&cat!=="all") return;
+  S.judgeCat=cat;
+  var j=S.judgmental;
+  if(!j.active && !j.revealed && voteTotal()===0 && judgePool().indexOf(j.qIdx)<0){
+    drawNextQuestion();
+    hostCorrectAnswer="";
+    j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false;
+    if(dbRef){ try{ dbRef.update({"judgeCat":cat,"judgmental/qIdx":j.qIdx,"judgmental/seen":j.seen,"judgmental/active":false,"judgmental/revealed":false,"judgmental/correctAnswer":"","judgmental/winners":[],"judgmental/votes":{},"judgmental/scored":false}); }catch(e){ dbSet("judgeCat",cat); } }
+  } else {
+    dbSet("judgeCat",cat);
+  }
+  renderAll();
 }
 /* Host-local only: no dbSet, no shared state — see hostCorrectAnswer above. */
 function judgeSetCorrect(name){
@@ -817,14 +1040,15 @@ function judgeReveal(){
   }
   pushAll(); return true;
 }
-function judgeNext(){ var j=S.judgmental; hostCorrectAnswer=""; j.qIdx=(j.qIdx+1)%JUDGE_QS.length; j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false; S.phase="judgmental"; pushAll(); }
-function resetGame(){ stopTimer(); hostCorrectAnswer=""; var roster=S.roster, gm=S.gm, gmp=S.gmPlays, joined=S.joined||{}, hn=S.hostName||""; S=defaultState(); S.roster=roster; S.gm=gm; S.gmPlays=gmp; S.joined=joined; S.hostName=hn; pushAll(); }
+function judgeNext(){ var j=S.judgmental; hostCorrectAnswer=""; drawNextQuestion(); j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false; S.phase="judgmental"; pushAll(); }
+function resetGame(){ stopTimer(); hostCorrectAnswer=""; var roster=S.roster, gm=S.gm, gmp=S.gmPlays, joined=S.joined||{}, hn=S.hostName||"", lang=langMode(), jc=judgeCatMode(); S=defaultState(); S.roster=roster; S.gm=gm; S.gmPlays=gmp; S.joined=joined; S.hostName=hn; S.lang=lang; S.judgeCat=jc; pushAll(); }
 var resetArmedUntil=0, resetArmTimeout=null;
 function setResetArmed(armed){
   var g=document.getElementById("btn-reset-global");
-  if(g){ g.textContent=armed?"Tap again to reset — all scores will be cleared":"↺ Reset Game"; g.classList.toggle("armed",!!armed); g.setAttribute("aria-pressed", armed?"true":"false"); }
+  var label=armed?biText("Tap again to reset — all scores will be cleared","I-tap ulit para i-reset — mabubura lahat ng puntos"):biText("↺ Reset Game","↺ I-reset ang Laro");
+  if(g){ g.textContent=label; g.classList.toggle("armed",!!armed); g.setAttribute("aria-pressed", armed?"true":"false"); }
   var b=document.getElementById("btn-reset");
-  if(b){ b.textContent=armed?"Tap again to reset — all scores will be cleared":"↺ Reset Game"; }
+  if(b){ b.textContent=label; }
 }
 function handleResetTap(){
   var now=Date.now();
@@ -846,7 +1070,7 @@ function castVote(choice){
 /* ================= RENDERING ================= */
 function scoresHTML(limit){
   var rows=sortedScores().filter(function(r){return r.p>0;}).slice(0,limit||8);
-  if(!rows.length) return '<p class="muted" style="text-align:center">No scores yet — first round coming up!</p>';
+  if(!rows.length) return '<p class="muted" style="text-align:center">'+bi('No scores yet — first round coming up!','Wala pang puntos — magsisimula na ang unang round!')+'</p>';
   return '<div class="tv-scores">'+rows.map(function(r,i){ return '<div class="tv-score"><div class="n">'+(i===0?"👑 ":"") + esc(r.n)+'</div><div class="p">'+r.p+' pts</div></div>'; }).join("")+"</div>";
 }
 function bottomScoresHTML(){
@@ -860,85 +1084,86 @@ function bottomScoresHTML(){
       var winChips=winners.slice(0,6).map(function(n){ return '<span class="tv-score-chip gained"><span class="n">🏆 '+esc(n)+'</span><span class="gain">+2</span><span class="p">'+(S.scores[n]||0)+' pts</span></span>'; }).join("");
       var rest=all.filter(function(r){ return !winners.some(function(w){return sameName(w,r.n);}); }).slice(0,Math.max(0,5-Math.min(winners.length,6)));
       var restChips=rest.map(function(r){ return '<span class="tv-score-chip"><span class="n">'+esc(r.n)+'</span><span class="p">'+r.p+' pts</span></span>'; }).join("");
-      var extra=winners.length>6?'<span class="tv-score-more">+'+(winners.length-6)+' more winners</span>':"";
-      return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 +2 this question</span>'+winChips+extra+restChips+'<span class="tv-score-more">'+totalPlayers+' joined</span></div>';
+      var extra=winners.length>6?'<span class="tv-score-more">+'+(winners.length-6)+' '+biText("more winners","pang panalo")+'</span>':"";
+      return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 +2 '+biText("this question","sa tanong na ito")+'</span>'+winChips+extra+restChips+'<span class="tv-score-more">'+totalPlayers+' '+biText("joined","nakasali")+'</span></div>';
     }
   }
-  if(!all.length) return '<p class="tv-bottom-empty">🏆 Scores — no points yet · '+totalPlayers+' joined</p>';
+  if(!all.length) return '<p class="tv-bottom-empty">🏆 '+bi("Scores — no points yet","Mga Puntos — wala pa",true)+' · '+totalPlayers+' '+bi("joined","nakasali",true)+'</p>';
   var show=(S.phase==="scoreboard"||S.phase==="champion")?all.slice(0,10):all.slice(0,5);
   var chips=show.map(function(r,i){ return '<span class="tv-score-chip"><span class="n">'+(i===0?"👑 ":"")+esc(r.n)+'</span><span class="p">'+r.p+' pts</span></span>'; }).join("");
-  var more=all.length>show.length?'<span class="tv-score-more">+'+(all.length-show.length)+' more · '+totalPlayers+' joined</span>':'<span class="tv-score-more">'+totalPlayers+' joined</span>';
-  return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 Top '+(show.length)+'</span>'+chips+more+'</div>';
+  var more=all.length>show.length?'<span class="tv-score-more">+'+(all.length-show.length)+' '+biText("more","pa")+' · '+totalPlayers+' '+biText("joined","nakasali")+'</span>':'<span class="tv-score-more">'+totalPlayers+' '+biText("joined","nakasali")+'</span>';
+  return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 '+biText("Top","Nangunguna")+' '+(show.length)+'</span>'+chips+more+'</div>';
 }
 /* The pair, big, in every Henyo state. The word itself is NEVER printed
    here during play — both blocks show ?????; the eye cue only signals who
    can see the real word on their own phone. */
 function pairBlocksHTML(h){
   if(!pairIsValid()){
-    return '<div class="tv-big">Waiting for host to pick a pair</div>'
-      + '<p class="pair-names">'+eligiblePlayers().length+' player'+(eligiblePlayers().length===1?"":"s")+' joined on their phones 🙋</p>';
+    return '<div class="tv-big">'+bi("Waiting for host to pick a pair","Naghihintay sa host na pumili ng pares")+'</div>'
+      + '<p class="pair-names">'+eligiblePlayers().length+' '+biText("player"+(eligiblePlayers().length===1?"":"s")+" joined on their phones 🙋","manlalaro ang nakasali sa phone nila 🙋")+'</p>';
   }
   return '<div class="tv-pair">'
-    + '<div class="tv-role tv-role-guesser"><div class="tv-role-label">🙈 GUESSER · Taga-hula</div>'
+    + '<div class="tv-role tv-role-guesser"><div class="tv-role-label">'+bi("🙈 GUESSER","🙈 TAGA-HULA")+'</div>'
     +   '<div class="tv-role-name">'+esc(h.guesser)+'</div>'
     +   '<div class="tv-role-word">?????</div>'
-    +   '<div class="tv-role-line">Hindi niya nakikita ang salita. Siya ang nagtatanong.</div></div>'
+    +   '<div class="tv-role-line">'+bi("You don't see the word. Ask questions.","Hindi mo nakikita ang salita. Magtanong ka.")+'</div></div>'
     + '<div class="tv-vs">VS</div>'
-    + '<div class="tv-role tv-role-answerer"><div class="tv-role-label">👁 ANSWERER · Taga-sagot</div>'
+    + '<div class="tv-role tv-role-answerer"><div class="tv-role-label">'+bi("👁 ANSWERER","👁 TAGA-SAGOT")+'</div>'
     +   '<div class="tv-role-name">'+esc(h.answerer)+'</div>'
     +   '<div class="tv-role-word">?????</div>'
-    +   '<div class="tv-role-line">Siya lang ang nakakakita ng salita — sa phone niya. Oo / Hindi / Pwede lang ang sagot.</div></div>'
+    +   '<div class="tv-role-line">'+bi("Only you see the word. Answer only Yes / No / Maybe.","Ikaw lang ang nakakakita ng salita. Oo / Hindi / Pwede lang ang sagot.")+'</div></div>'
     + '</div>';
 }
 function stageHTML(){
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="champion"){
     var top=sortedScores()[0];
-    return '<div class="tv-kicker">🏆 Overall Champion 🏆</div><div class="confetti">🎄 ✨ 🎉 ✨ 🎄</div><div class="tv-big" style="color:var(--gold)">'+esc(top?top.n:"—")+'</div><p class="pair-names">'+(top?top.p+" points — panalo!":"")+'</p>';
+    return '<div class="tv-kicker">'+bi("🏆 Overall Champion 🏆","🏆 Kampeon 🏆")+'</div><div class="confetti">🎄 ✨ 🎉 ✨ 🎄</div><div class="tv-big" style="color:var(--gold)">'+esc(top?top.n:"—")+'</div><p class="pair-names">'+(top?top.p+" "+biText("points — winner!","puntos — panalo!"):"")+'</p>';
   }
-  if(S.phase==="scoreboard") return '<div class="tv-kicker">Scoreboard</div><div class="tv-big">Top Players</div>'+scoresHTML(12);
+  if(S.phase==="scoreboard") return '<div class="tv-kicker">'+bi("Scoreboard","Talaan ng Puntos")+'</div><div class="tv-big">'+bi("Top Players","Pinakamataas na Puntos")+'</div>'+scoresHTML(12);
   if(S.phase==="henyo"){
     var main="";
-    if(h.status==="guessed") main='<div class="tv-big" style="color:var(--green)">🎉 HENYO!</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b> — +5 pts each!</p>';
-    else if(h.status==="timeup") main='<div class="tv-big" style="color:var(--red)">⏰ Time\'s Up!</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
-    else if(h.status==="passed") main='<div class="tv-big">⏭ Passed</div><p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
-    else if(h.status==="revealed"||h.revealed) main='<p class="pair-names">The word was <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
-    else if(h.status==="playing") main='<p class="pair-names">🗣 Ask away, '+esc(h.guesser)+'! &nbsp;·&nbsp; Guesses: '+(h.guessCount||0)+'</p>';
-    else if(pairIsValid()) main='<p class="pair-names">Ready? The host will start the timer.</p>';
-    return '<div class="tv-kicker">🤔 Pinoy Henyo · Category: '+esc(h.category||"Christmas Edition")+'</div>'
+    if(h.status==="guessed") main='<div class="tv-big" style="color:var(--green)">🎉 HENYO!</div><p class="pair-names">'+biText("The word was","Ang salita ay")+' <b style="color:var(--gold)">'+esc(h.word)+'</b> — +5 '+biText("pts each!","puntos bawat isa!")+'</p>';
+    else if(h.status==="timeup") main='<div class="tv-big" style="color:var(--red)">'+bi("⏰ Time's Up!","⏰ Tapos na ang Oras!")+'</div><p class="pair-names">'+biText("The word was","Ang salita ay")+' <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
+    else if(h.status==="passed") main='<div class="tv-big">'+bi("⏭ Passed","⏭ Pass")+'</div><p class="pair-names">'+biText("The word was","Ang salita ay")+' <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
+    else if(h.status==="revealed"||h.revealed) main='<p class="pair-names">'+biText("The word was","Ang salita ay")+' <b style="color:var(--gold)">'+esc(h.word)+'</b></p>';
+    else if(h.status==="playing") main='<p class="pair-names">🗣 '+biText("Ask away,","Magtanong ka na,")+' '+esc(h.guesser)+'! &nbsp;·&nbsp; '+biText("Guesses:","Mga hula:")+' '+(h.guessCount||0)+'</p>';
+    else if(pairIsValid()) main='<p class="pair-names">'+bi("Ready? The host will start the timer.","Handa na? Sisimulan ng host ang timer.")+'</p>';
+    return '<div class="tv-kicker">🤔 Pinoy Henyo · '+biText("Category:","Kategorya:")+' '+catHTML(h.category||"Christmas Edition")+'</div>'
       + pairBlocksHTML(h)
       + (pairIsValid()?'<div class="tv-timer'+(h.timeLeft<=10&&h.status==="playing"?" danger":"")+'">'+fmtTime(h.timeLeft)+'</div>':"")
       + main;
   }
   if(S.phase==="judgmental"){
     var total=voteTotal(), expected=expectedGuessers(), rows=guessRows(), mg=mostGuessed();
-    var q=esc(JUDGE_QS[j.qIdx]||"");
+    var q=questionHTML(j.qIdx);
+    var kicker='<div class="tv-kicker">⚖️ Bawal Judgmental · '+biText(judgeQ(j.qIdx).cat==="christmas"?"Christmas question":"General question",judgeQ(j.qIdx).cat==="christmas"?"Tanong tungkol sa Pasko":"Pangkalahatang tanong")+'</div>';
     if(j.revealed){
       if(!j.correctAnswer){
-        return '<div class="tv-kicker">⚖️ Bawal Judgmental · Pasko Version</div><div class="tv-q-small">'+q+'</div>'
-          + '<div class="tv-correct-label">No correct answer was set</div>'
-          + '<div class="tv-winners">No winner this question — no points awarded.</div>'
-          + '<p class="tv-most-guessed">Host: tap Next Question to move on.</p>';
+        return kicker+'<div class="tv-q-small">'+q+'</div>'
+          + '<div class="tv-correct-label">'+bi("No correct answer was set","Walang itinakdang tamang sagot")+'</div>'
+          + '<div class="tv-winners">'+bi("No winner this question — no points awarded.","Walang panalo sa tanong na ito — walang puntos.")+'</div>'
+          + '<p class="tv-most-guessed">'+bi("Host: tap Next Question to move on.","Host: i-tap ang Susunod na Tanong.")+'</p>';
       }
       var winners=judgeWinners();
       var winnersHTML=winners.length
-        ? '<div class="tv-winners"><span class="wlabel">🏆 WINNERS — guessed right:</span> '+winners.map(esc).join(", ")+'</div>'
-          + '<div class="tv-points-line">+2 points each 🎉</div>'
-        : '<div class="tv-winners">😅 No winner this question — nobody guessed '+esc(j.correctAnswer)+'.</div>'
-          + '<div class="tv-points-line" style="color:var(--muted)">No points awarded this question.</div>';
+        ? '<div class="tv-winners"><span class="wlabel">'+biText("🏆 WINNERS — guessed right:","🏆 MGA PANALO — nakahula nang tama:")+'</span> '+winners.map(esc).join(", ")+'</div>'
+          + '<div class="tv-points-line">'+bi("+2 points each 🎉","+2 puntos bawat isa 🎉",true)+'</div>'
+        : '<div class="tv-winners">'+biText("😅 No winner this question — nobody guessed","😅 Walang panalo — walang nakahula kay")+' '+esc(j.correctAnswer)+'.</div>'
+          + '<div class="tv-points-line" style="color:var(--muted)">'+bi("No points awarded this question.","Walang puntos sa tanong na ito.",true)+'</div>';
       var mgLine=mg.names.length
-        ? '<p class="tv-most-guessed">Most guessed: '+mostGuessedText()+' — being most-guessed gives no points.</p>' : "";
-      return '<div class="tv-kicker">⚖️ Bawal Judgmental · Pasko Version</div>'
+        ? '<p class="tv-most-guessed">'+biText("Most guessed:","Pinakamaraming nahulaan:")+' '+mostGuessedText()+' — '+biText("being most-guessed gives no points.","walang puntos ang pinakamaraming nahulaan.")+'</p>' : "";
+      return kicker
         + '<div class="tv-q-small">'+q+'</div>'
-        + '<div class="tv-correct-label">✅ CORRECT ANSWER</div>'
+        + '<div class="tv-correct-label">'+bi("✅ CORRECT ANSWER","✅ TAMANG SAGOT")+'</div>'
         + '<div class="tv-correct-name">'+esc(j.correctAnswer)+'</div>'
         + winnersHTML + mgLine;
     }
     if(!j.active){
-      return '<div class="tv-kicker">⚖️ Bawal Judgmental · Pasko Version</div>'
+      return kicker
         + '<div class="tv-q">'+q+'</div>'
-        + '<div class="tv-instruction">Guess one person — sino sa tingin ninyo?</div>'
-        + '<p class="tv-guess-count">Get ready — the host will open guessing on your phones in a moment 🙋</p>';
+        + '<div class="tv-instruction">'+bi("Guess one person","Isang tao ang hulaan mo")+'</div>'
+        + '<p class="tv-guess-count">'+bi("Get ready — the host will open guessing on your phones in a moment 🙋","Maghanda — bubuksan ng host ang paghula sa phone ninyo 🙋")+'</p>';
     }
     /* Guessing: labelled bars (who received guesses is public; who guessed
        whom stays anonymous), sorted most-guessed first. The host's correct
@@ -948,27 +1173,27 @@ function stageHTML(){
       var topRows=rows.slice(0,6);
       bars=topRows.map(function(r){ var pct=total?Math.round(r.c/total*100):0;
         return '<div class="bar-row"><div class="nm">'+esc(r.n)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div><div class="ct">'+guessWord(r.c)+'</div></div>'; }).join("")
-        + (rows.length>topRows.length?'<p class="tv-most-guessed">+'+(rows.length-topRows.length)+' more name'+(rows.length-topRows.length===1?"":"s")+' guessed</p>':"");
+        + (rows.length>topRows.length?'<p class="tv-most-guessed">+'+(rows.length-topRows.length)+' '+biText("more name"+(rows.length-topRows.length===1?"":"s")+" guessed","pang pangalan ang nahulaan")+'</p>':"");
     } else if(j.showVotes){
-      bars='<p class="tv-guess-count">Waiting for the first guess… 🙋</p>';
+      bars='<p class="tv-guess-count">'+bi("Waiting for the first guess… 🙋","Naghihintay ng unang hula… 🙋")+'</p>';
     }
-    return '<div class="tv-kicker">⚖️ Bawal Judgmental · Pasko Version</div>'
+    return kicker
       + '<div class="tv-q">'+q+'</div>'
-      + '<div class="tv-instruction">Guess one person — sino sa tingin ninyo?</div>'
-      + '<p class="tv-guess-count">'+total+' of '+expected+' guesses in'+(total<expected?'… keep guessing! 🙋':' — all in! 🎉')+'</p>'
+      + '<div class="tv-instruction">'+bi("Guess one person","Isang tao ang hulaan mo")+'</div>'
+      + '<p class="tv-guess-count">'+total+' '+biText("of","sa")+' '+expected+' '+biText("guesses in","hula na ang pumasok")+(total<expected?'… '+biText("keep guessing! 🙋","hula pa! 🙋"):' — '+biText("all in! 🎉","kumpleto na! 🎉"))+'</p>'
       + bars;
   }
   /* lobby */
-  return '<div class="tv-kicker">🎄 Christmas Party Game Night 🎄</div><div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
-    + '<p class="pair-names">Players — join on your phones and type your name. Everybody plays, every round! 🙋</p>'
-    + '<p class="muted" style="font-size:1.15rem;font-weight:800">'+joinedNames().length+' player'+(joinedNames().length===1?"":"s")+' joined on their phones'+(joinedNames().length?": "+esc(joinedNames().join(", ")):"")+'</p>';
+  return '<div class="tv-kicker">'+bi("🎄 Family Game Night 🎄","🎄 Game Night ng Pamilya 🎄")+'</div><div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
+    + '<p class="pair-names">'+bi("Players — join on your phones and type your name. Everybody plays, every round! 🙋","Mga player — sumali sa phone ninyo at i-type ang pangalan. Lahat kasali, bawat round! 🙋")+'</p>'
+    + '<p class="muted" style="font-size:1.15rem;font-weight:800">'+bi(joinedNames().length+" player"+(joinedNames().length===1?"":"s")+" joined on their phones",joinedNames().length+" manlalaro ang nakasali sa phone nila")+(joinedNames().length?'<span style="display:block;margin-top:4px">'+esc(joinedNames().join(", "))+'</span>':"")+'</p>';
 }
 function renderTVStages(){
   if(view!=="tv") return;
   var tv=document.getElementById("tv-stage"); if(tv) tv.innerHTML=stageHTML();
   var ts=document.getElementById("tv-scores"); if(ts) ts.innerHTML=bottomScoresHTML();
   var phaseEl=document.getElementById("tv-top-phase");
-  if(phaseEl) phaseEl.textContent=S.phase==="henyo"?"Pinoy Henyo":S.phase==="judgmental"?"Bawal Judgmental":S.phase==="champion"?"Champion":S.phase==="scoreboard"?"Scoreboard":"Lobby";
+  if(phaseEl) phaseEl.textContent=S.phase==="henyo"?"Pinoy Henyo":S.phase==="judgmental"?"Bawal Judgmental":S.phase==="champion"?biText("Champion","Kampeon"):S.phase==="scoreboard"?biText("Scoreboard","Mga Puntos"):"Lobby";
   var timerEl=document.getElementById("tv-top-timer");
   if(timerEl){
     if(S.phase==="henyo"){ timerEl.textContent=fmtTime(S.henyo.timeLeft); timerEl.classList.toggle("danger", S.henyo.timeLeft<=10&&S.henyo.status==="playing"); }
@@ -977,56 +1202,70 @@ function renderTVStages(){
 }
 function renderHost(){
   if(view!=="host") return;
+  document.querySelectorAll("[data-lang]").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===langMode()); b.setAttribute("aria-pressed",b.getAttribute("data-lang")===langMode()?"true":"false"); });
+  document.querySelectorAll("[data-judgecat]").forEach(function(b){
+    var cat=b.getAttribute("data-judgecat");
+    var n=JUDGE_QS.filter(function(q){ return cat==="all"||q.cat===cat; }).length;
+    b.innerHTML=(cat==="general"?bi("General","Pangkalahatan"):cat==="christmas"?bi("Christmas","Pasko"):bi("All","Lahat"))+" ("+n+")";
+    b.classList.toggle("on",cat===judgeCatMode());
+    b.setAttribute("aria-pressed",cat===judgeCatMode()?"true":"false");
+  });
+  var lg=document.getElementById("lbl-guesser"); if(lg) lg.innerHTML=bi("GUESSER","TAGA-HULA");
+  var lgl=document.getElementById("lbl-guesser-line"); if(lgl) lgl.innerHTML=bi("You don't see the word. Ask questions.","Hindi mo nakikita ang salita. Magtanong ka.");
+  var la=document.getElementById("lbl-answerer"); if(la) la.innerHTML=bi("ANSWERER","TAGA-SAGOT");
+  var lal=document.getElementById("lbl-answerer-line"); if(lal) lal.innerHTML=bi("Only you see the word. Answer only Yes / No / Maybe.","Ikaw lang ang nakakakita ng salita. Oo / Hindi / Pwede lang ang sagot.");
   document.getElementById("roster-count").textContent=S.roster.length;
   document.getElementById("roster-chips").innerHTML=S.roster.map(function(n){ return '<span class="chip">'+esc(n)+'<button data-remove="'+esc(n)+'" aria-label="Remove '+esc(n)+'">✕</button></span>'; }).join("");
   var gm=document.getElementById("gm-select");
-  gm.innerHTML='<option value="">— No Game Master —</option>'+S.roster.map(function(n){return '<option '+(S.gm===n?"selected":"")+' value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
+  gm.innerHTML='<option value="">— '+biText("No Game Master","Walang Game Master")+' —</option>'+S.roster.map(function(n){return '<option '+(S.gm===n?"selected":"")+' value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
   document.getElementById("gm-plays").checked=!!S.gmPlays;
   var joined=joinedNames();
   document.getElementById("joined-count").textContent=joined.length;
   document.getElementById("joined-chips").innerHTML=joined.length
     ? joined.map(function(n){ return '<span class="chip">📱 '+esc(n)+'<button data-unjoin="'+esc(n)+'" aria-label="Remove joined phone for '+esc(n)+'">✕</button></span>'; }).join("")
-    : '<span class="muted">Nobody has joined yet — players scan the Join QR at the top of this tab.</span>';
+    : '<span class="muted">'+bi("Nobody has joined yet — players scan the Join QR at the top of this tab.","Wala pang nakasali — i-scan ng mga player ang Join QR sa taas ng tab na ito.")+'</span>';
   var eligible=eligiblePlayers();
-  document.getElementById("henyo-joined").textContent=eligible.length
-    ? "📱 Joined and can play: "+eligible.join(", ")
-    : "📱 Nobody has joined on a phone yet — players scan the Join QR on the Players tab and type their name. Only joined players can be picked.";
+  document.getElementById("henyo-joined").innerHTML=eligible.length
+    ? "📱 "+bi("Joined and can play:","Nakasali at puwedeng maglaro:",true)+" "+esc(eligible.join(", "))
+    : "📱 "+bi("Nobody has joined on a phone yet — players scan the Join QR on the Players tab and type their name. Only joined players can be picked.","Wala pang nakasali sa phone — i-scan ng mga player ang Join QR sa Players tab at i-type ang pangalan. Mga nakasali lang ang puwedeng piliin.");
   /* Pickers: joined players first; whoever holds the OTHER role is disabled
      here, so the same person can never be selected for both roles. */
   var pool=playableRoster(), playing=S.henyo.status==="playing";
-  [["sel-guesser",S.henyo.guesser,S.henyo.answerer,"— Pick the GUESSER · Taga-hula —"],
-   ["sel-answerer",S.henyo.answerer,S.henyo.guesser,"— Pick the ANSWERER · Taga-sagot —"]].forEach(function(cfg){
+  [["sel-guesser",S.henyo.guesser,S.henyo.answerer,"— "+biText("Pick the GUESSER","Piliin ang TAGA-HULA")+" —"],
+   ["sel-answerer",S.henyo.answerer,S.henyo.guesser,"— "+biText("Pick the ANSWERER","Piliin ang TAGA-SAGOT")+" —"]].forEach(function(cfg){
     var el=document.getElementById(cfg[0]), cur=cfg[1], other=cfg[2];
     function opt(n){
       var isOther=sameName(n,other);
       return '<option value="'+esc(n)+'"'+(sameName(cur,n)?" selected":"")+(isOther?" disabled":"")+'>'
-        +esc(n)+(isJoined(n)?" ✓ joined":" — not joined")+(isOther?" (already the other role)":"")+'</option>';
+        +esc(n)+(isJoined(n)?" ✓ "+biText("joined","nakasali"):" — "+biText("not joined","hindi pa nakasali"))+(isOther?" ("+biText("already the other role","siya na ang kabilang role")+")":"")+'</option>';
     }
     var joinedPool=pool.filter(isJoined), absentPool=pool.filter(function(n){return !isJoined(n);});
     el.innerHTML='<option value=""'+(!normName(cur)?" selected":"")+'>'+cfg[3]+'</option>'
-      +(joinedPool.length?'<optgroup label="Joined on their phones">'+joinedPool.map(opt).join("")+'</optgroup>':"")
-      +(absentPool.length?'<optgroup label="Not joined yet">'+absentPool.map(opt).join("")+'</optgroup>':"");
+      +(joinedPool.length?'<optgroup label="'+esc(biText("Joined on their phones","Nakasali na sa phone nila"))+'">'+joinedPool.map(opt).join("")+'</optgroup>':"")
+      +(absentPool.length?'<optgroup label="'+esc(biText("Not joined yet","Hindi pa nakasali"))+'">'+absentPool.map(opt).join("")+'</optgroup>':"");
     el.disabled=playing;
   });
   var hostSel=document.getElementById("sel-host-name");
-  hostSel.innerHTML='<option value=""'+(!normName(S.hostName)?" selected":"")+'>— Just hosting, not playing —</option>'
+  hostSel.innerHTML='<option value=""'+(!normName(S.hostName)?" selected":"")+'>— '+biText("Just hosting, not playing","Host lang, hindi kasali")+' —</option>'
     +S.roster.map(function(n){ return '<option value="'+esc(n)+'"'+(sameName(S.hostName,n)?" selected":"")+'>'+esc(n)+'</option>'; }).join("");
   /* The host may see the word for judging — unless the host IS the guesser. */
   var hostIsGuesser=sameName(S.hostName,S.henyo.guesser) && !henyoEnded() && !S.henyo.revealed;
   document.getElementById("host-word").textContent=hostIsGuesser
-    ? "????? — hidden, you are the GUESSER · Taga-hula"
-    : (S.henyo.word||"Spin a pair or tap Next Word");
-  document.getElementById("host-word-label").textContent=hostIsGuesser
-    ? "Secret word — hidden on this phone too, because you are the GUESSER. Only the ANSWERER sees it."
-    : "Secret word (host only — only the ANSWERER · Taga-sagot sees it on their own phone; the GUESSER never does):";
-  document.getElementById("host-cat").textContent="Category: "+(S.henyo.category||"—")+" · Status: "+S.henyo.status+" · Timer: "+fmtTime(S.henyo.timeLeft);
+    ? "????? — "+biText("hidden, you are the GUESSER","nakatago, ikaw ang TAGA-HULA")
+    : (S.henyo.word||biText("Spin a pair or tap Next Word","Pumili ng pares o i-tap ang Susunod na Salita"));
+  var hwg=document.getElementById("host-word-gloss");
+  if(hwg) hwg.innerHTML=(!hostIsGuesser&&S.henyo.word)?glossHTML(S.henyo.word):"";
+  document.getElementById("host-word-label").innerHTML=hostIsGuesser
+    ? bi("Secret word — hidden on this phone too, because you are the GUESSER. Only the ANSWERER sees it.","Lihim na salita — nakatago rin dito dahil ikaw ang TAGA-HULA. Ang TAGA-SAGOT lang ang nakakakita.")
+    : bi("Secret word (host only — only the ANSWERER sees it on their own phone; the GUESSER never does):","Lihim na salita (host lang — ang TAGA-SAGOT lang ang nakakakita sa phone niya; hindi kailanman ang TAGA-HULA):");
+  document.getElementById("host-cat").innerHTML=biText("Category:","Kategorya:")+" "+catHTML(S.henyo.category||"—")+" · "+biText("Status:","Kalagayan:")+" "+esc(S.henyo.status)+" · Timer: "+fmtTime(S.henyo.timeLeft);
   document.getElementById("guess-count").textContent=S.henyo.guessCount||0;
   var blockers=playing?[]:henyoStartBlockers();
   var warn=document.getElementById("henyo-warning");
   if(blockers.length){
     warn.classList.remove("hidden");
     warn.style.display="block";
-    warn.innerHTML='<div class="hw-title">⚠ Can\'t start yet</div><ul>'+blockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
+    warn.innerHTML='<div class="hw-title">⚠ '+biText("Can't start yet","Hindi pa puwedeng simulan")+'</div><ul>'+blockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
   } else {
     warn.classList.add("hidden");
     warn.style.display="none";
@@ -1038,9 +1277,9 @@ function renderHost(){
   document.getElementById("btn-henyo-guessed").disabled=!playing;
   document.getElementById("btn-henyo-pass").disabled=!playing;
   document.getElementById("btn-henyo-reveal").disabled=!playing;
-  document.getElementById("henyo-status").textContent = pairIsValid()
-    ? ("GUESSER · Taga-hula: "+S.henyo.guesser+" (hindi nakikita ang salita) · ANSWERER · Taga-sagot: "+S.henyo.answerer+" (siya lang ang nakakakita)")
-    : "Pick two different joined players, or spin a pair, to begin.";
+  document.getElementById("henyo-status").innerHTML = pairIsValid()
+    ? (biText("GUESSER:","TAGA-HULA:")+" <b>"+esc(S.henyo.guesser)+"</b> ("+biText("doesn't see the word","hindi nakikita ang salita")+") · "+biText("ANSWERER:","TAGA-SAGOT:")+" <b>"+esc(S.henyo.answerer)+"</b> ("+biText("only they see it","siya lang ang nakakakita")+")")
+    : bi("Pick two different joined players, or spin a pair, to begin.","Pumili ng dalawang magkaibang nakasaling player, o pumili ng pares, para magsimula.");
   var jj=S.judgmental;
   if(!jj.revealed && jj.correctAnswer){
     /* Legacy state published the answer before reveal: adopt it into this
@@ -1048,15 +1287,24 @@ function renderHost(){
     if(!hostCorrectAnswer) hostCorrectAnswer=jj.correctAnswer;
     jj.correctAnswer=""; dbSet("judgmental/correctAnswer","");
   }
-  document.getElementById("judge-num").textContent=(jj.qIdx+1);
-  document.getElementById("host-question").textContent=JUDGE_QS[jj.qIdx]||"—";
-  document.getElementById("judge-votes-info").textContent=voteTotal()+" of "+expectedGuessers()+" guesses in"
-    +(jj.showVotes?" · Live guesses shown on TV":" · Live guesses hidden on TV")
-    +(jj.revealed?" · Revealed":"");
+  var pool=judgePool(), poolPos=pool.indexOf(jj.qIdx);
+  var seenInPool=(Array.isArray(jj.seen)?jj.seen:[]).filter(function(i){return pool.indexOf(i)>=0;}).length;
+  var leftInPool=Math.max(0,pool.length-seenInPool);
+  var catEn=judgeCatMode()==="general"?"General":judgeCatMode()==="christmas"?"Christmas":"All";
+  var catTl=judgeCatMode()==="general"?"Pangkalahatan":judgeCatMode()==="christmas"?"Pasko":"Lahat";
+  var qCatEn=judgeQ(jj.qIdx).cat==="christmas"?"Christmas":"General";
+  var qCatTl=judgeQ(jj.qIdx).cat==="christmas"?"Pasko":"Pangkalahatan";
+  document.getElementById("judge-counter").innerHTML=bi(
+    "Question "+(poolPos>=0?(poolPos+1):"—")+" of "+pool.length+" ("+catEn+") · "+leftInPool+" not yet asked before this pool repeats · This question is "+qCatEn,
+    "Tanong "+(poolPos>=0?(poolPos+1):"—")+" sa "+pool.length+" ("+catTl+") · "+leftInPool+" hindi pa naitatanong bago umulit ang pool na ito · Ang tanong na ito ay "+qCatTl);
+  document.getElementById("host-question").innerHTML=questionHTML(jj.qIdx);
+  document.getElementById("judge-votes-info").textContent=voteTotal()+" "+biText("of","sa")+" "+expectedGuessers()+" "+biText("guesses in","hula na ang pumasok")
+    +(jj.showVotes?" · "+biText("Live guesses shown on TV","Nakikita sa TV ang mga hula"):" · "+biText("Live guesses hidden on TV","Nakatago sa TV ang mga hula"))
+    +(jj.revealed?" · "+biText("Revealed","Na-reveal na"):"");
   var liveRows=guessRows();
   document.getElementById("judge-live-list").innerHTML=liveRows.length
     ? liveRows.map(function(r){ return '<span class="chip">'+esc(r.n)+' · '+guessWord(r.c)+'</span>'; }).join("")
-    : '<span class="muted">No guesses yet.</span>';
+    : '<span class="muted">'+bi("No guesses yet.","Wala pang hula.")+'</span>';
   /* Correct-answer picker: host phone only. Selected pick is highlighted;
      locked once revealed so the result can never be rewritten. */
   document.getElementById("judge-answer-grid").innerHTML=playableRoster().map(function(n){
@@ -1064,38 +1312,38 @@ function renderHost(){
     return '<button type="button" data-correct="'+esc(n)+'" class="'+(picked?"picked":"")+'"'+(jj.revealed?" disabled":"")+' aria-pressed="'+(picked?"true":"false")+'">'+esc(n)+(picked?" ✓":"")+'</button>';
   }).join("");
   document.getElementById("judge-answer-info").innerHTML=pendingCorrect()
-    ? "Correct answer picked (host only, on this phone only): <b style=\"color:var(--green)\">"+esc(pendingCorrect())+"</b>"+(jj.revealed?"":" — tap another name to change it before reveal.")
-    : "No correct answer picked yet — pick one above before you can reveal.";
+    ? biText("Correct answer picked (host only, on this phone only):","Napiling tamang sagot (host lang, sa phone na ito lang):")+" <b style=\"color:var(--green)\">"+esc(pendingCorrect())+"</b>"+(jj.revealed?"":" — "+biText("tap another name to change it before reveal.","i-tap ang ibang pangalan para palitan bago i-reveal."))
+    : bi("No correct answer picked yet — pick one above before you can reveal.","Wala pang napiling tamang sagot — pumili sa taas bago mag-reveal.");
   var jBlockers=judgeRevealBlockers();
   var jWarn=document.getElementById("judge-warning");
   if(jBlockers.length && jj.active){
     jWarn.classList.remove("hidden"); jWarn.style.display="block";
-    jWarn.innerHTML='<div class="hw-title">⚠ Can\'t reveal yet</div><ul>'+jBlockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
+    jWarn.innerHTML='<div class="hw-title">⚠ '+biText("Can't reveal yet","Hindi pa puwedeng i-reveal")+'</div><ul>'+jBlockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
   } else {
     jWarn.classList.add("hidden"); jWarn.style.display="none"; jWarn.innerHTML="";
   }
   document.getElementById("btn-judge-reveal").disabled=jj.revealed||jBlockers.length>0;
   var askBtn=document.getElementById("btn-judge-start");
   askBtn.disabled=jj.revealed||jj.active;
-  askBtn.textContent=jj.active?"▶ Guessing is open":"▶ Ask this Question";
-  document.getElementById("btn-judge-next").textContent=jj.revealed?"Next Question →":"Skip to Next Question →";
+  askBtn.textContent=jj.active?biText("▶ Guessing is open","▶ Bukas na ang paghula"):biText("▶ Ask this Question","▶ Itanong Ito");
+  document.getElementById("btn-judge-next").textContent=jj.revealed?biText("Next Question →","Susunod na Tanong →"):biText("Skip to Next Question →","Laktawan — Susunod na Tanong →");
   var jResult=document.getElementById("judge-result");
   if(jj.revealed){
     var jWinners=judgeWinners(), jMg=mostGuessed();
     jResult.innerHTML='<div class="judge-result">'
       + (jj.correctAnswer
-          ? '<div>✅ CORRECT ANSWER</div><div class="jr-correct">'+esc(jj.correctAnswer)+'</div>'
+          ? '<div>'+biText("✅ CORRECT ANSWER","✅ TAMANG SAGOT")+'</div><div class="jr-correct">'+esc(jj.correctAnswer)+'</div>'
             + (jWinners.length
-                ? '<div>🏆 <b>Winners — guessed right (+2 points each):</b> '+jWinners.map(esc).join(", ")+'</div>'
-                : '<div>😅 <b>No winner this question</b> — nobody guessed '+esc(jj.correctAnswer)+'. No points awarded.</div>')
-            + (jMg.names.length?'<div class="muted">Most guessed: '+mostGuessedText()+' — no points for being most-guessed.</div>':"")
-          : '<div><b>No correct answer was set</b> — no winner, no points.</div>')
-      + '<div style="margin-top:6px">Tap <b>Next Question →</b> above when everyone is ready.</div></div>';
+                ? '<div>🏆 <b>'+biText("Winners — guessed right (+2 points each):","Mga panalo — nakahula nang tama (+2 puntos bawat isa):")+'</b> '+jWinners.map(esc).join(", ")+'</div>'
+                : '<div>😅 <b>'+biText("No winner this question","Walang panalo sa tanong na ito")+'</b> — '+biText("nobody guessed","walang nakahula kay")+' '+esc(jj.correctAnswer)+'. '+biText("No points awarded.","Walang puntos.")+'</div>')
+            + (jMg.names.length?'<div class="muted">'+biText("Most guessed:","Pinakamaraming nahulaan:")+' '+mostGuessedText()+' — '+biText("no points for being most-guessed.","walang puntos ang pinakamaraming nahulaan.")+'</div>':"")
+          : '<div><b>'+biText("No correct answer was set","Walang itinakdang tamang sagot")+'</b> — '+biText("no winner, no points.","walang panalo, walang puntos.")+'</div>')
+      + '<div style="margin-top:6px">'+biText("Tap","I-tap ang")+' <b>'+biText("Next Question →","Susunod na Tanong →")+'</b> '+biText("above when everyone is ready.","sa taas kapag handa na ang lahat.")+'</div></div>';
   } else {
     jResult.innerHTML="";
   }
   var rows=sortedScores();
-  document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>Player</th><th style="text-align:right">Points</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">No scores yet.</p>';
+  document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>'+biText("Player","Manlalaro")+'</th><th style="text-align:right">'+biText("Points","Puntos")+'</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">'+bi("No scores yet.","Wala pang puntos.")+'</p>';
 }
 function audienceMainHTML(name){
   var h=S.henyo, j=S.judgmental;
@@ -1103,71 +1351,73 @@ function audienceMainHTML(name){
     var isGuesser=sameName(name,h.guesser), isAnswerer=sameName(name,h.answerer);
     var ended=henyoEnded()||h.revealed;
     var pairLine=pairIsValid()
-      ? '<p class="muted" style="text-align:center">🙈 GUESSER · Taga-hula: <b style="color:var(--cyan)">'+esc(h.guesser)+'</b><br>👁 ANSWERER · Taga-sagot: <b style="color:var(--pink)">'+esc(h.answerer)+'</b><br>Category: <b style="color:var(--ink)">'+esc(h.category||"—")+'</b> · Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p>'
-      : '<p class="muted" style="text-align:center">Waiting for the host to pick a pair…</p>';
+      ? '<p class="muted" style="text-align:center">🙈 '+biText("GUESSER:","TAGA-HULA:")+' <b style="color:var(--cyan)">'+esc(h.guesser)+'</b><br>👁 '+biText("ANSWERER:","TAGA-SAGOT:")+' <b style="color:var(--pink)">'+esc(h.answerer)+'</b><br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(h.category||"—")+'</b> · Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p>'
+      : '<p class="muted" style="text-align:center">'+bi("Waiting for the host to pick a pair…","Naghihintay sa host na pumili ng pares…")+'</p>';
     /* Round over: the word is revealed to everyone at the same time. */
     if(ended && pairIsValid()){
-      var result=h.status==="guessed"?"🎉 HENYO! Nahulaan!":h.status==="timeup"?"⏰ Time's up!":h.status==="passed"?"⏭ Passed":"👁 The word is revealed";
-      return '<div class="card"><h2 style="text-align:center">'+result+'</h2><div class="secret-word">'+esc(h.word)+'</div>'+pairLine+'</div>';
+      var result=h.status==="guessed"?biText("🎉 HENYO! You guessed it!","🎉 HENYO! Nahulaan!"):h.status==="timeup"?biText("⏰ Time's up!","⏰ Tapos na ang oras!"):h.status==="passed"?biText("⏭ Passed","⏭ Pass"):biText("👁 The word is revealed","👁 Ipinakita na ang salita");
+      return '<div class="card"><h2 style="text-align:center">'+result+'</h2><div class="secret-word">'+esc(h.word)+'</div><p class="gloss">'+glossHTML(h.word)+'</p>'+pairLine+'</div>';
     }
     /* Broken/legacy state where one person holds both roles: treat them as
        the GUESSER — the word must never reach this phone. */
     if(isGuesser && isAnswerer){
-      return '<div class="card"><div class="role-banner guesser"><div class="rb-label">🙈 You are the GUESSER · Taga-hula</div><div class="rb-line">Hindi mo nakikita ang salita. Ikaw ang nagtatanong.</div></div><div class="hidden-word">?????</div><p class="muted" style="text-align:center">The host is fixing the pair — one person can\'t be both roles.</p></div>';
+      return '<div class="card"><div class="role-banner guesser"><div class="rb-label">'+bi("🙈 You are the GUESSER","🙈 Ikaw ang TAGA-HULA")+'</div><div class="rb-line">'+bi("You don't see the word. Ask questions.","Hindi mo nakikita ang salita. Magtanong ka.")+'</div></div><div class="hidden-word">?????</div><p class="muted" style="text-align:center">'+bi("The host is fixing the pair — one person can't be both roles.","Inaayos ng host ang pares — hindi puwedeng isang tao ang dalawang role.")+'</p></div>';
     }
     if(isAnswerer){
       if(h.status==="playing"){
-        return '<div class="card"><div class="role-banner answerer"><div class="rb-label">👁 You are the ANSWERER · Taga-sagot</div><div class="rb-line">Ikaw lang ang nakakakita ng salita. Oo / Hindi / Pwede lang ang sagot — say it out loud, don\'t say the word!</div></div>'
+        return '<div class="card"><div class="role-banner answerer"><div class="rb-label">'+bi("👁 You are the ANSWERER","👁 Ikaw ang TAGA-SAGOT")+'</div><div class="rb-line">'+bi("Only you see the word. Answer only Yes / No / Maybe — say it out loud, don't say the word!","Ikaw lang ang nakakakita ng salita. Oo / Hindi / Pwede lang ang sagot — sabihin nang malakas, huwag sabihin ang salita!")+'</div></div>'
           +'<div class="secret-word">'+esc(h.word)+'</div>'
-          +'<p class="muted" style="text-align:center">Category: '+esc(h.category||"—")+' · Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b><br>🙈 '+esc(h.guesser)+' is guessing — they cannot see this word.</p></div>';
+          +'<p class="gloss">'+glossHTML(h.word)+'</p>'
+          +'<p class="muted" style="text-align:center">'+biText("Category:","Kategorya:")+' '+catHTML(h.category||"—")+' · Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b><br>🙈 '+esc(h.guesser)+' '+biText("is guessing — they cannot see this word.","ang nanghuhula — hindi niya nakikita ang salitang ito.")+'</p></div>';
       }
-      return '<div class="card"><div class="role-banner answerer"><div class="rb-label">👁 You are the ANSWERER · Taga-sagot</div><div class="rb-line">Ikaw lang ang makakakita ng salita. Oo / Hindi / Pwede lang ang sagot.</div></div>'
+      return '<div class="card"><div class="role-banner answerer"><div class="rb-label">'+bi("👁 You are the ANSWERER","👁 Ikaw ang TAGA-SAGOT")+'</div><div class="rb-line">'+bi("Only you will see the word. Answer only Yes / No / Maybe.","Ikaw lang ang makakakita ng salita. Oo / Hindi / Pwede lang ang sagot.")+'</div></div>'
         +'<div class="hidden-word">?????</div>'
-        +'<p class="muted" style="text-align:center">The word will appear here when the host starts the timer.<br>🙈 GUESSER · Taga-hula: <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> — hindi niya nakikita ang salita.<br>Category: <b style="color:var(--ink)">'+esc(h.category||"—")+'</b></p></div>';
+        +'<p class="muted" style="text-align:center">'+bi("The word will appear here when the host starts the timer.","Lalabas dito ang salita kapag sinimulan ng host ang timer.")+'<br>🙈 '+biText("GUESSER:","TAGA-HULA:")+' <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> — '+biText("they don't see the word.","hindi niya nakikita ang salita.")+'<br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(h.category||"—")+'</b></p></div>';
     }
     if(isGuesser){
-      return '<div class="card"><div class="role-banner guesser"><div class="rb-label">🙈 You are the GUESSER · Taga-hula</div><div class="rb-line">Hindi mo nakikita ang salita. Ikaw ang nagtatanong — ask yes/no questions out loud.</div></div>'
+      return '<div class="card"><div class="role-banner guesser"><div class="rb-label">'+bi("🙈 You are the GUESSER","🙈 Ikaw ang TAGA-HULA")+'</div><div class="rb-line">'+bi("You don't see the word. Ask yes/no questions out loud.","Hindi mo nakikita ang salita. Magtanong ka ng oo/hindi na tanong nang malakas.")+'</div></div>'
         +'<div class="hidden-word">?????</div>'
-        +'<p class="muted" style="text-align:center">'+(h.status==="playing"?"Ask away!":"Ready? The host will start the timer.")+'<br>👁 ANSWERER · Taga-sagot: <b style="color:var(--pink)">'+esc(h.answerer)+'</b> — siya lang ang nakakakita ng salita, at Oo / Hindi / Pwede lang ang sagot niya.<br>Category: <b style="color:var(--ink)">'+esc(h.category||"—")+'</b> · Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · Guesses: '+(h.guessCount||0)+'</p></div>';
+        +'<p class="muted" style="text-align:center">'+(h.status==="playing"?bi("Ask away!","Magtanong ka na!"):bi("Ready? The host will start the timer.","Handa na? Sisimulan ng host ang timer."))+'<br>👁 '+biText("ANSWERER:","TAGA-SAGOT:")+' <b style="color:var(--pink)">'+esc(h.answerer)+'</b> — '+biText("only they see the word, and they answer only Yes / No / Maybe.","siya lang ang nakakakita ng salita, at Oo / Hindi / Pwede lang ang sagot niya.")+'<br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(h.category||"—")+'</b> · Timer: <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · '+biText("Guesses:","Mga hula:")+' '+(h.guessCount||0)+'</p></div>';
     }
-    return '<div class="card"><h2 style="text-align:center">🤔 Pinoy Henyo</h2><div class="hidden-word">?????</div>'+pairLine+'<p class="muted" style="text-align:center">Shout suggestions to help the GUESSER!</p></div>';
+    return '<div class="card"><h2 style="text-align:center">🤔 Pinoy Henyo</h2><div class="hidden-word">?????</div>'+pairLine+'<p class="muted" style="text-align:center">'+bi("Shout suggestions to help the GUESSER!","Sumigaw ng suhestiyon para tulungan ang TAGA-HULA!")+'</p></div>';
   }
   if(S.phase==="judgmental"){
     if(j.revealed){
       var mine=myVoteFor(name);
       if(!j.correctAnswer){
-        return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2><p class="result-line">No correct answer was set — no winner this question.</p><p class="result-line">You guessed: '+esc(mine||"— (no guess)")+'</p><p class="result-line">Your total: '+(S.scores[name]||0)+' points</p></div>';
+        return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2><p class="result-line">'+bi("No correct answer was set — no winner this question.","Walang itinakdang tamang sagot — walang panalo sa tanong na ito.")+'</p><p class="result-line">'+biText("You guessed:","Ang hula mo:")+' '+esc(mine||biText("— (no guess)","— (walang hula)"))+'</p><p class="result-line">'+biText("Your total:","Kabuuan mo:")+' '+(S.scores[name]||0)+' '+biText("points","puntos")+'</p></div>';
       }
       var iWon=!!mine && sameName(mine,j.correctAnswer);
       var winners=judgeWinners();
       return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'
-        + '<p class="muted" style="text-align:center;margin-bottom:2px">'+esc(JUDGE_QS[j.qIdx])+'</p>'
-        + '<p class="result-line">✅ Correct answer: <b style="color:var(--gold)">'+esc(j.correctAnswer)+'</b></p>'
-        + '<p class="result-line">You guessed: '+esc(mine||"— (no guess)")+'</p>'
+        + '<p class="muted" style="text-align:center;margin-bottom:2px;font-weight:900">'+questionHTML(j.qIdx)+'</p>'
+        + '<p class="result-line">'+biText("✅ Correct answer:","✅ Tamang sagot:")+' <b style="color:var(--gold)">'+esc(j.correctAnswer)+'</b></p>'
+        + '<p class="result-line">'+biText("You guessed:","Ang hula mo:")+' '+esc(mine||biText("— (no guess)","— (walang hula)"))+'</p>'
         + (iWon
-            ? '<p class="result-line win">🏆 You win! +2 points</p>'
-            : '<p class="result-line">No point this time</p>'
-              + (sameName(name,j.correctAnswer)?'<p class="muted" style="text-align:center">You are the correct answer — that alone gives no points. Only guessing right wins.</p>':""))
-        + (winners.length?'<p class="muted" style="text-align:center">🏆 Winners — guessed right: '+winners.map(esc).join(", ")+'</p>':'<p class="muted" style="text-align:center">No winner this question — nobody guessed right.</p>')
-        + '<p class="result-line">Your total: '+(S.scores[name]||0)+' points</p></div>';
+            ? '<p class="result-line win">'+bi("🏆 You win! +2 points","🏆 Panalo ka! +2 puntos")+'</p>'
+            : '<p class="result-line">'+bi("No point this time","Walang puntos ngayon")+'</p>'
+              + (sameName(name,j.correctAnswer)?'<p class="muted" style="text-align:center">'+bi("You are the correct answer — that alone gives no points. Only guessing right wins.","Ikaw ang tamang sagot — wala iyong puntos. Ang makahula nang tama lang ang panalo.")+'</p>':""))
+        + (winners.length?'<p class="muted" style="text-align:center">🏆 '+biText("Winners — guessed right:","Mga panalo — nakahula nang tama:")+' '+winners.map(esc).join(", ")+'</p>':'<p class="muted" style="text-align:center">'+bi("No winner this question — nobody guessed right.","Walang panalo sa tanong na ito — walang nakahula nang tama.")+'</p>')
+        + '<p class="result-line">'+biText("Your total:","Kabuuan mo:")+' '+(S.scores[name]||0)+' '+biText("points","puntos")+'</p></div>';
     }
     if(!j.active){
       return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'
-        + '<p style="text-align:center;font-weight:900;font-size:1.2rem">'+esc(JUDGE_QS[j.qIdx])+'</p>'
-        + '<p class="muted" style="text-align:center">Guess one person — sino sa tingin ninyo?<br>Get ready — guessing opens here when the host asks the question.</p></div>';
+        + '<p style="text-align:center;font-weight:900;font-size:1.2rem">'+questionHTML(j.qIdx)+'</p>'
+        + '<p class="muted" style="text-align:center">'+bi("Guess one person","Isang tao ang hulaan mo")+'<br>'+bi("Get ready — guessing opens here when the host asks the question.","Maghanda — bubukas dito ang paghula kapag itinatanong na ng host.")+'</p></div>';
     }
     var myVote=myVoteFor(name);
     return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'
-      + '<p style="text-align:center;font-weight:900;font-size:1.2rem">'+esc(JUDGE_QS[j.qIdx])+'</p>'
-      + '<p class="muted" style="text-align:center">Guess one person — sino sa tingin ninyo?<br>Tap ONE name. Whoever guesses the correct answer wins +2 points.</p>'
+      + '<p style="text-align:center;font-weight:900;font-size:1.2rem">'+questionHTML(j.qIdx)+'</p>'
+      + '<p class="muted" style="text-align:center">'+bi("Guess one person","Isang tao ang hulaan mo")+'<br>'+bi("Tap ONE name. Whoever guesses the correct answer wins +2 points.","I-tap ang ISANG pangalan. Ang makahula ng tamang sagot ay may +2 puntos.")+'</p>'
       + '<div class="vote-grid">'+playableRoster().map(function(n){ return '<button data-vote="'+esc(n)+'" class="'+(sameName(myVote,n)?"picked":"")+'" aria-pressed="'+(sameName(myVote,n)?"true":"false")+'">'+esc(n)+(sameName(myVote,n)?" ✓":"")+'</button>'; }).join("")+'</div>'
       + (myVote
-          ? '<p class="my-guess-line">You guessed '+esc(myVote)+' — you can change it until reveal.</p>'
-          : '<p class="my-guess-line">You haven\'t guessed yet — tap one name above.</p>')
-      + '<p class="muted" style="text-align:center;margin-top:10px">'+voteTotal()+' of '+expectedGuessers()+' guesses in so far</p></div>';
+          ? '<p class="my-guess-line">'+biText("You guessed","Ang hula mo ay")+' '+esc(myVote)+' — '+biText("you can change it until reveal.","puwede mo itong palitan hanggang reveal.")+'</p>'
+          : '<p class="my-guess-line">'+bi("You haven't guessed yet — tap one name above.","Wala ka pang hula — i-tap ang isang pangalan sa taas.")+'</p>')
+      + '<p class="muted" style="text-align:center;margin-top:10px">'+voteTotal()+' '+biText("of","sa")+' '+expectedGuessers()+' '+biText("guesses in so far","hula na ang pumasok")+'</p></div>';
   }
-  if(S.phase==="champion"){ var top=sortedScores()[0]; return '<div class="card"><h2 style="text-align:center">🏆 Champion: '+esc(top?top.n:"—")+'</h2><p class="muted" style="text-align:center">Salamat sa paglalaro, everyone! 🎄</p></div>'; }
-  return '<div class="card"><h2 style="text-align:center">🎄 You\'re in!</h2><p class="muted" style="text-align:center">Watch the TV — the host is setting up the next round. Everybody plays, every round.</p></div>';
+  if(S.phase==="champion"){ var top=sortedScores()[0]; return '<div class="card"><h2 style="text-align:center">🏆 '+biText("Champion:","Kampeon:")+' '+esc(top?top.n:"—")+'</h2><p class="muted" style="text-align:center">'+bi("Thanks for playing, everyone! 🎄","Salamat sa paglalaro, lahat! 🎄")+'</p></div>'; }
+  if(S.phase==="scoreboard"){ return '<div class="card"><h2 style="text-align:center">🏆 '+biText("Scoreboard","Talaan ng Puntos")+'</h2>'+scoresHTML(12)+'</div>'; }
+  return '<div class="card"><h2 style="text-align:center">'+bi("🎄 You're in!","🎄 Kasali ka na!")+'</h2><p class="muted" style="text-align:center">'+bi("Watch the TV — the host is setting up the next round. Everybody plays, every round.","Tingnan ang TV — inihahanda ng host ang susunod na round. Lahat kasali, bawat round.")+'</p></div>';
 }
 function renderAudience(){
   if(view!=="aud") return;
@@ -1175,10 +1425,12 @@ function renderAudience(){
   if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden"); return; }
   join.classList.add("hidden"); play.classList.remove("hidden");
   document.getElementById("aud-me").textContent=myName;
+  var ayl=document.getElementById("aud-you-label"); if(ayl) ayl.innerHTML=bi("You are","Ikaw si",true);
+  var asl=document.getElementById("aud-score-label"); if(asl) asl.innerHTML=bi("Your score","Puntos mo",true);
   document.getElementById("aud-score").textContent=S.scores[myName]||0;
   var cw=document.getElementById("aud-change-wrap");
   if(cw){
-    if(S.phase==="lobby"){ cw.innerHTML=' · <button id="btn-change-name" style="background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem">Change name</button>';
+    if(S.phase==="lobby"){ cw.innerHTML=' · <button id="btn-change-name" style="background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem"">'+biText("Change name","Palitan ang pangalan")+'</button>';
       var cb=document.getElementById("btn-change-name"); if(cb) cb.onclick=function(){ unregisterPresence(myName); if(S.joined) delete S.joined[fbKey(myName)]; myName=""; var inp=document.getElementById("aud-name-input"); if(inp) inp.value=""; renderAll(); setTimeout(function(){ var i2=document.getElementById("aud-name-input"); if(i2) i2.focus(); },50); };
     } else { cw.innerHTML=""; }
   }
@@ -1189,7 +1441,11 @@ function bindPlayButtons(root){
   if(!root) return;
   root.querySelectorAll("[data-vote]").forEach(function(b){ b.onclick=function(){ castVote(b.getAttribute("data-vote")); }; });
 }
-function renderAll(){ renderTVStages(); renderHost(); renderAudience(); }
+function renderAll(){
+  applyStaticLang();
+  if(Date.now()>=resetArmedUntil) setResetArmed(false);
+  renderTVStages(); renderHost(); renderAudience();
+}
 
 /* ================= NAVIGATION ================= */
 function show(v){
@@ -1214,6 +1470,8 @@ document.querySelectorAll("[data-tab]").forEach(function(b){ b.onclick=function(
   ["setup","henyo","judge","scores"].forEach(function(t){ document.getElementById("tab-"+t).classList.toggle("hidden", t!==b.getAttribute("data-tab")); });
 };});
 function gotoTab(t){ document.querySelector('[data-tab="'+t+'"]').click(); }
+document.querySelectorAll("[data-lang]").forEach(function(b){ b.onclick=function(){ setLang(b.getAttribute("data-lang")); }; });
+document.querySelectorAll("[data-judgecat]").forEach(function(b){ b.onclick=function(){ setJudgeCat(b.getAttribute("data-judgecat")); }; });
 
 /* host: roster */
 document.getElementById("btn-add-name").onclick=function(){
