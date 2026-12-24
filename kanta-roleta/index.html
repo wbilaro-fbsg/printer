@@ -160,6 +160,27 @@
     padding:.6rem 1.2rem; font-size:1.1rem; font-weight:700; min-height:3.25rem}
   .seg[aria-pressed="true"]{color:#fff; border-color:transparent}
   .seg.teal[aria-pressed="true"]{background:var(--teal); color:#06251f}
+  /* Song filters in phone setup: genre and decade chips toggle on
+     and off (filled = in tonight's pool, outline = out), language
+     uses the segrow above, and the pool box underneath carries the
+     live match count plus the too-small / empty warning. Genre
+     chips fill teal, decade chips fill gold, so the two rows read
+     as different choices at a glance. */
+  .filter-label{margin-top:1.1rem !important; color:#fff !important; font-weight:800}
+  .filter-chips{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.6rem}
+  .filter-chip{border:1.5px solid var(--border); background:transparent; color:var(--dim); border-radius:999px;
+    padding:.5rem .95rem; font-size:1rem; font-weight:700; min-height:2.75rem}
+  .filter-chip .filter-count{font-size:.82em; opacity:.75; font-variant-numeric:tabular-nums}
+  .filter-chip[aria-pressed="true"]{background:var(--teal); border-color:transparent; color:#06251f}
+  .filter-chip.era[aria-pressed="true"]{background:var(--gold); color:#2a1e00}
+  .filter-chip:hover{filter:brightness(1.15)}
+  .pool-box{margin-top:1.2rem; background:#0a0c1c; border:1px solid var(--border); border-radius:18px; padding:1rem 1.05rem}
+  .pool-box.warn{border-color:var(--gold)}
+  .pool-box.empty{border-color:var(--coral)}
+  .pool-count{font-size:1.5rem; font-weight:800; color:#fff; font-variant-numeric:tabular-nums}
+  .pool-warn{margin-top:.45rem !important; color:var(--gold) !important; font-weight:700}
+  .pool-empty{margin-top:.45rem !important; color:var(--coral) !important; font-weight:700}
+  .pool-box .ghostbtn{margin-top:.85rem}
   .cta{display:inline-flex; align-items:center; justify-content:center; gap:.6rem; border:0; border-radius:20px;
     background:var(--coral); color:#fff; font-weight:800; font-size:clamp(1.4rem,2.6vw,2rem);
     padding:1rem 2.6rem; min-height:4.5rem; margin-top:2.2rem; width:100%; max-width:56rem}
@@ -326,6 +347,53 @@
   .test-banner{display:inline-flex; align-items:center; gap:.5rem; border:1.5px solid var(--gold); color:var(--gold);
     border-radius:999px; padding:.45rem 1rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem}
   .library-open-btn{margin-top:1rem}
+  /* ---------- Name That Tune: Praise & Worship ---------- */
+  .ntt-scores{display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin-top:1.4rem; width:100%; max-width:64rem}
+  .ntt-score{border:2px solid var(--border); background:var(--surface); border-radius:999px;
+    padding:.5rem 1.2rem; font-weight:700; font-size:clamp(1rem,2vw,1.4rem)}
+  .ntt-score strong{font-variant-numeric:tabular-nums}
+  .ntt-score.locked{opacity:.45; filter:saturate(.3)}
+  .ntt-score.locked > span:first-child{text-decoration:line-through}
+  .ntt-score.won{background:var(--gold); color:#2a1e00}
+  .ntt-locked-tag{color:var(--coral); font-size:.82em; font-weight:800; white-space:nowrap}
+  .ntt-won-tag{font-weight:800}
+  .ntt-banner{font-size:clamp(1.4rem,3.4vw,2.6rem); font-weight:800; margin:1.2rem 0 0; text-align:center}
+  .ntt-points{text-align:right; flex-shrink:0}
+  .screen .ntt-points{text-align:center; margin-top:1rem}
+  .ntt-points #nttPointsNum{font-size:clamp(2.6rem,6vw,5rem); font-weight:800; line-height:1; color:var(--gold); font-variant-numeric:tabular-nums}
+  .ntt-points-cap{display:block; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); margin-top:.2rem}
+  .ntt-stage{min-height:34vh}
+  .ntt-listen{position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,197,61,.16), transparent 70%), #0a0c1c; text-align:center; padding:1.5rem}
+  .ntt-qmark{font-size:clamp(7rem,24vh,15rem); font-weight:800; line-height:.9; margin:0; color:var(--gold);
+    text-shadow:0 0 60px rgba(255,197,61,.45)}
+  .ntt-listen-line{font-size:clamp(1.4rem,3.4vw,2.6rem); font-weight:800; margin:1rem 0 0}
+  .ntt-reveal{text-align:center; padding-top:1rem}
+  .ntt-reveal-title{font-size:clamp(2.4rem,6.5vw,5rem); font-weight:800; line-height:1.02; margin:0; color:var(--teal)}
+  .ntt-reveal-artist{font-size:clamp(1.1rem,2.4vw,1.8rem); color:var(--dim); margin:.35rem 0 0}
+  .ntt-cat-grid{display:grid; gap:.8rem; width:100%; max-width:34rem; margin-top:1.6rem}
+  .ntt-cat-btn{border:2px solid var(--border); background:var(--surface); color:#fff; border-radius:20px;
+    padding:1.1rem 1.3rem; text-align:left; width:100%}
+  .ntt-cat-btn:hover{border-color:var(--gold); filter:brightness(1.12)}
+  .ntt-cat-name{display:block; font-size:1.45rem; font-weight:800}
+  .ntt-cat-sub{display:block; color:var(--dim); margin-top:.2rem; font-size:1rem}
+  .ntt-answer{width:100%; max-width:34rem; margin-top:1.2rem; background:#0a0c1c; border:1.5px dashed var(--gold);
+    border-radius:20px; padding:1rem 1.2rem; text-align:center}
+  .ntt-answer-cap{margin:0; color:var(--gold); font-size:.82rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
+  .ntt-answer-title{margin:.35rem 0 0; font-size:clamp(1.6rem,6vw,2.3rem); font-weight:800; line-height:1.1}
+  .ntt-answer-artist{margin:.25rem 0 0; color:var(--dim); font-size:1.05rem}
+  .ntt-group-grid{display:grid; gap:.8rem; width:100%; max-width:34rem; margin-top:1.4rem}
+  .ntt-group-card{border:2px solid var(--border); background:var(--surface); border-radius:20px; padding:.9rem 1rem; text-align:left}
+  .ntt-group-card.locked{opacity:.5; filter:saturate(.3)}
+  .ntt-group-name{margin:0; font-size:1.25rem; font-weight:800}
+  .ntt-group-score{color:#fff; font-variant-numeric:tabular-nums}
+  .ntt-group-actions{display:flex; gap:.6rem; margin-top:.7rem}
+  .ntt-got-btn{flex:1.4; border:0; border-radius:14px; background:var(--teal); color:#06251f;
+    font-weight:800; font-size:1.15rem; min-height:3.6rem; padding:.7rem .5rem}
+  .ntt-wrong-btn{flex:1; border:1.5px solid var(--coral); border-radius:14px; background:transparent; color:var(--coral);
+    font-weight:800; font-size:1.05rem; min-height:3.6rem; padding:.7rem .5rem}
+  .ntt-got-btn:disabled,.ntt-wrong-btn:disabled{opacity:.35; cursor:not-allowed}
+  .ghostbtn.armed{background:var(--coral); border-color:transparent; color:#fff}
   /* ---------- corner controls / connection ---------- */
   .corner{position:fixed; top:12px; right:12px; z-index:30; display:flex; gap:.5rem; align-items:center}
   .corner button{min-height:2.75rem; border-radius:999px; border:1px solid var(--border);
@@ -388,11 +456,12 @@
    only listens and renders — no buttons, no setup, no login on the TV.
    Sync is Firebase's live listener: instant, no polling. */
 
-/* ---- Songs: the full 241-song Kanta Roleta catalogue (karaoke lyric videos).
+/* ---- Songs: the full 262-song Kanta Roleta catalogue (karaoke lyric videos).
    Every song is also tagged with a genre, a language (English or
    Tagalog) and a year — the year of the famous version in the game —
    which the song reveal shows ahead of the title, and which the
-   Generation Swap pools below draw from. ---- */
+   genre / language / year filters and Generation Swap draw from.
+   The newest 20 are clean top songs: 10 Philippines, 10 global. ---- */
 var SONGS = [{"id": 1, "title": "Ikaw", "artist": "Yeng Constantino", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 2014, "youtubeId": "rZBGZwcGME8"}, {"id": 2, "title": "Kahit Maputi Na Ang Buhok Ko", "artist": "Rey Valera", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 1980, "youtubeId": "Ym38LjJsE7Q"}, {"id": 3, "title": "Anak", "artist": "Freddie Aguilar", "category": "solo", "difficulty": "easy", "genre": "Folk", "language": "Tagalog", "year": 1978, "youtubeId": "zaYOvpl3Y1k"}, {"id": 4, "title": "Hawak Kamay", "artist": "Yeng Constantino", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2006, "youtubeId": "ruwo0yB92Fw"}, {"id": 5, "title": "Torete", "artist": "Moonstar88", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2001, "youtubeId": "QbAWx5RK3ng"}, {"id": 6, "title": "With a Smile", "artist": "Eraserheads", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1994, "youtubeId": "D3auxKFNDkw"}, {"id": 7, "title": "Ang Huling El Bimbo", "artist": "Eraserheads", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "year": 1995, "youtubeId": "9VL842K38Lo"}, {"id": 9, "title": "Kathang Isip", "artist": "Ben&Ben", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "Tagalog", "year": 2017, "youtubeId": "yIW5_g8Rvqo"}, {"id": 10, "title": "Dahil Sa'yo", "artist": "Inigo Pascual", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2016, "youtubeId": "PtaHMuwVw44"}, {"id": 11, "title": "Perfect", "artist": "Ed Sheeran", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2017, "youtubeId": "1uIcM77Et2A", "backupId": "2bxdF8mknts"}, {"id": 12, "title": "A Thousand Years", "artist": "Christina Perri", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2011, "youtubeId": "xVgsSBIiSvc", "backupId": "-U4bqxYGFS8"}, {"id": 13, "title": "Count On Me", "artist": "Bruno Mars", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "DC3LY7K7WOI"}, {"id": 14, "title": "You Raise Me Up", "artist": "Josh Groban", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2003, "youtubeId": "JHWkjgbnEAM", "backupId": "YPK8VkWNXtI"}, {"id": 15, "title": "What a Wonderful World", "artist": "Louis Armstrong", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1967, "youtubeId": "xfzOrYRJWyY", "backupId": "h4mpxW9AN9U"}, {"id": 16, "title": "Can't Help Falling in Love", "artist": "Elvis Presley", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1961, "youtubeId": "1eZ2wl0fS2Q", "backupId": "C8crRx7qTxY"}, {"id": 17, "title": "Stand by Me", "artist": "Ben E. King", "category": "solo", "difficulty": "easy", "genre": "R&B", "language": "English", "year": 1961, "youtubeId": "yubOFF9tCxk", "backupId": "tWO88Hz5gbI"}, {"id": 18, "title": "Let It Be", "artist": "The Beatles", "category": "solo", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1970, "youtubeId": "SswjdoAAJb8", "backupId": "JBa3110c3TQ"}, {"id": 19, "title": "Hey Jude", "artist": "The Beatles", "category": "solo", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1968, "youtubeId": "Pex4LTVjFow", "backupId": "NuEDgE_fyOQ"}, {"id": 20, "title": "Thinking Out Loud", "artist": "Ed Sheeran", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2014, "youtubeId": "xTMZOmaIDiI", "backupId": "zKkop-U9UDU"}, {"id": 21, "title": "All of Me", "artist": "John Legend", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2013, "youtubeId": "sMVGRShoe9s", "backupId": "xBf1JmaucNY"}, {"id": 22, "title": "Someone Like You", "artist": "Adele", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 2011, "youtubeId": "ziLic4haqaw", "backupId": "G4aLiGe7KVY"}, {"id": 23, "title": "Make You Feel My Love", "artist": "Adele", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2008, "youtubeId": "ZFVBjlMoyPI", "backupId": "FY2I_WV7nM8"}, {"id": 24, "title": "Unchained Melody", "artist": "The Righteous Brothers", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1965, "youtubeId": "FaJ3c9VItSM", "backupId": "PRZfsG1-BxI"}, {"id": 25, "title": "Because You Loved Me", "artist": "Celine Dion", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1996, "youtubeId": "Fg1CJyrD-5o", "backupId": "RLZBocYF0d0"}, {"id": 26, "title": "Hero", "artist": "Mariah Carey", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1993, "youtubeId": "uQLtgbQed4Q", "backupId": "24X332pgZoU"}, {"id": 27, "title": "Greatest Love of All", "artist": "Whitney Houston", "category": "solo", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1986, "youtubeId": "uHxlGdQEce0", "backupId": "noeUgp6ZT6w"}, {"id": 28, "title": "Wind Beneath My Wings", "artist": "Bette Midler", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1988, "youtubeId": "-bslrkif1-8", "backupId": "l1LZt4zP-ik"}, {"id": 29, "title": "Top of the World", "artist": "Carpenters", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1973, "youtubeId": "LxKPsEefblc"}, {"id": 30, "title": "Close to You", "artist": "Carpenters", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1970, "youtubeId": "2iPepEbNYoA"}, {"id": 31, "title": "Halik", "artist": "Aegis", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "Tagalog", "year": 1998, "youtubeId": "kLx5LD2GNDM"}, {"id": 32, "title": "Luha", "artist": "Aegis", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "Tagalog", "year": 1998, "youtubeId": "rr0UKhAmydQ"}, {"id": 33, "title": "Pangako", "artist": "Regine Velasquez", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "year": 1999, "youtubeId": "iWiyOamLmIM"}, {"id": 34, "title": "Akin Ka Na Lang", "artist": "Morissette", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "year": 2014, "youtubeId": "nSjhSMGWlLM"}, {"id": 35, "title": "Bakit Pa", "artist": "Jessa Zaragoza", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "Tagalog", "year": 1996, "youtubeId": "bGoUsODjpnA"}, {"id": 36, "title": "Sweet Child O' Mine", "artist": "Guns N' Roses", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1987, "youtubeId": "TBxAAOOJzL8"}, {"id": 37, "title": "Don't Stop Believin'", "artist": "Journey", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1981, "youtubeId": "fnwOW483HvY", "backupId": "RQXBz1xtTJs"}, {"id": 38, "title": "Livin' on a Prayer", "artist": "Bon Jovi", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1986, "youtubeId": "jx7aW_YwqoA", "backupId": "9FVEgeylfyM"}, {"id": 39, "title": "Eye of the Tiger", "artist": "Survivor", "category": "challenge", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1982, "youtubeId": "bqdqtSMyvsg", "backupId": "Y4em5aLEtZQ"}, {"id": 40, "title": "Total Eclipse of the Heart", "artist": "Bonnie Tyler", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1983, "youtubeId": "_CkpjOWybww", "backupId": "iCqjf4PzWM8"}, {"id": 41, "title": "I Will Always Love You", "artist": "Whitney Houston", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1992, "youtubeId": "maQL32vRkSE", "backupId": "-YQx2S6zV9Q"}, {"id": 42, "title": "My Heart Will Go On", "artist": "Celine Dion", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1997, "youtubeId": "ILUvzNwAi3s", "backupId": "k3KS2460JPM"}, {"id": 43, "title": "Take On Me", "artist": "a-ha", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 1985, "youtubeId": "Dc-AMga9eh0", "backupId": "4HUEL_LhJJ8"}, {"id": 44, "title": "Beat It", "artist": "Michael Jackson", "category": "challenge", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1983, "youtubeId": "5ptwna24d3Y", "backupId": "0rqoBQkUd50"}, {"id": 45, "title": "We Didn't Start the Fire", "artist": "Billy Joel", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1989, "youtubeId": "jdglpqtNX_k"}, {"id": 46, "title": "It's the End of the World as We Know It", "artist": "R.E.M.", "category": "challenge", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1987, "youtubeId": "cftYDD3b-dk", "backupId": "HhgDgSRjdc4"}, {"id": 47, "title": "Defying Gravity", "artist": "Idina Menzel", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "year": 2003, "youtubeId": "GOZwJdpmdpw"}, {"id": 48, "title": "And I Am Telling You I'm Not Going", "artist": "Jennifer Hudson", "category": "challenge", "difficulty": "hard", "genre": "Musical", "language": "English", "year": 2006, "youtubeId": "iCOiaVKD21M"}, {"id": 49, "title": "Listen", "artist": "Beyonce", "category": "challenge", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 2006, "youtubeId": "ILt18VIWWqM"}, {"id": 50, "title": "Rolling in the Deep", "artist": "Adele", "category": "challenge", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "XNMVduB1BLQ", "backupId": "_yIoyFlWtgQ"}, {"id": 51, "title": "Ikaw at Ako", "artist": "Moira Dela Torre", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 2019, "youtubeId": "No_G6--z-l8"}, {"id": 52, "title": "Maging Sino Ka Man", "artist": "Rey Valera and Sharon Cuneta", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "Tagalog", "year": 1990, "youtubeId": "bx78dMkG91k"}, {"id": 53, "title": "Bakit Ngayon Ka Lang", "artist": "Ogie Alcasid and Regine Velasquez", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "Tagalog", "year": 1994, "youtubeId": "5937w0SngGw"}, {"id": 54, "title": "Now That I Have You", "artist": "The CompanY", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1992, "youtubeId": "-vHDdq6Zvvg"}, {"id": 55, "title": "Kahit Kailan", "artist": "South Border", "category": "duet", "difficulty": "medium", "genre": "R&B", "language": "Tagalog", "year": 1996, "youtubeId": "4w7bmUF2Jng"}, {"id": 56, "title": "A Whole New World", "artist": "Peabo Bryson and Regina Belle", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1992, "youtubeId": "nPkTPOk1UQ0"}, {"id": 57, "title": "Beauty and the Beast", "artist": "Celine Dion and Peabo Bryson", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1991, "youtubeId": "sqpq8rb_EqE"}, {"id": 58, "title": "Endless Love", "artist": "Lionel Richie and Diana Ross", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1981, "youtubeId": "X09Is6ypyOY", "backupId": "_-lob9LvthA"}, {"id": 59, "title": "The Prayer", "artist": "Celine Dion and Andrea Bocelli", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 1998, "youtubeId": "n_d2pVphBSE", "backupId": "TqknQP01K7g"}, {"id": 60, "title": "Shallow", "artist": "Lady Gaga and Bradley Cooper", "category": "duet", "difficulty": "hard", "genre": "Ballad", "language": "English", "year": 2018, "youtubeId": "EOKdjU0RQEI", "backupId": "BxSDKYV4Cfk"}, {"id": 61, "title": "Rewrite the Stars", "artist": "Zac Efron and Zendaya", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2017, "youtubeId": "bWX5CjxBqIg"}, {"id": 62, "title": "Lucky", "artist": "Jason Mraz and Colbie Caillat", "category": "duet", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "PrGl7tWewSU", "backupId": "iSDkZw7HfiU"}, {"id": 63, "title": "Just Give Me a Reason", "artist": "Pink and Nate Ruess", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "oDmSl2GoZVg", "backupId": "yDJm1swmw9Q"}, {"id": 64, "title": "(I've Had) The Time of My Life", "artist": "Bill Medley and Jennifer Warnes", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1987, "youtubeId": "e5ZQqh2zQSs", "backupId": "SBIW9WQdnNs"}, {"id": 65, "title": "Can You Feel the Love Tonight", "artist": "Elton John", "category": "duet", "difficulty": "easy", "genre": "Ballad", "language": "English", "year": 1994, "youtubeId": "bbeMVcJ98iw"}, {"id": 66, "title": "I Finally Found Someone", "artist": "Barbra Streisand and Bryan Adams", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 1996, "youtubeId": "SUAj1n_gz_8"}, {"id": 67, "title": "Tala", "artist": "Sarah Geronimo", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2015, "youtubeId": "zNXhya_gA9U"}, {"id": 68, "title": "Otso-Otso", "artist": "Bayani Agbayani", "category": "dance", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "year": 2003, "youtubeId": "dln-mGxAc0g"}, {"id": 69, "title": "Awitin Mo at Isasayaw Ko", "artist": "VST & Company", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1978, "youtubeId": "woZYQ_QXY0o"}, {"id": 70, "title": "Sumayaw Sumunod", "artist": "Boyfriends", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1978, "youtubeId": "f1M32EFNXP8"}, {"id": 71, "title": "Rock Baby Rock", "artist": "VST & Company", "category": "dance", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1979, "youtubeId": "zupqjQvfVOA"}, {"id": 72, "title": "U Can't Touch This", "artist": "MC Hammer", "category": "dance", "difficulty": "medium", "genre": "Hip-Hop", "language": "English", "year": 1990, "youtubeId": "01Boyo98Fe8", "backupId": "otCpCn0l4Wo"}, {"id": 73, "title": "Treasure", "artist": "Bruno Mars", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 2013, "youtubeId": "4PqhRrSOWwU"}, {"id": 74, "title": "Marry You", "artist": "Bruno Mars", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "0aP9LMmmdi8"}, {"id": 75, "title": "Waka Waka (This Time for Africa)", "artist": "Shakira", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2010, "youtubeId": "w1FGntmNmMY", "backupId": "FDaE9SgBtB4"}, {"id": 76, "title": "Try Everything", "artist": "Shakira", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2016, "youtubeId": "PgG9mEMd4Wg", "backupId": "CjmLV4aaul4"}, {"id": 77, "title": "Can't Stop the Feeling!", "artist": "Justin Timberlake", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2016, "youtubeId": "te0rNbOmpvM"}, {"id": 78, "title": "Happy", "artist": "Pharrell Williams", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "VjvZtRmND6Y"}, {"id": 79, "title": "September", "artist": "Earth, Wind & Fire", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 1978, "youtubeId": "tY_wXDDrllk", "backupId": "j2UfCZhGbS0"}, {"id": 80, "title": "Dynamite", "artist": "Taio Cruz", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "fSwyvuBg7qA", "backupId": "vNvyIHr4ybo"}, {"id": 81, "title": "Levitating", "artist": "Dua Lipa", "category": "dance", "difficulty": "medium", "genre": "Disco", "language": "English", "year": 2020, "youtubeId": "wo3gmzlfGQc", "backupId": "3mSNnfeLLw8"}, {"id": 82, "title": "I Gotta Feeling", "artist": "Black Eyed Peas", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2009, "youtubeId": "GzoTgLGX7IM"}, {"id": 83, "title": "Bonggahan", "artist": "Sampaguita", "category": "group", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "year": 1977, "youtubeId": "fX8GQgKNaYc"}, {"id": 84, "title": "Tayo'y Magsayawan", "artist": "VST & Company", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "Tagalog", "year": 1978, "youtubeId": "lr-SosbTGVw"}, {"id": 85, "title": "Pinoy Ako", "artist": "Orange and Lemons", "category": "group", "difficulty": "easy", "genre": "OPM", "language": "Tagalog", "year": 2005, "youtubeId": "f9-DjRVuzgk", "backupId": "forbATvT2Zk"}, {"id": 86, "title": "Ligaya", "artist": "Eraserheads", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "year": 1993, "youtubeId": "nUeoneKUVwU"}, {"id": 87, "title": "Toyang", "artist": "Eraserheads", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "Tagalog", "year": 1993, "youtubeId": "VykN8jb0MCs"}, {"id": 88, "title": "I Want It That Way", "artist": "Backstreet Boys", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1999, "youtubeId": "d0kXgwre-Xs", "backupId": "AcAL-p6jMJ0"}, {"id": 89, "title": "Dancing in the Moonlight", "artist": "Toploader", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2000, "youtubeId": "KRP0wt0-pyY", "backupId": "gn0TBsdgS20"}, {"id": 90, "title": "Bye Bye Bye", "artist": "NSYNC", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2000, "youtubeId": "PEU9mi7HJsc", "backupId": "lHRop1JtckY"}, {"id": 91, "title": "What Makes You Beautiful", "artist": "One Direction", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2011, "youtubeId": "wIjLMoq5Gms", "backupId": "oQ1UvBPG1sA"}, {"id": 92, "title": "My Love", "artist": "Westlife", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2000, "youtubeId": "spBdocQa1dc", "backupId": "NUniSr5FKfs"}, {"id": 93, "title": "Uptown Girl", "artist": "Westlife", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2001, "youtubeId": "w-SOLkI92F0"}, {"id": 94, "title": "As Long as You Love Me", "artist": "Backstreet Boys", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1997, "youtubeId": "_VpDR1zb9NY", "backupId": "h0oahkr7dBk"}, {"id": 95, "title": "Step by Step", "artist": "New Kids on the Block", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1990, "youtubeId": "nOWGcAZquYs"}, {"id": 96, "title": "MMMBop", "artist": "Hanson", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1997, "youtubeId": "AJFBRq8fprc"}, {"id": 97, "title": "We Will Rock You", "artist": "Queen", "category": "group", "difficulty": "easy", "genre": "Rock", "language": "English", "year": 1977, "youtubeId": "Wv2Pb1TIRmk", "backupId": "aKt4ka3YPEE"}, {"id": 98, "title": "YMCA", "artist": "Village People", "category": "group", "difficulty": "easy", "genre": "Disco", "language": "English", "year": 1978, "youtubeId": "wwQCD7Youiw", "backupId": "SVUWW7U4Fuw"}, {"id": 99, "title": "Wannabe", "artist": "Spice Girls", "category": "group", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1996, "youtubeId": "DO1XCUjxrRk", "backupId": "NC7xUrWuyGE"}, {"id": 100, "title": "Love Me Do", "artist": "The Beatles", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1962, "youtubeId": "Rcl-0te830g", "backupId": "B8VcWz6Ob4w"}, {"id": 101, "title": "Don't Wait", "artist": "Dashboard Confessional", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2006, "youtubeId": "8yQlvJaPfhQ"}, {"id": 102, "title": "The Man Who Can't Be Moved", "artist": "The Script", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2008, "youtubeId": "4glikEByW4w", "backupId": "aPMED3avGHk"}, {"id": 103, "title": "Everybody's Changing", "artist": "Keane", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2004, "youtubeId": "TT3JCxXxzks", "backupId": "mnvKDXl66OU"}, {"id": 104, "title": "6th Avenue Heartache", "artist": "The Wallflowers", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 1996, "youtubeId": "cv87z7VDvnM"}, {"id": 105, "title": "You Can't Hurry Love", "artist": "The Supremes", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1966, "youtubeId": "VhgubOG0U4U"}, {"id": 106, "title": "Sweet Caroline", "artist": "Neil Diamond", "category": "group", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1969, "youtubeId": "4Vgstvv3u1M", "backupId": "-l-Nx9fqxp8"}, {"id": 107, "title": "Under Pressure", "artist": "Queen and David Bowie", "category": "duet", "difficulty": "hard", "genre": "Rock", "language": "English", "year": 1981, "youtubeId": "QQyXEDX5As8", "backupId": "ZyT8mVwf_40"}, {"id": 108, "title": "Uptown Girl", "artist": "Billy Joel", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 1983, "youtubeId": "BTLKatPsnlM", "backupId": "gx418mFi308"}, {"id": 109, "title": "Wherever You Will Go", "artist": "The Calling", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2001, "youtubeId": "K1Q1tOT5Fh0", "backupId": "yPfZ2kZr9Hc"}, {"id": 110, "title": "Complicated", "artist": "Avril Lavigne", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2002, "youtubeId": "y9N9t8QwQLs", "backupId": "xNN372Ud0EE"}, {"id": 111, "title": "Nothing's Gonna Stop Us Now", "artist": "Starship", "category": "duet", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 1987, "youtubeId": "j_ZOGi7ZfVo", "backupId": "fpf7Pzb_kiE"}, {"id": 112, "title": "Here Without You", "artist": "3 Doors Down", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "English", "year": 2003, "youtubeId": "wG4B4oqG3f0", "backupId": "_kaIOQrLwJM"}, {"id": 113, "title": "Blinding Lights", "artist": "The Weeknd", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2019, "youtubeId": "GgcyCJEEpbg", "backupId": "lpdX-Hxzz_c"},
 {"id": 114, "title": "Shake It Off", "artist": "Taylor Swift", "category": "dance", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2014, "youtubeId": "lbcmfOjBDjM"},
 {"id": 115, "title": "Roar", "artist": "Katy Perry", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "1kLSyFogW2g"},
@@ -523,7 +592,27 @@ var SONGS = [{"id": 1, "title": "Ikaw", "artist": "Yeng Constantino", "category"
 {"id": 240, "title": "Wide Awake", "artist": "Katy Perry", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2012, "youtubeId": "ze9dxbwSjhY", "backupId": "FhLmxSK0DLA"},
 {"id": 241, "title": "Unconditionally", "artist": "Katy Perry", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2013, "youtubeId": "kawBGxO4xtM", "backupId": "apqB8Jv09iI"},
 {"id": 242, "title": "The One That Got Away", "artist": "Katy Perry", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2011, "youtubeId": "4nbqDYdGPZY", "backupId": "oVkONgfvXfA"},
-{"id": 243, "title": "Chasing Pavements", "artist": "Adele", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2008, "youtubeId": "vwt3DOgQQ8w", "backupId": "7LmrlE81eis"}];
+{"id": 243, "title": "Chasing Pavements", "artist": "Adele", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2008, "youtubeId": "vwt3DOgQQ8w", "backupId": "7LmrlE81eis"},
+{"id": 244, "title": "Sining", "artist": "Dionela ft. Jay R", "category": "duet", "difficulty": "medium", "genre": "R&B", "language": "Tagalog", "year": 2024, "youtubeId": "yam1I2cNXA4", "backupId": "eq0q4nzeg8k"},
+{"id": 245, "title": "Uhaw", "artist": "Dilaw", "category": "solo", "difficulty": "medium", "genre": "Rock", "language": "Tagalog", "year": 2022, "youtubeId": "-DVp5l2pwBs", "backupId": "f8yqUmUPSro"},
+{"id": 246, "title": "Pasilyo", "artist": "SunKissed Lola", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2022, "youtubeId": "dvfaRhZcfAY", "backupId": "05TCevz9MTY"},
+{"id": 247, "title": "Mahika", "artist": "Adie & Janine Berdin", "category": "duet", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2022, "youtubeId": "AiLLoC_cQcw", "backupId": "WBkE6DheWlA"},
+{"id": 248, "title": "Pano", "artist": "Zack Tabudlo", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "Tagalog", "year": 2021, "youtubeId": "qlQLSAUPL7Q", "backupId": "uUgN9c0bpO0"},
+{"id": 249, "title": "Binibini", "artist": "Zack Tabudlo", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2021, "youtubeId": "v-oe4jJcURo", "backupId": "KwiLgmZn9Ss"},
+{"id": 250, "title": "Tingin", "artist": "Cup of Joe ft. Janine Teñoso", "category": "duet", "difficulty": "easy", "genre": "Pop", "language": "Tagalog", "year": 2023, "youtubeId": "oOJNLIR5nwQ", "backupId": "-9Vb_V7Lcgk"},
+{"id": 251, "title": "Multo", "artist": "Cup of Joe", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "Tagalog", "year": 2024, "youtubeId": "BLNN46fb1MY", "backupId": "AW77t7M_tp0"},
+{"id": 252, "title": "Marilag", "artist": "Dionela", "category": "solo", "difficulty": "medium", "genre": "R&B", "language": "Tagalog", "year": 2024, "youtubeId": "tCTYdB_uQ50", "backupId": "3_Cl6I4AvqQ"},
+{"id": 253, "title": "Museo", "artist": "Eliza Maturan", "category": "solo", "difficulty": "medium", "genre": "Ballad", "language": "Tagalog", "year": 2024, "youtubeId": "dT7voRZg4YM", "backupId": "DcLCOjUk5O0"},
+{"id": 254, "title": "Die With A Smile", "artist": "Lady Gaga & Bruno Mars", "category": "duet", "difficulty": "medium", "genre": "Ballad", "language": "English", "year": 2024, "youtubeId": "dUNKPojmrcg", "backupId": "3RZyytU6raM"},
+{"id": 255, "title": "Birds of a Feather", "artist": "Billie Eilish", "category": "solo", "difficulty": "medium", "genre": "Pop", "language": "English", "year": 2024, "youtubeId": "SoTregAKlqU", "backupId": "ydZqAGu861I"},
+{"id": 256, "title": "Beautiful Things", "artist": "Benson Boone", "category": "solo", "difficulty": "hard", "genre": "Pop", "language": "English", "year": 2024, "youtubeId": "0E0K8OmZcIM", "backupId": "wmzz1230JUc"},
+{"id": 257, "title": "Lose Control", "artist": "Teddy Swims", "category": "solo", "difficulty": "medium", "genre": "R&B", "language": "English", "year": 2023, "youtubeId": "JyCRAI3xj-E", "backupId": "oFRUpaDjOEk"},
+{"id": 258, "title": "End of Beginning", "artist": "Djo", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2022, "youtubeId": "FIkLMd7JOkM", "backupId": "lgUKqGlaGOs"},
+{"id": 259, "title": "White Horse", "artist": "Chris Stapleton", "category": "solo", "difficulty": "medium", "genre": "Country", "language": "English", "year": 2023, "youtubeId": "bT6z9QKMRRQ", "backupId": "GTUFDS4IV7Q"},
+{"id": 260, "title": "Who", "artist": "Jimin", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2024, "youtubeId": "_wbmhn4ZOag", "backupId": "IM7x5K2kFbo"},
+{"id": 261, "title": "Supernatural", "artist": "NewJeans", "category": "dance", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2024, "youtubeId": "VO-vs6S0Xyc", "backupId": "0Cv6bgjZIUY"},
+{"id": 262, "title": "Love Me Not", "artist": "Ravyn Lenae", "category": "solo", "difficulty": "medium", "genre": "R&B", "language": "English", "year": 2024, "youtubeId": "mICzdx5ek-8", "backupId": "em8ahB6M1mM"},
+{"id": 263, "title": "Heat Waves", "artist": "Glass Animals", "category": "solo", "difficulty": "easy", "genre": "Pop", "language": "English", "year": 2020, "youtubeId": "vgL-VVxU6qQ", "backupId": "aWnTyDz-Bm4"}];
 
 var GROUP_COLORS = ["#FF5A6E", "#2DD4BF", "#FFC53D", "#A78BFA", "#4ADE80", "#38BDF8", "#FB923C", "#F472B6"];
 /* Solo grouping makes one group per singer, so colours cycle past
@@ -548,7 +637,7 @@ var CRITERIA = ["Knows the lyrics","Beat & melody","Voice","Dance & energy"];
    shelves stay Cell Group only. Every category, difficulty and
    both languages are covered, so a full family game never needs
    to leave the pool. */
-var FAMILY_SONG_IDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 27, 29, 30, 31, 34, 37, 38, 39, 41, 42, 43, 44, 47, 50, 116, 137, 51, 52, 53, 55, 56, 57, 59, 60, 61, 62, 63, 65, 67, 68, 69, 70, 71, 73, 74, 75, 76, 77, 78, 79, 81, 82, 114, 118, 120, 131, 141, 203, 84, 85, 86, 87, 88, 91, 92, 93, 94, 97, 98, 99, 100, 105, 106, 127, 129, 130, 145, 146, 147, 205, 102, 110, 113, 115, 117, 119, 121, 123, 125, 133, 135, 139, 142, 148, 159, 163, 181, 189, 202, 206, 208, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243];
+var FAMILY_SONG_IDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 26, 27, 29, 30, 31, 34, 37, 38, 39, 41, 42, 43, 44, 47, 50, 116, 137, 51, 52, 53, 55, 56, 57, 59, 60, 61, 62, 63, 65, 67, 68, 69, 70, 71, 73, 74, 75, 76, 77, 78, 79, 81, 82, 114, 118, 120, 131, 141, 203, 84, 85, 86, 87, 88, 91, 92, 93, 94, 97, 98, 99, 100, 105, 106, 127, 129, 130, 145, 146, 147, 205, 102, 110, 113, 115, 117, 119, 121, 123, 125, 133, 135, 139, 142, 148, 159, 163, 181, 189, 202, 206, 208, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263];
 var FAMILY_SET = {};
 FAMILY_SONG_IDS.forEach(function(id){ FAMILY_SET[id] = 1; });
 function isFamilySong(song){ return !!(song && FAMILY_SET[song.id]); }
@@ -557,9 +646,121 @@ function audiencePool(audience){
   return audience === "family" ? SONGS.filter(isFamilySong) : SONGS.slice();
 }
 function audienceLabel(audience){ return audience === "family" ? "Family" : "Cell Group"; }
+
+/* ---- Song filters: genre / language / year ----
+   Chosen on the phone in setup, independent of the grouping mode,
+   and combined with the Audience pool: a song is in tonight's pool
+   only when it matches the audience AND every filter. Defaults are
+   all genres on, both languages, all decades on — exactly the
+   audience pool as it always was.
+   The choice is stored as the genres/decades turned OFF (plus the
+   language), never as the ones turned on: an empty "on" list would
+   vanish from the shared state and come back as "all on", while an
+   empty "off" list vanishing correctly means the default. Turning
+   every genre off is therefore a real, saved choice — an empty
+   pool, which setup blocks with a plain message. */
+var ALL_GENRES = (function(){
+  var counts = {};
+  SONGS.forEach(function(s){ if(s.genre) counts[s.genre] = (counts[s.genre] || 0) + 1; });
+  return Object.keys(counts).sort(function(a, b){
+    return counts[b] - counts[a] || (a < b ? -1 : a > b ? 1 : 0);
+  });
+})();
+var ALL_DECADES = (function(){
+  var seen = {}, out = [];
+  SONGS.forEach(function(s){
+    var d = s.year ? Math.floor(s.year/10)*10 : null;
+    if(d && !seen[d]){ seen[d] = 1; out.push(d); }
+  });
+  return out.sort(function(a, b){ return a - b; });
+})();
+function songDecade(song){ return (song && song.year) ? Math.floor(song.year/10)*10 : null; }
+function defaultSongFilters(){ return { genresOff:[], decadesOff:[], language:"both" }; }
+function filterArr(x){
+  if(Object.prototype.toString.call(x) === "[object Array]") return x;
+  if(x && typeof x === "object"){
+    return Object.keys(x).sort(function(a, b){ return Number(a)-Number(b); })
+      .map(function(k){ return x[k]; });
+  }
+  return [];
+}
+function normalizeSongFilters(raw){
+  var f = defaultSongFilters();
+  if(!raw || typeof raw !== "object") return f;
+  filterArr(raw.genresOff).forEach(function(g){
+    if(ALL_GENRES.indexOf(g) >= 0 && f.genresOff.indexOf(g) < 0) f.genresOff.push(g);
+  });
+  filterArr(raw.decadesOff).forEach(function(d){
+    d = Number(d);
+    if(ALL_DECADES.indexOf(d) >= 0 && f.decadesOff.indexOf(d) < 0) f.decadesOff.push(d);
+  });
+  if(raw.language === "English" || raw.language === "Tagalog") f.language = raw.language;
+  return f;
+}
+function filtersOf(state){ return normalizeSongFilters(state && state.songFilters); }
+function filtersAreDefault(filters){
+  var f = normalizeSongFilters(filters);
+  return !f.genresOff.length && !f.decadesOff.length && f.language === "both";
+}
+function songMatchesFilters(song, filters){
+  var f = normalizeSongFilters(filters);
+  if(f.genresOff.indexOf(song.genre) >= 0) return false;
+  if(f.decadesOff.indexOf(songDecade(song)) >= 0) return false;
+  if(f.language !== "both" && song.language !== f.language) return false;
+  return true;
+}
+/* Tonight's pool: the audience shelf narrowed by the filters.
+   Every draw — spin, Song Swap, Rescue, difficulty climb,
+   Generation Swap, no-repeat — works inside this pool. */
+function filteredPool(audience, filters){
+  var f = normalizeSongFilters(filters);
+  return audiencePool(audience).filter(function(song){ return songMatchesFilters(song, f); });
+}
+function poolForState(state){ return filteredPool(audienceOf(state), filtersOf(state)); }
+/* Brief active-filter line for the TV and setup, e.g.
+   "Family \u00B7 Tagalog \u00B7 1990s\u20132000s". Genres are named when
+   only a few are on (or only a few are off), decades compress into
+   ranges, and the language appears only when it is not Both. */
+function filterSummary(audience, filters){
+  var f = normalizeSongFilters(filters);
+  var parts = [audienceLabel(audience)];
+  if(f.language !== "both") parts.push(f.language);
+  var genresOn = ALL_GENRES.filter(function(g){ return f.genresOff.indexOf(g) < 0; });
+  if(!genresOn.length) parts.push("No genres");
+  else if(genresOn.length < ALL_GENRES.length){
+    if(genresOn.length <= 4) parts.push(genresOn.join(", "));
+    else if(f.genresOff.length <= 3) parts.push("No " + f.genresOff.join(", "));
+    else parts.push(genresOn.length + " genres");
+  }
+  var decadesOn = ALL_DECADES.filter(function(d){ return f.decadesOff.indexOf(d) < 0; });
+  if(!decadesOn.length) parts.push("No decades");
+  else if(decadesOn.length < ALL_DECADES.length){
+    var runs = [], start = decadesOn[0], prev = decadesOn[0];
+    for(var i = 1; i <= decadesOn.length; i++){
+      if(i < decadesOn.length && decadesOn[i] === prev + 10){ prev = decadesOn[i]; continue; }
+      runs.push(start === prev ? start + "s" : start + "s\u2013" + prev + "s");
+      if(i < decadesOn.length){ start = decadesOn[i]; prev = decadesOn[i]; }
+    }
+    parts.push(runs.join(", "));
+  }
+  return parts.join(" \u00B7 ");
+}
 function audienceLine(state){
-  var a = audienceOf(state);
-  return audienceLabel(a) + " audience \u00B7 " + audiencePool(a).length + " songs";
+  var a = audienceOf(state), pool = poolForState(state);
+  if(filtersAreDefault(filtersOf(state)))
+    return audienceLabel(a) + " audience \u00B7 " + pool.length + " songs";
+  return filterSummary(a, filtersOf(state)) + " \u00B7 " + pool.length + " songs";
+}
+/* Setup pool check: an empty pool blocks the shuffle outright; a
+   pool smaller than the rounds still plays, but songs will repeat
+   before everyone has sung, so setup warns plainly. */
+function poolWarning(poolCount, rounds){
+  if(poolCount <= 0) return { level:"empty",
+    message:"No songs match these choices, so the game can\u2019t start. Turn a genre or decade back on, change the language, or tap All songs." };
+  if(rounds > 0 && poolCount < rounds) return { level:"warn",
+    message:"Only " + poolCount + " song" + (poolCount === 1 ? "" : "s") + " for " + rounds
+      + " rounds \u2014 songs will repeat before everyone has sung. Turn more genres or decades on, or tap All songs, for a bigger pool." };
+  return { level:"ok", message:"" };
 }
 /* ---- Artist variety ----
    No artist sings back-to-back, and no artist gets more than 2
@@ -893,13 +1094,27 @@ function emptyGame(){
      new 120s default when an older saved value was under 90s —
      60s was too short once a long intro ate into it. */
   var audience = (typeof S !== "undefined" && S && S.audience === "family") ? "family" : "cell";
+  /* The genre / language / year filters carry over the same way,
+     so a Tagalog 1990s night stays that way through a reset and a
+     new game until the host changes the chips in setup. */
+  var songFilters = normalizeSongFilters(typeof S !== "undefined" && S ? S.songFilters : null);
   var timerSeconds = (typeof S !== "undefined" && S && typeof S.timerSeconds === "number" && S.timerSeconds >= 90)
     ? S.timerSeconds : 120;
+  /* Name That Tune state carries over like the tags — its scores
+     and played songs survive a Kanta Roleta reset or new game —
+     but always switched off, so a fresh game never opens under
+     the Name That Tune overlay. The setup game choice carries
+     too. */
+  var ntt = normalizeNtt(typeof S !== "undefined" && S ? S.ntt : null);
+  ntt.active = false; ntt.playKind = null;
+  if(ntt.phase === "listening") ntt.phase = "ready";
+  var gameType = (typeof S !== "undefined" && S && S.gameType === "ntt") ? "ntt" : "kr";
   return { stage:"lobby", players:[], groups:[], schedule:[], turnIndex:0,
     current:null, usedSongIds:used, brokenSongIds:broken, playedSongIds:played, lastScore:null, timerSeconds:timerSeconds, endsAt:null,
     gameMaster:null, gameMasterSings:false, mode:"normal", rev:0, testReturnStage:null,
     genTags:genTags, genderTags:genderTags, presentTags:presentTags, roster:roster, groupMode:groupMode,
-    audience:audience, artistCounts:[], lastArtist:null, lastTurnArtist:null };
+    audience:audience, songFilters:songFilters, artistCounts:[], lastArtist:null, lastTurnArtist:null,
+    ntt:ntt, gameType:gameType };
 }
 /* ---- Generation Swap + Boys vs Girls tags ----
    In setup the host tags every member Young or Young at Heart
@@ -942,6 +1157,234 @@ function pickRandom(a){ return a.length ? a[Math.floor(Math.random()*a.length)] 
 function fmtPoints(n){ return Number.isInteger(n) ? String(n) : n.toFixed(1); }
 function songById(id){ for(var i=0;i<SONGS.length;i++) if(SONGS[i].id===id) return SONGS[i]; return null; }
 
+/* ---- Name That Tune: Praise & Worship ----
+   A second game mode living alongside Kanta Roleta in the same
+   shared state as S.ntt. It borrows the roster, Present/Absent
+   tags and grouping (the groups already shuffled for Kanta
+   Roleta, or shuffled from setup when this mode is picked there)
+   but keeps its own scoreboard, so entering or leaving it never
+   touches the Kanta Roleta stage, turn, scores, roster, tags or
+   filters underneath — leaving simply shows that game again.
+   40 worship songs, 8 per round, verified embeddable karaoke /
+   minus-one / instrumental versions so the intro clip carries no
+   sung lyrics. The video frame stays hidden behind the listening
+   screen while guessing (karaoke frames show the title and
+   lyrics); the reveal shows the frame and jumps to the chorus.
+   Chorus starts are exact where the video publishes section
+   timestamps and estimates elsewhere; where no chorus is known
+   the reveal restarts from the intro and everyone sings verse 1.
+   Known vamps are cued past via the intro starts below. */
+/*NTT-LOGIC-START*/
+var NTT_CATEGORIES = [
+  { id:"classics", label:"Classics", clipSeconds:5, songs:[
+    { title:"Amazing Grace", artist:"Traditional hymn", youtubeId:"0qa_a7zuniE", introStart:0, chorusStart:null },
+    { title:"How Great Thou Art", artist:"Traditional hymn", youtubeId:"axKqiA8Jvck", introStart:0, chorusStart:60 },
+    { title:"Blessed Assurance", artist:"Traditional hymn", youtubeId:"B2QaOW8E8Zc", introStart:0, chorusStart:52 },
+    { title:"It Is Well With My Soul", artist:"Traditional hymn", youtubeId:"xMnQIBtGEgw", introStart:0, chorusStart:57 },
+    { title:"Great Is Thy Faithfulness", artist:"Traditional hymn", youtubeId:"tFv_Yddsdmg", introStart:0, chorusStart:57 },
+    { title:"Holy Holy Holy", artist:"Traditional hymn", youtubeId:"uMKAIVSmD0w", introStart:0, chorusStart:null },
+    { title:"Come Thou Fount of Every Blessing", artist:"Traditional hymn", youtubeId:"TkqV-zIVUWo", introStart:0, chorusStart:null },
+    { title:"Be Thou My Vision", artist:"Traditional hymn", youtubeId:"SEm2UP7Y3rc", introStart:0, chorusStart:null }
+  ]},
+  { id:"favourites", label:"Church Favourites", clipSeconds:5, songs:[
+    { title:"Oceans (Where Feet May Fail)", artist:"Hillsong UNITED", youtubeId:"S53e5aIJ4m0", introStart:0, chorusStart:null },
+    { title:"What A Beautiful Name", artist:"Hillsong Worship", youtubeId:"1X1bO0djs8s", introStart:0, chorusStart:35 },
+    { title:"Goodness of God", artist:"Bethel Music / Jenn Johnson", youtubeId:"rafkoYiqIYA", introStart:0, chorusStart:49 },
+    { title:"Reckless Love", artist:"Cory Asbury", youtubeId:"YHKf-69x0Sk", introStart:0, chorusStart:null },
+    { title:"10,000 Reasons (Bless the Lord)", artist:"Matt Redman", youtubeId:"e-fnCYp9KYc", introStart:6, chorusStart:63 },
+    { title:"Hosanna", artist:"Hillsong Worship", youtubeId:"qwOXPiPbrr8", introStart:0, chorusStart:null },
+    { title:"Shout to the Lord", artist:"Hillsong / Darlene Zschech", youtubeId:"EyJNuQeLDFQ", introStart:0, chorusStart:null },
+    { title:"How Great Is Our God", artist:"Chris Tomlin", youtubeId:"Nv7Ch9ZnjTA", introStart:6, chorusStart:69 }
+  ]},
+  { id:"tagalog", label:"Tagalog Worship", clipSeconds:5, songs:[
+    { title:"Salamat Panginoon", artist:"Papuri Singers", youtubeId:"FIh5DUEvU2o", introStart:0, chorusStart:null },
+    { title:"Kay Buti-Buti Mo Panginoon", artist:"Luis Baldomaro", youtubeId:"GUEPnKbrma4", introStart:0, chorusStart:null },
+    { title:"Dakilang Katapatan", artist:"Papuri / Musikatha", youtubeId:"0UVHgz7f08A", introStart:0, chorusStart:null },
+    { title:"Hesus Ikaw ang Buhay Ko", artist:"His Life Music", youtubeId:"dn4_Z-NlWHY", introStart:0, chorusStart:null },
+    { title:"Diyos Ka Sa Amin", artist:"Hope Filipino Worship / His Life", youtubeId:"KglVyogy6Yg", introStart:0, chorusStart:null },
+    { title:"Pupurihin Ka Sa Awit", artist:"Musikatha", youtubeId:"RjbBJ21432g", introStart:0, chorusStart:null },
+    { title:"Banal Mong Tahanan", artist:"Musikatha", youtubeId:"cN1k8r__J1o", introStart:0, chorusStart:null },
+    { title:"Ikaw ang Tunay na Diyos", artist:"Bernard Valencia", youtubeId:"xdJhKM7LC1Q", introStart:0, chorusStart:null }
+  ]},
+  { id:"christmas", label:"Christmas", clipSeconds:5, songs:[
+    { title:"Joy to the World", artist:"Traditional carol", youtubeId:"989WAE6jO6Y", introStart:0, chorusStart:null },
+    { title:"O Come, All Ye Faithful", artist:"Traditional carol", youtubeId:"qBJFU7FDv7c", introStart:0, chorusStart:null },
+    { title:"Silent Night", artist:"Traditional carol", youtubeId:"1UmMq1Pt6f4", introStart:0, chorusStart:null },
+    { title:"Hark! The Herald Angels Sing", artist:"Traditional carol", youtubeId:"-QR6XtgjKwE", introStart:0, chorusStart:null },
+    { title:"Angels We Have Heard on High", artist:"Traditional carol", youtubeId:"k-JM8jnrCho", introStart:0, chorusStart:null },
+    { title:"O Holy Night", artist:"Traditional carol", youtubeId:"mSc0A8d4rKY", introStart:0, chorusStart:null },
+    { title:"The First Noel", artist:"Traditional carol", youtubeId:"CDS1l1YFO-U", introStart:0, chorusStart:null },
+    { title:"Away in a Manger", artist:"Traditional carol", youtubeId:"_6JQb3sWUHA", introStart:0, chorusStart:null }
+  ]},
+  { id:"final", label:"2-Second Final", clipSeconds:2, songs:[
+    { title:"This Is Amazing Grace", artist:"Phil Wickham", youtubeId:"5qkfJVYX-AA", introStart:0, chorusStart:61 },
+    { title:"Cornerstone", artist:"Hillsong", youtubeId:"ONXDTn5yJRo", introStart:0, chorusStart:82 },
+    { title:"Way Maker", artist:"Leeland / Sinach", youtubeId:"1dwA9Rv0syQ", introStart:0, chorusStart:56 },
+    { title:"Who You Say I Am", artist:"Hillsong Worship", youtubeId:"kEWD8peYgXs", introStart:0, chorusStart:55 },
+    { title:"King of Kings", artist:"Hillsong Worship", youtubeId:"-qQg6cA_Osw", introStart:7, chorusStart:55 },
+    { title:"Living Hope", artist:"Phil Wickham", youtubeId:"2qFg1o23S0Q", introStart:0, chorusStart:80 },
+    { title:"Graves Into Gardens", artist:"Elevation Worship ft. Brandon Lake", youtubeId:"cjEzUeYq7BY", introStart:0, chorusStart:56 },
+    { title:"Lord I Need You", artist:"Matt Maher", youtubeId:"5Ivbydp3Lyw", introStart:0, chorusStart:40 }
+  ]}
+];
+function nttCategory(id){
+  for(var i=0;i<NTT_CATEGORIES.length;i++) if(NTT_CATEGORIES[i].id === id) return NTT_CATEGORIES[i];
+  return null;
+}
+function defaultNtt(){
+  return { active:false, phase:"choose", category:null, songIndex:null, songNumber:0,
+    usedByCat:{}, scores:[], locked:[], awarded:null, allLocked:false,
+    playNonce:0, playKind:null, seekTo:0, clipSeconds:5,
+    pointsStartedAt:null, clipStartedAt:null };
+}
+function normalizeNtt(raw){
+  var n = defaultNtt();
+  if(!raw || typeof raw !== "object") return n;
+  n.active = !!raw.active;
+  if(["choose","ready","listening","revealed","winners"].indexOf(raw.phase) >= 0) n.phase = raw.phase;
+  if(nttCategory(raw.category)) n.category = raw.category;
+  if(typeof raw.songIndex === "number") n.songIndex = raw.songIndex;
+  if(typeof raw.songNumber === "number") n.songNumber = raw.songNumber;
+  if(raw.usedByCat && typeof raw.usedByCat === "object"){
+    NTT_CATEGORIES.forEach(function(c){
+      var list = raw.usedByCat[c.id];
+      if(list) n.usedByCat[c.id] = toArr(list).filter(function(i){ return typeof i === "number" && i >= 0 && i < c.songs.length; });
+    });
+  }
+  n.scores = toArr(raw.scores).map(function(v){ return typeof v === "number" ? v : 0; });
+  n.locked = toArr(raw.locked).filter(function(i){ return typeof i === "number"; });
+  if(raw.awarded && typeof raw.awarded.group === "number" && typeof raw.awarded.points === "number")
+    n.awarded = { group:raw.awarded.group, points:raw.awarded.points };
+  n.allLocked = !!raw.allLocked;
+  if(typeof raw.playNonce === "number") n.playNonce = raw.playNonce;
+  if(raw.playKind === "intro" || raw.playKind === "chorus") n.playKind = raw.playKind;
+  if(typeof raw.seekTo === "number") n.seekTo = raw.seekTo;
+  if(typeof raw.clipSeconds === "number") n.clipSeconds = raw.clipSeconds;
+  if(typeof raw.pointsStartedAt === "number") n.pointsStartedAt = raw.pointsStartedAt;
+  if(typeof raw.clipStartedAt === "number") n.clipStartedAt = raw.clipStartedAt;
+  return n;
+}
+function nttOf(state){ return normalizeNtt(state && state.ntt); }
+function nttSong(ntt){
+  var cat = ntt && nttCategory(ntt.category);
+  if(!cat || typeof ntt.songIndex !== "number") return null;
+  return cat.songs[ntt.songIndex] || null;
+}
+/* Faster = more: 100 points the moment the intro starts, ticking
+   down 10 every second to a floor of 20. The 2-Second Final pays
+   double — 200 down to 40. */
+function nttMaxPoints(categoryId){ return categoryId === "final" ? 200 : 100; }
+function nttPointsAt(ntt, now){
+  var max = nttMaxPoints(ntt && ntt.category);
+  if(ntt && ntt.awarded) return ntt.awarded.points;
+  if(!ntt || !ntt.pointsStartedAt) return max;
+  var elapsedSec = Math.floor(Math.max(0, now - ntt.pointsStartedAt) / 1000);
+  return Math.max(max / 5, max - elapsedSec * (max / 10));
+}
+function nttEnsureScores(state){
+  var ntt = state.ntt;
+  if(!ntt.scores || ntt.scores.length !== state.groups.length)
+    ntt.scores = state.groups.map(function(){ return 0; });
+}
+/* Pick the next unplayed song in a round — no repeats until all 8
+   have been played. Returns false when the round is exhausted. */
+function nttDrawSong(state){
+  var ntt = state.ntt, cat = nttCategory(ntt.category);
+  if(!cat) return false;
+  var used = ntt.usedByCat[cat.id] || [];
+  var fresh = [];
+  cat.songs.forEach(function(s, i){ if(used.indexOf(i) < 0) fresh.push(i); });
+  if(!fresh.length) return false;
+  ntt.songIndex = pickRandom(fresh);
+  used.push(ntt.songIndex);
+  ntt.usedByCat[cat.id] = used;
+  ntt.songNumber = used.length;
+  ntt.locked = []; ntt.awarded = null; ntt.allLocked = false;
+  ntt.playKind = null; ntt.pointsStartedAt = null; ntt.clipStartedAt = null;
+  ntt.clipSeconds = cat.clipSeconds;
+  ntt.phase = "ready";
+  return true;
+}
+function nttStartCategory(state, categoryId){
+  var cat = nttCategory(categoryId);
+  if(!cat) return false;
+  state.ntt.category = cat.id;
+  /* A round played all the way through starts over when picked
+     again, so the host can run it a second time. */
+  var used = state.ntt.usedByCat[cat.id] || [];
+  if(used.length >= cat.songs.length) state.ntt.usedByCat[cat.id] = [];
+  return nttDrawSong(state);
+}
+/* Next song in the same round; at the end of the round the
+   winners screen takes over. */
+function nttNextSong(state){
+  if(nttDrawSong(state)) return true;
+  state.ntt.phase = "winners";
+  state.ntt.playKind = null;
+  return false;
+}
+function nttPlayIntro(state, now){
+  var song = nttSong(state.ntt), cat = nttCategory(state.ntt.category);
+  if(!song || !cat) return false;
+  state.ntt.phase = "listening";
+  state.ntt.playKind = "intro";
+  state.ntt.seekTo = song.introStart || 0;
+  state.ntt.clipSeconds = cat.clipSeconds;
+  state.ntt.clipStartedAt = now;
+  /* The points clock starts on the first play and keeps ticking
+     through replays — replaying never buys the points back. */
+  if(!state.ntt.pointsStartedAt) state.ntt.pointsStartedAt = now;
+  state.ntt.playNonce = (state.ntt.playNonce || 0) + 1;
+  return true;
+}
+function nttReveal(state){
+  var song = nttSong(state.ntt);
+  if(!song) return false;
+  state.ntt.phase = "revealed";
+  state.ntt.playKind = "chorus";
+  /* No known chorus: restart from the intro and sing verse 1. */
+  state.ntt.seekTo = (typeof song.chorusStart === "number") ? song.chorusStart : (song.introStart || 0);
+  state.ntt.playNonce = (state.ntt.playNonce || 0) + 1;
+  return true;
+}
+/* A correct shout: the group banks whatever the points clock
+   shows right now. Locked-out groups and an already-awarded song
+   cannot score. */
+function nttAward(state, groupIdx, now){
+  var ntt = state.ntt;
+  if(ntt.awarded || ntt.locked.indexOf(groupIdx) >= 0) return 0;
+  if(groupIdx < 0 || groupIdx >= state.groups.length) return 0;
+  nttEnsureScores(state);
+  var pts = nttPointsAt(ntt, now);
+  ntt.scores[groupIdx] += pts;
+  ntt.awarded = { group:groupIdx, points:pts };
+  return pts;
+}
+/* A wrong shout locks that group out for this song. When every
+   group is locked out the song reveals itself with no points. */
+function nttLockOut(state, groupIdx){
+  var ntt = state.ntt;
+  if(ntt.awarded || groupIdx < 0 || groupIdx >= state.groups.length) return false;
+  if(ntt.locked.indexOf(groupIdx) < 0) ntt.locked.push(groupIdx);
+  if(state.groups.length && ntt.locked.length >= state.groups.length){
+    ntt.allLocked = true;
+    nttReveal(state);
+    return true;
+  }
+  return false;
+}
+function nttWinners(state){
+  var ntt = state.ntt;
+  nttEnsureScores(state);
+  var best = null;
+  ntt.scores.forEach(function(v){ if(best === null || v > best) best = v; });
+  var tied = [];
+  ntt.scores.forEach(function(v, i){ if(v === best) tied.push(i); });
+  return { points:best === null ? 0 : best, groups:tied };
+}
+/*NTT-LOGIC-END*/
+
+
 /* ---- Difficulty progression ----
    Every song in the catalogue is tagged easy / medium / hard. The
    game runs in three phases by round: the first third of the
@@ -980,7 +1423,7 @@ function difficultyBadgeHTML(song){
   return '<span class="diff-badge '+d+'">'+DIFFICULTY_LABEL[d]+'</span>';
 }
 
-function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode, genMap, genderMap, groupMode, presentMap, audience){
+function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode, genMap, genderMap, groupMode, presentMap, audience, songFilters){
   genMap = genMap || {}; genderMap = genderMap || {}; presentMap = presentMap || {};
   if(groupMode !== "gen" && groupMode !== "gender" && groupMode !== "solo") groupMode = "random";
   if(audience !== "family") audience = "cell";
@@ -1065,6 +1508,10 @@ function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode, genMap, g
   g.mode = mode || "normal";
   g.groupMode = groupMode;
   g.audience = audience;
+  /* The filters chosen in setup ride into the game (a re-shuffle
+     passes the running game's filters back in); without them, the
+     carried-over choice from emptyGame stands. */
+  if(songFilters) g.songFilters = normalizeSongFilters(songFilters);
   /* Remember every tag on the roster — the Game Master included,
      singer or not — merged over whatever was tagged before, so
      the tags are still there after a reset or a new game. */
@@ -1076,6 +1523,10 @@ function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode, genMap, g
   });
   g.genTags = tagList(allGen); g.genderTags = tagList(allGender); g.presentTags = tagList(allPresent);
   g.roster = names.slice();
+  /* A fresh shuffle is a fresh set of groups: Name That Tune
+     switches off and its scoreboard re-sizes to the new groups
+     when the host enters it again. */
+  g.ntt.active = false; g.ntt.playKind = null;
   if(g.mode === "relay"){
     /* Relay Mode: one song per group. The whole group sings it
        together, members taking turns line by line, and the group
@@ -1085,41 +1536,51 @@ function buildGame(names, groupCount, timerSeconds, gm, gmSings, mode, genMap, g
   return g;
 }
 function pickSong(state, category, excludeId, gen){
-  /* The audience pool is the shelf everything draws from: Cell
-     Group is the full catalogue (the game as it always was),
-     Family is the familiar subset. Song picking, Song Swap,
-     Rescue, the difficulty progression, Generation Swap and the
-     no-repeat rule all work inside this pool; the only way out
-     is a category shelf that is empty in the pool, which the
-     Family pool is built never to hit. */
-  var base = audiencePool(audienceOf(state));
+  /* Tonight's filtered pool is the shelf everything draws from:
+     the audience pool (Cell Group is the full catalogue, Family
+     the familiar subset) narrowed by the genre / language / year
+     chips. Song picking, Song Swap, Rescue, the difficulty
+     progression, Generation Swap and the no-repeat rule all work
+     inside this pool. A category or difficulty shelf that is
+     empty inside the pool borrows from elsewhere in the pool —
+     the draw never jumps outside the host's genre, language or
+     era choices while the pool still has a song to give. */
+  var base = poolForState(state);
   var unused = function(song){ return state.usedSongIds.indexOf(song.id) < 0 && song.id !== excludeId; };
   var catPool = base.filter(function(song){ return song.category === category; });
   var avail = catPool.filter(unused);
   if(!avail.length){
-    /* This category is used up in the pool, but a song never
+    /* This category is used up in the pool (or the pool has none
+       of it — a Folk-only pool has no duets), but a song never
        repeats while any song in the pool is still unused tonight
        — borrow an unused song from another category in the pool. */
     avail = base.filter(unused);
   }
-  if(!avail.length && catPool.length){
-    /* The whole audience pool has been sung — only now does the
-       pool's used list start over. Songs outside the pool keep
-       their used marks for when the audience switches back. */
+  if(!avail.length && base.length){
+    /* The whole filtered pool has been sung — only now does the
+       pool's used list start over, inside the pool. Songs outside
+       the pool keep their used marks for when the audience or
+       filters switch back. If the only song in the pool is the
+       one being swapped away from, avail stays empty and the
+       caller keeps that song rather than leaving the pool. */
     var inPool = {};
     base.forEach(function(song){ inPool[song.id] = 1; });
     state.usedSongIds = state.usedSongIds.filter(function(id){ return !inPool[id]; });
     avail = catPool.filter(function(song){ return song.id !== excludeId; });
+    if(!avail.length) avail = base.filter(function(song){ return song.id !== excludeId; });
   }
-  if(!avail.length){
-    /* Graceful fallback: the category shelf itself is empty in
-       this audience pool — draw that category from the full
-       catalogue so the game never gets stuck. */
-    avail = SONGS.filter(function(song){ return song.category === category && unused(song); });
-    if(!avail.length) avail = SONGS.filter(unused);
+  if(!avail.length && !base.length){
+    /* The filters match nothing at all. Setup blocks starting a
+       game on an empty pool, so only a stale or hand-edited state
+       lands here — fall back to the audience pool (still honouring
+       Cell Group / Family) so the game never gets stuck songless. */
+    var shelf = audiencePool(audienceOf(state));
+    avail = shelf.filter(unused);
     if(!avail.length){
-      state.usedSongIds = [];
-      avail = SONGS.filter(function(song){ return song.category === category && song.id !== excludeId; });
+      var inShelf = {};
+      shelf.forEach(function(song){ inShelf[song.id] = 1; });
+      state.usedSongIds = state.usedSongIds.filter(function(id){ return !inShelf[id]; });
+      avail = shelf.filter(function(song){ return song.id !== excludeId; });
     }
   }
   /* Artist variety, inside the pool and no-repeat rules above and
@@ -1152,11 +1613,13 @@ function pickSong(state, category, excludeId, gen){
   }
   avail = preferDifficulty(avail, state);
   /* Generation Swap works inside the category, difficulty and
-     no-repeat rules above: a Young singer's song comes from the
-     older pool (1960s-1990s), a Young at Heart singer's from the
-     newer pool (2000s-2020s). If that era shelf is empty for this
-     category and difficulty, fall back to any unused song on the
-     shelf so the game never gets stuck. */
+     no-repeat rules above — and inside the decades the host chose:
+     a Young singer's song comes from the older side of the chosen
+     decades (1960s-1990s), a Young at Heart singer's from the
+     newer side (2000s-2020s). If that era shelf is empty for this
+     category and difficulty — only 1990s chosen, say, so a Young
+     at Heart singer has no newer shelf — fall back to any unused
+     song on the shelf, still inside the chosen decades. */
   var era = eraPool(avail, gen);
   if(era.length) avail = era;
   var chosen = pickRandom(avail);
@@ -1257,7 +1720,13 @@ function swapSong(state){
   /* The Song Swap replacement follows the same era rule for the
      main picked singer. */
   var song = pickSong(state, cat, oldId, playerGen(lead));
-  state.current.songId = song ? song.id : oldId;
+  if(song) state.current.songId = song.id;
+  else {
+    /* The filtered pool has no other song to swap to — keep this
+       song, mark it used again, and give the swap back. */
+    lead.swapsLeft += 1;
+    if(oldId != null && state.usedSongIds.indexOf(oldId) < 0) state.usedSongIds.push(oldId);
+  }
   state.current.pickedAt = Date.now();
   return state;
 }
@@ -1282,7 +1751,8 @@ function rescueSinger(state){
     var oldId = state.current.songId;
     state.usedSongIds = state.usedSongIds.filter(function(id){ return id!==oldId; });
     var song = pickSong(state, cat, oldId, playerGen(chosen.p));
-    state.current.songId = song ? song.id : oldId;
+    if(song) state.current.songId = song.id;
+    else if(oldId != null && state.usedSongIds.indexOf(oldId) < 0) state.usedSongIds.push(oldId);
     state.current.pickedAt = Date.now();
   }
   return state;
@@ -1356,7 +1826,7 @@ var stateRef = null, lastRev = -1, connError = "";
 var fbDb = null, isConnected = false, hasState = false;
 var listenersAttached = false, infoAttached = false, connRetryTimer = null;
 var setup = { names: DEFAULT_ROSTER.slice(), groupCount: 3, timerSeconds: 120, gm: "", gmSings: false, mode: "normal", error: "",
-  gen: {}, gender: {}, present: {}, groupMode: "random", audience: "cell" };
+  gen: {}, gender: {}, present: {}, groupMode: "random", audience: "cell", songFilters: defaultSongFilters(), gameType: "kr" };
 /* Save the host's tags and grouping choice into the shared state
    while still in the lobby, so they survive a phone reload as well
    as the shuffle, a reset and a new game. Only once the real state
@@ -1370,6 +1840,8 @@ function persistSetupTags(){
   S.roster = setup.names.slice();
   S.groupMode = setup.groupMode;
   S.audience = setup.audience;
+  S.songFilters = normalizeSongFilters(setup.songFilters);
+  S.gameType = setup.gameType === "ntt" ? "ntt" : "kr";
   S.timerSeconds = setup.timerSeconds;
   if(hasState && S.stage === "lobby") save();
 }
@@ -1538,6 +2010,10 @@ function normalize(s){
   s.artistCounts = toArr(s.artistCounts);
   if(s.groupMode !== "gen" && s.groupMode !== "gender" && s.groupMode !== "solo") s.groupMode = "random";
   if(s.audience !== "family") s.audience = "cell";
+  /* Older saved games have no filters — they come back as the
+     default (all genres, both languages, all decades), which is
+     exactly how those games drew their songs. */
+  s.songFilters = normalizeSongFilters(s.songFilters);
   if(s.lastArtist === undefined) s.lastArtist = null;
   if(s.lastTurnArtist === undefined) s.lastTurnArtist = null;
   if(s.current){
@@ -1546,6 +2022,8 @@ function normalize(s){
     if(typeof s.current.relayPos !== "number") s.current.relayPos = 0;
   }
   if(s.mode !== "relay") s.mode = "normal";
+  s.ntt = normalizeNtt(s.ntt);
+  if(s.gameType !== "ntt") s.gameType = "kr";
   if(s.testReturnStage === undefined) s.testReturnStage = null;
   if(s.lastScore === undefined) s.lastScore = null;
   if(s.endsAt === undefined) s.endsAt = null;
@@ -1631,6 +2109,14 @@ function attachStateListener(){
         var cap = document.getElementById("timerCap");
         if(cap && v.endsAt && v.endsAt > Date.now()) cap.textContent = "seconds";
         if(seekNonce !== prevSeek) seekTvPlayer(v.current.seekBy || 30);
+        return;
+      }
+      if(MODE === "tv" && S && S.ntt && S.ntt.active && v.ntt && v.ntt.active &&
+         S.ntt.phase === v.ntt.phase && S.ntt.category === v.ntt.category &&
+         S.ntt.songIndex === v.ntt.songIndex && S.ntt.playNonce === v.ntt.playNonce &&
+         document.getElementById("nttDynamic")){
+        lastRev = v.rev; S = v;
+        document.getElementById("nttDynamic").innerHTML = nttDynamicHTML();
         return;
       }
       lastRev = v.rev; S = v; render();
@@ -1757,9 +2243,9 @@ function progressHTML(){
   });
   var roundsLeft = Math.max(0, S.schedule.length - S.turnIndex);
   h += '<li><span>Rounds left</span><span class="pts">'+roundsLeft+' of '+S.schedule.length+'</span></li>';
-  var pool = audiencePool(audienceOf(S));
+  var pool = poolForState(S);
   var usedInPool = S.usedSongIds.filter(function(id){ return pool.some(function(song){ return song.id === id; }); }).length;
-  h += '<li><span>Songs used tonight</span><span class="pts">'+usedInPool+' of '+pool.length+' ('+audienceLabel(audienceOf(S))+')</span></li>';
+  h += '<li><span>Songs used tonight</span><span class="pts">'+usedInPool+' of '+pool.length+' ('+esc(filterSummary(audienceOf(S), filtersOf(S)))+')</span></li>';
   h += '</ul></div></div>';
   return h;
 }
@@ -1900,6 +2386,8 @@ function renderSetup(){
     });
     if(hasState && S.groupMode) setup.groupMode = S.groupMode;
     if(hasState && S.audience) setup.audience = S.audience;
+    if(hasState && S.songFilters) setup.songFilters = normalizeSongFilters(S.songFilters);
+    if(hasState && S.gameType) setup.gameType = S.gameType === "ntt" ? "ntt" : "kr";
     if(hasState && typeof S.timerSeconds === "number" && S.timerSeconds >= 90) setup.timerSeconds = S.timerSeconds;
   }
   var presentNames = setup.names.filter(function(n){ return setup.present[n] !== "absent"; });
@@ -1930,6 +2418,31 @@ function renderSetup(){
   });
   var versusEmpty = (setup.groupMode === "gen" && (!youngCount || !heartCount))
                  || (setup.groupMode === "gender" && (!boyCount || !girlCount));
+  /* Tonight's song pool, live: audience + genre + language + year.
+     Rounds are one per present singer (Relay: one per group), so
+     the pool check below can warn when there are fewer matching
+     songs than rounds, and block the shuffle on an empty pool.
+     Chip counts are faceted — each genre/decade count already
+     honours the audience and the other two filters. */
+  var songFilters = normalizeSongFilters(setup.songFilters);
+  setup.songFilters = songFilters;
+  var poolCount = filteredPool(setup.audience, songFilters).length;
+  var relayGroups = setup.groupMode === "solo" ? singerCount
+    : (setup.groupMode === "gen" || setup.groupMode === "gender") ? 2
+    : Math.min(setup.groupCount, Math.max(singerCount, 1));
+  var roundsNeeded = setup.mode === "relay" ? relayGroups : singerCount;
+  var poolCheck = poolWarning(poolCount, roundsNeeded);
+  var genreChipCount = function(genre){
+    return filteredPool(setup.audience, {
+      genresOff: ALL_GENRES.filter(function(g){ return g !== genre; }),
+      decadesOff: songFilters.decadesOff, language: songFilters.language }).length;
+  };
+  var decadeChipCount = function(decade){
+    return filteredPool(setup.audience, {
+      genresOff: songFilters.genresOff,
+      decadesOff: ALL_DECADES.filter(function(d){ return d !== decade; }),
+      language: songFilters.language }).length;
+  };
   /* Two singers is enough to start — even a small test game should
      be playable. buildGame clamps the group count to the number of
      singers, so a small roster never leaves a group empty. */
@@ -1965,13 +2478,62 @@ function renderSetup(){
   if(setup.error) h += '<p class="err" role="alert">'+esc(setup.error)+'</p>';
   h += '<p style="margin-top:.9rem">'+presentCount+' present of '+setup.names.length+' · '+singerCount+' singer'+(singerCount===1?'':'s')+(gm&&!setup.gmSings ? ', plus '+esc(gm)+' running the game' : '')+(singerCount>=minNames ? ' — ready to shuffle.' : ' — need at least '+minNames+' present singers to start.')+'</p>';
   if(singerCount>=minNames && setup.groupCount>singerCount) h += '<p>With only '+singerCount+' singers, this game will use '+singerCount+' groups.</p>';
+  /* Game choice: the existing Kanta Roleta, or Name That Tune:
+     Praise & Worship on the same roster, Present/Absent tags and
+     grouping below. The audience, genre/language/year filters,
+     song length and Normal/Relay choice belong to Kanta Roleta,
+     so they step aside when Name That Tune is picked. */
+  h += '<h3 style="margin-top:1.6rem">Game</h3>';
+  h += '<div class="segrow" role="group" aria-label="Game">';
+  h += '<button type="button" class="seg" data-gametype="kr" aria-pressed="'+(setup.gameType==="kr")+'" style="'+(setup.gameType==="kr"?'background:var(--coral);color:#fff':'')+'">Kanta Roleta</button>';
+  h += '<button type="button" class="seg" data-gametype="ntt" aria-pressed="'+(setup.gameType==="ntt")+'" style="'+(setup.gameType==="ntt"?'background:var(--gold);color:#2a1e00':'')+'">Name That Tune: Praise &amp; Worship</button>';
+  h += '</div>';
+  h += setup.gameType==="ntt"
+    ? '<p style="margin-top:.7rem">Hear a 5-second worship intro on the TV, shout the title — faster answers earn more points, a wrong shout locks your group out, then everyone sings the chorus. Rounds: Classics, Church Favourites, Tagalog Worship, Christmas and a 2-Second Final. Same roster and grouping as below; its scores are its own, so a Kanta Roleta game is never disturbed.</p>'
+    : '<p style="margin-top:.7rem">The videoke game — spin, sing, score. Pick Name That Tune any time for a praise &amp; worship round on the same roster and groups.</p>';
+  if(setup.gameType !== "ntt"){
   h += '<h3 style="margin-top:1.6rem">Audience</h3>';
   h += '<p>Who is singing tonight? <strong style="color:#fff">Cell Group</strong> draws from the full library. <strong style="color:#fff">Family</strong> draws only familiar songs \u2014 well-known pop, Disney and musicals, famous OPM and Tagalog hits, classic sing-alongs and recent hits the kids and parents actually know.</p>';
   h += '<div class="segrow" role="group" aria-label="Audience">';
   h += '<button type="button" class="seg" data-audience="cell" aria-pressed="'+(setup.audience==="cell")+'" style="'+(setup.audience==="cell"?'background:var(--teal);color:#06251f':'')+'">Cell Group \u2014 '+audiencePool("cell").length+' songs</button>';
   h += '<button type="button" class="seg" data-audience="family" aria-pressed="'+(setup.audience==="family")+'" style="'+(setup.audience==="family"?'background:var(--gold);color:#2a1e00':'')+'">Family \u2014 '+audiencePool("family").length+' familiar songs</button>';
   h += '</div>';
-  h += '<p style="margin-top:.7rem">Tonight: <strong style="color:#fff">'+esc(audienceLabel(setup.audience))+'</strong> \u00B7 '+audiencePool(setup.audience).length+' songs in the pool. Song Swap, Rescue and the difficulty climb all stay inside this pool.</p>';
+  h += '<p style="margin-top:.7rem">Tonight: <strong style="color:#fff">'+esc(audienceLabel(setup.audience))+'</strong> \u00B7 '+audiencePool(setup.audience).length+' songs before the genre, language and year filters below.</p>';
+  /* Genre / language / year filters — independent of grouping:
+     they narrow tonight's pool the same way for Random, Young vs
+     Young at Heart, Boys vs Girls and Solo, and combine with the
+     Audience choice above. */
+  h += '<h3 style="margin-top:1.6rem">Genre, language &amp; year</h3>';
+  h += '<p>Pick tonight\u2019s songs, whatever grouping you choose below. Tap a chip to turn it off or back on \u2014 the count on each chip already follows the audience and your other choices. Song Swap, Rescue, the difficulty climb and Generation Swap all stay inside this pool.</p>';
+  h += '<p class="filter-label">Genre</p>';
+  h += '<div class="filter-chips" role="group" aria-label="Genres">';
+  ALL_GENRES.forEach(function(genre){
+    var on = songFilters.genresOff.indexOf(genre) < 0;
+    h += '<button type="button" class="filter-chip" data-filter-genre="'+esc(genre)+'" aria-pressed="'+on+'" aria-label="'+esc(genre)+' genre, '+(on?'on \u2014 tap to turn off':'off \u2014 tap to turn on')+'">'+esc(genre)+' <span class="filter-count">'+genreChipCount(genre)+'</span></button>';
+  });
+  h += '</div>';
+  h += '<p class="filter-label">Language</p>';
+  h += '<div class="segrow" role="group" aria-label="Language">';
+  [["both","Both"],["English","English"],["Tagalog","Tagalog"]].forEach(function(pair){
+    var on = songFilters.language === pair[0];
+    h += '<button type="button" class="seg" data-filter-language="'+pair[0]+'" aria-pressed="'+on+'" style="'+(on?'background:var(--violet);color:#1e1033':'')+'">'+pair[1]+'</button>';
+  });
+  h += '</div>';
+  h += '<p class="filter-label">Year</p>';
+  h += '<div class="filter-chips" role="group" aria-label="Decades">';
+  ALL_DECADES.forEach(function(decade){
+    var on = songFilters.decadesOff.indexOf(decade) < 0;
+    h += '<button type="button" class="filter-chip era" data-filter-decade="'+decade+'" aria-pressed="'+on+'" aria-label="'+decade+'s, '+(on?'on \u2014 tap to turn off':'off \u2014 tap to turn on')+'">'+decade+'s <span class="filter-count">'+decadeChipCount(decade)+'</span></button>';
+  });
+  h += '</div>';
+  h += '<div class="pool-box'+(poolCheck.level === "empty" ? " empty" : poolCheck.level === "warn" ? " warn" : "")+'" role="status">';
+  h += '<p><span class="pool-count">'+poolCount+' song'+(poolCount === 1 ? "" : "s")+'</span> match <strong style="color:#fff">'+esc(filterSummary(setup.audience, songFilters))+'</strong>'
+     + (roundsNeeded > 0 && poolCheck.level === "ok" ? ' \u2014 enough for '+roundsNeeded+' round'+(roundsNeeded === 1 ? "" : "s")+' without repeating.' : '')
+     + '</p>';
+  if(poolCheck.message) h += '<p class="'+(poolCheck.level === "empty" ? "pool-empty" : "pool-warn")+'" role="alert">'+esc(poolCheck.message)+'</p>';
+  h += '<button type="button" class="ghostbtn" id="clearFiltersBtn"'+(filtersAreDefault(songFilters) ? ' disabled' : '')+'>All songs \u2014 clear genre, language &amp; year filters</button>';
+  h += '</div>';
+  }
   h += '<h3 style="margin-top:1.6rem">Game Master</h3><p>One person runs the game. Pick them, then choose whether they also sing.</p>';
   h += '<div class="addrow"><select id="gmSelect" aria-label="Game Master" style="flex:1;min-height:3.25rem;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:#fff;padding:0 1rem;font-size:1.1rem;font-family:var(--font-display)"><option value="">No Game Master — everyone just plays</option>';
   presentNames.forEach(function(n){ h += '<option value="'+esc(n)+'"'+(n===gm?' selected':'')+'>'+esc(n)+'</option>'; });
@@ -2025,6 +2587,7 @@ function renderSetup(){
     [2,3,4].forEach(function(g){ h += '<button type="button" class="seg" data-groups="'+g+'" aria-pressed="'+(setup.groupCount===g)+'" style="'+(setup.groupCount===g?'background:'+groupColor(g-2)+';color:#fff':'')+'">'+g+' groups</button>'; });
     h += '</div>';
   }
+  if(setup.gameType !== "ntt"){
   h += '<h3 style="margin-top:1.6rem">Song length</h3>';
   h += '<p>120 seconds by default \u2014 long intros eat into the performance, and you can add +30s or skip the intro from the phone while a song plays.</p>';
   h += '<div class="segrow" role="group" aria-label="Song length">';
@@ -2037,8 +2600,10 @@ function renderSetup(){
   h += setup.mode==="relay"
     ? '<p>In Relay Mode each group sings one song together — members take turns line by line, verse by verse, and the group gets one score for the whole song.</p>'
     : '<p>Normal mode: one spin, one singer (or a duet / group song), one score per turn.</p>';
+  }
   h += '</section>';
-  h += '<button type="button" class="cta" id="startBtn" data-primary '+((singerCount<minNames||versusEmpty)?'disabled':'')+'>Shuffle the groups!</button>';
+  h += '<button type="button" class="cta'+(setup.gameType==="ntt"?' gold':'')+'" id="startBtn" data-primary '+((singerCount<minNames||versusEmpty||(setup.gameType!=="ntt"&&poolCount===0))?'disabled':'')+'>'+(setup.gameType==="ntt" ? 'Start Name That Tune \uD83C\uDFB5' : 'Shuffle the groups!')+'</button>';
+  if(setup.gameType!=="ntt" && poolCount === 0) h += '<p class="err" role="alert" style="text-align:center">No songs match the genre, language and year choices above \u2014 widen them or tap All songs to start.</p>';
   h += libraryButtonHTML();
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '<p class="hint">The TV updates the moment you tap.</p>';
@@ -2080,6 +2645,43 @@ function renderSetup(){
     setup.audience = b.getAttribute("data-audience"); persistSetupTags(); renderSetup();
     app.querySelectorAll("[data-audience]").forEach(function(x){ if(x.getAttribute("data-audience")===setup.audience) x.focus({preventScroll:true}); });
   }); });
+  /* Filter chips: every tap re-renders setup so the pool count,
+     the faceted chip counts and the warning update live, and
+     persistSetupTags saves the choice like the other setup picks. */
+  app.querySelectorAll("[data-filter-genre]").forEach(function(b){ b.addEventListener("click", function(){
+    var genre = b.getAttribute("data-filter-genre");
+    var off = normalizeSongFilters(setup.songFilters).genresOff;
+    var i = off.indexOf(genre);
+    if(i >= 0) off.splice(i, 1); else off.push(genre);
+    setup.songFilters.genresOff = off;
+    persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-filter-genre]").forEach(function(x){ if(x.getAttribute("data-filter-genre")===genre) x.focus({preventScroll:true}); });
+  }); });
+  app.querySelectorAll("[data-filter-language]").forEach(function(b){ b.addEventListener("click", function(){
+    setup.songFilters.language = b.getAttribute("data-filter-language");
+    persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-filter-language]").forEach(function(x){ if(x.getAttribute("data-filter-language")===setup.songFilters.language) x.focus({preventScroll:true}); });
+  }); });
+  app.querySelectorAll("[data-filter-decade]").forEach(function(b){ b.addEventListener("click", function(){
+    var decade = parseInt(b.getAttribute("data-filter-decade"), 10);
+    var off = normalizeSongFilters(setup.songFilters).decadesOff;
+    var i = off.indexOf(decade);
+    if(i >= 0) off.splice(i, 1); else off.push(decade);
+    setup.songFilters.decadesOff = off;
+    persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-filter-decade]").forEach(function(x){ if(parseInt(x.getAttribute("data-filter-decade"),10)===decade) x.focus({preventScroll:true}); });
+  }); });
+  app.querySelectorAll("[data-gametype]").forEach(function(b){ b.addEventListener("click", function(){
+    setup.gameType = b.getAttribute("data-gametype"); persistSetupTags(); renderSetup();
+    app.querySelectorAll("[data-gametype]").forEach(function(x){ if(x.getAttribute("data-gametype")===setup.gameType) x.focus({preventScroll:true}); });
+  }); });
+  var clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  if(clearFiltersBtn) clearFiltersBtn.addEventListener("click", function(){
+    setup.songFilters = defaultSongFilters();
+    persistSetupTags(); renderSetup();
+    var first = app.querySelector("[data-filter-genre]");
+    if(first) first.focus({preventScroll:true});
+  });
   var input = document.getElementById("nameInput");
   function addName(){
     var n = (input.value||"").trim(); if(!n) return;
@@ -2097,8 +2699,20 @@ function renderSetup(){
   app.querySelectorAll("[data-timer]").forEach(function(b){ b.addEventListener("click", function(){ setup.timerSeconds = parseInt(b.getAttribute("data-timer"),10); persistSetupTags(); renderSetup(); }); });
   app.querySelectorAll("[data-mode]").forEach(function(b){ b.addEventListener("click", function(){ setup.mode = b.getAttribute("data-mode"); renderSetup(); }); });
   document.getElementById("startBtn").addEventListener("click", function(){
+    if(setup.gameType !== "ntt" && filteredPool(setup.audience, setup.songFilters).length === 0){ renderSetup(); return; }
     ac(); ding();
-    S = buildGame(setup.names, setup.groupCount, setup.timerSeconds, gm||null, setup.gmSings, setup.mode, setup.gen, setup.gender, setup.groupMode, setup.present, setup.audience);
+    S = buildGame(setup.names, setup.groupCount, setup.timerSeconds, gm||null, setup.gmSings, setup.mode, setup.gen, setup.gender, setup.groupMode, setup.present, setup.audience, setup.songFilters);
+    S.gameType = setup.gameType === "ntt" ? "ntt" : "kr";
+    if(setup.gameType === "ntt"){
+      /* Same shuffle, same groups — Name That Tune opens on top
+         of them with a fresh scoreboard for the new groups.
+         Leaving it lands on the groups screen, ready for Kanta
+         Roleta Round 1 or back to setup. */
+      S.ntt.scores = S.groups.map(function(){ return 0; });
+      S.ntt.phase = "choose"; S.ntt.category = null; S.ntt.songIndex = null;
+      S.ntt.locked = []; S.ntt.awarded = null; S.ntt.allLocked = false;
+      S.ntt.active = true;
+    }
     save(); render();
   });
   wireLibraryButton();
@@ -2168,6 +2782,7 @@ function renderGroupsPhone(){
   h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">';
   h += '<button type="button" class="ghostbtn" id="reshuffleBtn">Shuffle again</button>';
   h += '<button type="button" class="ghostbtn" id="backSetupBtn">Back to setup — change grouping or tags</button></div>';
+  h += nttEntryButtonHTML();
   h += libraryButtonHTML();
   h += '<p class="hint">Once Round 1 starts, the groups and the Game Master stay locked for the whole game. The TV is showing these groups now.</p></div>';
   app.innerHTML = h;
@@ -2182,9 +2797,10 @@ function renderGroupsPhone(){
     var names = (S.roster && S.roster.length) ? S.roster.slice() : S.players.map(function(p){ return p.name; });
     if(S.gameMaster && names.indexOf(S.gameMaster) < 0) names.push(S.gameMaster);
     S = buildGame(names, S.groups.length, S.timerSeconds, S.gameMaster, S.gameMasterSings, S.mode,
-      tagMap(S.genTags), tagMap(S.genderTags), S.groupMode, tagMap(S.presentTags), S.audience);
+      tagMap(S.genTags), tagMap(S.genderTags), S.groupMode, tagMap(S.presentTags), S.audience, S.songFilters);
     save(); render();
   });
+  wireNttEntry();
   document.getElementById("backSetupBtn").addEventListener("click", function(){
     /* Back to the full roster, absent members included. */
     setup.names = (S.roster && S.roster.length) ? S.roster.slice() : S.players.map(function(p){ return p.name; });
@@ -2193,6 +2809,7 @@ function renderGroupsPhone(){
     S.players.forEach(function(p){ if(p.gen) setup.gen[p.name] = p.gen; if(p.gender) setup.gender[p.name] = p.gender; });
     setup.groupMode = S.groupMode || "random";
     setup.audience = S.audience || "cell";
+    setup.songFilters = filtersOf(S);
     setup.groupCount = Math.max(2, Math.min(4, S.groups.length || 3));
     setup.timerSeconds = (typeof S.timerSeconds === "number" && S.timerSeconds >= 90) ? S.timerSeconds : 120;
     setup.mode = S.mode || "normal";
@@ -2229,11 +2846,13 @@ function renderIdlePhone(){
   var h = '<div class="screen stage-glow">' + idleHeadHTML();
   h += '<button type="button" class="cta" id="spinBtn" data-primary style="max-width:34rem;font-size:clamp(1.8rem,4vw,2.8rem)">SPIN</button>';
   h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem"><button type="button" class="ghostbtn" id="endBtn">End game &amp; show winners</button></div>';
+  h += nttEntryButtonHTML();
   h += libraryButtonHTML();
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("spinBtn").addEventListener("click", function(){ ac(); S = spinTurn(S); save(); render(); });
   document.getElementById("endBtn").addEventListener("click", function(){ S.stage="finished"; save(); render(); });
+  wireNttEntry();
   wireLibraryButton();
   wireReset();
   focusPrimary();
@@ -2611,6 +3230,7 @@ function startTick(onExpire){
    points at the game's web address instead. */
 var ytPlayer = null, ytVideoId = null, ytBackupId = null, ytWatchdog = null, ytPoll = null, ytHandshake = null;
 var ytStage = 0, ytPlayed = false;
+var ytOpts = null;
 var tvPlayStartedAt = 0, tvSeekTotal = 0;
 /* Skip intro: seek the karaoke video forward from the phone. The
    API player knows its exact position; the hand-built/backup
@@ -2645,7 +3265,7 @@ function stopTvPlayer(){
   if(ytPoll){ clearInterval(ytPoll); ytPoll = null; }
   if(ytHandshake){ clearInterval(ytHandshake); ytHandshake = null; }
   if(ytPlayer){ try{ ytPlayer.destroy(); }catch(e){} ytPlayer = null; }
-  ytVideoId = null; ytBackupId = null; ytPlayed = false;
+  ytVideoId = null; ytBackupId = null; ytPlayed = false; ytOpts = null;
 }
 function showVideoModal(){ var m = document.getElementById("videoModal"); if(m) m.hidden = false; }
 function hideVideoModal(){ var m = document.getElementById("videoModal"); if(m) m.hidden = true; }
@@ -2658,8 +3278,18 @@ function tvPlayerFail(){
   if(ytStage === 1 && ytBackupId){ ytStage = 2; mountManualIframe(ytBackupId); return; }
   showVideoModal();
 }
+function pauseTvPlayer(){
+  try{
+    if(ytPlayer && ytPlayer.pauseVideo){ ytPlayer.pauseVideo(); return; }
+    var f = document.getElementById("ytFrame");
+    if(f && f.contentWindow)
+      f.contentWindow.postMessage(JSON.stringify({event:"command", func:"pauseVideo", args:[]}), "*");
+  }catch(e){}
+}
 function ytMarkPlaying(){
+  var firstPlay = !ytPlayed;
   ytPlayed = true;
+  if(firstPlay && ytOpts && ytOpts.onPlaying) ytOpts.onPlaying();
   if(ytWatchdog){ clearTimeout(ytWatchdog); ytWatchdog = null; }
   hideVideoModal();
   /* Sound on as soon as the browser allows: picking TV Display was a
@@ -2705,7 +3335,9 @@ function mountManualIframe(videoId){
   ytPlayed = false;
   var m = document.getElementById("ytMount"); if(!m) return;
   var origin = ytOrigin();
-  var src = "https://www.youtube.com/embed/"+videoId+"?autoplay=1&mute=1&playsinline=1&rel=0&controls=1&enablejsapi=1"
+  var src = "https://www.youtube.com/embed/"+videoId+"?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1"
+    + "&controls=" + ((ytOpts && typeof ytOpts.controls === "number") ? ytOpts.controls : 1)
+    + ((ytOpts && ytOpts.startAt) ? "&start=" + Math.floor(ytOpts.startAt) : "")
     + (origin ? "&origin="+encodeURIComponent(origin)+"&widget_referrer="+encodeURIComponent(origin) : "");
   m.innerHTML = '<iframe id="ytFrame" title="Karaoke video" src="'+src+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
   startYtHandshake();
@@ -2740,7 +3372,9 @@ function mountApiPlayer(){
 }
 function createYtPlayerOn(elId){
   var origin = ytOrigin();
-  var pv = { autoplay:1, mute:1, playsinline:1, rel:0, controls:1 };
+  var pv = { autoplay:1, mute:1, playsinline:1, rel:0,
+    controls:(ytOpts && typeof ytOpts.controls === "number") ? ytOpts.controls : 1 };
+  if(ytOpts && ytOpts.startAt) pv.start = Math.floor(ytOpts.startAt);
   if(origin){ pv.origin = origin; pv.widget_referrer = origin; }
   ytPlayer = new YT.Player(elId, {
     width: "100%", height: "100%", videoId: ytVideoId,
@@ -2763,8 +3397,8 @@ function createYtPlayerOn(elId){
     }
   });
 }
-function initTvPlayer(id, backupId){
-  ytVideoId = id; ytBackupId = backupId || null; ytStage = 0;
+function initTvPlayer(id, backupId, opts){
+  ytVideoId = id; ytBackupId = backupId || null; ytStage = 0; ytOpts = opts || null;
   mountApiPlayer();
   var rb = document.getElementById("vmRetryBtn");
   if(rb) rb.addEventListener("click", function(){ hideVideoModal(); ytStage = 0; mountApiPlayer(); });
@@ -2940,9 +3574,9 @@ function winnersHTML(){
     h += '<p class="lede" style="margin-top:2rem">No scores were given in this game.</p>';
   }
   if(S.gameMaster) h += '<p class="lede">Hosted by Game Master <strong style="color:#fff">'+esc(S.gameMaster)+'</strong></p>';
-  var winPool = audiencePool(audienceOf(S));
+  var winPool = poolForState(S);
   var winUsed = S.usedSongIds.filter(function(id){ return winPool.some(function(song){ return song.id === id; }); }).length;
-  h += '<p class="lede" style="margin-top:1rem">Songs sung tonight: '+winUsed+' of '+winPool.length+' in the '+audienceLabel(audienceOf(S))+' pool. Start a new game and the unused songs come first — nothing repeats until every song in the pool has been sung.</p>';
+  h += '<p class="lede" style="margin-top:1rem">Songs sung tonight: '+winUsed+' of '+winPool.length+' in the '+esc(filterSummary(audienceOf(S), filtersOf(S)))+' pool. Start a new game and the unused songs come first — nothing repeats until every song in the pool has been sung.</p>';
   h += standingsHTML(false, true);
   h = winFxHTML() + h;
   return h;
@@ -2959,12 +3593,298 @@ function renderFinishedPhone(){
   revealTimers.push(setTimeout(playLoseBoing, 4000));
   var h = '<div class="screen stage-glow">' + winnersHTML();
   h += '<button type="button" class="cta" id="againBtn" data-primary style="max-width:34rem">New game (reset)</button>';
+  h += nttEntryButtonHTML();
   h += libraryButtonHTML();
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("againBtn").addEventListener("click", function(){ S = emptyGame(); save(); render(); });
+  wireNttEntry();
   wireLibraryButton();
   focusPrimary();
+}
+
+/* ---------- Name That Tune: Praise & Worship ---------- */
+var nttResetArmed = false;
+function nttScoresHTML(){
+  var ntt = S.ntt;
+  nttEnsureScores(S);
+  var h = '<div class="ntt-scores">';
+  S.groups.forEach(function(g, gi){
+    var locked = ntt.locked.indexOf(gi) >= 0;
+    var won = ntt.awarded && ntt.awarded.group === gi;
+    h += '<span class="ntt-score'+(locked ? " locked" : "")+(won ? " won" : "")+'" style="border-color:'+groupColor(gi)+'">'
+      + '<span style="color:'+groupColor(gi)+'">'+esc(g.name)+'</span>'
+      + ' <strong>'+fmtPoints(ntt.scores[gi])+'</strong>'
+      + (locked ? ' <span class="ntt-locked-tag">&#128274; locked out</span>' : '')
+      + (won ? ' <span class="ntt-won-tag">+'+fmtPoints(ntt.awarded.points)+'</span>' : '')
+      + '</span>';
+  });
+  return h + '</div>';
+}
+function nttBannerHTML(){
+  var ntt = S.ntt;
+  if(ntt.awarded && S.groups[ntt.awarded.group])
+    return '<p class="ntt-banner" style="color:'+groupColor(ntt.awarded.group)+'">&#127881; '+esc(S.groups[ntt.awarded.group].name)+' got it — +'+fmtPoints(ntt.awarded.points)+' points!</p>';
+  if(ntt.allLocked)
+    return '<p class="ntt-banner" style="color:var(--coral)">Everyone is locked out — no points for this one!</p>';
+  return "";
+}
+function nttDynamicHTML(){ return nttBannerHTML() + nttScoresHTML(); }
+function nttPointsHTML(){
+  var ntt = S.ntt;
+  return '<div class="ntt-points"><span id="nttPointsNum">'+fmtPoints(nttPointsAt(ntt, Date.now()))+'</span>'
+    + '<span class="ntt-points-cap">points</span></div>';
+}
+function startNttPointsTick(){
+  var el = document.getElementById("nttPointsNum");
+  if(!el) return;
+  tickTimer = setInterval(function(){
+    var e2 = document.getElementById("nttPointsNum");
+    if(!e2 || !S || !S.ntt){ clearInterval(tickTimer); tickTimer = null; return; }
+    e2.textContent = fmtPoints(nttPointsAt(S.ntt, Date.now()));
+  }, 200);
+}
+function nttVideoModalHTML(song){
+  var h = '<div class="video-modal" id="videoModal" hidden><div class="vm-card">';
+  h += '<p style="font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin:0">This video won\u2019t play here</p>';
+  h += '<p class="dim" style="margin:.6rem 0 0;font-size:clamp(1rem,1.8vw,1.25rem)">Try again, or open it on YouTube.</p>';
+  h += '<div class="vm-actions">';
+  h += '<button type="button" class="ghostbtn" id="vmRetryBtn">Try again</button>';
+  if(song) h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer" style="font-size:1.15rem;padding:.7rem 1.6rem">Open in YouTube</a>';
+  h += '<button type="button" class="ghostbtn" id="vmCloseBtn">Close</button>';
+  return h + '</div></div></div>';
+}
+function renderNttTV(){
+  clearTimers();
+  var ntt = S.ntt, cat = nttCategory(ntt.category), song = nttSong(ntt);
+  var h = "";
+  if(ntt.phase === "choose" || !cat){
+    h = '<div class="screen stage-glow">';
+    h += '<p class="kicker gold">Praise &amp; Worship</p><h1 class="title" style="font-size:clamp(2.6rem,8vw,6rem)">Name That Tune</h1>';
+    h += '<p class="lede">Hear the intro, shout the title — faster answers earn more points. A wrong shout locks your group out for that song!</p>';
+    h += '<div id="nttDynamic">' + nttDynamicHTML() + '</div>';
+    h += '<p class="hint kg-pulse-soft">The host picks the round on the phone\u2026</p></div>';
+    app.innerHTML = h;
+    return;
+  }
+  if(ntt.phase === "winners"){
+    var win = nttWinners(S);
+    var names = win.groups.map(function(gi){ return S.groups[gi] ? S.groups[gi].name : ""; }).filter(Boolean);
+    h = '<div class="screen stage-glow">' + winFxHTML();
+    h += '<p class="kicker gold">Name That Tune: Praise &amp; Worship</p>';
+    h += '<h2 class="big" style="color:var(--dim);font-size:clamp(1.2rem,2.6vw,1.9rem);letter-spacing:.15em">'+(names.length > 1 ? "CO-WINNERS" : "WINNER")+'</h2>';
+    h += '<p class="kg-pop" style="font-size:clamp(3rem,9vw,7rem);font-weight:800;line-height:1.05;margin:.15em 0 0;color:var(--gold)">'+esc(names.join(" & "))+'</p>';
+    h += '<p style="font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;margin:.3rem 0 0">'+fmtPoints(win.points)+' points</p>';
+    h += '<div id="nttDynamic">' + nttDynamicHTML() + '</div>';
+    h += '</div>';
+    app.innerHTML = h;
+    playWinFanfare();
+    return;
+  }
+  var revealed = ntt.phase === "revealed";
+  h = '<div class="playing-wrap stage-glow">';
+  h += '<div class="play-head"><div><p class="kicker gold" style="text-align:left">'+esc(cat.label)+'</p>';
+  h += '<p class="singer">Song '+ntt.songNumber+' of '+cat.songs.length+'</p></div>';
+  h += nttPointsHTML();
+  h += '</div>';
+  h += '<div class="video-box ntt-stage">';
+  if(ntt.playKind && song){
+    h += '<div id="ytMount" style="position:absolute;inset:0"></div>';
+    h += nttVideoModalHTML(song);
+  }
+  if(!revealed){
+    /* The listening screen covers the whole video frame — karaoke
+       frames show the title and lyrics, so only the audio gives
+       the song away until the reveal. */
+    h += '<div class="ntt-listen">';
+    h += '<p class="ntt-qmark" aria-hidden="true">?</p>';
+    h += '<p class="ntt-listen-line">'+(ntt.phase === "listening" ? "Listen\u2026 shout the title!" : "Get ready to listen\u2026")+'</p>';
+    h += '</div>';
+  }
+  h += '</div>';
+  if(revealed && song){
+    h += '<div class="ntt-reveal"><p class="ntt-reveal-title kg-pop">'+esc(song.title)+'</p>';
+    h += '<p class="ntt-reveal-artist">'+esc(song.artist)+' — sing the chorus together!</p></div>';
+  }
+  h += '<div id="nttDynamic">' + nttDynamicHTML() + '</div>';
+  h += '</div>';
+  app.innerHTML = h;
+  if(ntt.playKind && song){
+    tvPlayStartedAt = Date.now(); tvSeekTotal = 0;
+    initTvPlayer(song.youtubeId, null, {
+      startAt: ntt.seekTo || 0,
+      controls: 0,
+      /* The intro clip pauses itself after its seconds — timed
+         from when the sound actually starts on this screen. */
+      onPlaying: ntt.playKind === "intro" ? function(){
+        var nonce = ntt.playNonce;
+        revealTimers.push(setTimeout(function(){
+          if(S && S.ntt && S.ntt.active && S.ntt.playKind === "intro" && S.ntt.playNonce === nonce)
+            pauseTvPlayer();
+        }, (ntt.clipSeconds || 5) * 1000));
+      } : null
+    });
+  }
+  startNttPointsTick();
+}
+function nttCategoryButtonsHTML(){
+  var ntt = S.ntt;
+  var h = '<div class="ntt-cat-grid" role="group" aria-label="Pick a round">';
+  NTT_CATEGORIES.forEach(function(c){
+    var used = (ntt.usedByCat[c.id] || []).length;
+    var left = c.songs.length - used;
+    h += '<button type="button" class="ntt-cat-btn" data-ntt-cat="'+c.id+'">'
+      + '<span class="ntt-cat-name">'+esc(c.label)+'</span>'
+      + '<span class="ntt-cat-sub">'+(left > 0 ? left+' song'+(left === 1 ? "" : "s")+' left' : "played through — play again")
+      + (c.id === "final" ? " · double points" : "")+'</span></button>';
+  });
+  return h + '</div>';
+}
+function renderNttPhone(){
+  clearTimers();
+  nttResetArmed = false;
+  var ntt = S.ntt, cat = nttCategory(ntt.category), song = nttSong(ntt);
+  var h = '<div class="screen stage-glow" style="justify-content:flex-start">';
+  h += '<p class="kicker gold">Name That Tune: Praise &amp; Worship</p>';
+  if(ntt.phase === "choose" || !cat){
+    h += '<h2 class="big">Pick a round</h2>';
+    h += '<p class="lede">Play the intro on the TV, tap who shouted the title first. Faster = more points; a wrong shout locks that group out.</p>';
+    h += nttCategoryButtonsHTML();
+    h += nttScoresHTML();
+  } else if(ntt.phase === "winners"){
+    var win = nttWinners(S);
+    var names = win.groups.map(function(gi){ return S.groups[gi] ? S.groups[gi].name : ""; }).filter(Boolean);
+    h += '<h2 class="big" style="color:var(--gold)">'+esc(names.join(" & "))+'</h2>';
+    h += '<p class="lede">'+(names.length > 1 ? "Co-winners" : "Winner")+' with '+fmtPoints(win.points)+' points!</p>';
+    h += nttScoresHTML();
+    h += '<h3 style="margin-top:1.8rem;font-size:1.3rem;font-weight:800">Play another round</h3>';
+    h += nttCategoryButtonsHTML();
+  } else {
+    h += '<h2 class="big" style="font-size:clamp(1.8rem,6vw,3rem)">'+esc(cat.label)+' · Song '+ntt.songNumber+' of '+cat.songs.length+'</h2>';
+    /* The answer lives on the host phone only — the TV shows "?"
+       until the reveal. */
+    if(song) h += '<div class="ntt-answer"><p class="ntt-answer-cap">Answer — only on your phone</p>'
+      + '<p class="ntt-answer-title">'+esc(song.title)+'</p>'
+      + '<p class="ntt-answer-artist">'+esc(song.artist)+'</p></div>';
+    h += nttPointsHTML();
+    h += nttBannerHTML();
+    if(ntt.phase !== "revealed"){
+      h += '<button type="button" class="cta teal" id="nttPlayBtn" data-primary style="max-width:34rem">'
+        + (ntt.phase === "listening" ? "&#8635; Replay intro ("+cat.clipSeconds+"s)" : "&#9654; Play intro ("+cat.clipSeconds+"s)")+'</button>';
+      h += '<div class="ntt-group-grid" role="group" aria-label="Who shouted the answer">';
+      S.groups.forEach(function(g, gi){
+        var locked = ntt.locked.indexOf(gi) >= 0;
+        var done = !!ntt.awarded || ntt.phase !== "listening";
+        h += '<div class="ntt-group-card'+(locked ? " locked" : "")+'" style="border-color:'+groupColor(gi)+'">';
+        h += '<p class="ntt-group-name" style="color:'+groupColor(gi)+'">'+esc(g.name)
+          + ' <span class="ntt-group-score">'+fmtPoints(ntt.scores[gi] || 0)+'</span>'
+          + (locked ? ' <span class="ntt-locked-tag">&#128274; locked out</span>' : '')+'</p>';
+        h += '<div class="ntt-group-actions">'
+          + '<button type="button" class="ntt-got-btn" data-ntt-got="'+gi+'" '+((locked || done) ? "disabled" : "")+'>&#10003; Got it</button>'
+          + '<button type="button" class="ntt-wrong-btn" data-ntt-wrong="'+gi+'" '+((locked || done) ? "disabled" : "")+'>&#10007; Wrong</button>'
+          + '</div></div>';
+      });
+      h += '</div>';
+      h += '<button type="button" class="cta gold" id="nttRevealBtn" style="max-width:34rem">Reveal + sing chorus</button>';
+    } else {
+      h += nttScoresHTML();
+      h += '<button type="button" class="cta" id="nttNextBtn" data-primary style="max-width:34rem">'
+        + ((ntt.usedByCat[cat.id] || []).length >= cat.songs.length ? "Show the winners" : "Next song")+'</button>';
+    }
+    h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">';
+    if(ntt.phase !== "revealed")
+      h += '<button type="button" class="ghostbtn" id="nttSkipBtn">Next song — skip this one</button>';
+    if(ntt.phase === "revealed")
+      h += '<button type="button" class="ghostbtn" id="nttRevealBtn2">Replay chorus</button>';
+    h += '<button type="button" class="ghostbtn" id="nttChangeRoundBtn">Change round</button>';
+    h += '<button type="button" class="ghostbtn" id="nttEndWinnersBtn">End &amp; show winners</button>';
+    h += '</div>';
+  }
+  h += '<div class="reset-zone" style="flex-direction:column;align-items:center;gap:.7rem">';
+  h += '<button type="button" class="ghostbtn" id="nttResetScoresBtn">Reset Name That Tune scores</button>';
+  h += '<button type="button" class="resetbtn" id="nttLeaveBtn">End mode — back to Kanta Roleta</button>';
+  h += '</div></div>';
+  app.innerHTML = h;
+  app.querySelectorAll("[data-ntt-cat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      ac(); ding();
+      if(nttStartCategory(S, b.getAttribute("data-ntt-cat"))){ save(); render(); }
+    });
+  });
+  var playBtn = document.getElementById("nttPlayBtn");
+  if(playBtn) playBtn.addEventListener("click", function(){
+    ac();
+    if(nttPlayIntro(S, Date.now())){ save(); render(); }
+  });
+  app.querySelectorAll("[data-ntt-got]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var pts = nttAward(S, parseInt(b.getAttribute("data-ntt-got"), 10), Date.now());
+      if(pts > 0){ ding(); save(); render(); }
+    });
+  });
+  app.querySelectorAll("[data-ntt-wrong]").forEach(function(b){
+    b.addEventListener("click", function(){
+      ac();
+      nttLockOut(S, parseInt(b.getAttribute("data-ntt-wrong"), 10));
+      save(); render();
+    });
+  });
+  function doReveal(){ ac(); if(nttReveal(S)){ save(); render(); } }
+  var revealBtn = document.getElementById("nttRevealBtn");
+  if(revealBtn) revealBtn.addEventListener("click", doReveal);
+  var revealBtn2 = document.getElementById("nttRevealBtn2");
+  if(revealBtn2) revealBtn2.addEventListener("click", doReveal);
+  var nextBtn = document.getElementById("nttNextBtn");
+  if(nextBtn) nextBtn.addEventListener("click", function(){ ac(); nttNextSong(S); save(); render(); });
+  var skipBtn = document.getElementById("nttSkipBtn");
+  if(skipBtn) skipBtn.addEventListener("click", function(){ ac(); nttNextSong(S); save(); render(); });
+  var changeBtn = document.getElementById("nttChangeRoundBtn");
+  if(changeBtn) changeBtn.addEventListener("click", function(){
+    S.ntt.phase = "choose"; S.ntt.playKind = null; save(); render();
+  });
+  var endWinBtn = document.getElementById("nttEndWinnersBtn");
+  if(endWinBtn) endWinBtn.addEventListener("click", function(){
+    S.ntt.phase = "winners"; S.ntt.playKind = null; save(); render();
+  });
+  document.getElementById("nttResetScoresBtn").addEventListener("click", function(){
+    if(!nttResetArmed){
+      nttResetArmed = true;
+      this.textContent = "Tap again to reset these scores";
+      this.classList.add("armed");
+      return;
+    }
+    S.ntt.scores = S.groups.map(function(){ return 0; });
+    S.ntt.awarded = null;
+    save(); render();
+  });
+  document.getElementById("nttLeaveBtn").addEventListener("click", function(){
+    /* Leaving only switches the overlay off — the Kanta Roleta
+       game underneath (stage, turn, scores, roster, tags,
+       filters) is exactly where it was. */
+    S.ntt.active = false;
+    S.ntt.playKind = null;
+    if(S.ntt.phase === "listening") S.ntt.phase = "ready";
+    save(); render();
+  });
+  startNttPointsTick();
+  focusPrimary();
+}
+function activateNtt(){
+  if(!S || !S.groups || !S.groups.length) return;
+  if(!S.ntt) S.ntt = defaultNtt();
+  nttEnsureScores(S);
+  S.ntt.active = true;
+  S.ntt.playKind = null;
+  if(S.ntt.phase === "listening") S.ntt.phase = "ready";
+  if(S.ntt.phase === "winners") S.ntt.phase = "choose";
+  save(); render();
+}
+function nttEntryButtonHTML(){
+  return '<button type="button" class="ghostbtn library-open-btn" id="nttEntryBtn" style="border-color:var(--gold);color:var(--gold)">&#127925; Name That Tune: Praise &amp; Worship</button>';
+}
+function wireNttEntry(){
+  var b = document.getElementById("nttEntryBtn");
+  if(b) b.addEventListener("click", function(){ ac(); activateNtt(); });
 }
 
 /* ---------- Fallback (the address is built in, so this is only a
@@ -2981,7 +3901,8 @@ function render(){
   if(!S) S = emptyGame();
   var st = S.stage;
   if(MODE === "tv"){
-    if(st==="testing" && S.current) renderTestingTV();
+    if(S.ntt && S.ntt.active) renderNttTV();
+    else if(st==="testing" && S.current) renderTestingTV();
     else if(st==="groups") renderGroupsTV();
     else if(st==="idle") renderIdleTV();
     else if(st==="picked" && S.current) renderPickedTV();
@@ -2990,7 +3911,8 @@ function render(){
     else if(st==="finished") renderFinishedTV();
     else renderTvLobby();
   } else {
-    if(st==="testing" && S.current) renderTestingPhone();
+    if(S.ntt && S.ntt.active) renderNttPhone();
+    else if(st==="testing" && S.current) renderTestingPhone();
     else if(libraryState.open) renderLibraryPhone();
     else if(st==="groups") renderGroupsPhone();
     else if(st==="idle") renderIdlePhone();
