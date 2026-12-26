@@ -274,7 +274,7 @@ var PHYSICAL=[
  instr:"Pairs face forward, balloon between inner knees — left knee of one, right knee of partner. Walk forward together, no hands. Drop it = restart. Minimum 4 players. Lesson: both parents must coordinate — rushing drops the baby. Jen judges, Emer plays.",
  score:"Host taps +5 for each winning pair, +2 runners-up."},
 {id:"bottle",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M10 2h4l-.5 3h-3z' fill='#d4a017'/><rect x='8' y='5' width='8' height='3' rx='1' fill='#c08a45'/><path d='M9 8h6l1 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8z' fill='#eef6df' stroke='#9ccc3c' stroke-width='1.4'/><path d='M9 15h6' stroke='#9ccc3c' stroke-width='1.6'/></svg>",name:"Yakult Straw Race",time:"11:05",dur:60,
- instr:"Yakult/Vitagen + thin straw, hands behind back. Fastest empty wins — patience, suck too hard and the straw collapses.",
+ instr:"Players in a line, Yakult/Vitagen bottle on the table in front of each, thin straw inserted. Hands behind back, bend down and sip through the straw only — no touching the bottle. Fastest to empty completely wins. Patience: suck too hard and the straw collapses.",
  score:"Host taps +5 winner, +2 runners-up."},
 {id:"drop",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='12' cy='8' rx='6' ry='7' fill='#9ccc3c'/><path d='M12 15l-1 2h2z' fill='#c08a45'/><path d='M12 17c0 2-2 2-2 4' fill='none' stroke='#c08a45' stroke-width='1.5'/></svg>",name:"Don't Drop the Baby",time:"11:15",dur:180,
  instr:"Circle up. Pass the balloon baby behind backs, or toss and catch one-handed, while music plays. Music stops = holder is out. Drop it = out too. Last one standing wins — gentle hands, always alert.",
@@ -595,7 +595,7 @@ function renderGuest(){
    h+='<div class="card"><h2>★ Overall leaderboard</h2><p class="note">Physical + digital points combined</p>'+boardHTML()+
    (b.length&&b[0].pts>0?'<p class="big">Leading: '+esc(b[0].name)+'!</p>':"")+'</div>'}
   else{ /* mommy */
-   if(g.phase==="lobby")h+='<div class="card"><p class="big">Mommy or Daddy?</p><p class="note">Waiting for host to start the finale…</p></div>';
+   if(g.phase==="lobby")h+='<div class="card"><p class="big">Mommy or Daddy?</p><p class="note">16 questions on the TV, e.g. “Who will change diapers at 3am?” Tap Jen (Mommy) or Emer (Daddy) photo on your phone. Correct answer is revealed, points auto-counted, leaderboard on TV. Most correct wins.</p><p class="note">Waiting for host to start the finale…</p></div>';
    else if(g.phase==="final"){var b2=board();h+='<div class="card"><h2>★ Final overall leaderboard</h2>'+boardHTML()+
      (b2.length?'<p class="big">Winner: '+esc(winnerNames(b2))+(b2.filter(function(r){return r.pts===b2[0].pts}).length>1?' — tie!':'!')+'</p>':"")+'</div>'}
    else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
@@ -651,7 +651,7 @@ function renderHost(){
   '<button class="ghost" onclick="if(confirm(\'Reset points for this physical game only?\'))resetPhysicalGame()">↺ Reset this game points</button></div>';
  }
  if(m==="mommy"){
-  h+='<div class="card"><h2>Mommy or Daddy finale</h2>';
+  h+='<div class="card"><h2>Mommy or Daddy finale</h2><p class="note">16 questions on TV. Guests scan QR, tap Jen (Mommy) or Emer (Daddy) photo per question. Reveal correct answer, points auto-counted, leaderboard on TV. Most correct wins.</p>';
   if(g.phase==="lobby")h+='<p class="note">Jen sits &amp; judges, Emer plays. Start when everyone is seated.</p>'+
    '<button onclick="setGame({phase:\'question\',q:0})">▶ Start Mommy or Daddy</button>';
   else if(g.phase==="final")h+='<p class="big">★ Finished</p>'+boardHTML();
