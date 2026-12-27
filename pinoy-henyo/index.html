@@ -207,7 +207,7 @@
   .my-guess-line{text-align:center;font-weight:900;font-size:1.08rem;background:rgba(255,46,136,.14);border:1px solid var(--pink);border-radius:14px;padding:12px;margin:12px 0 0}
   .result-line{text-align:center;font-weight:900;font-size:1.15rem;line-height:1.55;margin:8px 0}
   .result-line.win{color:var(--green);font-size:1.35rem}
-  .secret-word{font-family:"Baloo 2",sans-serif;font-size:clamp(2rem,8vw,3.2rem);color:var(--gold);text-align:center;padding:16px;border:2px dashed var(--gold);border-radius:18px;margin:10px 0}
+  .secret-word{font-family:"Baloo 2",sans-serif;font-size:clamp(2rem,8vw,3.2rem);color:var(--gold);text-align:center;padding:16px;border:2px dashed var(--gold);border-radius:18px;margin:10px 0;overflow-wrap:anywhere;line-height:1.15}
   .myscore{text-align:center;font-weight:900;font-size:1.1rem}
   .myscore b{color:var(--gold);font-size:1.5rem}
 
@@ -539,44 +539,63 @@
 "use strict";
 /* ================= DATA ================= */
 var DEFAULT_ROSTER = ["Ana","Emer","Jen","Pao","Ches","Sofia","Sheila","Will","Weng","Adrian","John","Sha","Tere","Ai","Mischie","Malyn","Vic","Rene","Kath","Cristy","Joy"];
+/* Henyo secret words — ONE WORD ONLY (host rule): every entry is a single
+   token, no spaces, no hyphens. 36 words, 9 per category. g = short plain
+   English hint shown only on the ANSWERER's phone (and the host's, unless
+   the host is the guesser), so kids who don't know the Tagalog word can
+   still answer Yes / No / Maybe. */
 var HENYO_WORDS = [
   {w:"Bibingka",c:"Christmas Food",g:"Filipino rice cake baked in banana leaves"},
-  {w:"Puto Bumbong",c:"Christmas Food",g:"purple steamed rice cake"},
   {w:"Hamon",c:"Christmas Food",g:"Christmas ham"},
-  {w:"Queso de Bola",c:"Christmas Food",g:"round ball of cheese"},
   {w:"Lechon",c:"Christmas Food",g:"whole roast pig"},
-  {w:"Fruit Salad",c:"Christmas Food",g:"sweet creamy fruit dessert"},
-  {w:"Leche Flan",c:"Christmas Food",g:"caramel custard dessert"},
-  {w:"Buko Salad",c:"Christmas Food",g:"young coconut fruit dessert"},
   {w:"Morcon",c:"Christmas Food",g:"Filipino stuffed beef roll"},
-  {w:"Ang Pasko Ay Sumapit",c:"Christmas Song",g:"classic Filipino Christmas carol"},
-  {w:"Jingle Bells",c:"Christmas Song",g:"famous English Christmas song"},
-  {w:"Pasko Na Naman",c:"Christmas Song",g:"Filipino Christmas song — “It's Christmas again”"},
-  {w:"Christmas in Our Hearts",c:"Christmas Song",g:"Jose Mari Chan Christmas song"},
-  {w:"Sa Maybahay Ang Aming Bati",c:"Christmas Song",g:"traditional Filipino carolling song"},
-  {w:"Star ng Pasko",c:"Christmas Song",g:"“Star of Christmas” — Filipino Christmas song"},
-  {w:"Kumukutikutitap",c:"Christmas Song",g:"Filipino Christmas song about twinkling lights"},
-  {w:"Pasko Na Sinta Ko",c:"Christmas Song",g:"Filipino Christmas love song"},
-  {w:"Mano Po Ninong",c:"Christmas Song",g:"Christmas song about visiting your godfather (ninong)"},
-  {w:"Santa Claus",c:"Christmas Character / Person",g:"jolly gift-giver in red"},
-  {w:"Jose Mari Chan",c:"Christmas Character / Person",g:"singer famous for Christmas songs"},
+  {w:"Embutido",c:"Christmas Food",g:"Filipino meat loaf with egg inside"},
+  {w:"Caldereta",c:"Christmas Food",g:"beef stew in rich tomato sauce"},
+  {w:"Menudo",c:"Christmas Food",g:"pork stew with potatoes and carrots"},
+  {w:"Lumpia",c:"Christmas Food",g:"Filipino spring rolls"},
+  {w:"Pansit",c:"Christmas Food",g:"Filipino noodle dish"},
+  {w:"Santa",c:"Christmas Character / Person",g:"jolly gift-giver in red"},
   {w:"Rudolph",c:"Christmas Character / Person",g:"reindeer with a glowing red nose"},
-  {w:"Frosty the Snowman",c:"Christmas Character / Person",g:"snowman who comes to life"},
-  {w:"Baby Jesus",c:"Christmas Character / Person",g:"the baby in the manger"},
-  {w:"Tatlong Hari",c:"Christmas Character / Person",g:"the Three Kings / Wise Men"},
-  {w:"Carolers",c:"Christmas Character / Person",g:"people who sing Christmas songs house to house"},
-  {w:"Reindeer",c:"Christmas Character / Person",g:"animals that pull Santa's sleigh"},
+  {w:"Frosty",c:"Christmas Character / Person",g:"snowman who comes to life"},
+  {w:"Jesus",c:"Christmas Character / Person",g:"the baby in the manger"},
   {w:"Angel",c:"Christmas Character / Person",g:"messenger with wings"},
+  {w:"Carolers",c:"Christmas Character / Person",g:"people who sing Christmas songs house to house"},
+  {w:"Reindeer",c:"Christmas Character / Person",g:"animal that pulls Santa's sleigh"},
+  {w:"Ninong",c:"Christmas Character / Person",g:"godfather"},
+  {w:"Ninang",c:"Christmas Character / Person",g:"godmother"},
   {w:"Parol",c:"Christmas Object / Tradition",g:"Filipino star-shaped Christmas lantern"},
-  {w:"Simbang Gabi",c:"Christmas Object / Tradition",g:"series of dawn Masses before Christmas"},
-  {w:"Noche Buena",c:"Christmas Object / Tradition",g:"Christmas Eve family feast"},
-  {w:"Belen",c:"Christmas Object / Tradition",g:"nativity scene"},
-  {w:"Christmas Tree",c:"Christmas Object / Tradition",g:"decorated tree with lights and ornaments"},
-  {w:"Christmas Lights",c:"Christmas Object / Tradition",g:"colourful blinking lights"},
-  {w:"Aguinaldo",c:"Christmas Object / Tradition",g:"Christmas money gift from godparents and elders"},
-  {w:"Monito Monita",c:"Christmas Object / Tradition",g:"Secret Santa gift exchange"},
-  {w:"Videoke",c:"Christmas Object / Tradition",g:"karaoke singing with lyrics on screen"}
+  {w:"Belen",c:"Christmas Object / Tradition",g:"nativity scene with baby Jesus, Mary and Joseph"},
+  {w:"Aguinaldo",c:"Christmas Object / Tradition",g:"Christmas money gift"},
+  {w:"Kampana",c:"Christmas Object / Tradition",g:"church bell"},
+  {w:"Kandila",c:"Christmas Object / Tradition",g:"candle"},
+  {w:"Medyas",c:"Christmas Object / Tradition",g:"sock or stocking for gifts"},
+  {w:"Regalo",c:"Christmas Object / Tradition",g:"gift or present"},
+  {w:"Bituin",c:"Christmas Object / Tradition",g:"star"},
+  {w:"Niyebe",c:"Christmas Object / Tradition",g:"snow"},
+  {w:"Kumukutikutitap",c:"Christmas Music",g:"Filipino Christmas song about twinkling lights"},
+  {w:"Caroling",c:"Christmas Music",g:"singing Christmas songs house to house"},
+  {w:"Videoke",c:"Christmas Music",g:"karaoke singing with lyrics on screen"},
+  {w:"Gitara",c:"Christmas Music",g:"guitar"},
+  {w:"Tamborin",c:"Christmas Music",g:"tambourine — a hand drum with jingles"},
+  {w:"Awit",c:"Christmas Music",g:"song"},
+  {w:"Himig",c:"Christmas Music",g:"melody or tune"},
+  {w:"Koro",c:"Christmas Music",g:"choir"},
+  {w:"Kampanilya",c:"Christmas Music",g:"small hand bell"}
 ];
+/* One-word guard: the draw pool keeps only entries that are a single word
+   (/^[A-Za-z]+$/ — no spaces, no hyphens) with no duplicates, so a future
+   edit can never put a phrase back into play. The bank itself must stay
+   at exactly 36 valid, unique words; anything else is logged loudly. */
+var HENYO_WORD_POOL = (function(){
+  var seen={}, pool=[];
+  HENYO_WORDS.forEach(function(x){
+    if(!/^[A-Za-z]+$/.test(x.w) || seen[x.w.toLowerCase()]) return;
+    seen[x.w.toLowerCase()]=1; pool.push(x);
+  });
+  if(HENYO_WORDS.length!==36 || pool.length!==36)
+    console.error("HENYO_WORDS must be exactly 36 unique one-word entries; got "+HENYO_WORDS.length+" entries, "+pool.length+" valid.");
+  return pool;
+})();
 /* Bawal Judgmental bank: the first 18 are the original Christmas questions
    in their original order (a live game mid-list keeps its place); the rest
    are general family questions for any gathering. en = English (big),
@@ -692,7 +711,7 @@ function applyStaticLang(){
 function catInfo(c){
   var k=String(c||"").toLowerCase();
   if(k.indexOf("food")>=0) return {en:"Christmas Food",tl:"Pagkaing Pasko"};
-  if(k.indexOf("song")>=0) return {en:"Christmas Song",tl:"Awiting Pasko"};
+  if(k.indexOf("music")>=0||k.indexOf("song")>=0) return {en:"Christmas Music",tl:"Musika sa Pasko"};
   if(k.indexOf("character")>=0||k.indexOf("person")>=0) return {en:"Christmas Character / Person",tl:"Tauhan sa Pasko"};
   if(k.indexOf("object")>=0||k.indexOf("tradition")>=0) return {en:"Christmas Object / Tradition",tl:"Bagay o Tradisyon sa Pasko"};
   return {en:c||"Christmas Edition",tl:"Edisyong Pasko"};
@@ -885,10 +904,19 @@ function pushAll(){
 
 /* ================= GAME ACTIONS (host) ================= */
 function nextWord(){
-  var used = S.henyo.usedWords||[]; if(used.length>=HENYO_WORDS.length) used=[];
-  var idx; do{ idx=Math.floor(Math.random()*HENYO_WORDS.length); }while(used.indexOf(idx)>=0 && used.length<HENYO_WORDS.length);
+  /* Draw only from the one-word pool. usedWords from an older bank (or a
+     live game mid-round on an old multi-word secret) is sanitised to valid
+     pool indexes, so refreshing never crashes: the old word simply
+     finishes/reveals as before and the next draw is one word. */
+  var pool=HENYO_WORD_POOL;
+  var seenUsed={}, used=(Array.isArray(S.henyo.usedWords)?S.henyo.usedWords:[]).filter(function(i){
+    if(typeof i!=="number"||i<0||i>=pool.length||seenUsed[i]) return false;
+    seenUsed[i]=1; return true;
+  });
+  if(used.length>=pool.length) used=[];
+  var idx; do{ idx=Math.floor(Math.random()*pool.length); }while(used.indexOf(idx)>=0 && used.length<pool.length);
   used.push(idx);
-  S.henyo.wordIdx=idx; S.henyo.word=HENYO_WORDS[idx].w; S.henyo.category=HENYO_WORDS[idx].c; S.henyo.usedWords=used;
+  S.henyo.wordIdx=idx; S.henyo.word=pool[idx].w; S.henyo.category=pool[idx].c; S.henyo.usedWords=used;
   S.henyo.guessCount=0; S.henyo.revealed=false;
 }
 /* Spin draws ONLY from players joined on a phone, and the two roles are
