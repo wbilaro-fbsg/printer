@@ -366,11 +366,11 @@
   </div>
   <div class="wrap">
     <div class="card lang-card">
-      <div><strong data-en="🌐 Language" data-tl="🌐 Wika">🌐 Language</strong>
-      <div class="muted" data-en="TV and all phones follow this" data-tl="Susundan ito ng TV at lahat ng phone">TV and all phones follow this</div></div>
-      <div class="seg" role="group" aria-label="Language">
+      <div><strong>🌐 TV &amp; player phones language</strong>
+      <div class="muted">Host stays English — this controls the TV and player phones only</div></div>
+      <div class="seg" role="group" aria-label="TV and player phones language">
         <button type="button" data-lang="en">English</button>
-        <button type="button" data-lang="both">Both · Pareho</button>
+        <button type="button" data-lang="both">Both</button>
         <button type="button" data-lang="tl">Tagalog</button>
       </div>
     </div>
@@ -693,24 +693,32 @@ var pendingLangWrite = ""; /* language pick made before Firebase was ready */
 function pendingCorrect(){ return S.judgmental.revealed ? (S.judgmental.correctAnswer||"") : hostCorrectAnswer; }
 
 /* ================= LANGUAGE (English first, Tagalog second) =================
-   Host picks English / Both / Tagalog; the choice is one additive field
-   (S.lang) synced to TV + every phone. Default Both: English big,
-   Tagalog smaller underneath. Never Tagalog-only in Both mode. */
+   Host picks English / Both / Tagalog for the TV + player phones ONLY;
+   the choice is one additive field (S.lang) synced to those surfaces.
+   The Host Controller itself ALWAYS stays in English, whatever is
+   picked — renderHost() runs with hostEnglish set, and applyStaticLang()
+   forces every static label inside #view-host to its English text.
+   Default Both: English big, Tagalog smaller underneath (TV/phones).
+   Never Tagalog-only in Both mode. */
+var hostEnglish=false; /* true only while rendering host-side strings */
 function langMode(){ return (S.lang==="en"||S.lang==="tl"||S.lang==="both") ? S.lang : "both"; }
 function bi(en,tl,inline){
+  if(hostEnglish) return esc(en);
   var m=langMode();
   if(m==="en"||!tl||tl===en) return esc(en);
   if(m==="tl") return esc(tl);
   return esc(en)+(inline?' <span class="tl-inline">'+esc(tl)+'</span>':'<span class="tl-sub">'+esc(tl)+'</span>');
 }
-function biText(en,tl){ var m=langMode(); if(m==="en"||!tl||tl===en) return en; if(m==="tl") return tl; return en+" · "+tl; }
+function biText(en,tl){ if(hostEnglish) return en; var m=langMode(); if(m==="en"||!tl||tl===en) return en; if(m==="tl") return tl; return en+" · "+tl; }
 function applyStaticLang(){
-  document.documentElement.lang = langMode()==="tl" ? "tl" : "en";
+  document.documentElement.lang = (langMode()==="tl" && view!=="host") ? "tl" : "en";
   document.querySelectorAll("[data-en]").forEach(function(el){
+    /* Host Controller (and its entry card): English always, even in Tagalog/Both mode. */
+    if(el.closest && el.closest("#view-host,#card-host")){ el.innerHTML=esc(el.getAttribute("data-en")); return; }
     el.innerHTML=bi(el.getAttribute("data-en"),el.getAttribute("data-tl")||"",el.getAttribute("data-bi")==="inline");
   });
   var addInp=document.getElementById("add-name");
-  if(addInp) addInp.placeholder=biText("Add a name…","Magdagdag ng pangalan…");
+  if(addInp) addInp.placeholder="Add a name…"; /* host input: English always */
   var audInp=document.getElementById("aud-name-input");
   if(audInp) audInp.placeholder=biText("Type your name","I-type ang pangalan mo");
 }
@@ -735,7 +743,7 @@ function wordGloss(word){
   return found;
 }
 function glossHTML(word){
-  if(langMode()==="tl") return ""; /* Tagalog-only means no English hint text */
+  if(langMode()==="tl" && !hostEnglish) return ""; /* Tagalog-only TV/phones: no English hint; host hint stays English */
   var g=wordGloss(word); if(!g) return "";
   return bi("Hint: "+g,"Pahiwatig: "+g);
 }
@@ -849,7 +857,7 @@ function sanitizeHenyoWord(){
 function judgeQ(idx){ return JUDGE_QS[idx]||JUDGE_QS[0]; }
 function questionHTML(idx){
   var q=judgeQ(idx), m=langMode();
-  if(m==="en") return '<span class="q-main">'+esc(q.en)+'</span>';
+  if(hostEnglish||m==="en") return '<span class="q-main">'+esc(q.en)+'</span>'; /* host sees the question in English only */
   if(m==="tl") return '<span class="q-main">'+esc(q.tl)+'</span>';
   return '<span class="q-main">'+esc(q.en)+'</span><span class="tl-sub">'+esc(q.tl)+'</span>';
 }
@@ -949,7 +957,14 @@ function guessWord(c){ return c+" "+biText("guess"+(c===1?"":"es"),"hula"); }
 function mostGuessedText(){ var mg=mostGuessed(); if(!mg.names.length) return ""; return mg.names.map(esc).join(" &amp; ")+" ("+guessWord(mg.c)+(mg.names.length>1?" "+biText("each","bawat isa"):"")+")"; }
 
 /* ================= FIREBASE ================= */
-function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){ el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking"); el.textContent = st==="live"?"● "+biText("Live","Konektado"):st==="offline"?"● "+biText("Offline · Tap to retry","Offline · I-tap ulit"):biText("Linking…","Kumokonekta…"); if(st==="offline"){ el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("title",biText("Tap to retry connection","I-tap para kumonekta ulit")); el.style.cursor="pointer"; } else { el.removeAttribute("title"); el.style.cursor=""; } }); }
+function setConn(st){ connState=st; document.querySelectorAll("[data-conn]").forEach(function(el){
+  /* The host's connection badge stays English; TV/player badges follow S.lang. */
+  var wasHost=hostEnglish; hostEnglish=!!(el.closest && el.closest("#view-host"));
+  el.className="conn "+(st==="live"?"live":st==="offline"?"offline":"linking");
+  el.textContent = st==="live"?"● "+biText("Live","Konektado"):st==="offline"?"● "+biText("Offline · Tap to retry","Offline · I-tap ulit"):biText("Linking…","Kumokonekta…");
+  if(st==="offline"){ el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("title",biText("Tap to retry connection","I-tap para kumonekta ulit")); el.style.cursor="pointer"; } else { el.removeAttribute("title"); el.style.cursor=""; }
+  hostEnglish=wasHost;
+}); }
 function retryFirebaseConnection(){
   if(connState==="live") return;
   setConn("linking"); dbReady=false;
@@ -1206,7 +1221,7 @@ function resetGame(){ stopTimer(); hostCorrectAnswer=""; var roster=S.roster, gm
 var resetArmedUntil=0, resetArmTimeout=null;
 function setResetArmed(armed){
   var g=document.getElementById("btn-reset-global");
-  var label=armed?biText("Tap again to reset — all scores will be cleared","I-tap ulit para i-reset — mabubura lahat ng puntos"):biText("↺ Reset Game","↺ I-reset ang Laro");
+  var label=armed?"Tap again to reset — all scores will be cleared":"↺ Reset Game"; /* host-only buttons: English always */
   if(g){ g.textContent=label; g.classList.toggle("armed",!!armed); g.setAttribute("aria-pressed", armed?"true":"false"); }
   var b=document.getElementById("btn-reset");
   if(b){ b.textContent=label; }
@@ -1366,6 +1381,15 @@ function renderTVStages(){
 function renderHost(){
   sanitizeHenyoWord(); /* host preview included: stale secret replaced before it can paint */
   if(view!=="host") return;
+  /* Host Controller is English-only: every bi()/biText()/questionHTML()/
+     glossHTML() string built below (tabs are static-forced in
+     applyStaticLang; here: role labels, pickers, secret preview,
+     warnings, question, counters, results, scoreboard) renders its
+     English text whatever S.lang says. S.lang drives TV + phones only. */
+  hostEnglish=true;
+  try{ renderHostInner(); } finally { hostEnglish=false; }
+}
+function renderHostInner(){
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===langMode()); b.setAttribute("aria-pressed",b.getAttribute("data-lang")===langMode()?"true":"false"); });
   document.querySelectorAll("[data-judgecat]").forEach(function(b){
     var cat=b.getAttribute("data-judgecat");
