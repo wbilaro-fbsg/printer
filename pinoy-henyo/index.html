@@ -739,33 +739,110 @@ function glossHTML(word){
   var g=wordGloss(word); if(!g) return "";
   return bi("Hint: "+g,"Pahiwatig: "+g);
 }
-/* Stale secret guard: a synced Henyo word that is not in the current
-   one-word bank (e.g. a two-word phrase saved before the bank changed)
-   must never render on any surface, in any language. Clear that round's
-   word and return Henyo to ready/pick-pair, keeping scores, joined
-   players and the pair names. Only the host device writes the cleared
-   fields back; TV and player phones just sanitise locally on every sync,
-   so they can never race a fresh draw. */
-function isBankWord(word){
-  if(!word) return false;
-  var w=String(word).trim().toLowerCase();
-  return HENYO_WORD_POOL.some(function(x){ return x.w.toLowerCase()===w; });
+/* Stale secret guard — EVERY render path, EVERY phase (host preview /
+   ready, playing, ended, answerer phone, TV reveal): the only secret
+   that may ever render is a word from the current 36 one-word bank.
+   A synced word that is anything else (a two-word phrase saved before
+   the bank changed, an old-bank word, an unknown string) is replaced
+   IMMEDIATELY on load/sync — before the next render, so it never shows
+   for even one frame — with a one-word bank word from the same
+   category, and Henyo returns to ready (pair kept). With no valid pair
+   yet it clears to the no-word idle state instead. Scores, joined
+   players, the pair and the language are untouched.
+   The replacement is drawn DETERMINISTICALLY from the stale state
+   (hash of stale word + category + pair), so the host, TV and every
+   phone independently compute the SAME replacement and the single
+   write-back below converges instead of devices racing different
+   random draws. Any device may write it back — the value is identical
+   whoever writes — exactly once per stale occurrence. */
+var lastSanitizedSig="";
+function bankEntry(word){
+  if(!word) return null;
+  var w=String(word).trim().toLowerCase(), found=null;
+  HENYO_WORD_POOL.forEach(function(x){ if(x.w.toLowerCase()===w) found=x; });
+  return found;
 }
-function displayWord(){ return isBankWord(S.henyo.word) ? S.henyo.word : ""; }
+function isBankWord(word){ return !!bankEntry(word); }
+/* Renderers use ONLY these two: canonical bank word + its bank category.
+   The raw synced word/category strings are never printed anywhere. */
+function displayWord(){ var e=bankEntry(S.henyo&&S.henyo.word); return e?e.w:""; }
+function displayCategory(){ var e=bankEntry(S.henyo&&S.henyo.word); return e?e.c:""; }
+function sanitizedUsedIndexes(){
+  var seen={}, out=[];
+  (Array.isArray(S.henyo.usedWords)?S.henyo.usedWords:[]).forEach(function(i){
+    if(typeof i!=="number"||i<0||i>=HENYO_WORD_POOL.length||seen[i]) return;
+    seen[i]=1; out.push(i);
+  });
+  return out;
+}
+function replacementFor(staleWord,rawCategory){
+  var catEn=catInfo(rawCategory).en;
+  var inCat=HENYO_WORD_POOL.filter(function(x){ return x.c===catEn; });
+  var pool=inCat.length?inCat:HENYO_WORD_POOL;
+  var used=sanitizedUsedIndexes();
+  var fresh=pool.filter(function(x){ return used.indexOf(HENYO_WORD_POOL.indexOf(x))<0; });
+  var candidates=fresh.length?fresh:pool;
+  var seed=String(staleWord).toLowerCase()+"|"+String(rawCategory||"")+"|"+(S.henyo.guesser||"")+"|"+(S.henyo.answerer||"");
+  var hash=5381;
+  for(var i=0;i<seed.length;i++) hash=((hash<<5)+hash+seed.charCodeAt(i))>>>0;
+  var entry=candidates[hash%candidates.length];
+  return {entry:entry, idx:HENYO_WORD_POOL.indexOf(entry)};
+}
+function writeSanitized(sig,fields){
+  if(!dbRef || sig===lastSanitizedSig) return; /* once per stale occurrence */
+  lastSanitizedSig=sig;
+  dbUpdate(fields); /* ONE multi-path update, never a drip of dbSets */
+}
 function sanitizeHenyoWord(){
   var h=S.henyo;
-  if(!h || !h.word || isBankWord(h.word)) return false;
-  stopTimer();
-  h.word=""; h.category=""; h.wordIdx=-1; h.revealed=false;
-  h.guessCount=0; h.timeLeft=120; h.running=false;
-  h.status=pairIsValid() ? "ready" : "idle";
-  staleWordCleared=true;
-  if(view==="host" && dbRef){
-    dbSet("henyo/word",""); dbSet("henyo/category",""); dbSet("henyo/wordIdx",-1);
-    dbSet("henyo/revealed",false); dbSet("henyo/guessCount",0);
-    dbSet("henyo/timeLeft",120); dbSet("henyo/running",false);
-    dbSet("henyo/status",h.status);
+  if(!h) return false;
+  var entry=bankEntry(h.word);
+  if(entry){
+    /* Valid bank word: quietly repair any casing/category/index drift
+       from an older save, without touching the round itself. */
+    var idx=HENYO_WORD_POOL.indexOf(entry);
+    if(h.word!==entry.w || h.category!==entry.c || h.wordIdx!==idx){
+      h.word=entry.w; h.category=entry.c; h.wordIdx=idx;
+      writeSanitized("drift:"+entry.w,{"henyo/word":entry.w,"henyo/category":entry.c,"henyo/wordIdx":idx});
+      return true;
+    }
+    lastSanitizedSig=""; /* clean state seen: a future stale word writes again */
+    return false;
   }
+  if(!h.word){
+    /* No word, but a leftover category/index from an old round: clear
+       them so no surface implies a secret that is not there. */
+    if(h.category || (typeof h.wordIdx==="number" && h.wordIdx>=0)){
+      h.category=""; h.wordIdx=-1;
+      writeSanitized("nocat",{"henyo/category":"","henyo/wordIdx":-1});
+      return true;
+    }
+    lastSanitizedSig="";
+    return false;
+  }
+  /* Stale secret: replace (valid pair) or clear (no pair yet), NOW,
+     before anything renders it. */
+  var stale=String(h.word), rawCat=h.category||"";
+  var sig="stale:"+stale.toLowerCase()+"|"+rawCat+"|"+(h.guesser||"")+"|"+(h.answerer||"");
+  stopTimer();
+  h.revealed=false; h.guessCount=0; h.timeLeft=120; h.running=false;
+  if(pairIsValid()){
+    var rep=replacementFor(stale,rawCat);
+    h.word=rep.entry.w; h.category=rep.entry.c; h.wordIdx=rep.idx;
+    h.usedWords=sanitizedUsedIndexes();
+    if(h.usedWords.indexOf(rep.idx)<0) h.usedWords.push(rep.idx);
+    h.status="ready";
+  } else {
+    h.word=""; h.category=""; h.wordIdx=-1;
+    h.status="idle";
+  }
+  staleWordCleared=true;
+  writeSanitized(sig,{
+    "henyo/word":h.word,"henyo/category":h.category,"henyo/wordIdx":h.wordIdx,
+    "henyo/usedWords":h.usedWords||[],"henyo/revealed":false,
+    "henyo/guessCount":0,"henyo/timeLeft":120,"henyo/running":false,
+    "henyo/status":h.status
+  });
   return true;
 }
 /* Judgmental question, English big + Tagalog smaller underneath. */
@@ -1027,15 +1104,16 @@ function startTimer(){
   },200);
 }
 function henyoGuessed(){
+  sanitizeHenyoWord();
   if(S.henyo.status!=="playing" || !pairIsValid()) return;
   stopTimer(); S.henyo.status="guessed"; S.henyo.revealed=true;
   S.scores[S.henyo.guesser]=(S.scores[S.henyo.guesser]||0)+5;
   S.scores[S.henyo.answerer]=(S.scores[S.henyo.answerer]||0)+5;
   pushAll();
 }
-function henyoPass(){ if(S.henyo.status!=="playing") return; stopTimer(); S.henyo.status="passed"; S.henyo.revealed=true; pushAll(); }
+function henyoPass(){ sanitizeHenyoWord(); if(S.henyo.status!=="playing") return; stopTimer(); S.henyo.status="passed"; S.henyo.revealed=true; pushAll(); }
 /* Reveal ends the round — the word then shows to everyone at once. */
-function henyoReveal(){ if(S.henyo.status!=="playing") return; stopTimer(); S.henyo.status="revealed"; S.henyo.revealed=true; pushAll(); }
+function henyoReveal(){ sanitizeHenyoWord(); if(S.henyo.status!=="playing") return; stopTimer(); S.henyo.status="revealed"; S.henyo.revealed=true; pushAll(); }
 
 /* Ask: guesses start fresh. A correct answer the host already picked is
    KEPT, so the host may set it before asking. Re-asking after a reveal is
@@ -1198,6 +1276,7 @@ function pairBlocksHTML(h){
     + '</div>';
 }
 function stageHTML(){
+  sanitizeHenyoWord();
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="champion"){
     var top=sortedScores()[0];
@@ -1212,7 +1291,7 @@ function stageHTML(){
     else if(h.status==="revealed"||h.revealed) main='<p class="pair-names">'+biText("The word was","Ang salita ay")+' <b style="color:var(--gold)">'+esc(displayWord())+'</b></p>';
     else if(h.status==="playing") main='<p class="pair-names">🗣 '+biText("Ask away,","Magtanong ka na,")+' '+esc(h.guesser)+'! &nbsp;·&nbsp; '+biText("Guesses:","Mga hula:")+' '+(h.guessCount||0)+'</p>';
     else if(pairIsValid()) main='<p class="pair-names">'+bi("Ready? The host will start the timer.","Handa na? Sisimulan ng host ang timer.")+'</p>';
-    return '<div class="tv-kicker">🤔 Pinoy Henyo · '+biText("Category:","Kategorya:")+' '+catHTML(h.category||"Christmas Edition")+'</div>'
+    return '<div class="tv-kicker">🤔 Pinoy Henyo · '+biText("Category:","Kategorya:")+' '+catHTML(displayCategory()||"Christmas Edition")+'</div>'
       + pairBlocksHTML(h)
       + (pairIsValid()?'<div class="tv-timer'+(h.timeLeft<=10&&h.status==="playing"?" danger":"")+'">'+fmtTime(h.timeLeft)+'</div>':"")
       + main;
@@ -1272,6 +1351,7 @@ function stageHTML(){
     + '<p class="muted" style="font-size:1.15rem;font-weight:800">'+bi(joinedNames().length+" player"+(joinedNames().length===1?"":"s")+" joined on their phones",joinedNames().length+" manlalaro ang nakasali sa phone nila")+(joinedNames().length?'<span style="display:block;margin-top:4px">'+esc(joinedNames().join(", "))+'</span>':"")+'</p>';
 }
 function renderTVStages(){
+  sanitizeHenyoWord();
   if(view!=="tv") return;
   var tv=document.getElementById("tv-stage"); if(tv) tv.innerHTML=stageHTML();
   var ts=document.getElementById("tv-scores"); if(ts) ts.innerHTML=bottomScoresHTML();
@@ -1284,6 +1364,7 @@ function renderTVStages(){
   }
 }
 function renderHost(){
+  sanitizeHenyoWord(); /* host preview included: stale secret replaced before it can paint */
   if(view!=="host") return;
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===langMode()); b.setAttribute("aria-pressed",b.getAttribute("data-lang")===langMode()?"true":"false"); });
   document.querySelectorAll("[data-judgecat]").forEach(function(b){
@@ -1341,12 +1422,12 @@ function renderHost(){
   document.getElementById("host-word-label").innerHTML=hostIsGuesser
     ? bi("Secret word — hidden on this phone too, because you are the GUESSER. Only the ANSWERER sees it.","Lihim na salita — nakatago rin dito dahil ikaw ang TAGA-HULA. Ang TAGA-SAGOT lang ang nakakakita.")
     : bi("Secret word (host only — only the ANSWERER sees it on their own phone; the GUESSER never does):","Lihim na salita (host lang — ang TAGA-SAGOT lang ang nakakakita sa phone niya; hindi kailanman ang TAGA-HULA):");
-  document.getElementById("host-cat").innerHTML=biText("Category:","Kategorya:")+" "+catHTML(S.henyo.category||"—")+" · "+biText("Status:","Kalagayan:")+" "+esc(statusText(S.henyo.status))+" · "+biText("Timer:","Oras:")+" "+fmtTime(S.henyo.timeLeft);
+  document.getElementById("host-cat").innerHTML=biText("Category:","Kategorya:")+" "+catHTML(displayCategory()||"—")+" · "+biText("Status:","Kalagayan:")+" "+esc(statusText(S.henyo.status))+" · "+biText("Timer:","Oras:")+" "+fmtTime(S.henyo.timeLeft);
   document.getElementById("guess-count").textContent=S.henyo.guessCount||0;
   var staleNote=document.getElementById("henyo-stale-note");
   if(staleNote){
     if(staleWordCleared){ staleNote.classList.remove("hidden"); staleNote.style.display="block";
-      staleNote.innerHTML='<div class="hw-title" style="color:var(--gold)">'+biText("Old word cleared","Tinanggal ang lumang salita")+'</div>'+bi("Old word cleared — pick/start again.","Tinanggal ang lumang salita — pumili/magsimula ulit."); }
+      staleNote.innerHTML='<div class="hw-title" style="color:var(--gold)">'+biText("Old word replaced","Pinalitan ang lumang salita")+'</div>'+bi("That old word is not in the one-word list, so a new one-word secret is ready above — check it, then start again.","Wala sa listahan ng isang salita ang lumang salita, kaya may bagong lihim na isang salita sa taas — tingnan mo, tapos simulan ulit."); }
     else { staleNote.classList.add("hidden"); staleNote.style.display="none"; staleNote.innerHTML=""; }
   }
   var blockers=playing?[]:henyoStartBlockers();
@@ -1435,12 +1516,13 @@ function renderHost(){
   document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>'+biText("Player","Manlalaro")+'</th><th style="text-align:right">'+biText("Points","Puntos")+'</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">'+bi("No scores yet.","Wala pang puntos.")+'</p>';
 }
 function audienceMainHTML(name){
+  sanitizeHenyoWord();
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="henyo"){
     var isGuesser=sameName(name,h.guesser), isAnswerer=sameName(name,h.answerer);
     var ended=henyoEnded()||h.revealed;
     var pairLine=pairIsValid()
-      ? '<p class="muted" style="text-align:center">🙈 '+biText("GUESSER:","TAGA-HULA:")+' <b style="color:var(--cyan)">'+esc(h.guesser)+'</b><br>👁 '+biText("ANSWERER:","TAGA-SAGOT:")+' <b style="color:var(--pink)">'+esc(h.answerer)+'</b><br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(h.category||"—")+'</b> · '+biText("Timer:","Oras:")+' <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p>'
+      ? '<p class="muted" style="text-align:center">🙈 '+biText("GUESSER:","TAGA-HULA:")+' <b style="color:var(--cyan)">'+esc(h.guesser)+'</b><br>👁 '+biText("ANSWERER:","TAGA-SAGOT:")+' <b style="color:var(--pink)">'+esc(h.answerer)+'</b><br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(displayCategory()||"—")+'</b> · '+biText("Timer:","Oras:")+' <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p>'
       : '<p class="muted" style="text-align:center">'+bi("Waiting for the host to pick a pair…","Naghihintay sa host na pumili ng pares…")+'</p>';
     /* Round over: the word is revealed to everyone at the same time. */
     if(ended && pairIsValid()){
@@ -1457,16 +1539,16 @@ function audienceMainHTML(name){
         return '<div class="card"><div class="role-banner answerer"><div class="rb-label">'+bi("👁 You are the ANSWERER","👁 Ikaw ang TAGA-SAGOT")+'</div><div class="rb-line">'+bi("Only you see the word. Answer only Yes / No / Maybe — say it out loud, don't say the word!","Ikaw lang ang nakakakita ng salita. Oo / Hindi / Pwede lang ang sagot — sabihin nang malakas, huwag sabihin ang salita!")+'</div></div>'
           +'<div class="secret-word">'+esc(displayWord())+'</div>'
           +'<p class="gloss">'+glossHTML(displayWord())+'</p>'
-          +'<p class="muted" style="text-align:center">'+biText("Category:","Kategorya:")+' '+catHTML(h.category||"—")+' · '+biText("Timer:","Oras:")+' <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b><br>🙈 '+esc(h.guesser)+' '+biText("is guessing — they cannot see this word.","ang nanghuhula — hindi niya nakikita ang salitang ito.")+'</p></div>';
+          +'<p class="muted" style="text-align:center">'+biText("Category:","Kategorya:")+' '+catHTML(displayCategory()||"—")+' · '+biText("Timer:","Oras:")+' <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b><br>🙈 '+esc(h.guesser)+' '+biText("is guessing — they cannot see this word.","ang nanghuhula — hindi niya nakikita ang salitang ito.")+'</p></div>';
       }
       return '<div class="card"><div class="role-banner answerer"><div class="rb-label">'+bi("👁 You are the ANSWERER","👁 Ikaw ang TAGA-SAGOT")+'</div><div class="rb-line">'+bi("Only you will see the word. Answer only Yes / No / Maybe.","Ikaw lang ang makakakita ng salita. Oo / Hindi / Pwede lang ang sagot.")+'</div></div>'
         +'<div class="hidden-word">?????</div>'
-        +'<p class="muted" style="text-align:center">'+bi("The word will appear here when the host starts the timer.","Lalabas dito ang salita kapag sinimulan ng host ang timer.")+'<br>🙈 '+biText("GUESSER:","TAGA-HULA:")+' <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> — '+biText("they don't see the word.","hindi niya nakikita ang salita.")+'<br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(h.category||"—")+'</b></p></div>';
+        +'<p class="muted" style="text-align:center">'+bi("The word will appear here when the host starts the timer.","Lalabas dito ang salita kapag sinimulan ng host ang timer.")+'<br>🙈 '+biText("GUESSER:","TAGA-HULA:")+' <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> — '+biText("they don't see the word.","hindi niya nakikita ang salita.")+'<br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(displayCategory()||"—")+'</b></p></div>';
     }
     if(isGuesser){
       return '<div class="card"><div class="role-banner guesser"><div class="rb-label">'+bi("🙈 You are the GUESSER","🙈 Ikaw ang TAGA-HULA")+'</div><div class="rb-line">'+bi("You don't see the word. Ask yes/no questions out loud.","Hindi mo nakikita ang salita. Magtanong ka ng oo/hindi na tanong nang malakas.")+'</div></div>'
         +'<div class="hidden-word">?????</div>'
-        +'<p class="muted" style="text-align:center">'+(h.status==="playing"?bi("Ask away!","Magtanong ka na!"):bi("Ready? The host will start the timer.","Handa na? Sisimulan ng host ang timer."))+'<br>👁 '+biText("ANSWERER:","TAGA-SAGOT:")+' <b style="color:var(--pink)">'+esc(h.answerer)+'</b> — '+biText("only they see the word, and they answer only Yes / No / Maybe.","siya lang ang nakakakita ng salita, at Oo / Hindi / Pwede lang ang sagot niya.")+'<br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(h.category||"—")+'</b> · '+biText("Timer:","Oras:")+' <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · '+biText("Guesses:","Mga hula:")+' '+(h.guessCount||0)+'</p></div>';
+        +'<p class="muted" style="text-align:center">'+(h.status==="playing"?bi("Ask away!","Magtanong ka na!"):bi("Ready? The host will start the timer.","Handa na? Sisimulan ng host ang timer."))+'<br>👁 '+biText("ANSWERER:","TAGA-SAGOT:")+' <b style="color:var(--pink)">'+esc(h.answerer)+'</b> — '+biText("only they see the word, and they answer only Yes / No / Maybe.","siya lang ang nakakakita ng salita, at Oo / Hindi / Pwede lang ang sagot niya.")+'<br>'+biText("Category:","Kategorya:")+' <b style="color:var(--ink)">'+catHTML(displayCategory()||"—")+'</b> · '+biText("Timer:","Oras:")+' <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · '+biText("Guesses:","Mga hula:")+' '+(h.guessCount||0)+'</p></div>';
     }
     return '<div class="card"><h2 style="text-align:center">🤔 Pinoy Henyo</h2><div class="hidden-word">?????</div>'+pairLine+'<p class="muted" style="text-align:center">'+bi("Shout suggestions to help the GUESSER!","Sumigaw ng suhestiyon para tulungan ang TAGA-HULA!")+'</p></div>';
   }
@@ -1509,6 +1591,7 @@ function audienceMainHTML(name){
   return '<div class="card"><h2 style="text-align:center">'+bi("🎄 You're in!","🎄 Kasali ka na!")+'</h2><p class="muted" style="text-align:center">'+bi("Watch the TV — the host is setting up the next round. Everybody plays, every round.","Tingnan ang TV — inihahanda ng host ang susunod na round. Lahat kasali, bawat round.")+'</p></div>';
 }
 function renderAudience(){
+  sanitizeHenyoWord();
   if(view!=="aud") return;
   var join=document.getElementById("aud-join"), play=document.getElementById("aud-play");
   if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden"); return; }
