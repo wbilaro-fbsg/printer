@@ -46,16 +46,21 @@
   .hidden{display:none!important}
 
   /* ---------- ENTRY ---------- */
-  .entry{max-width:980px;margin:0 auto;padding:28px 18px 40px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));text-align:center}
+  .entry{max-width:1120px;margin:0 auto;padding:28px 18px 40px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));text-align:center}
   .entry h1{font-family:"Baloo 2",sans-serif;font-size:clamp(2.2rem,6vw,4.2rem);line-height:.95;margin:.2em 0 .1em;font-weight:800}
   .entry h1 .a{color:var(--gold)} .entry h1 .b{color:var(--pink)} .entry h1 .c{color:var(--cyan)}
   .entry p.sub{color:var(--muted);font-size:clamp(1rem,2.5vw,1.25rem);font-weight:700;max-width:640px;margin:10px auto 6px}
   .lights{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
   .lights i{width:14px;height:14px;border-radius:50%;display:block}
-  .mode-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:26px;text-align:left}
-  @media(min-width:700px){.mode-grid{grid-template-columns:1fr 1fr}}
+  .game-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:24px;text-align:left}
+  @media(min-width:820px){.game-grid{grid-template-columns:1fr 1fr;align-items:start}}
+  .game-panel{border:1px solid var(--line);border-radius:24px;padding:18px;background:rgba(255,255,255,.04)}
+  .game-panel>h2{margin:0 0 14px;font-family:"Baloo 2",sans-serif;font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.05;text-align:center}
+  .game-panel-henyo>h2{color:var(--gold)}
+  .game-panel-bawal>h2{color:var(--cyan)}
+  .mode-grid{display:grid;grid-template-columns:1fr;gap:14px;text-align:left}
   .mode-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
-  .mode-card h2{margin:0;font-family:"Baloo 2",sans-serif;font-size:1.6rem}
+  .mode-card h2,.mode-card h3{margin:0;font-family:"Baloo 2",sans-serif;font-size:1.6rem}
   .mode-card p{margin:0;color:var(--muted);font-weight:700;line-height:1.45}
   .mode-card button{margin-top:auto;border:0;border-radius:14px;padding:16px 18px;font-weight:900;font-size:1.1rem;min-height:56px;color:#17102e;pointer-events:none}
   .mode-card.clickable{cursor:pointer;transition:border-color .15s ease,filter .15s ease,transform .1s ease}
@@ -63,17 +68,17 @@
   .mode-card.clickable:active{transform:scale(.99)}
   .btn-tv{background:var(--gold)}
   .btn-host{background:var(--cyan)}
-  /* Host Controller card: phone only — hidden by default on desktop / laptop / tablet / TV.
+  /* Host Controller cards: phone only — hidden by default on desktop / laptop / tablet / TV.
      Shown only on narrow screens, or on a coarse-pointer (touch) phone in landscape
      (short height + limited width). The ?mode=host direct link still works on any device. */
-  #card-host{display:none!important}
+  .host-card{display:none!important}
   @media (max-width:700px){
-    #card-host{display:flex!important}
+    .host-card{display:flex!important}
   }
   @media (pointer:coarse) and (max-width:1024px) and (max-height:520px){
-    #card-host{display:flex!important}
+    .host-card{display:flex!important}
   }
-  html[data-hatch-target="tv"] #card-host{display:none!important}
+  html[data-hatch-target="tv"] .host-card{display:none!important}
   .how{margin-top:26px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left}
   .how h3{margin:0 0 8px;font-family:"Baloo 2",sans-serif}
   .how li{margin:6px 0;color:var(--muted);font-weight:700;line-height:1.45}
@@ -243,7 +248,9 @@
     .tv{height:auto;min-height:100dvh;grid-template-rows:auto auto auto;overflow:visible}
     #view-tv{height:auto;overflow:visible}
     body:has(#view-tv:not(.hidden)){overflow:auto}
-    .tv-topbar .brand{font-size:.92rem}
+    .tv{padding:14px 14px 16px}
+    .tv-topbar .brand{font-size:.8rem}
+    .tv-topbar .conn{font-size:.72rem;padding:6px 8px;white-space:nowrap}
     .tv-top-phase{display:none}
   }
 
@@ -329,22 +336,48 @@
 <!-- ============ ENTRY ============ -->
 <section id="view-entry" class="entry">
   <div class="lights" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--gold)"></i><i style="background:var(--green)"></i><i style="background:var(--cyan)"></i><i style="background:var(--pink)"></i><i style="background:var(--gold)"></i><i style="background:var(--red)"></i></div>
-  <h1><span class="a">Pinoy Henyo</span><br><span class="b">+</span> <span class="c">Bawal Judgmental</span></h1>
+  <h1>Choose a game</h1>
 
-  <div class="mode-grid">
-    <div class="mode-card clickable" id="card-tv" role="button" tabindex="0" aria-label="Open TV Display">
-      <h2>📺 TV Display</h2>
-      <button class="btn-tv" id="btn-mode-tv" tabindex="-1">Open</button>
+  <div class="game-grid">
+    <div class="game-panel game-panel-henyo">
+      <h2>🤔 Pinoy Henyo</h2>
+      <div class="mode-grid">
+        <div class="mode-card clickable" id="card-tv-henyo" role="button" tabindex="0" aria-label="Open Pinoy Henyo TV Display">
+          <h3>📺 TV Display</h3>
+          <button class="btn-tv" tabindex="-1">Open</button>
+        </div>
+        <div class="mode-card clickable host-card" id="card-host-henyo" role="button" tabindex="0" aria-label="Open Pinoy Henyo Host Controller">
+          <h3>🎛️ Host Controller</h3>
+          <button class="btn-host" tabindex="-1">Open</button>
+        </div>
+        <div class="mode-card clickable" id="card-aud-henyo" role="button" tabindex="0" aria-label="Join Pinoy Henyo as Player">
+          <h3>🙋 Player</h3>
+          <div class="qr-join">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience%26game%3Dhenyo" alt="QR code — scan to join Pinoy Henyo as Player" width="180" height="180" loading="lazy">
+            <strong>Scan to join</strong>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="mode-card clickable" id="card-host" role="button" tabindex="0" aria-label="Open Host Controller">
-      <h2>🎛️ Host Controller</h2>
-      <button class="btn-host" id="btn-mode-host" tabindex="-1">Open</button>
-    </div>
-    <div class="mode-card clickable" id="card-aud" role="button" tabindex="0" aria-label="Join as Player">
-      <h2>🙋 Player</h2>
-      <div class="qr-join">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="180" height="180" loading="lazy">
-        <strong>Scan to join</strong>
+
+    <div class="game-panel game-panel-bawal">
+      <h2>⚖️ Bawal Judgmental</h2>
+      <div class="mode-grid">
+        <div class="mode-card clickable" id="card-tv-bawal" role="button" tabindex="0" aria-label="Open Bawal Judgmental TV Display">
+          <h3>📺 TV Display</h3>
+          <button class="btn-tv" tabindex="-1">Open</button>
+        </div>
+        <div class="mode-card clickable host-card" id="card-host-bawal" role="button" tabindex="0" aria-label="Open Bawal Judgmental Host Controller">
+          <h3>🎛️ Host Controller</h3>
+          <button class="btn-host" tabindex="-1">Open</button>
+        </div>
+        <div class="mode-card clickable" id="card-aud-bawal" role="button" tabindex="0" aria-label="Join Bawal Judgmental as Player">
+          <h3>🙋 Player</h3>
+          <div class="qr-join">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=10&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience%26game%3Dbawal" alt="QR code — scan to join Bawal Judgmental as Player" width="180" height="180" loading="lazy">
+            <strong>Scan to join</strong>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -354,7 +387,7 @@
 <section id="view-tv" class="hidden">
   <div class="tv">
     <div class="topbar tv-topbar">
-      <div class="brand">PINOY HENYO <span>+</span> BAWAL JUDGMENTAL</div>
+      <div class="brand" id="tv-brand">PINOY HENYO <span>+</span> BAWAL JUDGMENTAL</div>
       <div class="tv-top-meta">
         <span class="tv-top-phase" id="tv-top-phase">Lobby</span>
         <span class="tv-top-timer" id="tv-top-timer" aria-label="Timer"></span>
@@ -371,8 +404,8 @@
 <!-- ============ HOST ============ -->
 <section id="view-host" class="hidden">
   <div class="topbar">
-    <div class="brand">🎛️ Host Controller</div>
-    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home>← Modes</button></div>
+    <div class="brand" id="host-brand">🎛️ Host Controller</div>
+    <div class="row"><span class="conn linking" data-conn>Linking…</span><button class="backbtn" data-home>← Games</button></div>
   </div>
   <div class="wrap">
     <div class="tabs" role="tablist">
@@ -386,7 +419,7 @@
       <div class="card join-qr-card">
         <h2>📷 Join QR</h2>
         <button class="join-qr-btn" id="btn-join-qr" type="button" aria-label="Enlarge Join QR code">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=480x480&amp;margin=16&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="220" height="220">
+          <img id="host-join-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=480x480&amp;margin=16&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="220" height="220">
           <strong>Scan to join</strong>
         </button>
       </div>
@@ -484,7 +517,7 @@
   <div id="qr-overlay" class="qr-overlay hidden" role="dialog" aria-modal="true" aria-label="Join QR code, enlarged">
     <button class="qr-close" id="btn-qr-close" type="button">✕ Close</button>
     <div class="qr-overlay-box">
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=720x720&amp;margin=20&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="480" height="480">
+      <img id="qr-overlay-img" src="https://api.qrserver.com/v1/create-qr-code/?size=720x720&amp;margin=20&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="480" height="480">
       <strong>Scan to join</strong>
     </div>
   </div>
@@ -493,12 +526,12 @@
 <!-- ============ AUDIENCE ============ -->
 <section id="view-aud" class="hidden">
   <div class="topbar">
-    <div class="brand">🙋 Player</div>
+    <div class="brand" id="aud-brand">🙋 Player</div>
     <span class="conn linking" data-conn>Linking…</span>
   </div>
   <div class="wrap">
     <div id="aud-join" class="card">
-      <h2>Your name</h2>
+      <h2 id="aud-join-title">Your name</h2>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
         <input type="text" id="aud-name-input" placeholder="Type your name" autocomplete="name" autocapitalize="words" maxlength="30" style="font-size:1.2rem;padding:16px;text-align:center;width:100%">
         <p id="aud-join-error" class="hidden" style="color:var(--red);font-weight:800;text-align:center;margin:0">Type your name</p>
@@ -952,6 +985,7 @@ function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, w
 function defaultState(){ return { phase:"lobby", champion:"", roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all" }; }
 var S = defaultState();
 var view = "entry";           // entry | tv | host | aud
+var gameContext = "";         // "" | "henyo" | "bawal" — entry-point label only; players/scores/Firebase state stay shared
 var myName = "";
 var myEpoch = null; /* playersEpoch at join; Reset Players bumps it and phones return to the join screen */
 var dbRef = null, dbReady = false, connState = "linking";
@@ -1756,9 +1790,25 @@ function pairBlocksHTML(h){
     +   '<div class="tv-role-word">?????</div></div>'
     + '</div>';
 }
+function lobbyHTML(){
+  var lobbyTitle=gameContext==="henyo"
+    ? '<span style="color:var(--gold)">🤔 Pinoy Henyo</span>'
+    : gameContext==="bawal"
+      ? '<span style="color:var(--cyan)">⚖️ Bawal Judgmental</span>'
+      : '<span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span>';
+  return '<div class="tv-big">'+lobbyTitle+'</div>'
+    + '<p class="muted" style="font-size:1.3rem;font-weight:800">'
+    + (players().length
+        ? players().length+' joined<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>'
+        : 'Waiting for players… · 0 joined')
+    + '</p>';
+}
 function stageHTML(){
   sanitizeHenyoWord();
   sanitizeChampion(); /* stale/empty champion -> lobby, before paint */
+  /* Nobody joined: TV waits in the lobby whatever stale phase/question
+     is saved. Question and round screens need at least 1 player. */
+  if(!players().length) return lobbyHTML();
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="champion"){
     var winner=championWinner();
@@ -1820,12 +1870,7 @@ function stageHTML(){
       + bars;
   }
   /* lobby */
-  return '<div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
-    + '<p class="muted" style="font-size:1.3rem;font-weight:800">'
-    + (players().length
-        ? players().length+' joined<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>'
-        : 'Waiting for players… · 0 joined')
-    + '</p>';
+  return lobbyHTML();
 }
 function renderTVStages(){
   sanitizeHenyoWord();
@@ -1834,10 +1879,13 @@ function renderTVStages(){
   var tv=document.getElementById("tv-stage"); if(tv) tv.innerHTML=stageHTML();
   var ts=document.getElementById("tv-scores"); if(ts) ts.innerHTML=bottomScoresHTML();
   var phaseEl=document.getElementById("tv-top-phase");
-  if(phaseEl) phaseEl.textContent=S.phase==="henyo"?"Pinoy Henyo":S.phase==="judgmental"?"Bawal Judgmental":S.phase==="champion"?"Champion":S.phase==="scoreboard"?"Scoreboard":"Lobby";
+  if(phaseEl) phaseEl.textContent=!players().length
+    ? (gameContext==="henyo"?"Pinoy Henyo":gameContext==="bawal"?"Bawal Judgmental":"Lobby")
+    : S.phase==="henyo"?"Pinoy Henyo":S.phase==="judgmental"?"Bawal Judgmental":S.phase==="champion"?"Champion":S.phase==="scoreboard"?"Scoreboard"
+    : gameContext==="henyo"?"Pinoy Henyo":gameContext==="bawal"?"Bawal Judgmental":"Lobby";
   var timerEl=document.getElementById("tv-top-timer");
   if(timerEl){
-    if(S.phase==="henyo"){ timerEl.textContent=fmtTime(S.henyo.timeLeft); timerEl.classList.toggle("danger", S.henyo.timeLeft<=10&&S.henyo.status==="playing"); }
+    if(players().length && S.phase==="henyo"){ timerEl.textContent=fmtTime(S.henyo.timeLeft); timerEl.classList.toggle("danger", S.henyo.timeLeft<=10&&S.henyo.status==="playing"); }
     else { timerEl.textContent=""; timerEl.classList.remove("danger"); }
   }
 }
@@ -2070,26 +2118,80 @@ function renderAll(){
 }
 
 /* ================= NAVIGATION ================= */
+/* Split entry points, shared game: gameContext only labels this device
+   (titles, landing host tab, Join QR target). It is never written to
+   Firebase, so players, scores and phase stay one shared state and
+   old ?mode=host/tv/audience links keep working with no game label. */
+function gameTitle(game){ return game==="henyo"?"Pinoy Henyo":game==="bawal"?"Bawal Judgmental":""; }
+function joinUrlForGame(game){ return JOIN_URL+(game==="henyo"||game==="bawal"?"&game="+game:""); }
+function qrImageUrl(url,size,margin){
+  return "https://api.qrserver.com/v1/create-qr-code/?size="+size+"x"+size+"&margin="+margin+"&data="+encodeURIComponent(url);
+}
+function applyGameContext(){
+  var title=gameTitle(gameContext);
+  document.title=title
+    ? title+(view==="host"?" Host":view==="tv"?" TV":view==="aud"?" Join":"")
+    : "Pinoy Henyo + Bawal Judgmental";
+  var tvBrand=document.getElementById("tv-brand");
+  if(tvBrand){
+    if(gameContext==="henyo") tvBrand.textContent="🤔 PINOY HENYO";
+    else if(gameContext==="bawal") tvBrand.textContent="⚖️ BAWAL JUDGMENTAL";
+    else tvBrand.innerHTML='PINOY HENYO <span>+</span> BAWAL JUDGMENTAL';
+  }
+  var hostBrand=document.getElementById("host-brand");
+  if(hostBrand) hostBrand.textContent=title?("🎛️ "+title+" Host"):"🎛️ Host Controller";
+  var audBrand=document.getElementById("aud-brand");
+  if(audBrand) audBrand.textContent=gameContext==="henyo"?"🤔 Pinoy Henyo":gameContext==="bawal"?"⚖️ Bawal Judgmental":"🙋 Player";
+  var joinTitle=document.getElementById("aud-join-title");
+  if(joinTitle) joinTitle.textContent=title||"Your name";
+  /* Host Players Join QR follows the current game context. */
+  var joinUrl=joinUrlForGame(gameContext);
+  var hostQr=document.getElementById("host-join-qr-img");
+  if(hostQr){
+    var hostQrSrc=qrImageUrl(joinUrl,480,16);
+    if(hostQr.getAttribute("src")!==hostQrSrc) hostQr.setAttribute("src",hostQrSrc);
+    hostQr.alt="QR code — scan to join "+(title?title+" ":"")+"as Player";
+  }
+  var overlayQr=document.getElementById("qr-overlay-img");
+  if(overlayQr){
+    var overlayQrSrc=qrImageUrl(joinUrl,720,20);
+    if(overlayQr.getAttribute("src")!==overlayQrSrc) overlayQr.setAttribute("src",overlayQrSrc);
+    overlayQr.alt="QR code — scan to join "+(title?title+" ":"")+"as Player";
+  }
+}
 function show(v){
   view=v;
   ["entry","tv","host","aud"].forEach(function(k){ var el=document.getElementById("view-"+k); if(el) el.classList.toggle("hidden", k!==v); });
+  applyGameContext();
   if(v==="tv"||v==="host"||v==="aud"){ if(!dbRef) initFirebase(); else setConn(connState); }
-  if(v==="tv"){ var b=document.querySelector("#view-tv .conn"); }
   window.scrollTo(0,0); renderAll();
   if(v==="aud" && !myName){ setTimeout(function(){ var inp=document.getElementById("aud-name-input"); if(inp) inp.focus(); },80); }
 }
-document.getElementById("btn-mode-tv").onclick=function(){ show("tv"); };
-var btnHost=document.getElementById("btn-mode-host"); if(btnHost) btnHost.onclick=function(){ show("host"); };
+function openGame(mode,game){
+  gameContext=(game==="henyo"||game==="bawal")?game:"";
+  show(mode);
+  if(mode==="host" && gameContext) gotoTab(gameContext==="henyo"?"henyo":"judge");
+}
 function bindCard(id,fn){ var el=document.getElementById(id); if(!el) return; el.addEventListener("click",fn); el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fn(); } }); }
-bindCard("card-tv",function(){ show("tv"); });
-bindCard("card-host",function(){ show("host"); });
-bindCard("card-aud",function(){ show("aud"); });
-document.querySelectorAll("[data-home]").forEach(function(b){ b.onclick=function(){ show("entry"); }; });
+bindCard("card-tv-henyo",function(){ openGame("tv","henyo"); });
+bindCard("card-host-henyo",function(){ openGame("host","henyo"); });
+bindCard("card-aud-henyo",function(){ openGame("aud","henyo"); });
+bindCard("card-tv-bawal",function(){ openGame("tv","bawal"); });
+bindCard("card-host-bawal",function(){ openGame("host","bawal"); });
+bindCard("card-aud-bawal",function(){ openGame("aud","bawal"); });
+document.querySelectorAll("[data-home]").forEach(function(b){ b.onclick=function(){ gameContext=""; show("entry"); }; });
 
 /* host tabs */
 document.querySelectorAll("[data-tab]").forEach(function(b){ b.onclick=function(){
   document.querySelectorAll("[data-tab]").forEach(function(x){x.classList.remove("on");}); b.classList.add("on");
   ["setup","henyo","judge","scores"].forEach(function(t){ document.getElementById("tab-"+t).classList.toggle("hidden", t!==b.getAttribute("data-tab")); });
+  /* Switching game tabs moves this device's label + Join QR with it;
+     Players/Scores keep the last game context. */
+  var tab=b.getAttribute("data-tab");
+  if(tab==="henyo"||tab==="judge"){
+    gameContext=tab==="henyo"?"henyo":"bawal";
+    applyGameContext();
+  }
 };});
 function gotoTab(t){ document.querySelector('[data-tab="'+t+'"]').click(); }
 document.querySelectorAll("[data-henyotheme]").forEach(function(b){ b.onclick=function(){ setHenyoTheme(b.getAttribute("data-henyotheme")); }; });
@@ -2189,7 +2291,11 @@ document.getElementById("btn-aud-join").onclick=function(){ joinWithTypedName();
 document.getElementById("aud-name-input").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); joinWithTypedName(); } });
 document.getElementById("aud-name-input").addEventListener("input",function(){ var err=document.getElementById("aud-join-error"); if(err) err.classList.add("hidden"); });
 
-/* Deep link: ?mode=audience / #mode=aud / #audience / #aud -> Audience Player straight away */
+/* Deep links: ?mode=audience / #mode=aud / #audience / #aud -> Audience
+   Player straight away. Split games add game=henyo|bawal in the query
+   or the hash, combined with mode in either place:
+   ?mode=host&game=bawal, ?mode=tv&game=henyo, #mode=host&game=bawal.
+   No game param = the original combined behaviour, unchanged. */
 function getRequestedMode(){
   try{
     var q=new URLSearchParams(window.location.search||"");
@@ -2210,15 +2316,37 @@ function getRequestedMode(){
   }catch(e){}
   return "";
 }
+function normalizeGame(value){
+  var g=String(value||"").toLowerCase();
+  if(g==="henyo") return "henyo";
+  if(g==="bawal"||g==="judgmental"||g==="judge") return "bawal";
+  return "";
+}
+function getRequestedGame(){
+  try{
+    var q=new URLSearchParams(window.location.search||"");
+    var fromQuery=normalizeGame(q.get("game"));
+    if(fromQuery) return fromQuery;
+    var rawHash=(window.location.hash||"").replace(/^#\/?/,"");
+    if(rawHash){
+      var hp=new URLSearchParams(rawHash);
+      return normalizeGame(hp.get("game"));
+    }
+  }catch(e){}
+  return "";
+}
 /* A secret-word photo that fails to load hides itself — word + gloss remain, no broken-image icon. */
 document.addEventListener("error",function(e){ var t=e.target; if(t && t.classList && t.classList.contains("henyo-photo")) t.style.display="none"; },true);
 bindConnRetry();
 var requestedMode=getRequestedMode();
-if(requestedMode==="aud"){ show("aud"); }
-else if(requestedMode==="tv"){ show("tv"); }
-else if(requestedMode==="host"){ show("host"); }
+var isTvTarget=document.documentElement.dataset.hatchTarget==="tv";
+/* A game label only applies once a mode is chosen (or on the TV target);
+   a bare ?game= still lands on the two-game entry. */
+gameContext=(requestedMode||isTvTarget)?getRequestedGame():"";
+if(requestedMode){ openGame(requestedMode,gameContext); }
 /* TV: start focused for D-pad */
-else if(document.documentElement.dataset.hatchTarget==="tv"){ show("tv"); var st=document.getElementById("tv-stage"); if(st){ st.setAttribute("tabindex","-1"); st.focus({preventScroll:true}); } }
+else if(isTvTarget){ openGame("tv",gameContext); var st=document.getElementById("tv-stage"); if(st){ st.setAttribute("tabindex","-1"); st.focus({preventScroll:true}); } }
+else { applyGameContext(); }
 if(!dbRef) initFirebase();
 renderAll();
 </script>
