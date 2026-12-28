@@ -949,7 +949,7 @@ var DB_PATH = "pinoy-henyo-judgmental/state";
 /* ================= STATE ================= */
 function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", answerer:"", timeLeft:120, running:false, guessCount:0, revealed:false, wordIdx:-1, usedWords:[], wordTheme:"", usedByTheme:{}}; }
 function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false, seen:[], qTheme:"common", seenByTheme:{}}; }
-function defaultState(){ return { phase:"lobby", roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all" }; }
+function defaultState(){ return { phase:"lobby", champion:"", roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all" }; }
 var S = defaultState();
 var view = "entry";           // entry | tv | host | aud
 var myName = "";
@@ -1288,6 +1288,41 @@ function statusText(st){
 function guessWord(c){ return c+" guess"+(c===1?"":"es"); }
 function mostGuessedText(){ var mg=mostGuessed(); if(!mg.names.length) return ""; return mg.names.map(esc).join(" &amp; ")+" ("+guessWord(mg.c)+(mg.names.length>1?" "+"each":"")+")"; }
 
+/* Champion guard — the Champion screen may show ONLY a winner the host
+   actually crowned (S.champion, written together with the phase in one
+   update) who is still a joined player (GM excluded) with points on
+   the board. A stale/empty champion state — phase "champion" with no
+   winner name, nobody joined, the winner no longer joined, or no
+   points — is sanitised back to the lobby before paint on every
+   surface (TV, host, phones). The host also writes it back once so
+   shared state converges; TV and phones only fix their own paint and
+   never write game phase. */
+function championWinner(){
+  var name=String(S.champion==null?"":S.champion).trim().replace(/\s+/g," ");
+  if(!name) return null;
+  var found=null;
+  sortedScores().forEach(function(r){ if(sameName(r.n,name)) found=r; });
+  if(!found || !(found.p>0)) return null;
+  return found;
+}
+function canCrownChampion(){ var top=sortedScores()[0]; return !!top && top.p>0; }
+var lastChampionSanitizedSig="";
+function sanitizeChampion(){
+  if(S.phase!=="champion"){
+    if(S.champion) S.champion=""; /* a winner name only lives on the Champion screen */
+    lastChampionSanitizedSig="";
+    return false;
+  }
+  if(championWinner()){ lastChampionSanitizedSig=""; return false; }
+  var sig="champion|"+String(S.champion||"")+"|"+players().join(",");
+  S.phase="lobby"; S.champion="";
+  if(dbRef && view==="host" && sig!==lastChampionSanitizedSig){
+    lastChampionSanitizedSig=sig;
+    dbUpdate({phase:"lobby",champion:""});
+  }
+  return true;
+}
+
 /* Players sanitize — runs on every sync, every surface, before render:
    - legacy roster names who never joined disappear (roster := joined);
      joined players (e.g. Yuki, Hairo) stay.
@@ -1321,6 +1356,7 @@ function sanitizePlayers(){
     if(Array.isArray(j.winners)) j.winners=j.winners.filter(function(n){ return players().some(function(x){return sameName(x,n);}); });
   }
   if(hostCorrectAnswer && !players().some(function(n){return sameName(n,hostCorrectAnswer);})) hostCorrectAnswer="";
+  sanitizeChampion();
 }
 
 /* ================= FIREBASE ================= */
@@ -1373,6 +1409,7 @@ function initFirebase(){
         if(S.judgmental.seen && !Array.isArray(S.judgmental.seen)) S.judgmental.seen=Object.keys(S.judgmental.seen).sort(function(a,b){return a-b;}).map(function(k){return S.judgmental.seen[k];});
         if(!Array.isArray(S.judgmental.seen)) S.judgmental.seen=[];
         delete S.lang; delete S.judgeCat; delete S.theme; /* legacy settings ignored */
+        S.champion=(typeof S.champion==="string")?canonicalName(S.champion):"";
         if(!validTheme(S.henyoTheme)) S.henyoTheme="common";
         if(!validTheme(S.judgeTheme)) S.judgeTheme="common";
         if(["all","Food","Animals","Things","Actions"].indexOf(S.henyoCat)<0) S.henyoCat="all";
@@ -1417,7 +1454,7 @@ function pushAll(){
   /* Field update, never a whole-state set: a device holding a stale copy
      can no longer clobber the
      joined-presence list when it pushes a game action. */
-  sanitizePlayers(); try{ dbRef.update({phase:S.phase,roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch||0}); }catch(e){}
+  sanitizePlayers(); try{ dbRef.update({phase:S.phase,champion:S.champion||"",roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch||0}); }catch(e){}
   renderAll();
 }
 
@@ -1583,10 +1620,22 @@ function judgeReveal(){
   pushAll(); return true;
 }
 function judgeNext(){ var j=S.judgmental; hostCorrectAnswer=""; drawNextQuestion(); j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false; S.phase="judgmental"; pushAll(); }
+/* Crown the current top scorer. With nobody joined or no points on the
+   board there is no champion to show, so the phase never flips. Phase
+   and winner name are written in ONE update, so no surface can ever
+   paint a Champion screen without its winner. */
+function crownChampion(){
+  var top=sortedScores()[0];
+  if(!top || !(top.p>0)){ sanitizeChampion(); renderAll(); return false; }
+  S.champion=top.n; S.phase="champion";
+  if(dbRef) dbUpdate({phase:"champion",champion:S.champion});
+  renderAll(); return true;
+}
 function resetGame(){
   stopTimer(); hostCorrectAnswer="";
   var gm=S.gm, joined=S.joined||{}, ht=henyoTheme(), jt=judgeTheme(), hc=henyoCat(), epoch=S.playersEpoch||0;
-  S=defaultState(); S.gm=gm; S.joined=joined; S.roster=joinedNames();
+  S=defaultState(); /* phase lobby, champion cleared, scores cleared */
+  S.gm=gm; S.joined=joined; S.roster=joinedNames();
   S.henyoTheme=ht; S.judgeTheme=jt; S.henyoCat=hc; S.playersEpoch=epoch;
   pushAll();
 }
@@ -1597,7 +1646,7 @@ function resetPlayers(){
   var used=(S.henyo&&S.henyo.usedByTheme)||{}, usedWords=(S.henyo&&S.henyo.usedWords)||[];
   var j=S.judgmental||{};
   S.playersEpoch=(S.playersEpoch||0)+1;
-  S.joined={}; S.roster=[]; S.phase="lobby";
+  S.joined={}; S.roster=[]; S.phase="lobby"; S.champion="";
   S.henyo=freshHenyo(); S.henyo.usedByTheme=used; S.henyo.usedWords=usedWords;
   S.judgmental=freshJudge();
   S.judgmental.qIdx=j.qIdx||0; S.judgmental.qTheme=j.qTheme||"common";
@@ -1606,7 +1655,7 @@ function resetPlayers(){
   if(myName){ myName=""; myEpoch=null; }
   if(dbRef){
     try{ dbRef.child("joined").remove(); }catch(e){}
-    dbUpdate({phase:S.phase,roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch});
+    dbUpdate({phase:S.phase,champion:"",roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch});
   }
   renderAll();
 }
@@ -1670,6 +1719,7 @@ function scoresHTML(limit){
   return '<div class="tv-scores">'+rows.map(function(r,i){ return '<div class="tv-score"><div class="n">'+(i===0?"👑 ":"") + esc(r.n)+'</div><div class="p">'+r.p+' pts</div></div>'; }).join("")+"</div>";
 }
 function bottomScoresHTML(){
+  sanitizeChampion();
   var all=sortedScores().filter(function(r){return r.p>0;});
   var totalPlayers=players().length;
   if(S.phase==="judgmental" && S.judgmental.revealed){
@@ -1708,10 +1758,11 @@ function pairBlocksHTML(h){
 }
 function stageHTML(){
   sanitizeHenyoWord();
+  sanitizeChampion(); /* stale/empty champion -> lobby, before paint */
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="champion"){
-    var top=sortedScores()[0];
-    return '<div class="tv-kicker">🏆 Champion 🏆</div><div class="confetti">🎉 ✨ 🏆 ✨ 🎉</div><div class="tv-big" style="color:var(--gold)">'+esc(top?top.n:"—")+'</div><p class="pair-names">'+(top?top.p+" points":"")+'</p>';
+    var winner=championWinner();
+    if(winner) return '<div class="tv-kicker">🏆 Champion 🏆</div><div class="confetti">🎉 ✨ 🏆 ✨ 🎉</div><div class="tv-big" style="color:var(--gold)">'+esc(winner.n)+'</div><p class="pair-names">'+winner.p+" points</p>";
   }
   if(S.phase==="scoreboard") return '<div class="tv-kicker">Scoreboard</div>'+scoresHTML(12);
   if(S.phase==="henyo"){
@@ -1770,11 +1821,15 @@ function stageHTML(){
   }
   /* lobby */
   return '<div class="tv-big"><span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span></div>'
-    + '<p class="muted" style="font-size:1.3rem;font-weight:800">'+players().length+' joined'
-    + (players().length?'<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>':"")+'</p>';
+    + '<p class="muted" style="font-size:1.3rem;font-weight:800">'
+    + (players().length
+        ? players().length+' joined<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>'
+        : 'Waiting for players… · 0 joined')
+    + '</p>';
 }
 function renderTVStages(){
   sanitizeHenyoWord();
+  sanitizeChampion();
   if(view!=="tv") return;
   var tv=document.getElementById("tv-stage"); if(tv) tv.innerHTML=stageHTML();
   var ts=document.getElementById("tv-scores"); if(ts) ts.innerHTML=bottomScoresHTML();
@@ -1788,6 +1843,7 @@ function renderTVStages(){
 }
 function renderHost(){
   sanitizeHenyoWord(); /* host preview included: stale secret replaced before it can paint */
+  sanitizeChampion();
   if(view!=="host") return;
   /* Host Controller is English-only: every bi()/biText()/questionHTML()/
      glossHTML() string built below (tabs are static-forced in
@@ -1903,9 +1959,12 @@ function renderHostInner(){
   }
   var rows=sortedScores();
   document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>Player</th><th style="text-align:right">Points</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">No players yet</p>';
+  var champBtn=document.getElementById("btn-champion");
+  if(champBtn) champBtn.disabled=!canCrownChampion();
 }
 function audienceMainHTMLInner(name){
   sanitizeHenyoWord();
+  sanitizeChampion();
   if(isGM(name)) return '<div class="card"><h2 style="text-align:center">🎛️ Game Master</h2></div>';
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="henyo"){
@@ -1968,7 +2027,7 @@ function audienceMainHTMLInner(name){
       + (myVote?'<p class="my-guess-line">Your guess: '+esc(myVote)+'</p>':"")
       + '<p class="muted" style="text-align:center;margin-top:10px">'+voteTotal()+' / '+expectedGuessers()+' guesses</p></div>';
   }
-  if(S.phase==="champion"){ var top=sortedScores()[0]; return '<div class="card"><h2 style="text-align:center">🏆 Champion: '+esc(top?top.n:"—")+'</h2></div>'; }
+  if(S.phase==="champion"){ var winner=championWinner(); if(winner) return '<div class="card"><h2 style="text-align:center">🏆 Champion: '+esc(winner.n)+'</h2><p class="muted" style="text-align:center">'+winner.p+' pts</p></div>'; }
   if(S.phase==="scoreboard"){ return '<div class="card"><h2 style="text-align:center">🏆 Scoreboard</h2>'+scoresHTML(12)+'</div>'; }
   return '<div class="card"><h2 style="text-align:center">🎉 You\'re in!</h2><p class="muted" style="text-align:center">'+players().length+' joined</p></div>';
 }
@@ -1977,6 +2036,7 @@ function audienceMainHTML(name){
 }
 function renderAudience(){
   sanitizeHenyoWord();
+  sanitizeChampion();
   if(view!=="aud") return;
   var join=document.getElementById("aud-join"), play=document.getElementById("aud-play");
   if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden"); return; }
@@ -2044,7 +2104,7 @@ document.getElementById("gm-name").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ e.preventDefault(); setGM(e.target.value); e.target.blur(); }
 });
 document.getElementById("btn-reset-players").onclick=function(){ handleResetPlayersTap(); };
-document.getElementById("btn-show-lobby").onclick=function(){ S.phase="lobby"; dbSet("phase","lobby"); renderAll(); };
+document.getElementById("btn-show-lobby").onclick=function(){ S.phase="lobby"; S.champion=""; if(dbRef) dbUpdate({phase:"lobby",champion:""}); renderAll(); };
 document.getElementById("btn-goto-henyo").onclick=function(){ if(S.henyo.status!=="playing" && !henyoEnded()) henyoReady(false); else S.phase="henyo"; gotoTab("henyo"); pushAll(); };
 document.getElementById("joined-chips").addEventListener("click",function(e){
   var b=e.target.closest("[data-unjoin]"); if(!b) return; var n=b.getAttribute("data-unjoin");
@@ -2085,8 +2145,8 @@ document.getElementById("judge-answer-grid").addEventListener("click",function(e
 });
 
 /* host: scores */
-document.getElementById("btn-champion").onclick=function(){ S.phase="champion"; dbSet("phase","champion"); renderAll(); };
-document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; dbSet("phase","scoreboard"); renderAll(); };
+document.getElementById("btn-champion").onclick=function(){ crownChampion(); };
+document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; S.champion=""; if(dbRef) dbUpdate({phase:"scoreboard",champion:""}); renderAll(); };
 document.getElementById("btn-reset").onclick=function(){ handleResetTap(); };
 var btnResetGlobal=document.getElementById("btn-reset-global"); if(btnResetGlobal) btnResetGlobal.onclick=function(){ handleResetTap(); };
 
