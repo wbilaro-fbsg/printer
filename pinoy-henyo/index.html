@@ -212,6 +212,11 @@
   .judge-result .jr-correct{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.5rem;color:var(--gold)}
   .judge-live-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
   .judge-live-list .chip{padding:8px 12px}
+  .correct-dots{color:var(--green);letter-spacing:.12em;white-space:nowrap}
+  .judge-progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 2px}
+  .judge-progress .chip{padding:8px 12px}
+  .judge-meta{text-align:center;font-weight:900;color:var(--cyan);margin:4px 0 8px}
+  table.scores td.correct{text-align:right;white-space:nowrap}
   .my-guess-line{text-align:center;font-weight:900;font-size:1.08rem;background:rgba(255,46,136,.14);border:1px solid var(--pink);border-radius:14px;padding:12px;margin:12px 0 0}
   .result-line{text-align:center;font-weight:900;font-size:1.15rem;line-height:1.55;margin:8px 0}
   .result-line.win{color:var(--green);font-size:1.35rem}
@@ -480,7 +485,8 @@
       <div class="card">
         <h2>⚖️ Bawal Judgmental</h2>
         <div class="cat-row"><strong>Theme</strong><div class="seg" role="group" aria-label="Judgmental theme"><button type="button" data-judgetheme="common">Most Common</button><button type="button" data-judgetheme="birthday">Birthday</button><button type="button" data-judgetheme="christmas">Christmas &amp; New Year</button><button type="button" data-judgetheme="cny">Chinese New Year</button><button type="button" data-judgetheme="summer">Summer</button><button type="button" data-judgetheme="travel">Vacation &amp; Travel</button><button type="button" data-judgetheme="country">Country</button><button type="button" data-judgetheme="mix">Mix — All Themes</button></div></div>
-                <p class="muted" id="judge-counter" style="margin:6px 0"></p>
+                <p class="muted" id="judge-counter" style="margin:6px 0;font-weight:900;color:var(--cyan)"></p>
+        <div class="judge-progress" id="judge-progress" aria-label="Correct answers"></div>
         <div class="secret-word" id="host-question" style="font-size:1.5rem;border-color:var(--pink);color:var(--ink)">—</div>
         <p class="muted" id="judge-votes-info" style="text-align:center;font-size:1.05rem">0 / 0 guesses</p>
         <div class="judge-live-list" id="judge-live-list"></div>
@@ -504,6 +510,7 @@
         <div id="host-scores"></div>
         <div class="row" style="margin-top:14px">
           <button class="bigbtn btn-gold" id="btn-champion">👑 Champion</button>
+          <button class="bigbtn btn-green hidden" id="btn-judge-newset" type="button">↺ New Bawal Set</button>
           <button class="bigbtn btn-ghost" id="btn-show-scores">Scoreboard</button>
           <button class="bigbtn btn-red" id="btn-reset">↺ Reset Game</button>
         </div>
@@ -981,8 +988,15 @@ var DB_PATH = "pinoy-henyo-judgmental/state";
 
 /* ================= STATE ================= */
 function freshHenyo(){ return {status:"idle", word:"", category:"", guesser:"", answerer:"", timeLeft:120, running:false, guessCount:0, revealed:false, wordIdx:-1, usedWords:[], wordTheme:"", usedByTheme:{}}; }
-function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false, seen:[], qTheme:"common", seenByTheme:{}}; }
-function defaultState(){ return { phase:"lobby", champion:"", roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all" }; }
+/* Bawal Judgmental set: 10 questions max, first to 5 correct wins.
+   qNum = current question in the set (0 = not started, display 1/10);
+   correctCounts tracks correct guesses per player, separate from the
+   shared points score (a correct guess still earns +2 shared points).
+   finished/champions record the end of a set; champions may hold two
+   or more names on a tie, or none when all finish on zero correct. */
+var JUDGE_MAX_Q=10, JUDGE_WIN_CORRECT=5;
+function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false, seen:[], qTheme:"common", seenByTheme:{}, qNum:0, correctCounts:{}, finished:false, champions:[]}; }
+function defaultState(){ return { phase:"lobby", champion:"", champions:[], roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all" }; }
 var S = defaultState();
 var view = "entry";           // entry | tv | host | aud
 var gameContext = "";         // "" | "henyo" | "bawal" — entry-point label only; players/scores/Firebase state stay shared
@@ -1322,37 +1336,137 @@ function statusText(st){
 function guessWord(c){ return c+" guess"+(c===1?"":"es"); }
 function mostGuessedText(){ var mg=mostGuessed(); if(!mg.names.length) return ""; return mg.names.map(esc).join(" &amp; ")+" ("+guessWord(mg.c)+(mg.names.length>1?" "+"each":"")+")"; }
 
-/* Champion guard — the Champion screen may show ONLY a winner the host
-   actually crowned (S.champion, written together with the phase in one
-   update) who is still a joined player (GM excluded) with points on
-   the board. A stale/empty champion state — phase "champion" with no
-   winner name, nobody joined, the winner no longer joined, or no
-   points — is sanitised back to the lobby before paint on every
-   surface (TV, host, phones). The host also writes it back once so
-   shared state converges; TV and phones only fix their own paint and
-   never write game phase. */
-function championWinner(){
-  var name=String(S.champion==null?"":S.champion).trim().replace(/\s+/g," ");
-  if(!name) return null;
-  var found=null;
-  sortedScores().forEach(function(r){ if(sameName(r.n,name)) found=r; });
-  if(!found || !(found.p>0)) return null;
+/* ---- Bawal set: counter, correct counts, finish ---- */
+function normalizeNameArray(v){
+  var raw=Array.isArray(v)?v:(v&&typeof v==="object"?Object.keys(v).sort().map(function(k){return v[k];}):[]);
+  var out=[], seen={};
+  raw.forEach(function(n){
+    var name=String(n==null?"":n).trim().replace(/\s+/g," "), key=normName(name);
+    if(key&&!seen[key]){ seen[key]=1; out.push(name); }
+  });
+  return out;
+}
+/* Sanitise the set fields on every sync/render. This NEVER crowns a
+   champion by itself: stale counts/counters are only clamped into
+   range, and a set ends only at a reveal (or skipping question 10).
+   A mid-game state saved before this rule existed has no qNum (or
+   qNum 0 while a question is live): its counter is derived from the
+   questions already seen in the theme, capped at 10, and correct
+   counts simply default to 0. */
+function sanitizeJudgeSet(){
+  var j=S.judgmental; if(!j) return;
+  if(!j.correctCounts||typeof j.correctCounts!=="object"||Array.isArray(j.correctCounts)) j.correctCounts={};
+  var counts={};
+  Object.keys(j.correctCounts).forEach(function(k){
+    var name=String(k).trim().replace(/\s+/g," ");
+    var v=Math.floor(Number(j.correctCounts[k]));
+    if(!normName(name)||!isFinite(v)) return;
+    v=Math.max(0,Math.min(JUDGE_WIN_CORRECT,v));
+    var existing=null;
+    Object.keys(counts).forEach(function(x){ if(sameName(x,name)) existing=x; });
+    if(existing) counts[existing]=Math.max(counts[existing],v); else counts[name]=v;
+  });
+  j.correctCounts=counts;
+  if(typeof j.qNum!=="number"||!isFinite(j.qNum)) j.qNum=null;
+  if(j.qNum===null||(j.qNum===0&&(j.active||j.revealed))){
+    var seenCount=Array.isArray(j.seen)?j.seen.length:0;
+    j.qNum=(j.active||j.revealed||S.phase==="judgmental")?Math.max(1,Math.min(JUDGE_MAX_Q,seenCount||1)):0;
+  }
+  j.qNum=Math.max(0,Math.min(JUDGE_MAX_Q,Math.floor(j.qNum)));
+  j.finished=!!j.finished;
+  j.champions=j.finished?normalizeNameArray(j.champions):[];
+  S.champions=normalizeNameArray(S.champions);
+}
+function displayQNum(){
+  var q=(S.judgmental&&typeof S.judgmental.qNum==="number")?S.judgmental.qNum:0;
+  return Math.max(1,Math.min(JUDGE_MAX_Q,q||1));
+}
+function judgeCounterText(){ return "Question "+displayQNum()+"/"+JUDGE_MAX_Q; }
+function correctCount(name){
+  var counts=(S.judgmental&&S.judgmental.correctCounts)||{}, found=0;
+  Object.keys(counts).forEach(function(k){
+    if(sameName(k,name)){ var v=Math.floor(Number(counts[k])); if(isFinite(v)) found=Math.max(0,Math.min(JUDGE_WIN_CORRECT,v)); }
+  });
   return found;
 }
-function canCrownChampion(){ var top=sortedScores()[0]; return !!top && top.p>0; }
+function correctDots(name){
+  var c=correctCount(name), out="";
+  for(var i=0;i<JUDGE_WIN_CORRECT;i++) out+=(i<c?"●":"○");
+  return out;
+}
+function correctProgressText(name){ return correctDots(name)+" "+correctCount(name)+"/"+JUDGE_WIN_CORRECT; }
+function correctProgressHTML(name){
+  return '<span class="correct-dots" aria-label="'+correctCount(name)+' of '+JUDGE_WIN_CORRECT+' correct">'+correctDots(name)+'</span> '+correctCount(name)+"/"+JUDGE_WIN_CORRECT;
+}
+/* Who wins a finished set: everyone on 5 correct (a tie shares it);
+   otherwise, once question 10 is done, the highest correct count
+   wins (tie shares); all zero correct = no champion. GM excluded. */
+function judgeFinishChampions(){
+  var rows=players().map(function(n){ return {n:n,c:correctCount(n)}; });
+  var reached=rows.filter(function(r){ return r.c>=JUDGE_WIN_CORRECT; });
+  if(reached.length) return reached.map(function(r){ return r.n; });
+  if(displayQNum()>=JUDGE_MAX_Q){
+    var best=0; rows.forEach(function(r){ if(r.c>best) best=r.c; });
+    if(best>0) return rows.filter(function(r){ return r.c===best; }).map(function(r){ return r.n; });
+  }
+  return [];
+}
+function finishJudgeSet(){
+  var j=S.judgmental;
+  j.finished=true;
+  j.champions=judgeFinishChampions();
+  S.champions=j.champions.slice();
+  S.champion=j.champions.length?j.champions[0]:"";
+  S.phase=j.champions.length?"champion":"lobby";
+  return j.champions;
+}
+
+/* Champion guard — the Champion screen may show ONLY winner(s) the
+   host actually crowned (S.champions/S.champion, written together
+   with the phase in one update; a Bawal set finish writes them at
+   reveal) who are still joined players (GM excluded) with points or
+   correct answers on the board. A stale/empty champion state — phase
+   "champion" with no winner name, nobody joined, the winner no
+   longer joined, or nothing scored — is sanitised back to the lobby
+   before paint on every surface (TV, host, phones). The host also
+   writes it back once so shared state converges; TV and phones only
+   fix their own paint and never write game phase. */
+function championWinners(){
+  var names=normalizeNameArray(S.champions);
+  if(!names.length && String(S.champion==null?"":S.champion).trim()) names=[String(S.champion).trim().replace(/\s+/g," ")];
+  var rows=sortedScores(), out=[];
+  names.forEach(function(name){
+    rows.forEach(function(r){
+      if(sameName(r.n,name)&&(r.p>0||correctCount(r.n)>0)&&!out.some(function(x){return sameName(x.n,r.n);})) out.push(r);
+    });
+  });
+  return out;
+}
+function championWinner(){ var w=championWinners(); return w.length?w[0]:null; }
+function canCrownChampion(){
+  var j=S.judgmental;
+  if(j&&j.finished&&normalizeNameArray(j.champions).some(function(n){ return players().some(function(x){return sameName(x,n);})&&correctCount(n)>0; })) return true;
+  var top=sortedScores()[0]; return !!top && top.p>0;
+}
 var lastChampionSanitizedSig="";
 function sanitizeChampion(){
   if(S.phase!=="champion"){
-    if(S.champion) S.champion=""; /* a winner name only lives on the Champion screen */
+    if(S.champion) S.champion=""; /* winner names only live on the Champion screen */
+    if(normalizeNameArray(S.champions).length) S.champions=[];
     lastChampionSanitizedSig="";
     return false;
   }
-  if(championWinner()){ lastChampionSanitizedSig=""; return false; }
-  var sig="champion|"+String(S.champion||"")+"|"+players().join(",");
-  S.phase="lobby"; S.champion="";
+  var winners=championWinners();
+  if(winners.length){
+    S.champions=winners.map(function(r){ return r.n; });
+    S.champion=winners[0].n;
+    lastChampionSanitizedSig=""; return false;
+  }
+  var sig="champion|"+String(S.champion||"")+"|"+normalizeNameArray(S.champions).join(",")+"|"+players().join(",");
+  S.phase="lobby"; S.champion=""; S.champions=[];
   if(dbRef && view==="host" && sig!==lastChampionSanitizedSig){
     lastChampionSanitizedSig=sig;
-    dbUpdate({phase:"lobby",champion:""});
+    dbUpdate({phase:"lobby",champion:"",champions:[]});
   }
   return true;
 }
@@ -1390,6 +1504,7 @@ function sanitizePlayers(){
     if(Array.isArray(j.winners)) j.winners=j.winners.filter(function(n){ return players().some(function(x){return sameName(x,n);}); });
   }
   if(hostCorrectAnswer && !players().some(function(n){return sameName(n,hostCorrectAnswer);})) hostCorrectAnswer="";
+  sanitizeJudgeSet();
   sanitizeChampion();
 }
 
@@ -1444,6 +1559,8 @@ function initFirebase(){
         if(!Array.isArray(S.judgmental.seen)) S.judgmental.seen=[];
         delete S.lang; delete S.judgeCat; delete S.theme; /* legacy settings ignored */
         S.champion=(typeof S.champion==="string")?canonicalName(S.champion):"";
+        S.champions=normalizeNameArray(S.champions).map(function(n){ return canonicalName(n); });
+        if(v.judgmental && !("qNum" in v.judgmental)) S.judgmental.qNum=null; /* pre-rule set: counter derived in sanitizeJudgeSet */
         if(!validTheme(S.henyoTheme)) S.henyoTheme="common";
         if(!validTheme(S.judgeTheme)) S.judgeTheme="common";
         if(["all","Food","Animals","Things","Actions"].indexOf(S.henyoCat)<0) S.henyoCat="all";
@@ -1488,7 +1605,7 @@ function pushAll(){
   /* Field update, never a whole-state set: a device holding a stale copy
      can no longer clobber the
      joined-presence list when it pushes a game action. */
-  sanitizePlayers(); try{ dbRef.update({phase:S.phase,champion:S.champion||"",roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch||0}); }catch(e){}
+  sanitizePlayers(); try{ dbRef.update({phase:S.phase,champion:S.champion||"",champions:S.champions||[],roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch||0}); }catch(e){}
   renderAll();
 }
 
@@ -1590,7 +1707,9 @@ function markSeen(idx){
   j.seen=seen;
 }
 function judgeAsk(){
-  var j=S.judgmental; if(j.revealed) return false;
+  var j=S.judgmental; if(j.revealed||j.finished) return false;
+  sanitizeJudgeSet();
+  if(!j.qNum) j.qNum=1;
   S.phase="judgmental"; j.active=true; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.scored=false; j.votes={};
   markSeen(j.qIdx);
   pushAll(); return true;
@@ -1636,33 +1755,74 @@ function setHenyoCat(cat){
 }
 /* Host-local only: no dbSet, no shared state — see hostCorrectAnswer above. */
 function judgeSetCorrect(name){
-  if(S.judgmental.revealed) return;
+  if(S.judgmental.revealed||S.judgmental.finished) return;
   var canon=name?canonicalName(name):"";
   hostCorrectAnswer=(canon && players().some(function(n){return sameName(n,canon);}))?canon:"";
   renderAll();
 }
 function judgeReveal(){
-  var j=S.judgmental; if(j.revealed) return false;
+  var j=S.judgmental; if(j.revealed||j.finished) return false;
   if(judgeRevealBlockers().length){ renderAll(); return false; }
-  /* Publish the correct answer only now, together with the winners. */
+  sanitizeJudgeSet();
+  if(!j.qNum) j.qNum=1;
+  /* Publish the correct answer only now, together with the winners.
+     Awards happen once only (scored flag): +2 shared points and +1
+     correct count per winner. */
   j.correctAnswer=hostCorrectAnswer; j.revealed=true; S.phase="judgmental";
   j.winners=judgeWinners(); j.winner=""; hostCorrectAnswer="";
   if(!j.scored){
     j.scored=true;
-    j.winners.forEach(function(n){ S.scores[n]=(S.scores[n]||0)+2; });
+    j.winners.forEach(function(n){
+      S.scores[n]=(S.scores[n]||0)+2;
+      j.correctCounts[n]=Math.min(JUDGE_WIN_CORRECT,correctCount(n)+1);
+    });
   }
+  /* First to 5 correct wins at once; question 10 ends the set either
+     way (highest correct wins, all zero = no champion, lobby). */
+  if(judgeFinishChampions().length||j.qNum>=JUDGE_MAX_Q) finishJudgeSet();
   pushAll(); return true;
 }
-function judgeNext(){ var j=S.judgmental; hostCorrectAnswer=""; drawNextQuestion(); j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false; S.phase="judgmental"; pushAll(); }
+function judgeNext(){
+  var j=S.judgmental; if(j.finished) return false;
+  sanitizeJudgeSet();
+  hostCorrectAnswer="";
+  if(j.qNum>=JUDGE_MAX_Q){
+    /* Skipping the reveal on question 10 still ends the set. */
+    j.active=false; j.votes={};
+    finishJudgeSet(); pushAll(); return true;
+  }
+  drawNextQuestion();
+  if(j.qNum>=1) j.qNum=Math.min(JUDGE_MAX_Q,j.qNum+1);
+  j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false; S.phase="judgmental"; pushAll(); return true;
+}
+/* Fresh Bawal set after a finish: counter and correct counts clear,
+   shared points and players stay, a new question is drawn ready to ask. */
+function judgeNewSet(){
+  var j=S.judgmental; hostCorrectAnswer="";
+  j.qNum=0; j.correctCounts={}; j.finished=false; j.champions=[];
+  drawNextQuestion();
+  j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false;
+  S.champion=""; S.champions=[]; S.phase="judgmental";
+  pushAll(); return true;
+}
 /* Crown the current top scorer. With nobody joined or no points on the
    board there is no champion to show, so the phase never flips. Phase
    and winner name are written in ONE update, so no surface can ever
    paint a Champion screen without its winner. */
 function crownChampion(){
+  var j=S.judgmental;
+  if(j&&j.finished&&normalizeNameArray(j.champions).length){
+    /* A finished Bawal set crowns its own champion(s), ties included. */
+    S.champions=normalizeNameArray(j.champions).filter(function(n){ return players().some(function(x){return sameName(x,n);}); });
+    if(!S.champions.length){ sanitizeChampion(); renderAll(); return false; }
+    S.champion=S.champions[0]; S.phase="champion";
+    if(dbRef) dbUpdate({phase:"champion",champion:S.champion,champions:S.champions});
+    renderAll(); return true;
+  }
   var top=sortedScores()[0];
   if(!top || !(top.p>0)){ sanitizeChampion(); renderAll(); return false; }
-  S.champion=top.n; S.phase="champion";
-  if(dbRef) dbUpdate({phase:"champion",champion:S.champion});
+  S.champion=top.n; S.champions=[top.n]; S.phase="champion";
+  if(dbRef) dbUpdate({phase:"champion",champion:S.champion,champions:S.champions});
   renderAll(); return true;
 }
 function resetGame(){
@@ -1680,7 +1840,7 @@ function resetPlayers(){
   var used=(S.henyo&&S.henyo.usedByTheme)||{}, usedWords=(S.henyo&&S.henyo.usedWords)||[];
   var j=S.judgmental||{};
   S.playersEpoch=(S.playersEpoch||0)+1;
-  S.joined={}; S.roster=[]; S.phase="lobby"; S.champion="";
+  S.joined={}; S.roster=[]; S.phase="lobby"; S.champion=""; S.champions=[];
   S.henyo=freshHenyo(); S.henyo.usedByTheme=used; S.henyo.usedWords=usedWords;
   S.judgmental=freshJudge();
   S.judgmental.qIdx=j.qIdx||0; S.judgmental.qTheme=j.qTheme||"common";
@@ -1689,7 +1849,7 @@ function resetPlayers(){
   if(myName){ myName=""; myEpoch=null; }
   if(dbRef){
     try{ dbRef.child("joined").remove(); }catch(e){}
-    dbUpdate({phase:S.phase,champion:"",roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch});
+    dbUpdate({phase:S.phase,champion:"",champions:[],roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,playersEpoch:S.playersEpoch});
   }
   renderAll();
 }
@@ -1742,7 +1902,7 @@ function handleResetTap(){
 /* audience actions */
 function castVote(choice){
   if(!myName || isGM(myName)) return;
-  if(S.judgmental.revealed || !S.judgmental.active) return;
+  if(S.judgmental.revealed || S.judgmental.finished || !S.judgmental.active) return;
   if(!players().some(function(n){return sameName(n,choice);})) return;
   S.judgmental.votes[fbKey(myName)]=choice; dbSet("judgmental/votes/"+fbKey(myName), choice); renderAll();
 }
@@ -1750,28 +1910,35 @@ function castVote(choice){
 function scoresHTML(limit){
   var rows=sortedScores().filter(function(r){return r.p>0;}).slice(0,limit||8);
   if(!rows.length) return '<p class="muted" style="text-align:center">No scores yet</p>';
-  return '<div class="tv-scores">'+rows.map(function(r,i){ return '<div class="tv-score"><div class="n">'+(i===0?"👑 ":"") + esc(r.n)+'</div><div class="p">'+r.p+' pts</div></div>'; }).join("")+"</div>";
+  var showCorrect=S.phase==="judgmental"||S.judgmental.finished||rows.some(function(r){ return correctCount(r.n)>0; });
+  return '<div class="tv-scores">'+rows.map(function(r,i){ return '<div class="tv-score"><div class="n">'+(i===0?"👑 ":"") + esc(r.n)+'</div><div class="p">'+r.p+' pts</div>'+(showCorrect?'<div>'+correctProgressHTML(r.n)+'</div>':"")+'</div>'; }).join("")+"</div>";
 }
 function bottomScoresHTML(){
+  sanitizeJudgeSet();
   sanitizeChampion();
   var all=sortedScores().filter(function(r){return r.p>0;});
   var totalPlayers=players().length;
-  if(S.phase==="judgmental" && S.judgmental.revealed){
-    var winners=judgeWinners();
-    if(winners.length){
-      var winChips=winners.slice(0,6).map(function(n){
-        var pts=0; sortedScores().forEach(function(r){ if(sameName(r.n,n)) pts=r.p; });
-        return '<span class="tv-score-chip gained"><span class="n">🏆 '+esc(n)+'</span><span class="gain">+2</span><span class="p">'+pts+' pts</span></span>';
-      }).join("");
-      var rest=all.filter(function(r){ return !winners.some(function(w){return sameName(w,r.n);}); }).slice(0,Math.max(0,5-Math.min(winners.length,6)));
-      var restChips=rest.map(function(r){ return '<span class="tv-score-chip"><span class="n">'+esc(r.n)+'</span><span class="p">'+r.p+' pts</span></span>'; }).join("");
-      var extra=winners.length>6?'<span class="tv-score-more">+'+(winners.length-6)+' more</span>':"";
-      return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 +2</span>'+winChips+extra+restChips+'<span class="tv-score-more">'+totalPlayers+' joined</span></div>';
-    }
+  var j=S.judgmental;
+  var bawalStrip=S.phase==="judgmental"||(j.finished&&(S.phase==="champion"||S.phase==="lobby"));
+  if(bawalStrip&&totalPlayers){
+    var winners=(S.phase==="judgmental"&&j.revealed)?judgeWinners():[];
+    var rows=players().map(function(n){
+      var pts=0; sortedScores().forEach(function(r){ if(sameName(r.n,n)) pts=r.p; });
+      return {n:n,p:pts,c:correctCount(n)};
+    }).sort(function(a,b){ return b.c-a.c||b.p-a.p||a.n.localeCompare(b.n); });
+    var chips=rows.map(function(r){
+      var gained=winners.some(function(w){ return sameName(w,r.n); });
+      return '<span class="tv-score-chip'+(gained?" gained":"")+'"><span class="n">'+(gained?"🏆 ":"")+esc(r.n)+'</span>'
+        +(gained?'<span class="gain">+2</span>':"")
+        +'<span>'+correctProgressHTML(r.n)+'</span><span class="p">'+r.p+' pts</span></span>';
+    }).join("");
+    return '<div class="tv-score-strip"><span class="tv-score-strip-label">✅ '+judgeCounterText()+'</span>'+chips+'<span class="tv-score-more">'+totalPlayers+' joined</span></div>';
   }
   if(!all.length) return '<p class="tv-bottom-empty">🏆 Scores · '+totalPlayers+' joined</p>';
   var show=(S.phase==="scoreboard"||S.phase==="champion")?all.slice(0,10):all.slice(0,5);
-  var chips=show.map(function(r,i){ return '<span class="tv-score-chip"><span class="n">'+(i===0?"👑 ":"")+esc(r.n)+'</span><span class="p">'+r.p+' pts</span></span>'; }).join("");
+  var chips=show.map(function(r,i){ return '<span class="tv-score-chip"><span class="n">'+(i===0?"👑 ":"")+esc(r.n)+'</span>'
+    +(correctCount(r.n)?'<span>'+correctProgressHTML(r.n)+'</span>':"")
+    +'<span class="p">'+r.p+' pts</span></span>'; }).join("");
   var more=all.length>show.length?'<span class="tv-score-more">+'+(all.length-show.length)+' more · '+totalPlayers+' joined</span>':'<span class="tv-score-more">'+totalPlayers+' joined</span>';
   return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 Top '+show.length+'</span>'+chips+more+'</div>';
 }
@@ -1796,7 +1963,9 @@ function lobbyHTML(){
     : gameContext==="bawal"
       ? '<span style="color:var(--cyan)">⚖️ Bawal Judgmental</span>'
       : '<span style="color:var(--gold)">Pinoy Henyo</span> + <span style="color:var(--cyan)">Bawal Judgmental</span>';
+  var noChampion=S.judgmental.finished&&!normalizeNameArray(S.judgmental.champions).length;
   return '<div class="tv-big">'+lobbyTitle+'</div>'
+    + (noChampion?'<div class="tv-winners">No champion · '+judgeCounterText()+'</div>':"")
     + '<p class="muted" style="font-size:1.3rem;font-weight:800">'
     + (players().length
         ? players().length+' joined<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>'
@@ -1805,14 +1974,26 @@ function lobbyHTML(){
 }
 function stageHTML(){
   sanitizeHenyoWord();
+  sanitizeJudgeSet();
   sanitizeChampion(); /* stale/empty champion -> lobby, before paint */
   /* Nobody joined: TV waits in the lobby whatever stale phase/question
      is saved. Question and round screens need at least 1 player. */
   if(!players().length) return lobbyHTML();
   var h=S.henyo, j=S.judgmental;
   if(S.phase==="champion"){
-    var winner=championWinner();
-    if(winner) return '<div class="tv-kicker">🏆 Champion 🏆</div><div class="confetti">🎉 ✨ 🏆 ✨ 🎉</div><div class="tv-big" style="color:var(--gold)">'+esc(winner.n)+'</div><p class="pair-names">'+winner.p+" points</p>";
+    var champRows=championWinners();
+    if(champRows.length){
+      var champNames=champRows.map(function(r){ return esc(r.n); }).join(" &amp; ");
+      var champLines=champRows.map(function(r){
+        return esc(r.n)+(j.finished||correctCount(r.n)?' · '+correctProgressHTML(r.n):"")+' · '+r.p+' pts';
+      }).join("<br>");
+      var revealLine=(j.finished&&j.revealed&&j.correctAnswer)
+        ? '<p class="tv-q-small">✅ Correct answer: <b style="color:var(--gold)">'+esc(j.correctAnswer)+'</b></p>' : "";
+      return '<div class="tv-kicker">🏆 '+(champRows.length>1?"Champions":"Champion")+' 🏆'+(j.finished?' · '+judgeCounterText():"")+'</div>'
+        + '<div class="confetti">🎉 ✨ 🏆 ✨ 🎉</div>'
+        + '<div class="tv-big" style="color:var(--gold)">'+champNames+'</div>'
+        + '<p class="pair-names">'+champLines+'</p>'+revealLine;
+    }
   }
   if(S.phase==="scoreboard") return '<div class="tv-kicker">Scoreboard</div>'+scoresHTML(12);
   if(S.phase==="henyo"){
@@ -1831,7 +2012,7 @@ function stageHTML(){
   if(S.phase==="judgmental"){
     var total=voteTotal(), expected=expectedGuessers(), rows=guessRows(), mg=mostGuessed();
     var q=questionHTML(j.qIdx);
-    var kicker='<div class="tv-kicker">⚖️ Bawal Judgmental · '+esc(themeLabel(judgeTheme()))+'</div>';
+    var kicker='<div class="tv-kicker">⚖️ Bawal Judgmental · '+esc(themeLabel(judgeTheme()))+' · '+judgeCounterText()+'</div>';
     if(j.revealed){
       if(!j.correctAnswer){
         return kicker+'<div class="tv-q-small">'+q+'</div>'
@@ -1909,7 +2090,7 @@ function renderHostInner(){
   var joined=players();
   document.getElementById("joined-count").textContent=joined.length;
   document.getElementById("joined-chips").innerHTML=joined.length
-    ? joined.map(function(n){ return '<span class="chip">📱 '+esc(n)+'<button data-unjoin="'+esc(n)+'" aria-label="Remove '+esc(n)+'">✕</button></span>'; }).join("")
+    ? joined.map(function(n){ return '<span class="chip">📱 '+esc(n)+' '+correctProgressHTML(n)+'<button data-unjoin="'+esc(n)+'" aria-label="Remove '+esc(n)+'">✕</button></span>'; }).join("")
     : '<span class="muted">No players yet</span>';
   var gmInp=document.getElementById("gm-name");
   if(gmInp && document.activeElement!==gmInp) gmInp.value=S.gm||"";
@@ -1962,8 +2143,12 @@ function renderHostInner(){
     if(!hostCorrectAnswer && players().some(function(n){return sameName(n,jj.correctAnswer);})) hostCorrectAnswer=jj.correctAnswer;
     jj.correctAnswer=""; dbSet("judgmental/correctAnswer","");
   }
-  var jpool=judgePool(), poolPos=(jj.qTheme===judgeTheme())?jpool.indexOf(jj.qIdx):-1;
-  document.getElementById("judge-counter").textContent=(poolPos>=0?(poolPos+1):"—")+" / "+jpool.length;
+  sanitizeJudgeSet();
+  document.getElementById("judge-counter").textContent=judgeCounterText();
+  var jProg=document.getElementById("judge-progress");
+  if(jProg) jProg.innerHTML=players().length
+    ? players().map(function(n){ return '<span class="chip">'+esc(n)+' '+correctProgressHTML(n)+'</span>'; }).join("")
+    : '<span class="muted">No players yet</span>';
   document.getElementById("host-question").innerHTML=questionHTML(jj.qIdx);
   document.getElementById("judge-votes-info").textContent=voteTotal()+" / "+expectedGuessers()+" guesses";
   var liveRows=guessRows();
@@ -1972,7 +2157,7 @@ function renderHostInner(){
     : '<span class="muted">No guesses yet</span>';
   document.getElementById("judge-answer-grid").innerHTML=players().map(function(n){
     var picked=sameName(n,pendingCorrect());
-    return '<button type="button" data-correct="'+esc(n)+'" class="'+(picked?"picked":"")+'"'+(jj.revealed?" disabled":"")+' aria-pressed="'+(picked?"true":"false")+'">'+esc(n)+(picked?" ✓":"")+'</button>';
+    return '<button type="button" data-correct="'+esc(n)+'" class="'+(picked?"picked":"")+'"'+(jj.revealed||jj.finished?" disabled":"")+' aria-pressed="'+(picked?"true":"false")+'">'+esc(n)+(picked?" ✓":"")+'</button>';
   }).join("");
   document.getElementById("judge-answer-info").innerHTML=pendingCorrect()
     ? 'Correct: <b style="color:var(--green)">'+esc(pendingCorrect())+'</b>'
@@ -1985,13 +2170,29 @@ function renderHostInner(){
   } else {
     jWarn.classList.add("hidden"); jWarn.style.display="none"; jWarn.innerHTML="";
   }
-  document.getElementById("btn-judge-reveal").disabled=jj.revealed||jBlockers.length>0;
+  document.getElementById("btn-judge-reveal").disabled=jj.revealed||jj.finished||jBlockers.length>0;
   var askBtn=document.getElementById("btn-judge-start");
-  askBtn.disabled=jj.revealed||jj.active;
+  askBtn.disabled=jj.revealed||jj.active||jj.finished;
   askBtn.textContent=jj.active?"▶ Guessing open":"▶ Ask Question";
-  document.getElementById("btn-judge-next").textContent="Next Question →";
+  var nextBtn=document.getElementById("btn-judge-next");
+  nextBtn.disabled=false;
+  nextBtn.textContent=jj.finished?"↺ New Set":"Next Question →";
   var jResult=document.getElementById("judge-result");
-  if(jj.revealed){
+  if(jj.finished){
+    var finChamps=normalizeNameArray(jj.champions);
+    var finWinners=judgeWinners(), finMg=mostGuessed();
+    jResult.innerHTML='<div class="judge-result">'
+      + (jj.revealed&&jj.correctAnswer
+          ? '<div>✅ CORRECT ANSWER</div><div class="jr-correct">'+esc(jj.correctAnswer)+'</div>'
+            + (finWinners.length?'<div>🏆 <b>Winners +2:</b> '+finWinners.map(esc).join(", ")+'</div>':'<div>😅 <b>No winner</b></div>')
+            + (finMg.names.length?'<div class="muted">Most guessed: '+mostGuessedText()+'</div>':"")
+          : "")
+      + (finChamps.length
+          ? '<div style="margin-top:8px">👑 <b>'+(finChamps.length>1?"Champions":"Champion")+':</b> '+finChamps.map(esc).join(" &amp; ")+'</div>'
+          : '<div style="margin-top:8px"><b>No champion</b></div>')
+      + '<div class="muted">'+judgeCounterText()+'</div>'
+      + '</div>';
+  } else if(jj.revealed){
     var jWinners=judgeWinners(), jMg=mostGuessed();
     jResult.innerHTML='<div class="judge-result">'
       + (jj.correctAnswer
@@ -2006,12 +2207,18 @@ function renderHostInner(){
     jResult.innerHTML="";
   }
   var rows=sortedScores();
-  document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>Player</th><th style="text-align:right">Points</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">No players yet</p>';
+  document.getElementById("host-scores").innerHTML = rows.length? '<table class="scores"><tr><th>Player</th><th style="text-align:right">Correct</th><th style="text-align:right">Points</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="correct">'+correctProgressHTML(r.n)+'</td><td class="pts">'+r.p+'</td></tr>';}).join("")+"</table>" : '<p class="muted">No players yet</p>';
   var champBtn=document.getElementById("btn-champion");
   if(champBtn) champBtn.disabled=!canCrownChampion();
+  var newSetBtn=document.getElementById("btn-judge-newset");
+  if(newSetBtn) newSetBtn.classList.toggle("hidden",!jj.finished);
+}
+function judgeMetaHTML(name){
+  return '<p class="judge-meta">'+judgeCounterText()+' · '+correctProgressHTML(name)+'</p>';
 }
 function audienceMainHTMLInner(name){
   sanitizeHenyoWord();
+  sanitizeJudgeSet();
   sanitizeChampion();
   if(isGM(name)) return '<div class="card"><h2 style="text-align:center">🎛️ Game Master</h2></div>';
   var h=S.henyo, j=S.judgmental;
@@ -2051,12 +2258,12 @@ function audienceMainHTMLInner(name){
     if(j.revealed){
       var mine=myVoteFor(name);
       if(!j.correctAnswer){
-        return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2><p class="result-line">No winner</p><p class="result-line">Your guess: '+esc(mine||"—")+'</p></div>';
+        return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'+judgeMetaHTML(name)+'<p class="result-line">No winner</p><p class="result-line">Your guess: '+esc(mine||"—")+'</p></div>';
       }
       var iWon=!!mine && sameName(mine,j.correctAnswer);
       var winners=judgeWinners();
       var myPts=0; sortedScores().forEach(function(r){ if(sameName(r.n,name)) myPts=r.p; });
-      return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'
+      return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'+judgeMetaHTML(name)
         + '<p class="muted" style="text-align:center;margin-bottom:2px;font-weight:900">'+questionHTML(j.qIdx)+'</p>'
         + '<p class="result-line">✅ <b style="color:var(--gold)">'+esc(j.correctAnswer)+'</b></p>'
         + '<p class="result-line">Your guess: '+esc(mine||"—")+'</p>'
@@ -2065,18 +2272,33 @@ function audienceMainHTMLInner(name){
         + '<p class="result-line">Total: '+myPts+' pts</p></div>';
     }
     if(!j.active){
-      return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'
+      return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'+judgeMetaHTML(name)
         + '<p style="text-align:center;font-weight:900;font-size:1.2rem">'+questionHTML(j.qIdx)+'</p></div>';
     }
     var myVote=myVoteFor(name);
-    return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'
+    return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'+judgeMetaHTML(name)
       + '<p style="text-align:center;font-weight:900;font-size:1.2rem">'+questionHTML(j.qIdx)+'</p>'
       + '<div class="vote-grid">'+players().map(function(n){ return '<button data-vote="'+esc(n)+'" class="'+(sameName(myVote,n)?"picked":"")+'" aria-pressed="'+(sameName(myVote,n)?"true":"false")+'">'+esc(n)+(sameName(myVote,n)?" ✓":"")+'</button>'; }).join("")+'</div>'
       + (myVote?'<p class="my-guess-line">Your guess: '+esc(myVote)+'</p>':"")
       + '<p class="muted" style="text-align:center;margin-top:10px">'+voteTotal()+' / '+expectedGuessers()+' guesses</p></div>';
   }
-  if(S.phase==="champion"){ var winner=championWinner(); if(winner) return '<div class="card"><h2 style="text-align:center">🏆 Champion: '+esc(winner.n)+'</h2><p class="muted" style="text-align:center">'+winner.p+' pts</p></div>'; }
+  if(S.phase==="champion"){
+    var champRows=championWinners();
+    if(champRows.length){
+      var champNames=champRows.map(function(r){ return esc(r.n); }).join(" &amp; ");
+      var champLines=champRows.map(function(r){ return esc(r.n)+(j.finished||correctCount(r.n)?' · '+correctProgressHTML(r.n):"")+' · '+r.p+' pts'; }).join("<br>");
+      var revealLine=(j.finished&&j.revealed&&j.correctAnswer)
+        ? '<p class="result-line">✅ <b style="color:var(--gold)">'+esc(j.correctAnswer)+'</b></p>' : "";
+      return '<div class="card"><h2 style="text-align:center">🏆 '+(champRows.length>1?"Champions":"Champion")+': '+champNames+'</h2>'
+        + judgeMetaHTML(name)+revealLine
+        + '<p class="muted" style="text-align:center">'+champLines+'</p></div>';
+    }
+  }
   if(S.phase==="scoreboard"){ return '<div class="card"><h2 style="text-align:center">🏆 Scoreboard</h2>'+scoresHTML(12)+'</div>'; }
+  if(j.finished&&!normalizeNameArray(j.champions).length){
+    return '<div class="card"><h2 style="text-align:center">⚖️ Bawal Judgmental</h2>'+judgeMetaHTML(name)
+      + '<p class="result-line">No champion</p><p class="muted" style="text-align:center">'+players().length+' joined</p></div>';
+  }
   return '<div class="card"><h2 style="text-align:center">🎉 You\'re in!</h2><p class="muted" style="text-align:center">'+players().length+' joined</p></div>';
 }
 function audienceMainHTML(name){
@@ -2206,7 +2428,7 @@ document.getElementById("gm-name").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ e.preventDefault(); setGM(e.target.value); e.target.blur(); }
 });
 document.getElementById("btn-reset-players").onclick=function(){ handleResetPlayersTap(); };
-document.getElementById("btn-show-lobby").onclick=function(){ S.phase="lobby"; S.champion=""; if(dbRef) dbUpdate({phase:"lobby",champion:""}); renderAll(); };
+document.getElementById("btn-show-lobby").onclick=function(){ S.phase="lobby"; S.champion=""; S.champions=[]; if(dbRef) dbUpdate({phase:"lobby",champion:"",champions:[]}); renderAll(); };
 document.getElementById("btn-goto-henyo").onclick=function(){ if(S.henyo.status!=="playing" && !henyoEnded()) henyoReady(false); else S.phase="henyo"; gotoTab("henyo"); pushAll(); };
 document.getElementById("joined-chips").addEventListener("click",function(e){
   var b=e.target.closest("[data-unjoin]"); if(!b) return; var n=b.getAttribute("data-unjoin");
@@ -2240,7 +2462,8 @@ document.getElementById("btn-guess-plus").onclick=function(){ S.henyo.guessCount
 document.getElementById("btn-judge-start").onclick=function(){ judgeAsk(); };
 document.getElementById("btn-judge-togglevotes").onclick=function(){ S.judgmental.showVotes=!S.judgmental.showVotes; dbSet("judgmental/showVotes",S.judgmental.showVotes); renderAll(); };
 document.getElementById("btn-judge-reveal").onclick=function(){ judgeReveal(); };
-document.getElementById("btn-judge-next").onclick=function(){ judgeNext(); };
+document.getElementById("btn-judge-next").onclick=function(){ if(S.judgmental.finished) judgeNewSet(); else judgeNext(); };
+document.getElementById("btn-judge-newset").onclick=function(){ judgeNewSet(); gotoTab("judge"); };
 document.getElementById("judge-answer-grid").addEventListener("click",function(e){
   var b=e.target.closest("[data-correct]"); if(!b || b.disabled) return;
   judgeSetCorrect(b.getAttribute("data-correct"));
@@ -2248,7 +2471,7 @@ document.getElementById("judge-answer-grid").addEventListener("click",function(e
 
 /* host: scores */
 document.getElementById("btn-champion").onclick=function(){ crownChampion(); };
-document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; S.champion=""; if(dbRef) dbUpdate({phase:"scoreboard",champion:""}); renderAll(); };
+document.getElementById("btn-show-scores").onclick=function(){ S.phase="scoreboard"; S.champion=""; S.champions=[]; if(dbRef) dbUpdate({phase:"scoreboard",champion:"",champions:[]}); renderAll(); };
 document.getElementById("btn-reset").onclick=function(){ handleResetTap(); };
 var btnResetGlobal=document.getElementById("btn-reset-global"); if(btnResetGlobal) btnResetGlobal.onclick=function(){ handleResetTap(); };
 
