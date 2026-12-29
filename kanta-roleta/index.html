@@ -62,8 +62,6 @@
   .mode-card.phone{border-color:var(--coral)}
   .mode-card:hover{filter:brightness(1.15)}
   /* ---------- lobby / setup ---------- */
-  .team-pills{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:.9rem}
-  .team-pills span{border:1.5px solid; border-radius:999px; padding:.45rem 1.1rem; font-weight:700; font-size:clamp(.95rem,1.6vw,1.2rem)}
   .panel{width:100%; max-width:56rem; margin-top:1rem; background:var(--surface); border:1px solid var(--border);
     border-radius:24px; padding:clamp(16px,2.6vw,30px); text-align:left}
   .panel h3{margin:0 0 .35rem; font-size:clamp(1.15rem,2vw,1.5rem); font-weight:800}
@@ -1408,7 +1406,7 @@ function emptyGame(){
   var gameType = (typeof S !== "undefined" && S && S.gameType === "ntt") ? "ntt" : "kr";
   /* Custom team names and the chosen Random group count carry
      over the same way, so a renamed team keeps its name through
-     reset and new game and the TV lobby shows the right pills. */
+     reset and new game. */
   var teamNames = normalizeTeamNames(typeof S !== "undefined" && S ? S.teamNames : null);
   var groupCount = (typeof S !== "undefined" && S && [2,3,4].indexOf(S.groupCount) >= 0) ? S.groupCount : 3;
   return { stage:"lobby", players:[], groups:[], schedule:[], turnIndex:0,
@@ -2481,25 +2479,11 @@ function groupsHTML(editable){
   });
   return h + '</div>';
 }
-function teamPillsHTML(groupMode, teamNames, groupCount){
-  var names;
-  if(groupMode === "gen" || groupMode === "gender"){
-    names = [teamNameFor(groupMode, 0, teamNames), teamNameFor(groupMode, 1, teamNames)];
-  } else if(groupMode === "solo"){
-    names = ["Solo"];
-  } else {
-    var n = [2,3,4].indexOf(groupCount) >= 0 ? groupCount : 3;
-    names = [];
-    for(var i = 0; i < n; i++) names.push(teamNameFor("random", i, teamNames));
-  }
-  return '<div class="team-pills">' + names.map(function(n,i){ return '<span style="color:'+groupColor(i)+';border-color:'+groupColor(i)+'">'+esc(n)+'</span>'; }).join("") + '</div>';
-}
 /* ---------- Mode chooser ---------- */
 function renderChooser(){
   clearTimers();
   var h = '<div class="screen intro-bg">';
   h += '<p class="kicker">Videoke Night</p><h1 class="title">Kanta Roleta</h1>';
-  h += teamPillsHTML(S ? S.groupMode : null, S ? S.teamNames : null, S ? S.groupCount : null);
   h += '<div class="mode-grid">';
   h += '<button type="button" class="mode-card tv" id="modeTv"><h3>\uD83D\uDCFA TV Display</h3></button>';
   h += '<button type="button" class="mode-card phone" id="modePhone"><h3>\uD83D\uDCF1 Phone Controller</h3></button>';
@@ -2516,7 +2500,6 @@ function renderTvLobby(){
   clearTimers();
   var h = '<div class="screen stage-glow">';
   h += '<p class="kicker">Videoke Night</p><h1 class="title">Kanta Roleta</h1>';
-  h += teamPillsHTML(S.groupMode, S.teamNames, S.groupCount);
   h += '<p class="lede kg-pulse-soft" style="margin-top:1.4rem">Waiting for '+(S.gameMaster ? esc(S.gameMaster) : 'the host')+'\u2026</p>';
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '</div>';
@@ -2922,9 +2905,10 @@ function renderSetup(){
   app.querySelectorAll("[data-groupmode]").forEach(function(b){ b.addEventListener("click", function(){ setup.groupMode = b.getAttribute("data-groupmode"); persistSetupTags(); renderSetup(); }); });
   app.querySelectorAll("[data-groups]").forEach(function(b){ b.addEventListener("click", function(){ setup.groupCount = parseInt(b.getAttribute("data-groups"),10); persistSetupTags(); renderSetup(); }); });
   /* Team name fields commit on blur / Enter and save straight to
-     the shared state, so the TV lobby pills follow and a reload
-     keeps them. No re-render while typing — the field keeps
-     focus; clearing a field falls back to the plain default. */
+     the shared state, so a reload keeps them and the groups and
+     playing screens pick them up. No re-render while typing —
+     the field keeps focus; clearing a field falls back to the
+     plain default. */
   app.querySelectorAll("[data-team-name]").forEach(function(inp){
     function commitTeamName(){
       var i = parseInt(inp.getAttribute("data-team-name"), 10);
