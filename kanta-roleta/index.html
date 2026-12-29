@@ -51,22 +51,21 @@
   .kicker.gold{color:var(--gold)}
   h1.title{font-size:clamp(3rem,9vw,7.5rem); font-weight:800; line-height:.95; margin:.18em 0 0}
   h2.big{font-size:clamp(2rem,5.2vw,4.2rem); font-weight:800; line-height:1.05; margin:.2em 0 0}
-  .lede{color:var(--dim); font-size:clamp(1.05rem,2vw,1.6rem); max-width:44rem; margin:1.1rem auto 0; line-height:1.45}
+  .lede{color:var(--dim); font-size:clamp(1.05rem,2vw,1.6rem); max-width:44rem; margin:.7rem auto 0; line-height:1.45}
   .dim{color:var(--dim)}
   /* ---------- mode chooser ---------- */
-  .mode-grid{display:grid; gap:1.1rem; width:100%; max-width:56rem; margin-top:2.4rem;
+  .mode-grid{display:grid; gap:1.1rem; width:100%; max-width:56rem; margin-top:1.4rem;
     grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
-  .mode-card{border:2px solid var(--border); background:var(--surface); border-radius:24px; padding:2rem 1.6rem;
+  .mode-card{border:2px solid var(--border); background:var(--surface); border-radius:24px; padding:1.5rem 1.4rem;
     text-align:center; color:#fff; width:100%}
   .mode-card h3{margin:0; font-size:clamp(1.5rem,3vw,2.1rem); font-weight:800}
-  .mode-card p{color:var(--dim); margin:.6rem 0 0; font-size:clamp(1rem,1.7vw,1.15rem); line-height:1.5}
   .mode-card.tv{border-color:var(--teal)}
   .mode-card.phone{border-color:var(--coral)}
   .mode-card:hover{filter:brightness(1.15)}
   /* ---------- lobby / setup ---------- */
-  .team-pills{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:2rem}
+  .team-pills{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:.9rem}
   .team-pills span{border:1.5px solid; border-radius:999px; padding:.45rem 1.1rem; font-weight:700; font-size:clamp(.95rem,1.6vw,1.2rem)}
-  .panel{width:100%; max-width:56rem; margin-top:2.2rem; background:var(--surface); border:1px solid var(--border);
+  .panel{width:100%; max-width:56rem; margin-top:1rem; background:var(--surface); border:1px solid var(--border);
     border-radius:24px; padding:clamp(16px,2.6vw,30px); text-align:left}
   .panel h3{margin:0 0 .35rem; font-size:clamp(1.15rem,2vw,1.5rem); font-weight:800}
   .panel p{margin:0; color:var(--dim); font-size:clamp(.95rem,1.5vw,1.1rem); line-height:1.45}
@@ -77,7 +76,7 @@
     color:var(--teal); font-size:.86rem; line-height:1.5; overflow-x:auto; white-space:pre; text-align:left}
   .urlinput{width:100%; min-height:3.25rem; border-radius:14px; border:1px solid var(--border); margin-top:.8rem;
     background:var(--surface-2); color:#fff; padding:.7rem 1rem; font-size:1rem; font-family:ui-monospace,Menlo,monospace; word-break:break-all}
-  .roster{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem}
+  .roster{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.7rem}
   .chip{display:inline-flex; align-items:center; gap:.35rem; background:var(--surface-2); border-radius:999px;
     padding:.3rem .45rem .3rem .9rem; font-size:1.05rem; font-weight:600; max-width:100%; flex-wrap:wrap}
   .chip button{min-height:2.25rem; width:2.25rem; border-radius:999px; border:0; background:transparent; color:var(--dim); font-size:1rem; padding:0}
@@ -99,8 +98,6 @@
   .gen-tag.boy{background:var(--violet); color:#1e1033; border:2px solid #c9b8ff}
   .gen-tag.girl{background:var(--coral); color:#33060d; border:2px solid #ffb3bc}
   .chip-gender .gen-tag{font-size:.92rem; padding:.3rem .78rem}
-  .gender-hint{margin-top:.9rem !important; color:#fff !important; font-weight:700}
-  .gender-hint .gen-tag{vertical-align:middle; font-size:.85rem; padding:.24rem .68rem}
   /* Group Balance viewer in phone setup, just above the grouping
      selector: present singers only, re-rendered on every tag tap,
      so the host sees whether each versus split is balanced before
@@ -138,7 +135,7 @@
   .gen-tag.present{background:transparent; border:1.5px solid var(--teal); color:var(--teal)}
   .gen-tag.absent{background:var(--coral); color:#33060d}
   .chip.chip-absent{opacity:.55}
-  .addrow{display:flex; gap:.6rem; margin-top:1rem; flex-wrap:wrap}
+  .addrow{display:flex; gap:.6rem; margin-top:.7rem; flex-wrap:wrap}
   .addrow > *{min-width:0}
   .addrow input{flex:1 1 220px; min-height:3.25rem; border-radius:14px; border:1px solid var(--border);
     background:var(--surface-2); color:#fff; padding:0 1rem; font-size:1.1rem; font-family:var(--font-display)}
@@ -147,7 +144,7 @@
   /* Bulk present/absent: one tap marks the whole roster, so switching
      from the cell group roster to a small family game is All absent,
      then tap the few who are here back to Present. */
-  .bulkrow{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1rem}
+  .bulkrow{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.7rem}
   .bulkrow .ghostbtn{flex:1 1 140px}
   /* Phone playing controls: extend the timer, skip a long intro, or
      mark this song as an error — all without stopping the game. */
@@ -166,7 +163,7 @@
      live match count plus the too-small / empty warning. Genre
      chips fill teal, decade chips fill gold, so the two rows read
      as different choices at a glance. */
-  .filter-label{margin-top:1.1rem !important; color:#fff !important; font-weight:800}
+  .filter-label{margin-top:.8rem !important; color:#fff !important; font-weight:800}
   .filter-chips{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.6rem}
   .filter-chip{border:1.5px solid var(--border); background:transparent; color:var(--dim); border-radius:999px;
     padding:.5rem .95rem; font-size:1rem; font-weight:700; min-height:2.75rem}
@@ -174,7 +171,7 @@
   .filter-chip[aria-pressed="true"]{background:var(--teal); border-color:transparent; color:#06251f}
   .filter-chip.era[aria-pressed="true"]{background:var(--gold); color:#2a1e00}
   .filter-chip:hover{filter:brightness(1.15)}
-  .pool-box{margin-top:1.2rem; background:#0a0c1c; border:1px solid var(--border); border-radius:18px; padding:1rem 1.05rem}
+  .pool-box{margin-top:.8rem; background:#0a0c1c; border:1px solid var(--border); border-radius:18px; padding:.85rem 1rem}
   .pool-box.warn{border-color:var(--gold)}
   .pool-box.empty{border-color:var(--coral)}
   .pool-count{font-size:1.5rem; font-weight:800; color:#fff; font-variant-numeric:tabular-nums}
@@ -183,7 +180,7 @@
   .pool-box .ghostbtn{margin-top:.85rem}
   .cta{display:inline-flex; align-items:center; justify-content:center; gap:.6rem; border:0; border-radius:20px;
     background:var(--coral); color:#fff; font-weight:800; font-size:clamp(1.4rem,2.6vw,2rem);
-    padding:1rem 2.6rem; min-height:4.5rem; margin-top:2.2rem; width:100%; max-width:56rem}
+    padding:1rem 2.6rem; min-height:4.5rem; margin-top:1.2rem; width:100%; max-width:56rem}
   .cta:disabled{opacity:.4; cursor:not-allowed}
   .cta.teal{background:var(--teal); color:#06251f}
   .cta.gold{background:var(--gold); color:#2a1e00}
@@ -197,7 +194,7 @@
   .resetbtn{border:1.5px solid var(--coral); background:transparent; color:var(--coral); border-radius:14px;
     padding:.7rem 1.5rem; font-weight:800; font-size:1.05rem}
   .resetbtn.armed{background:var(--coral); color:#fff}
-  .hint{margin-top:1.4rem; color:var(--dim); font-size:clamp(.9rem,1.4vw,1.05rem); max-width:46rem; line-height:1.5}
+  .hint{margin-top:.8rem; color:var(--dim); font-size:clamp(.9rem,1.4vw,1.05rem); max-width:46rem; line-height:1.5}
   .err{color:var(--coral); font-weight:600; margin-top:.6rem; min-height:1.4em}
   /* ---------- groups ---------- */
   .groups-grid{display:grid; gap:1.1rem; width:100%; max-width:76rem; margin-top:2.2rem;
@@ -394,6 +391,15 @@
     font-weight:800; font-size:1.05rem; min-height:3.6rem; padding:.7rem .5rem}
   .ntt-got-btn:disabled,.ntt-wrong-btn:disabled{opacity:.35; cursor:not-allowed}
   .ghostbtn.armed{background:var(--coral); border-color:transparent; color:#fff}
+  /* Collapsed setup sections: one tappable row, controls inside. */
+  .collapse-row{width:100%; display:flex; justify-content:space-between; align-items:center; gap:.8rem;
+    margin-top:1rem; background:var(--surface-2); border:1px solid var(--border); border-radius:14px;
+    color:#fff; padding:.7rem 1rem; font-size:1.1rem; font-weight:800; text-align:left; min-height:3.25rem}
+  .collapse-row .collapse-sub{color:var(--dim); font-size:.88rem; font-weight:600}
+  .collapse-row .chev{color:var(--dim)}
+  .collapse-body[hidden]{display:none}
+  .panel h3 .count{color:var(--dim); font-size:.85em; font-weight:700}
+  .setup-screen,.top-screen{justify-content:flex-start; padding-top:4.75rem}
   /* ---------- corner controls / connection ---------- */
   .corner{position:fixed; top:12px; right:12px; z-index:30; display:flex; gap:.5rem; align-items:center}
   .corner button{min-height:2.75rem; border-radius:999px; border:1px solid var(--border);
@@ -425,14 +431,14 @@
   @media (max-width:560px){
     .score-grid{grid-template-columns:repeat(5,1fr); gap:.45rem}
     .score-grid button{min-height:3.6rem}
-    /* The corner pills move to the bottom on phones: let them wrap
-       onto two rows instead of squeezing, keep every screen's own
-       buttons clear of the fixed bar, and park the sound hint above
-       the bar so the two never sit on top of each other. */
-    .corner{top:auto; bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); right:12px; left:12px; flex-wrap:wrap; justify-content:flex-end}
-    .screen{padding-top:20px; padding-bottom:calc(7.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .playing-wrap{padding-bottom:calc(7.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .sound-hint{left:12px; right:12px; text-align:center; bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6.4rem)}
+    /* Corner pills: a slim top bar on phones. Every screen reserves
+       top space for it, so the pills never cover a button or text;
+       the bottom stays clear for the host's own controls. */
+    .corner{top:calc(10px + max(env(safe-area-inset-top,0px),0px)); right:10px; left:10px; flex-wrap:nowrap; justify-content:flex-end; gap:.4rem}
+    .corner button,.conndot{padding:.45rem .65rem; font-size:.82rem; white-space:nowrap}
+    .screen{padding-top:calc(4.4rem + max(env(safe-area-inset-top,0px),0px)); padding-bottom:calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .playing-wrap{padding-top:calc(4.4rem + max(env(safe-area-inset-top,0px),0px)); padding-bottom:calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .sound-hint{left:12px; right:12px; text-align:center; bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
 </style>
 </head>
@@ -442,7 +448,7 @@
   <button type="button" id="soundBtn" aria-pressed="true">Sound: on</button>
   <button type="button" id="fsBtn">Fullscreen</button>
 </div>
-<div class="sound-hint" id="soundHint" hidden>Sound is blocked — click anywhere on this screen once to turn it on</div>
+<div class="sound-hint" id="soundHint" hidden>Tap once for sound</div>
 <main id="app" aria-live="polite"></main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -456,7 +462,7 @@
    only listens and renders — no buttons, no setup, no login on the TV.
    Sync is Firebase's live listener: instant, no polling. */
 
-/* ---- Songs: the full 483-song Kanta Roleta catalogue (karaoke lyric videos).
+/* ---- Songs: the full 509-song Kanta Roleta catalogue (karaoke lyric videos).
    Every song is also tagged with a category, a difficulty, a genre,
    a language (English or Tagalog) and a year — the year of the
    famous version in the game. Genre, language and year feed the
@@ -1000,10 +1006,9 @@ function audienceLine(state){
    before everyone has sung, so setup warns plainly. */
 function poolWarning(poolCount, rounds){
   if(poolCount <= 0) return { level:"empty",
-    message:"No songs match these choices, so the game can\u2019t start. Turn a genre or decade back on, change the language, or tap All songs." };
+    message:"No songs match \u2014 widen Filters or tap All songs." };
   if(rounds > 0 && poolCount < rounds) return { level:"warn",
-    message:"Only " + poolCount + " song" + (poolCount === 1 ? "" : "s") + " for " + rounds
-      + " rounds \u2014 songs will repeat before everyone has sung. Turn more genres or decades on, or tap All songs, for a bigger pool." };
+    message:"Only " + poolCount + " song" + (poolCount === 1 ? "" : "s") + " for " + rounds + " rounds \u2014 songs will repeat." };
   return { level:"ok", message:"" };
 }
 /* ---- Sound: the reveal + win music are real tracks in assets/
@@ -1940,7 +1945,7 @@ var stateRef = null, lastRev = -1, connError = "";
 var fbDb = null, isConnected = false, hasState = false;
 var listenersAttached = false, infoAttached = false, connRetryTimer = null;
 var setup = { names: DEFAULT_ROSTER.slice(), groupCount: 3, timerSeconds: 120, gm: "", gmSings: false, mode: "normal", error: "",
-  gen: {}, gender: {}, present: {}, groupMode: "random", audience: "cell", songFilters: defaultSongFilters(), gameType: "kr" };
+  gen: {}, gender: {}, present: {}, groupMode: "random", audience: "cell", songFilters: defaultSongFilters(), gameType: "kr", filtersOpen: false, balanceOpen: false };
 /* Save the host's tags and grouping choice into the shared state
    while still in the lobby, so they survive a phone reload as well
    as the shuffle, a reset and a new game. Only once the real state
@@ -2015,7 +2020,6 @@ function brokenPanelHTML(){
   var list = brokenSongs();
   if(!list.length) return "";
   var h = '<div class="broken-panel"><h3>Didn\u2019t work — '+list.length+' song'+(list.length===1?"":"s")+' marked</h3>';
-  h += '<p>These are the songs that didn\u2019t play. They are still in the game — the mark is just your list. If one plays again, tap Played to move it to the played list, or tap Didn\u2019t play again to clear its mark.</p>';
   list.forEach(function(s){
     h += '<div class="broken-row"><div class="lib-main"><div class="lib-title">'+esc(s.title)+'</div><div class="lib-artist">'+esc(s.artist)+'</div></div>'
       + '<div class="lib-actions"><button type="button" class="lib-play" data-test-song="'+s.id+'">Test &#9654;</button></div>'
@@ -2081,9 +2085,8 @@ function wireLibraryButton(){
 }
 function libraryButtonHTML(){
   var nm = markedCount(), np = playedIds().length, nb = brokenIds().length;
-  return '<button type="button" class="ghostbtn library-open-btn" id="libraryBtn" style="border-color:var(--teal);color:var(--teal)">&#127925; Song Library — Test Songs</button>'
-    + '<p class="hint" style="margin-top:.5rem">Check any of the '+SONGS.length+' songs on the TV without spinning — testing does not count as a turn, score, or sung song.'
-    + (nm ? ' <strong style="color:var(--teal)">Marked '+nm+' of '+SONGS.length+'</strong> so far — '+np+' played · '+nb+' didn\u2019t play. See the progress in the library.' : '')+'</p>';
+  return '<button type="button" class="ghostbtn library-open-btn" id="libraryBtn" style="border-color:var(--teal);color:var(--teal)">&#127925; Song Library</button>'
+    + (nm ? '<p class="hint" style="margin-top:.5rem">Marked '+nm+' of '+SONGS.length+' \u00B7 '+np+' played \u00B7 '+nb+' didn\u2019t play</p>' : '');
 }
 function suggestedGroupCount(count){ if(count<4) return null; if(count<=8) return 2; if(count<=24) return 3; return 4; }
 
@@ -2238,7 +2241,7 @@ function attachStateListener(){
   }, function(err){
     listenersAttached = false;
     if(!hasState){
-      connError = "Something went wrong — check the internet and reload the page.";
+      connError = "Connection problem — check internet, reload.";
       setConn("", "Offline"); render();
     } else {
       /* Mid-game drop: keep the game on screen and quietly re-attach —
@@ -2250,7 +2253,7 @@ function attachStateListener(){
 }
 function connectFirebase(){
   if(typeof firebase === "undefined"){
-    connError = "Something went wrong — check the internet and reload the page.";
+    connError = "Connection problem — check internet, reload.";
     setConn("", "Offline"); return;
   }
   if(stateRef && listenersAttached) return;
@@ -2275,7 +2278,7 @@ function connectFirebase(){
     }
     attachStateListener();
   }catch(e){
-    connError = "Something went wrong — check the internet and reload the page.";
+    connError = "Connection problem — check internet, reload.";
     setConn("", "Offline");
   }
 }
@@ -2333,7 +2336,7 @@ function standingsHTML(compact, results){
        text sat in the card right next to group standings full of
        points and flatly contradicted them. */
     var anyGroupPts = S.groups.some(function(g){ return g.points>0; });
-    h += '<li class="dim">'+(anyGroupPts ? "Points went to the groups in this game" : "No scores yet")+'</li>';
+    h += '<li class="dim">'+(anyGroupPts ? "Group points only" : "No scores yet")+'</li>';
   }
   singers.forEach(function(p){
     var cls = results ? (p.points===topPts ? ' class="row-win"' : ' class="row-lose"') : '';
@@ -2377,7 +2380,7 @@ function groupsHTML(){
 function teamPillsHTML(groupMode){
   var names = groupMode === "gen" ? ["Team Young", "Team Young at Heart"]
             : groupMode === "gender" ? ["Team Boys", "Team Girls"]
-            : groupMode === "solo" ? ["Solo \u2014 1 member, 1 group"]
+            : groupMode === "solo" ? ["Solo"]
             : GROUP_NAMES.slice(0,3);
   return '<div class="team-pills">' + names.map(function(n,i){ return '<span style="color:'+groupColor(i)+';border-color:'+groupColor(i)+'">'+esc(n)+'</span>'; }).join("") + '</div>';
 }
@@ -2386,11 +2389,10 @@ function renderChooser(){
   clearTimers();
   var h = '<div class="screen intro-bg">';
   h += '<p class="kicker">Videoke Night</p><h1 class="title">Kanta Roleta</h1>';
-  h += '<p class="lede">Open this same link on the TV and on the host\u2019s phone, then pick a role on each. The phone runs the game; the TV only shows it — no login on the TV.</p>';
   h += teamPillsHTML();
   h += '<div class="mode-grid">';
-  h += '<button type="button" class="mode-card tv" id="modeTv"><h3>\uD83D\uDCFA TV Display</h3><p>For the big screen. Shows the groups, the reveal, the karaoke video, the timer, scores and winners. Nothing to tap, nothing to sign in.</p></button>';
-  h += '<button type="button" class="mode-card phone" id="modePhone"><h3>\uD83D\uDCF1 Phone Controller</h3><p>For the host. Add the players, shuffle the groups, spin, play, score — the TV follows instantly.</p></button>';
+  h += '<button type="button" class="mode-card tv" id="modeTv"><h3>\uD83D\uDCFA TV Display</h3></button>';
+  h += '<button type="button" class="mode-card phone" id="modePhone"><h3>\uD83D\uDCF1 Phone Controller</h3></button>';
   h += '</div>';
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '</div>';
@@ -2406,7 +2408,7 @@ function renderTvLobby(){
   h += '<p class="kicker">Videoke Night</p><h1 class="title">Kanta Roleta</h1>';
   h += teamPillsHTML(S.groupMode);
   h += '<p class="lede" style="margin-top:1.4rem">'+esc(audienceLine(S))+'</p>';
-  h += '<p class="lede kg-pulse-soft" style="margin-top:1.2rem">Waiting for '+(S.gameMaster ? esc(S.gameMaster) : 'the host')+' to start the game\u2026</p>';
+  h += '<p class="lede kg-pulse-soft" style="margin-top:1rem">Waiting for '+(S.gameMaster ? esc(S.gameMaster) : 'the host')+'\u2026</p>';
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
   h += '</div>';
   app.innerHTML = h;
@@ -2447,15 +2449,14 @@ function versusBalanceHTML(title, nameA, countA, colorA, nameB, countB, colorB){
 function randomBalanceHTML(singerCount){
   var h = '<div class="balance-section"><div class="balance-head"><h4>Random groups</h4></div>';
   if(singerCount < 2){
-    return h + '<p class="balance-diff">Mark at least 2 members Present above to see the suggested groups.</p></div>';
+    return h + '<p class="balance-diff">Mark 2+ Present.</p></div>';
   }
   var groups = suggestedGroupCount(singerCount) || 2;
   if(groups > singerCount) groups = singerCount;
   var base = Math.floor(singerCount / groups), extra = singerCount % groups;
   var sizes = [];
   for(var i = 0; i < groups; i++) sizes.push(base + (i < extra ? 1 : 0));
-  h += '<p class="balance-diff">Suggested for '+singerCount+' present singer'+(singerCount === 1 ? '' : 's')
-     + ': <strong>'+groups+' groups</strong> — sizes '+sizes.join(' + ')+', differing by at most 1.</p>';
+  h += '<p class="balance-diff"><strong>'+groups+' groups</strong> \u00B7 sizes '+sizes.join(' + ')+'</p>';
   h += '<div class="random-sizes">' + sizes.map(function(size, i){
     return '<span class="random-size" style="color:'+groupColor(i)+';border-color:'+groupColor(i)+'">Group '+(i+1)+': '+size+'</span>';
   }).join("") + '</div></div>';
@@ -2465,12 +2466,12 @@ function randomBalanceHTML(singerCount){
    named after them and exactly size 1 — balanced by definition,
    so the badge says so and the pills list tonight's groups. */
 function soloBalanceHTML(singerNames){
-  var h = '<div class="balance-section"><div class="balance-head"><h4>Solo \u2014 1 member, 1 group</h4>';
+  var h = '<div class="balance-section"><div class="balance-head"><h4>Solo</h4>';
   if(singerNames.length < 2){
-    return h + '</div><p class="balance-diff">Mark at least 2 members Present above \u2014 each one becomes their own group.</p></div>';
+    return h + '</div><p class="balance-diff">Mark 2+ Present.</p></div>';
   }
   h += '<span class="balance-badge balanced">Balanced</span></div>';
-  h += '<p class="balance-diff"><strong>'+singerNames.length+' groups</strong> \u2014 one per singer, every group exactly 1 member:</p>';
+  h += '<p class="balance-diff"><strong>'+singerNames.length+' groups</strong> \u00B7 1 singer each:</p>';
   h += '<div class="random-sizes">' + singerNames.map(function(name, i){
     return '<span class="random-size" style="color:'+groupColor(i)+';border-color:'+groupColor(i)+'">'+esc(name)+'</span>';
   }).join("") + '</div></div>';
@@ -2561,20 +2562,13 @@ function renderSetup(){
      be playable. buildGame clamps the group count to the number of
      singers, so a small roster never leaves a group empty. */
   var minNames = 2;
-  var h = '<div class="screen stage-glow">';
-  h += '<p class="kicker">Phone Controller</p><h1 class="title" style="font-size:clamp(2.4rem,7vw,4.5rem)">Kanta Roleta</h1>';
-  h += '<p class="lede">You run the game from here — the TV follows everything instantly. Set up the players, then shuffle the groups.</p>';
-  h += teamPillsHTML(setup.groupMode);
-  h += '<section class="panel" aria-label="Who is playing"><h3>Who\u2019s playing?</h3>';
-  h += '<p>The full roster — mark anyone who isn\u2019t here tonight Absent, and add any new members below. Nobody is ever deleted.</p>';
-  h += '<p style="margin-top:.6rem"><strong style="color:#fff">Young / Young at Heart tags:</strong> tap a name to tag them <strong style="color:var(--teal)">Young</strong> or <strong style="color:var(--gold)">Young at Heart</strong> — the tags are for grouping only; songs are picked at random for everyone. Tap the Boy/Girl chip to flip that tag, and the Present chip for anyone not here tonight — absent members stay in the roster with their tags saved and are never picked. Tags stay with each person through the shuffle, reset and new game.</p>';
-  h += '<p style="margin-top:.6rem"><strong style="color:#fff">'+presentCount+' present of '+setup.names.length+'</strong></p>';
-  h += '<p class="gender-hint">Tap <span class="gen-tag boy">Boy \u21c4</span> / <span class="gen-tag girl">Girl \u21c4</span> to switch each member\u2019s tag.</p>';
+  var h = '<div class="screen stage-glow setup-screen">';
+  h += '<h1 class="title" style="font-size:clamp(1.9rem,6vw,3rem)">Kanta Roleta</h1>';
+  h += '<section class="panel" aria-label="Who is playing"><h3>Who\u2019s playing? <span class="count">'+presentCount+'/'+setup.names.length+' present</span></h3>';
   h += '<div class="bulkrow" role="group" aria-label="Mark everyone present or absent">'
      + '<button type="button" class="ghostbtn" id="allPresentBtn">All present</button>'
      + '<button type="button" class="ghostbtn" id="allAbsentBtn">All absent</button>'
      + '<button type="button" class="ghostbtn" id="invertPresentBtn">Invert present/absent</button></div>';
-  h += '<p style="margin-top:.6rem">Switching to a small family game? Tap <strong style="color:#fff">All absent</strong>, then tap Present on just the family members who are here.</p>';
   h += '<div class="roster">' + sortedNamesAZ(setup.names).map(function(n){
       var gen = setup.gen[n] === "heart" ? "heart" : "young";
       var gender = genderOf(n);
@@ -2590,35 +2584,31 @@ function renderSetup(){
     }).join("") + '</div>';
   h += '<div class="addrow"><input id="nameInput" type="text" placeholder="Type a name\u2026" aria-label="Player name" autocomplete="off" /><button type="button" class="ghostbtn" id="addBtn" style="background:var(--coral);border-color:transparent">Add</button></div>';
   if(setup.error) h += '<p class="err" role="alert">'+esc(setup.error)+'</p>';
-  h += '<p style="margin-top:.9rem">'+presentCount+' present of '+setup.names.length+' · '+singerCount+' singer'+(singerCount===1?'':'s')+(gm&&!setup.gmSings ? ', plus '+esc(gm)+' running the game' : '')+(singerCount>=minNames ? ' — ready to shuffle.' : ' — need at least '+minNames+' present singers to start.')+'</p>';
-  if(singerCount>=minNames && setup.groupCount>singerCount) h += '<p>With only '+singerCount+' singers, this game will use '+singerCount+' groups.</p>';
+  h += '<p style="margin-top:.7rem"><strong style="color:#fff">'+presentCount+' present \u00B7 '+singerCount+' singer'+(singerCount===1?'':'s')+'</strong>'+(gm&&!setup.gmSings ? ' \u00B7 GM: '+esc(gm) : '')+(singerCount>=minNames ? '' : ' \u00B7 need '+minNames+'+ singers')+'</p>';
+  if(singerCount>=minNames && setup.groupCount>singerCount) h += '<p>'+singerCount+' singers \u00B7 '+singerCount+' groups</p>';
   /* Game choice: the existing Kanta Roleta, or Name That Tune:
      Praise & Worship on the same roster, Present/Absent tags and
      grouping below. The audience, genre/language/year filters,
      song length and Normal/Relay choice belong to Kanta Roleta,
      so they step aside when Name That Tune is picked. */
-  h += '<h3 style="margin-top:1.6rem">Game</h3>';
+  h += '<h3 style="margin-top:1rem">Game</h3>';
   h += '<div class="segrow" role="group" aria-label="Game">';
   h += '<button type="button" class="seg" data-gametype="kr" aria-pressed="'+(setup.gameType==="kr")+'" style="'+(setup.gameType==="kr"?'background:var(--coral);color:#fff':'')+'">Kanta Roleta</button>';
   h += '<button type="button" class="seg" data-gametype="ntt" aria-pressed="'+(setup.gameType==="ntt")+'" style="'+(setup.gameType==="ntt"?'background:var(--gold);color:#2a1e00':'')+'">Name That Tune: Praise &amp; Worship</button>';
   h += '</div>';
-  h += setup.gameType==="ntt"
-    ? '<p style="margin-top:.7rem">Hear a 5-second worship intro on the TV, shout the title — faster answers earn more points, a wrong shout locks your group out, then everyone sings the chorus. Rounds: Classics, Church Favourites, Tagalog Worship, Christmas and a 2-Second Final. Same roster and grouping as below; its scores are its own, so a Kanta Roleta game is never disturbed.</p>'
-    : '<p style="margin-top:.7rem">The videoke game — spin, sing, score. Pick Name That Tune any time for a praise &amp; worship round on the same roster and groups.</p>';
   if(setup.gameType !== "ntt"){
-  h += '<h3 style="margin-top:1.6rem">Audience</h3>';
-  h += '<p>Who is singing tonight? <strong style="color:#fff">Cell Group</strong> draws from the full library. <strong style="color:#fff">Family</strong> draws only familiar songs \u2014 well-known pop, Disney and musicals, famous OPM and Tagalog hits, classic sing-alongs and recent hits the kids and parents actually know.</p>';
+  h += '<h3 style="margin-top:1rem">Audience</h3>';
   h += '<div class="segrow" role="group" aria-label="Audience">';
   h += '<button type="button" class="seg" data-audience="cell" aria-pressed="'+(setup.audience==="cell")+'" style="'+(setup.audience==="cell"?'background:var(--teal);color:#06251f':'')+'">Cell Group \u2014 '+audiencePool("cell").length+' songs</button>';
-  h += '<button type="button" class="seg" data-audience="family" aria-pressed="'+(setup.audience==="family")+'" style="'+(setup.audience==="family"?'background:var(--gold);color:#2a1e00':'')+'">Family \u2014 '+audiencePool("family").length+' familiar songs</button>';
+  h += '<button type="button" class="seg" data-audience="family" aria-pressed="'+(setup.audience==="family")+'" style="'+(setup.audience==="family"?'background:var(--gold);color:#2a1e00':'')+'">Family \u2014 '+audiencePool("family").length+' songs</button>';
   h += '</div>';
-  h += '<p style="margin-top:.7rem">Tonight: <strong style="color:#fff">'+esc(audienceLabel(setup.audience))+'</strong> \u00B7 '+audiencePool(setup.audience).length+' songs before the genre, language and year filters below.</p>';
   /* Genre / language / year filters — independent of grouping:
      they narrow tonight's pool the same way for Random, Young vs
      Young at Heart, Boys vs Girls and Solo, and combine with the
      Audience choice above. */
-  h += '<h3 style="margin-top:1.6rem">Genre, language &amp; year</h3>';
-  h += '<p>Pick tonight\u2019s songs, whatever grouping you choose below. Tap a chip to turn it off or back on \u2014 the count on each chip already follows the audience and your other choices. Every spin, Song Swap and Rescue picks at random from this pool, with no repeats until the pool runs out.</p>';
+  h += '<button type="button" class="collapse-row" id="filtersToggle" aria-expanded="'+!!setup.filtersOpen+'" aria-controls="filtersBody"><span>Songs: '+poolCount+(filtersAreDefault(songFilters) ? '' : ' <span class="collapse-sub">'+esc(filterSummary(setup.audience, songFilters))+'</span>')+'</span><span>Filters <span class="chev" aria-hidden="true">'+(setup.filtersOpen ? '\u25BE' : '\u25B8')+'</span></span></button>';
+  if(!setup.filtersOpen && poolCheck.message) h += '<p class="'+(poolCheck.level === "empty" ? "pool-empty" : "pool-warn")+'" role="alert">'+esc(poolCheck.message)+'</p>';
+  h += '<div class="collapse-body" id="filtersBody"'+(setup.filtersOpen ? '' : ' hidden')+'>';
   h += '<p class="filter-label">Genre</p>';
   h += '<div class="filter-chips" role="group" aria-label="Genres">';
   ALL_GENRES.forEach(function(genre){
@@ -2641,20 +2631,19 @@ function renderSetup(){
   });
   h += '</div>';
   h += '<div class="pool-box'+(poolCheck.level === "empty" ? " empty" : poolCheck.level === "warn" ? " warn" : "")+'" role="status">';
-  h += '<p><span class="pool-count">'+poolCount+' song'+(poolCount === 1 ? "" : "s")+'</span> match <strong style="color:#fff">'+esc(filterSummary(setup.audience, songFilters))+'</strong>'
-     + (roundsNeeded > 0 && poolCheck.level === "ok" ? ' \u2014 enough for '+roundsNeeded+' round'+(roundsNeeded === 1 ? "" : "s")+' without repeating.' : '')
-     + '</p>';
+  h += '<p><span class="pool-count">'+poolCount+' song'+(poolCount === 1 ? "" : "s")+'</span> \u00B7 <strong style="color:#fff">'+esc(filterSummary(setup.audience, songFilters))+'</strong></p>';
   if(poolCheck.message) h += '<p class="'+(poolCheck.level === "empty" ? "pool-empty" : "pool-warn")+'" role="alert">'+esc(poolCheck.message)+'</p>';
-  h += '<button type="button" class="ghostbtn" id="clearFiltersBtn"'+(filtersAreDefault(songFilters) ? ' disabled' : '')+'>All songs \u2014 clear genre, language &amp; year filters</button>';
+  h += '<button type="button" class="ghostbtn" id="clearFiltersBtn"'+(filtersAreDefault(songFilters) ? ' disabled' : '')+'>All songs</button>';
+  h += '</div>';
   h += '</div>';
   }
-  h += '<h3 style="margin-top:1.6rem">Game Master</h3><p>One person runs the game. Pick them, then choose whether they also sing.</p>';
-  h += '<div class="addrow"><select id="gmSelect" aria-label="Game Master" style="flex:1;min-height:3.25rem;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:#fff;padding:0 1rem;font-size:1.1rem;font-family:var(--font-display)"><option value="">No Game Master — everyone just plays</option>';
+  h += '<h3 style="margin-top:1rem">Game Master</h3>';
+  h += '<div class="addrow"><select id="gmSelect" aria-label="Game Master" style="flex:1;min-height:3.25rem;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:#fff;padding:0 1rem;font-size:1.1rem;font-family:var(--font-display)"><option value="">No Game Master</option>';
   presentNames.forEach(function(n){ h += '<option value="'+esc(n)+'"'+(n===gm?' selected':'')+'>'+esc(n)+'</option>'; });
   h += '</select></div>';
   h += '<div class="segrow" role="group" aria-label="Does the Game Master sing?">';
-  h += '<button type="button" class="seg" id="gmOnly" aria-pressed="'+(gm && !setup.gmSings)+'">Game Master only — does not sing</button>';
-  h += '<button type="button" class="seg" id="gmSings" aria-pressed="'+(gm && setup.gmSings)+'">Game Master also sings</button></div>';
+  h += '<button type="button" class="seg" id="gmOnly" aria-pressed="'+(gm && !setup.gmSings)+'">GM only</button>';
+  h += '<button type="button" class="seg" id="gmSings" aria-pressed="'+(gm && setup.gmSings)+'">GM also sings</button></div>';
   /* Group Balance, right before the grouping choice: every count
      is present singers only (absent members never counted, and a
      Game Master who does not sing is left out, matching the teams
@@ -2662,10 +2651,8 @@ function renderSetup(){
      re-renders on each tag tap, so the bars and verdicts update
      live as Young / Young at Heart, Boy / Girl and Present /
      Absent tags change. */
-  h += '<h3 style="margin-top:1.6rem">Group Balance</h3>';
-  h += '<p>Present members only — updates live as you tap the tags above.'
-     + (gm && !setup.gmSings ? ' '+esc(gm)+' runs the game and is not counted in the teams.' : '')
-     + '</p>';
+  h += '<button type="button" class="collapse-row" id="balanceToggle" aria-expanded="'+!!setup.balanceOpen+'" aria-controls="balanceBody"><span>Group Balance</span><span class="chev" aria-hidden="true">'+(setup.balanceOpen ? '\u25BE' : '\u25B8')+'</span></button>';
+  h += '<div class="collapse-body" id="balanceBody"'+(setup.balanceOpen ? '' : ' hidden')+'>';
   h += '<div class="balance-box" aria-label="Group balance">';
   h += versusBalanceHTML('Young vs Young at Heart', 'Team Young', youngCount, 'var(--teal)', 'Team Young at Heart', heartCount, 'var(--gold)');
   h += versusBalanceHTML('Boys vs Girls', 'Team Boys', boyCount, 'var(--violet)', 'Team Girls', girlCount, 'var(--coral)');
@@ -2679,50 +2666,50 @@ function renderSetup(){
      + '<span>Young at Heart Girls <strong>'+cross.heartGirl+'</strong></span>'
      + '</div></div>';
   h += '</div>';
-  h += '<h3 style="margin-top:1.6rem">Grouping</h3>';
+  h += '</div>';
+  h += '<h3 style="margin-top:1rem">Grouping</h3>';
   h += '<div class="segrow" role="group" aria-label="Grouping mode">';
   h += '<button type="button" class="seg" data-groupmode="random" aria-pressed="'+(setup.groupMode==="random")+'" style="'+(setup.groupMode==="random"?'background:var(--teal);color:#06251f':'')+'">Random groups</button>';
   h += '<button type="button" class="seg" data-groupmode="gen" aria-pressed="'+(setup.groupMode==="gen")+'" style="'+(setup.groupMode==="gen"?'background:var(--gold);color:#2a1e00':'')+'">Young vs Young at Heart</button>';
   h += '<button type="button" class="seg" data-groupmode="gender" aria-pressed="'+(setup.groupMode==="gender")+'" style="'+(setup.groupMode==="gender"?'background:var(--violet);color:#1e1033':'')+'">Boys vs Girls</button>';
-  h += '<button type="button" class="seg" data-groupmode="solo" aria-pressed="'+(setup.groupMode==="solo")+'" style="'+(setup.groupMode==="solo"?'background:var(--coral);color:#fff':'')+'">Solo \u2014 1 member, 1 group</button>';
+  h += '<button type="button" class="seg" data-groupmode="solo" aria-pressed="'+(setup.groupMode==="solo")+'" style="'+(setup.groupMode==="solo"?'background:var(--coral);color:#fff':'')+'">Solo</button>';
   h += '</div>';
   if(setup.groupMode === "gen"){
-    h += '<p style="margin-top:.7rem"><strong style="color:'+groupColor(0)+'">Team Young: '+youngCount+'</strong> · <strong style="color:'+groupColor(1)+'">Team Young at Heart: '+heartCount+'</strong> — group sizes follow the tags, so they may be uneven. Everyone still sings once.</p>';
-    if(versusEmpty) h += '<p class="err" role="alert">Tag at least one singer '+(youngCount ? 'Young at Heart' : 'Young')+' above so both teams have someone.</p>';
+    h += '<p style="margin-top:.7rem"><strong style="color:'+groupColor(0)+'">Team Young: '+youngCount+'</strong> \u00B7 <strong style="color:'+groupColor(1)+'">Team Young at Heart: '+heartCount+'</strong></p>';
+    if(versusEmpty) h += '<p class="err" role="alert">Tag 1+ singer '+(youngCount ? 'Young at Heart' : 'Young')+'.</p>';
   } else if(setup.groupMode === "solo"){
-    h += '<p style="margin-top:.7rem"><strong style="color:#fff">'+singerCount+' singer'+(singerCount===1?'':'s')+' = '+singerCount+' group'+(singerCount===1?'':'s')+'</strong> \u2014 everyone plays for themselves, each group named after its singer. A duet partner still comes from a different group, and Relay gives each singer their own song.</p>';
+    h += '<p style="margin-top:.7rem"><strong style="color:#fff">'+singerCount+' singer'+(singerCount===1?'':'s')+' = '+singerCount+' group'+(singerCount===1?'':'s')+'</strong></p>';
   } else if(setup.groupMode === "gender"){
-    h += '<p style="margin-top:.7rem"><strong style="color:'+groupColor(0)+'">Team Boys: '+boyCount+'</strong> · <strong style="color:'+groupColor(1)+'">Team Girls: '+girlCount+'</strong> — group sizes follow the tags, so they may be uneven. Everyone still sings once.</p>';
-    if(versusEmpty) h += '<p class="err" role="alert">Tag at least one singer as a '+(boyCount ? 'Girl' : 'Boy')+' above so both teams have someone.</p>';
+    h += '<p style="margin-top:.7rem"><strong style="color:'+groupColor(0)+'">Team Boys: '+boyCount+'</strong> \u00B7 <strong style="color:'+groupColor(1)+'">Team Girls: '+girlCount+'</strong></p>';
+    if(versusEmpty) h += '<p class="err" role="alert">Tag 1+ singer as a '+(boyCount ? 'Girl' : 'Boy')+'.</p>';
   } else {
-    h += '<h3 style="margin-top:1.6rem">How many groups?</h3>';
-    if(sugg) h += '<p>Suggested for '+singerCount+' singers: <strong style="color:#fff">'+sugg+' groups</strong> — balanced, sizes differ by at most 1.</p>';
+    h += '<h3 style="margin-top:1rem">Groups</h3>';
+    if(sugg) h += '<p>Suggested: <strong style="color:#fff">'+sugg+' groups</strong></p>';
     h += '<div class="segrow" role="group" aria-label="Number of groups">';
     [2,3,4].forEach(function(g){ h += '<button type="button" class="seg" data-groups="'+g+'" aria-pressed="'+(setup.groupCount===g)+'" style="'+(setup.groupCount===g?'background:'+groupColor(g-2)+';color:#fff':'')+'">'+g+' groups</button>'; });
     h += '</div>';
   }
   if(setup.gameType !== "ntt"){
-  h += '<h3 style="margin-top:1.6rem">Song length</h3>';
-  h += '<p>120 seconds by default \u2014 long intros eat into the performance, and you can add +30s or skip the intro from the phone while a song plays.</p>';
+  h += '<h3 style="margin-top:1rem">Song length</h3>';
   h += '<div class="segrow" role="group" aria-label="Song length">';
   [90,120,150,180].forEach(function(s){ h += '<button type="button" class="seg teal" data-timer="'+s+'" aria-pressed="'+(setup.timerSeconds===s)+'">'+s+'s</button>'; });
   h += '</div>';
-  h += '<h3 style="margin-top:1.6rem">Game mode</h3><div class="segrow" role="group" aria-label="Game mode">';
-  h += '<button type="button" class="seg" data-mode="normal" aria-pressed="'+(setup.mode==="normal")+'">Normal — one singer per turn</button>';
-  h += '<button type="button" class="seg" data-mode="relay" aria-pressed="'+(setup.mode==="relay")+'">Relay — the group takes turns in one song</button>';
+  h += '<h3 style="margin-top:1rem">Mode</h3><div class="segrow" role="group" aria-label="Game mode">';
+  h += '<button type="button" class="seg" data-mode="normal" aria-pressed="'+(setup.mode==="normal")+'">Normal</button>';
+  h += '<button type="button" class="seg" data-mode="relay" aria-pressed="'+(setup.mode==="relay")+'">Relay</button>';
   h += '</div>';
-  h += setup.mode==="relay"
-    ? '<p>In Relay Mode each group sings one song together — members take turns line by line, verse by verse, and the group gets one score for the whole song.</p>'
-    : '<p>Normal mode: one spin, one singer (or a duet / group song), one score per turn.</p>';
   }
   h += '</section>';
   h += '<button type="button" class="cta'+(setup.gameType==="ntt"?' gold':'')+'" id="startBtn" data-primary '+((singerCount<minNames||versusEmpty||(setup.gameType!=="ntt"&&poolCount===0))?'disabled':'')+'>'+(setup.gameType==="ntt" ? 'Start Name That Tune \uD83C\uDFB5' : 'Shuffle the groups!')+'</button>';
-  if(setup.gameType!=="ntt" && poolCount === 0) h += '<p class="err" role="alert" style="text-align:center">No songs match the genre, language and year choices above \u2014 widen them or tap All songs to start.</p>';
+  if(setup.gameType!=="ntt" && poolCount === 0) h += '<p class="err" role="alert" style="text-align:center">No songs match \u2014 open Filters above.</p>';
   h += libraryButtonHTML();
   if(connError) h += '<p class="err" role="alert">'+esc(connError)+'</p>';
-  h += '<p class="hint">The TV updates the moment you tap.</p>';
   h += '</div>';
   app.innerHTML = h;
+  var filtersToggle = document.getElementById("filtersToggle");
+  if(filtersToggle) filtersToggle.addEventListener("click", function(){ setup.filtersOpen = !setup.filtersOpen; renderSetup(); var b = document.getElementById("filtersToggle"); if(b) b.focus({preventScroll:true}); });
+  var balanceToggle = document.getElementById("balanceToggle");
+  if(balanceToggle) balanceToggle.addEventListener("click", function(){ setup.balanceOpen = !setup.balanceOpen; renderSetup(); var b = document.getElementById("balanceToggle"); if(b) b.focus({preventScroll:true}); });
   app.querySelectorAll("[data-gen]").forEach(function(b){ b.addEventListener("click", function(){
     var n = b.getAttribute("data-gen");
     setup.gen[n] = setup.gen[n] === "heart" ? "young" : "heart";
@@ -2837,11 +2824,11 @@ function renderSetup(){
 function renderGroupsTV(){
   clearTimers();
   var h = '<div class="screen stage-glow"><h2 class="big">The groups are locked in!</h2>';
-  if(S.gameMaster) h += '<p class="lede" style="margin-top:.7rem">Game Master: <strong style="color:var(--gold)">'+esc(S.gameMaster)+'</strong>'+(S.gameMasterSings?'':' — running the game tonight')+'</p>';
+  if(S.gameMaster) h += '<p class="lede" style="margin-top:.7rem">Game Master: <strong style="color:var(--gold)">'+esc(S.gameMaster)+'</strong></p>';
   h += groupsHTML();
-  h += '<p class="lede" style="margin-top:1rem">'+(S.mode==="relay" ? 'Relay Mode — each group sings one song together, members taking turns line by line' : 'Normal Mode — one singer per turn')+'</p>';
-  h += '<p class="lede" style="margin-top:.4rem">'+(S.groupMode==="solo" ? 'Solo \u2014 1 member, 1 group \u00B7 ' : '')+esc(audienceLine(S))+'</p>';
-  h += '<p class="hint kg-pulse-soft">The host will start Round 1 from the phone\u2026</p></div>';
+  h += '<p class="lede" style="margin-top:.6rem">'+(S.mode==="relay" ? 'Relay' : 'Normal')+'</p>';
+  h += '<p class="lede" style="margin-top:.4rem">'+(S.groupMode==="solo" ? 'Solo \u00B7 ' : '')+esc(audienceLine(S))+'</p>';
+  h += '<p class="hint kg-pulse-soft">Waiting for '+(S.gameMaster ? esc(S.gameMaster) : 'the host')+'\u2026</p></div>';
   app.innerHTML = h;
 }
 /* ---------- Reset (phone controller only) ----------
@@ -2888,17 +2875,16 @@ function wireReset(){
 function renderGroupsPhone(){
   clearTimers();
   var h = '<div class="screen stage-glow"><h2 class="big">The groups are locked in!</h2>';
-  if(S.gameMaster) h += '<p class="lede" style="margin-top:.7rem">Game Master: <strong style="color:var(--gold)">'+esc(S.gameMaster)+'</strong>'+(S.gameMasterSings?'':' — running the game tonight')+'</p>';
+  if(S.gameMaster) h += '<p class="lede" style="margin-top:.7rem">Game Master: <strong style="color:var(--gold)">'+esc(S.gameMaster)+'</strong></p>';
   h += groupsHTML();
-  h += '<p class="lede" style="margin-top:1rem">'+(S.mode==="relay" ? 'Relay Mode — each group sings one song together, members taking turns line by line' : 'Normal Mode — one singer per turn')+'</p>';
-  h += '<p class="lede" style="margin-top:.4rem">'+(S.groupMode==="solo" ? 'Solo \u2014 1 member, 1 group \u00B7 ' : '')+esc(audienceLine(S))+'</p>';
+  h += '<p class="lede" style="margin-top:.6rem">'+(S.mode==="relay" ? 'Relay' : 'Normal')+'</p>';
+  h += '<p class="lede" style="margin-top:.4rem">'+(S.groupMode==="solo" ? 'Solo \u00B7 ' : '')+esc(audienceLine(S))+'</p>';
   h += '<button type="button" class="cta" id="goBtn" data-primary style="max-width:34rem">Start Round 1</button>';
   h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">';
   h += '<button type="button" class="ghostbtn" id="reshuffleBtn">Shuffle again</button>';
-  h += '<button type="button" class="ghostbtn" id="backSetupBtn">Back to setup — change grouping or tags</button></div>';
+  h += '<button type="button" class="ghostbtn" id="backSetupBtn">Back to setup</button></div>';
   h += nttEntryButtonHTML();
   h += libraryButtonHTML();
-  h += '<p class="hint">Once Round 1 starts, the groups and the Game Master stay locked for the whole game. The TV is showing these groups now.</p></div>';
   app.innerHTML = h;
   document.getElementById("goBtn").addEventListener("click", function(){ ac(); S.stage="idle"; save(); render(); });
   /* Before the game starts the host can re-shuffle, or go back to
@@ -2947,13 +2933,13 @@ function idleHeadHTML(){
   h += progressHTML();
   var nextKind = S.schedule[S.turnIndex];
   if(nextKind) h += '<p class="lede">Next round: <strong style="color:#fff">'+esc(CATEGORY_LABEL[nextKind])+'</strong> — round '+(S.turnIndex+1)+' of '+S.schedule.length+'</p>';
-  h += '<p class="lede" style="margin-top:.4rem">'+(S.mode==="relay" ? 'Relay Mode — each group sings one song together, taking turns line by line' : 'Normal Mode — one singer per turn')+'</p>';
+  h += '<p class="lede" style="margin-top:.6rem">'+(S.mode==="relay" ? 'Relay' : 'Normal')+'</p>';
   return h;
 }
 function renderIdleTV(){
   clearTimers();
   app.innerHTML = '<div class="screen stage-glow">' + idleHeadHTML() +
-    '<p class="hint kg-pulse-soft">'+(S.gameMaster ? esc(S.gameMaster)+' spins' : 'The host spins')+' from the phone\u2026</p></div>';
+    '<p class="hint kg-pulse-soft">Waiting for '+(S.gameMaster ? esc(S.gameMaster) : 'the host')+' to spin\u2026</p></div>';
 }
 function renderIdlePhone(){
   clearTimers();
@@ -2978,7 +2964,7 @@ function turnNames(turn){
 function relayCaption(turn){
   var order = turn.relayOrder||[], pos = turn.relayPos||0;
   var name = S.players[order[pos]] ? S.players[order[pos]].name : "";
-  return "Relay Mode · "+(S.groups[turn.groupIdx]?S.groups[turn.groupIdx].name:"")+" · singer "+(pos+1)+" of "+order.length+": "+name+" — taking turns line by line";
+  return "Relay \u00B7 "+(S.groups[turn.groupIdx]?S.groups[turn.groupIdx].name:"")+" \u00B7 singer "+(pos+1)+" of "+order.length+": "+name;
 }
 /* Remaining help for this turn — the singer's Song Swaps and the
    group's Rescues, 2 of each per game — shown on the phone buttons
@@ -2993,16 +2979,16 @@ function helpCountsLine(turn){
   return parts.join(" · ");
 }
 function scoreTitle(turn){
-  if(turn.kind==="relay") return (S.groups[turn.groupIdx]?S.groups[turn.groupIdx].name:"The group") + " — the whole relay";
+  if(turn.kind==="relay") return (S.groups[turn.groupIdx]?S.groups[turn.groupIdx].name:"The group");
   return turnNames(turn);
 }
 function revealBlocksHTML(turn, song, visible){
   var vis = visible ? "" : ' style="visibility:hidden"';
-  var h = '<div id="revGroup" class="reveal-block"'+vis+'><p class="reveal-label">'+(S.groupMode === "solo" ? "Solo \u2014 1 member, 1 group" : "Group")+'</p><p class="reveal-value" style="color:'+groupColor(turn.groupIdx)+'">'+esc(S.groups[turn.groupIdx]?S.groups[turn.groupIdx].name:"")+'</p></div>';
+  var h = '<div id="revGroup" class="reveal-block"'+vis+'><p class="reveal-label">'+(S.groupMode === "solo" ? "Solo" : "Group")+'</p><p class="reveal-value" style="color:'+groupColor(turn.groupIdx)+'">'+esc(S.groups[turn.groupIdx]?S.groups[turn.groupIdx].name:"")+'</p></div>';
   if(turn.kind==="relay"){
     var rcount = (turn.relayOrder||[]).length;
     var rfirst = turn.relayOrder && S.players[turn.relayOrder[0]] ? S.players[turn.relayOrder[0]].name : "";
-    h += '<div id="revSinger" class="reveal-block"'+vis+'><p class="reveal-label">Relay team</p><p class="reveal-value">'+esc(rfirst)+' starts</p><p class="reveal-sub">'+rcount+' singers, taking turns line by line</p></div>';
+    h += '<div id="revSinger" class="reveal-block"'+vis+'><p class="reveal-label">Relay team</p><p class="reveal-value">'+esc(rfirst)+' starts</p><p class="reveal-sub">'+rcount+' singers</p></div>';
   } else {
     h += '<div id="revSinger" class="reveal-block"'+vis+'><p class="reveal-label">'+(turn.singerIdxs.length>1?"Singers":"Singer")+'</p><p class="reveal-value">'+esc(turnNames(turn))+'</p></div>';
   }
@@ -3067,17 +3053,15 @@ function renderPickedPhone(){
   var turn = S.current, song = songById(turn.songId);
   var lead = S.players[turn.singerIdxs[0]], grp = S.groups[turn.groupIdx];
   var h = '<div class="screen stage-glow">';
-  h += '<p class="kicker gold">'+esc(CATEGORY_LABEL[turn.kind])+' round — now revealing on the TV</p>';
+  h += '<p class="kicker gold">'+esc(CATEGORY_LABEL[turn.kind])+' round</p>';
   h += revealBlocksHTML(turn, song, true);
   h += '<div style="width:100%;max-width:56rem">';
   h += '<button type="button" class="cta teal" id="playBtn" data-primary>\u25B6 Play on the TV</button>';
-  h += '<p class="hint">The video auto-plays on the TV and the timer starts. Sound may start muted — one tap on the TV turns it on. If a video won\u2019t play, the TV tries a backup version on its own first, then a popup offers Open in YouTube or a search for another karaoke version.</p>';
   h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center">';
   h += '<button type="button" class="ghostbtn" id="swapBtn" '+(!lead||lead.swapsLeft<=0?'disabled':'')+'>Song Swap'+(lead?' ('+lead.swapsLeft+' left)':'')+'</button>';
   var hasMate = S.players.some(function(p,i){ return p.group===turn.groupIdx && turn.singerIdxs.indexOf(i) < 0; });
   h += '<button type="button" class="ghostbtn" id="rescueBtn" '+(!grp||grp.rescueLeft<=0||turn.kind==="group"||turn.kind==="relay"||!hasMate?'disabled':'')+'>Rescue'+(grp?' ('+grp.rescueLeft+' left)':'')+'</button>';
   h += '<button type="button" class="ghostbtn" id="skipBtn">Skip this turn</button></div></div>';
-  if(turn.kind==="relay") h += '<p class="hint">Relay Mode: the whole group sings this one song together. While it plays, tap \u201CNext singer\u201D on the playing screen each time the turn passes to the next person.</p>';
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("playBtn").addEventListener("click", function(){
@@ -3095,9 +3079,8 @@ function renderLibraryPhone(){
   clearTimers();
   var sorted = sortedSongs();
   var cats = [["all","All"],["family","Family ("+audiencePool("family").length+")"],["solo","Solo"],["challenge","Challenge"],["duet","Duet"],["dance","Dance"],["group","Group"],["played","Played ("+playedIds().length+")"],["broken","Didn\u2019t work ("+brokenIds().length+")"]];
-  var h = '<div class="screen stage-glow" style="justify-content:flex-start">';
-  h += '<p class="kicker">Phone Controller</p><h2 class="big" style="font-size:clamp(2rem,6vw,3.4rem)">Song Library</h2>';
-  h += '<p class="lede">Test any song on the TV — no spin needed. Testing only: it will not count as a turn, will not score, and will not mark the song as sung. While a test plays, mark it on the phone — Played if it works, Didn\u2019t play if it won\u2019t — and the next song in the list starts right away, no going back and scrolling.</p>';
+  var h = '<div class="screen stage-glow top-screen">';
+  h += '<h2 class="big" style="font-size:clamp(2rem,6vw,3.4rem)">Song Library</h2>';
   h += '<div style="width:100%;max-width:56rem;text-align:left"><p style="margin:0;font-weight:800" id="markProgressText">'+markProgressText()+'</p><div class="mark-progress"><i id="markProgressFill" style="width:'+(SONGS.length ? Math.round(markedCount()/SONGS.length*100) : 0)+'%"></i></div></div>';
   h += '<div id="brokenPanel" style="width:100%;max-width:56rem;text-align:left">' + brokenPanelHTML() + '</div>';
   h += '<div class="library-wrap">';
@@ -3142,7 +3125,7 @@ function renderLibraryPhone(){
       row.style.display = show ? "" : "none";
       if(show) shown++;
     });
-    if(countEl) countEl.textContent = "Showing "+shown+" of "+SONGS.length+" songs — tap Test to play it on the TV.";
+    if(countEl) countEl.textContent = "Showing "+shown+" of "+SONGS.length+" songs";
   }
   if(searchEl) searchEl.addEventListener("input", function(){
     libraryState.query = searchEl.value;
@@ -3209,18 +3192,18 @@ function renderTestingTV(){
   clearTimers();
   var turn = S.current, song = songById(turn.songId);
   var h = '<div class="playing-wrap stage-glow">';
-  h += '<div style="display:flex;justify-content:center;margin-bottom:.5rem"><span class="test-banner">Test playback — not part of the game</span></div>';
+  h += '<div style="display:flex;justify-content:center;margin-bottom:.5rem"><span class="test-banner">Test playback</span></div>';
   h += '<div class="play-head"><div><p class="singer">'+esc(song?song.title:"No song")+'</p>';
-  h += '<p class="songline">'+esc(song?song.artist:"")+' &middot; checking that this video loads and plays</p></div>';
-  h += '<div class="timer"><div class="t" style="font-size:clamp(1.6rem,3.5vw,2.6rem);color:var(--gold)">TEST</div><div class="cap">no timer &middot; no score</div></div></div>';
+  h += '<p class="songline">'+esc(song?song.artist:"")+'</p></div>';
+  h += '<div class="timer"><div class="t" style="font-size:clamp(1.6rem,3.5vw,2.6rem);color:var(--gold)">TEST</div></div></div>';
   h += '<div class="video-box">';
   if(song && song.youtubeId){
     h += '<div id="ytMount" style="position:absolute;inset:0"></div>';
     h += '<div class="video-modal" id="videoModal" hidden><div class="vm-card">';
     h += '<p style="font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin:0">This video won\u2019t play here</p>';
-    h += '<p class="dim" style="margin:.6rem 0 0;font-size:clamp(1rem,1.8vw,1.25rem)">'+esc(song.title)+' — '+esc(song.artist)+'<br/>This is only a test — open it on YouTube, try again, or search for another karaoke version. Nothing is scored or marked as sung.</p>';
+    h += '<p class="dim" style="margin:.6rem 0 0;font-size:clamp(1rem,1.8vw,1.25rem)">'+esc(song.title)+' — '+esc(song.artist)+'</p>';
     if(window.location && window.location.protocol === "file:"){
-      h += '<p style="color:var(--gold);margin:.8rem 0 0;font-size:clamp(.95rem,1.6vw,1.1rem)">This page is open as a downloaded file, and YouTube blocks some videos that way. Open the game at its web address instead — printer-phi-two.vercel.app/kanta-roleta/ — and videos like this one play.</p>';
+      h += '<p style="color:var(--gold);margin:.8rem 0 0;font-size:clamp(.95rem,1.6vw,1.1rem)">File mode blocks some videos — open printer-phi-two.vercel.app/kanta-roleta/ instead.</p>';
     }
     h += '<div class="vm-actions">';
     h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer" style="font-size:1.15rem;padding:.7rem 1.6rem">Open in YouTube</a>';
@@ -3229,10 +3212,10 @@ function renderTestingTV(){
     h += '<button type="button" class="ghostbtn" id="vmCloseBtn">Close</button>';
     h += '</div></div></div>';
   } else {
-    h += '<div class="video-fallback"><p style="font-size:1.8rem;font-weight:800;margin:0">No video for this song</p><p class="dim" style="margin:0">This pick has no video link.</p></div>';
+    h += '<div class="video-fallback"><p style="font-size:1.8rem;font-weight:800;margin:0">No video for this song</p></div>';
   }
   h += '</div>';
-  h += '<div class="play-foot"><span class="meta">Test only — this does not use a turn, add points, or mark the song as sung. Stop the test from the phone when you are done.</span>';
+  h += '<div class="play-foot"><span class="meta">Test only</span>';
   if(song && song.youtubeId) h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer">Open in YouTube</a>';
   h += '</div></div>';
   app.innerHTML = h;
@@ -3245,8 +3228,6 @@ function renderTestingPhone(){
   h += '<span class="test-banner">Testing on the TV</span>';
   h += '<h2 class="big">'+esc(song?song.title:"No song")+'</h2>';
   h += '<p class="lede">'+esc(song?song.artist:"")+(song ? ' &middot; '+esc(CATEGORY_LABEL[song.category]||song.category) : '')+'</p>';
-  h += '<p class="lede" style="margin-top:.8rem">Watch the TV — if the karaoke video loads and plays, mark it Played. If it will not play, the TV tries its backup version first, then shows options to open it on YouTube or search for another version — mark it Didn\u2019t play. Either mark starts the next song in the list right away.</p>';
-  h += '<p class="hint">This is a check only — no turn used, no score, and the song is <strong style="color:#fff">not</strong> marked as sung.</p>';
   h += '<p style="font-weight:800;margin-top:1rem">'+markProgressText()+'</p>';
   h += '<div class="mark-progress" style="max-width:34rem;width:100%;margin-top:.4rem"><i style="width:'+(SONGS.length ? Math.round(markedCount()/SONGS.length*100) : 0)+'%"></i></div>';
   if(song){
@@ -3533,9 +3514,9 @@ function renderPlayingTV(){
     h += '<div id="ytMount" style="position:absolute;inset:0"></div>';
     h += '<div class="video-modal" id="videoModal" hidden><div class="vm-card">';
     h += '<p style="font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin:0">This video won\u2019t play here</p>';
-    h += '<p class="dim" style="margin:.6rem 0 0;font-size:clamp(1rem,1.8vw,1.25rem)">'+esc(song.title)+' — '+esc(song.artist)+'<br/>The timer keeps running — open it on YouTube, try again, search for another karaoke version, or swap the song from the phone.</p>';
+    h += '<p class="dim" style="margin:.6rem 0 0;font-size:clamp(1rem,1.8vw,1.25rem)">'+esc(song.title)+' — '+esc(song.artist)+'<br/>Timer still running.</p>';
     if(window.location && window.location.protocol === "file:"){
-      h += '<p style="color:var(--gold);margin:.8rem 0 0;font-size:clamp(.95rem,1.6vw,1.1rem)">This page is open as a downloaded file, and YouTube blocks some videos that way. Open the game at its web address instead — printer-phi-two.vercel.app/kanta-roleta/ — and videos like this one play.</p>';
+      h += '<p style="color:var(--gold);margin:.8rem 0 0;font-size:clamp(.95rem,1.6vw,1.1rem)">File mode blocks some videos — open printer-phi-two.vercel.app/kanta-roleta/ instead.</p>';
     }
     h += '<div class="vm-actions">';
     h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer" style="font-size:1.15rem;padding:.7rem 1.6rem">Open in YouTube</a>';
@@ -3544,10 +3525,10 @@ function renderPlayingTV(){
     h += '<button type="button" class="ghostbtn" id="vmCloseBtn">Close</button>';
     h += '</div></div></div>';
   } else {
-    h += '<div class="video-fallback"><p style="font-size:1.8rem;font-weight:800;margin:0">Sing it a cappella!</p><p class="dim" style="margin:0">This pick has no video — the timer is still running.</p></div>';
+    h += '<div class="video-fallback"><p style="font-size:1.8rem;font-weight:800;margin:0">Sing it a cappella!</p><p class="dim" style="margin:0">Timer still running.</p></div>';
   }
   h += '</div>';
-  h += '<div class="play-foot"><span class="meta" id="playRelayCap">'+(turn.kind==="relay" ? esc(relayCaption(turn)) : esc(CATEGORY_LABEL[turn.kind])+' · verse + chorus only · tap the video for sound')+'</span>';
+  h += '<div class="play-foot"><span class="meta" id="playRelayCap">'+(turn.kind==="relay" ? esc(relayCaption(turn)) : esc(CATEGORY_LABEL[turn.kind]))+'</span>';
   h += '<span class="meta">'+esc(helpCountsLine(turn))+'</span>';
   if(song && song.youtubeId) h += '<a class="pill-link" href="https://www.youtube.com/watch?v='+song.youtubeId+'" target="_blank" rel="noreferrer">Open in YouTube</a>';
   h += '</div></div>';
@@ -3563,25 +3544,22 @@ function renderPlayingPhone(){
   var rem0 = S.endsAt ? Math.max(0, Math.ceil((S.endsAt - Date.now())/1000)) : S.timerSeconds;
   var markedError = !!(song && isBroken(song.id));
   var h = '<div class="screen stage-glow">';
-  h += '<p class="kicker gold">Now playing on the TV</p>';
+  h += '<p class="kicker gold">Now playing</p>';
   h += '<h2 class="big" style="color:'+groupColor(turn.groupIdx)+'">'+esc(turnNames(turn))+'</h2>';
   h += '<p class="lede">'+esc(song?song.title+" — "+song.artist:"")+'</p>';
   h += '<div class="timer" style="text-align:center;margin-top:1.6rem"><div class="t" id="timerNum" style="font-size:clamp(4rem,16vw,7rem)">'+rem0+'</div><div class="cap">seconds left</div></div>';
   h += '<p class="hint" style="margin-top:.8rem">'+esc(helpCountsLine(turn))+'</p>';
   h += '<div class="play-controls" role="group" aria-label="Song controls">'
-     + '<button type="button" class="ghostbtn" id="extendBtn">+30s \u2014 more time</button>'
+     + '<button type="button" class="ghostbtn" id="extendBtn">+30s</button>'
      + '<button type="button" class="ghostbtn" id="skipIntroBtn">Skip intro +30s</button>'
      + '<button type="button" class="ghostbtn'+(markedError?' on-broken':'')+'" id="songErrorBtn" aria-pressed="'+markedError+'">'
      + (markedError ? '\u2717 Song error marked \u2014 tap to undo' : 'Song error \u2014 mark Didn\u2019t play') + '</button></div>';
-  h += '<p class="hint">Long intro? Skip intro jumps the video forward 30 seconds on the TV. Video error? Mark it here and it lands in the Song Library Didn\u2019t work list \u2014 the game keeps going.</p>';
   if(turn.kind==="relay"){
     var rorder = turn.relayOrder||[], rpos = turn.relayPos||0;
     h += '<p class="lede" style="margin-top:1rem">Relay — singer '+(rpos+1)+' of '+rorder.length+': <strong style="color:#fff">'+esc(S.players[rorder[rpos]]?S.players[rorder[rpos]].name:"")+'</strong></p>';
     h += '<button type="button" class="cta teal" id="nextSingerBtn" style="max-width:34rem">Next singer</button>';
-    h += '<p class="hint">Tap Next singer each time the turn passes to the next person in the group — the TV updates to show whose turn it is, without restarting the video.</p>';
   }
   h += '<button type="button" class="cta gold" id="endSongBtn" data-primary style="max-width:34rem">End song — score it</button>';
-  h += '<p class="hint">The song ends here when the timer runs out, or tap End song when they\u2019re done.</p>';
   h += '</div>';
   app.innerHTML = h;
   document.getElementById("endSongBtn").addEventListener("click", function(){ S.stage="scoring"; S.endsAt=null; save(); render(); });
@@ -3623,7 +3601,7 @@ function renderScoringTV(){
   var h = '<div class="screen stage-glow">';
   h += '<p class="kicker">Time to score</p><h2 class="big">How was that, '+esc(scoreTitle(turn))+'?</h2>';
   h += '<div class="criteria">' + CRITERIA.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join("") + '</div>';
-  h += '<p class="lede kg-pulse-soft" style="margin-top:1.6rem">The host is scoring on the phone\u2026</p>';
+  h += '<p class="lede kg-pulse-soft" style="margin-top:1.2rem">Scoring on the phone\u2026</p>';
   h += '</div>';
   app.innerHTML = h;
 }
@@ -3633,7 +3611,6 @@ function renderScoringPhone(){
   var h = '<div class="screen stage-glow">';
   h += '<p class="kicker">Time to score</p><h2 class="big">How was that, '+esc(scoreTitle(turn))+'?</h2>';
   h += '<div class="criteria">' + CRITERIA.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join("") + '</div>';
-  h += '<p class="lede" style="margin-top:.8rem">Use the guide, then give one score — it pops up big on the TV.</p>';
   h += '<div class="score-grid" role="group" aria-label="Score from 1 to 10">';
   for(var v=1; v<=10; v++) h += '<button type="button" data-score="'+v+'" aria-label="Score '+v+' out of 10">'+v+'</button>';
   h += '</div>';
@@ -3683,14 +3660,13 @@ function winnersHTML(){
     h += '<h3 style="color:var(--dim);letter-spacing:.15em;margin:2.6rem 0 0;font-size:clamp(1.1rem,2.4vw,1.7rem)">VIDEOKE STARS</h3>';
     h += '<p class="kg-pop" style="font-size:clamp(2.2rem,6.5vw,4.6rem);font-weight:800;line-height:1.1;margin:.15em 0 0">'+esc(stars.map(function(p){ return p.name; }).join(" & "))+'</p>';
     h += '<p style="color:var(--gold);font-size:clamp(1.2rem,2.6vw,1.8rem);font-weight:700;margin:.3rem 0 0">'+fmtPoints(champPts)+' points</p>';
-    h += '<p class="lede" style="margin-top:.6rem">Relay game \u2014 '+esc(champName)+' sang together, so the whole group shares the crown.</p>';
   } else {
     h += '<p class="lede" style="margin-top:2rem">No scores were given in this game.</p>';
   }
   if(S.gameMaster) h += '<p class="lede">Hosted by Game Master <strong style="color:#fff">'+esc(S.gameMaster)+'</strong></p>';
   var winPool = poolForState(S);
   var winUsed = S.usedSongIds.filter(function(id){ return winPool.some(function(song){ return song.id === id; }); }).length;
-  h += '<p class="lede" style="margin-top:1rem">Songs sung tonight: '+winUsed+' of '+winPool.length+' in the '+esc(filterSummary(audienceOf(S), filtersOf(S)))+' pool. Start a new game and the unused songs come first — nothing repeats until every song in the pool has been sung.</p>';
+  h += '<p class="lede" style="margin-top:1rem">Songs sung: '+winUsed+' of '+winPool.length+' \u00B7 '+esc(filterSummary(audienceOf(S), filtersOf(S)))+'</p>';
   h += standingsHTML(false, true);
   h = winFxHTML() + h;
   return h;
@@ -3775,9 +3751,8 @@ function renderNttTV(){
   if(ntt.phase === "choose" || !cat){
     h = '<div class="screen stage-glow">';
     h += '<p class="kicker gold">Praise &amp; Worship</p><h1 class="title" style="font-size:clamp(2.6rem,8vw,6rem)">Name That Tune</h1>';
-    h += '<p class="lede">Hear the intro, shout the title — faster answers earn more points. A wrong shout locks your group out for that song!</p>';
     h += '<div id="nttDynamic">' + nttDynamicHTML() + '</div>';
-    h += '<p class="hint kg-pulse-soft">The host picks the round on the phone\u2026</p></div>';
+    h += '<p class="hint kg-pulse-soft">Host picks the round\u2026</p></div>';
     app.innerHTML = h;
     return;
   }
@@ -3818,7 +3793,7 @@ function renderNttTV(){
   h += '</div>';
   if(revealed && song){
     h += '<div class="ntt-reveal"><p class="ntt-reveal-title kg-pop">'+esc(song.title)+'</p>';
-    h += '<p class="ntt-reveal-artist">'+esc(song.artist)+' — sing the chorus together!</p></div>';
+    h += '<p class="ntt-reveal-artist">'+esc(song.artist)+'</p></div>';
   }
   h += '<div id="nttDynamic">' + nttDynamicHTML() + '</div>';
   h += '</div>';
@@ -3849,7 +3824,7 @@ function nttCategoryButtonsHTML(){
     var left = c.songs.length - used;
     h += '<button type="button" class="ntt-cat-btn" data-ntt-cat="'+c.id+'">'
       + '<span class="ntt-cat-name">'+esc(c.label)+'</span>'
-      + '<span class="ntt-cat-sub">'+(left > 0 ? left+' song'+(left === 1 ? "" : "s")+' left' : "played through — play again")
+      + '<span class="ntt-cat-sub">'+(left > 0 ? left+' song'+(left === 1 ? "" : "s")+' left' : "play again")
       + (c.id === "final" ? " · double points" : "")+'</span></button>';
   });
   return h + '</div>';
@@ -3858,11 +3833,10 @@ function renderNttPhone(){
   clearTimers();
   nttResetArmed = false;
   var ntt = S.ntt, cat = nttCategory(ntt.category), song = nttSong(ntt);
-  var h = '<div class="screen stage-glow" style="justify-content:flex-start">';
+  var h = '<div class="screen stage-glow top-screen">';
   h += '<p class="kicker gold">Name That Tune: Praise &amp; Worship</p>';
   if(ntt.phase === "choose" || !cat){
     h += '<h2 class="big">Pick a round</h2>';
-    h += '<p class="lede">Play the intro on the TV, tap who shouted the title first. Faster = more points; a wrong shout locks that group out.</p>';
     h += nttCategoryButtonsHTML();
     h += nttScoresHTML();
   } else if(ntt.phase === "winners"){
@@ -3877,7 +3851,7 @@ function renderNttPhone(){
     h += '<h2 class="big" style="font-size:clamp(1.8rem,6vw,3rem)">'+esc(cat.label)+' · Song '+ntt.songNumber+' of '+cat.songs.length+'</h2>';
     /* The answer lives on the host phone only — the TV shows "?"
        until the reveal. */
-    if(song) h += '<div class="ntt-answer"><p class="ntt-answer-cap">Answer — only on your phone</p>'
+    if(song) h += '<div class="ntt-answer"><p class="ntt-answer-cap">Answer</p>'
       + '<p class="ntt-answer-title">'+esc(song.title)+'</p>'
       + '<p class="ntt-answer-artist">'+esc(song.artist)+'</p></div>';
     h += nttPointsHTML();
@@ -3907,7 +3881,7 @@ function renderNttPhone(){
     }
     h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">';
     if(ntt.phase !== "revealed")
-      h += '<button type="button" class="ghostbtn" id="nttSkipBtn">Next song — skip this one</button>';
+      h += '<button type="button" class="ghostbtn" id="nttSkipBtn">Skip song</button>';
     if(ntt.phase === "revealed")
       h += '<button type="button" class="ghostbtn" id="nttRevealBtn2">Replay chorus</button>';
     h += '<button type="button" class="ghostbtn" id="nttChangeRoundBtn">Change round</button>';
