@@ -225,6 +225,18 @@
      (answerer phone in play, host preview unless host is guesser, reveal). */
   .henyo-photo{display:block;width:min(100%,420px);aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:3px solid var(--gold);margin:12px auto;background:rgba(255,255,255,.06)}
   .henyo-photo-host{width:min(100%,220px);aspect-ratio:4/3;margin:8px auto 2px}
+  /* Answerer phone: photo + word + hint + partner + timer all on one
+     phone screen, no scrolling. Compact banner, tall photo. */
+  .card.answerer-card,.card.guesser-card{padding:14px}
+  .answerer-card .role-banner,.guesser-card .role-banner{padding:10px 12px;margin-bottom:10px}
+  .answerer-card .rb-label{font-size:clamp(1.4rem,6vw,2rem)}
+  .henyo-photo-answerer{width:100%;max-width:none;height:clamp(190px,38dvh,360px);aspect-ratio:auto;margin:0 auto}
+  .answerer-card .secret-word{font-size:clamp(2.3rem,11vw,3.6rem);padding:8px 10px;margin:10px 0 4px}
+  .answerer-card .gloss{margin:4px 0 2px;font-size:1.15rem}
+  .henyo-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:900;font-size:1.05rem}
+  .henyo-meta .partner{color:var(--cyan)}
+  .henyo-meta .henyo-timer-live{color:var(--gold);font-family:"Baloo 2",sans-serif;font-size:1.7rem;line-height:1}
+  .henyo-waiting{text-align:center;font-weight:900;font-size:1.25rem;line-height:1.45;padding:22px 10px}
   .henyo-photo-tv{width:auto;height:clamp(110px,24vh,220px);aspect-ratio:4/3;margin:8px auto 2px}
   .myscore{text-align:center;font-weight:900;font-size:1.1rem}
   .myscore b{color:var(--gold);font-size:1.5rem}
@@ -546,7 +558,7 @@
       </div>
     </div>
     <div id="aud-play" class="hidden">
-      <div class="card myscore"><span id="aud-you-label"></span> <span id="aud-me" style="color:var(--cyan)"></span> · <span id="aud-score-label">Score</span>: <b id="aud-score">0</b> <span id="aud-pts-label">pts</span> <span id="aud-change-wrap"></span></div>
+      <div class="card myscore" id="aud-score-card"><span id="aud-you-label"></span> <span id="aud-me" style="color:var(--cyan)"></span> · <span id="aud-score-label">Score</span>: <b id="aud-score">0</b> <span id="aud-pts-label">pts</span> <span id="aud-change-wrap"></span></div>
       <div id="aud-main"></div>
     </div>
   </div>
@@ -1044,9 +1056,8 @@ function catHTML(c){ return esc(catInfo(c).en); }
    works for a word already in play and is only ever rendered on the
    ANSWERER's phone and the host preview. */
 function wordGloss(word){
-  var found="";
-  HENYO_WORDS.forEach(function(x){ if(x.w===word) found=x.g||""; });
-  return found;
+  var e=bankEntry(word);
+  return e?(e.g||""):"";
 }
 /* The secret word's photo. Call ONLY where the word itself may show:
    the ANSWERER's phone during play, the host preview (unless the host
@@ -1099,8 +1110,8 @@ function entryInTheme(word,theme){
 function isBankWord(word){ return !!bankEntry(word); }
 /* Renderers use ONLY these two: canonical bank word + its bank category.
    The raw synced word/category strings are never printed anywhere. */
-function displayWord(){ var e=S.henyo?entryInTheme(S.henyo.word,S.henyo.wordTheme):null; return e?e.w:""; }
-function displayCategory(){ var e=S.henyo?entryInTheme(S.henyo.word,S.henyo.wordTheme):null; return e?e.c:""; }
+function displayWord(){ if(!S.henyo) return ""; var e=entryInTheme(S.henyo.word,S.henyo.wordTheme)||bankEntry(S.henyo.word); return e?e.w:""; }
+function displayCategory(){ if(!S.henyo) return ""; var e=entryInTheme(S.henyo.word,S.henyo.wordTheme)||bankEntry(S.henyo.word); return e?e.c:""; }
 function usedKey(){ return henyoTheme()==="common" ? "common:"+henyoCat() : henyoTheme(); }
 function sanitizedUsedIndexes(pool){
   var h=S.henyo;
@@ -1147,6 +1158,14 @@ function sanitizeHenyoWord(){
     }
     lastSanitizedSig="";
     return false;
+  }
+  var bank=bankEntry(h.word);
+  if(bank){
+    /* Valid secret, drifted theme tag: adopt the word's own theme and
+       leave status/timer/pair exactly as they are. */
+    h.word=bank.w; h.category=bank.c; h.wordTheme=bank.t;
+    writeSanitized("theme:"+bank.w,{"henyo/word":bank.w,"henyo/category":bank.c,"henyo/wordTheme":bank.t});
+    return true;
   }
   if(!h.word){
     if(h.category || h.wordTheme){
@@ -1232,7 +1251,7 @@ function playableRoster(){ return players(); }
 /* ---- names / presence ----
    A typed join name is matched case-insensitively (trimmed, spaces
    collapsed) to a joined player or the GM, so " ana " IS "Ana". */
-function normName(n){ return String(n==null?"":n).trim().replace(/\s+/g," ").toLowerCase(); }
+function normName(n){ return String(n==null?"":n).normalize("NFC").replace(/[\u200b-\u200d\ufeff]/g,"").trim().replace(/\s+/g," ").toLowerCase(); }
 function sameName(a,b){ var x=normName(a), y=normName(b); return !!x && x===y; }
 function canonicalName(n){
   var clean=String(n==null?"":n).trim().replace(/\s+/g," ");
@@ -1483,16 +1502,17 @@ function sanitizePlayers(){
   S.gmPlays=false;
   var h=S.henyo;
   if(h){
-    var gmInPair=isGM(h.guesser)||isGM(h.answerer);
-    if(isGM(h.guesser)) h.guesser="";
-    if(isGM(h.answerer)) h.answerer="";
     if(h.status!=="playing"){
-      if(h.guesser && !isJoined(h.guesser)) h.guesser="";
-      if(h.answerer && !isJoined(h.answerer)) h.answerer="";
+      /* GM is never a player — cleared from the pair before a round.
+         A pair member whose phone presence dropped is KEPT, so the
+         host sees "X not joined" and Start stays blocked until they
+         rejoin under the same name, instead of the pair silently
+         vanishing. During play nothing here may touch the pair. */
+      if(isGM(h.guesser)) h.guesser="";
+      if(isGM(h.answerer)) h.answerer="";
     }
-    if(h.guesser && h.answerer && sameName(h.guesser,h.answerer)) h.answerer="";
-    if(gmInPair && h.status==="playing"){ stopTimer(); h.status="idle"; h.running=false; h.revealed=false; }
-    else if(!pairIsValid() && h.status==="ready") h.status="idle";
+    if(h.guesser && h.answerer && sameName(h.guesser,h.answerer) && h.status!=="playing") h.answerer="";
+    if(!pairIsValid() && h.status==="ready") h.status="idle";
   }
   var j=S.judgmental;
   if(j){
@@ -1573,7 +1593,8 @@ function initFirebase(){
         if(view==="host" && dbRef && JSON.stringify(rawRoster)!==JSON.stringify(S.roster)){
           dbUpdate({roster:S.roster,gmPlays:false,"henyo/guesser":S.henyo.guesser,"henyo/answerer":S.henyo.answerer,"judgmental/votes":S.judgmental.votes||{}});
         }
-        if(myName && myEpoch!==null && S.playersEpoch!==myEpoch){ myName=""; myEpoch=null; }
+        if(myName && myEpoch===null) myEpoch=S.playersEpoch||0; /* joined before first sync: adopt, don't kick */
+        else if(myName && S.playersEpoch!==myEpoch){ myName=""; myEpoch=null; }
       }
       dbReady = true; setConn("live"); renderAll();
     }, function(){ setConn("offline"); });
@@ -1585,7 +1606,7 @@ function initFirebase(){
    not everyone who ever joined in a previous game. */
 function registerPresence(){
   if(!dbRef || !myName) return;
-  if(myEpoch!==null && typeof S.playersEpoch==="number" && S.playersEpoch!==myEpoch){ myName=""; myEpoch=null; renderAll(); return; }
+  if(dbReady && myEpoch!==null && typeof S.playersEpoch==="number" && S.playersEpoch!==myEpoch){ myName=""; myEpoch=null; renderAll(); return; }
   try{
     var ref=dbRef.child("joined/"+fbKey(myName));
     ref.onDisconnect().remove();
@@ -2220,40 +2241,55 @@ function audienceMainHTMLInner(name){
   sanitizeHenyoWord();
   sanitizeJudgeSet();
   sanitizeChampion();
-  if(isGM(name)) return '<div class="card"><h2 style="text-align:center">🎛️ Game Master</h2></div>';
   var h=S.henyo, j=S.judgmental;
-  if(S.phase==="henyo"){
-    var isGuesser=sameName(name,h.guesser), isAnswerer=sameName(name,h.answerer);
+  var isGuesser=sameName(name,h.guesser), isAnswerer=sameName(name,h.answerer);
+  /* A live Henyo round wins over a drifted phase: if the round is
+     playing, the pair phones show their role screens whatever phase
+     another surface last wrote. A ready pair also shows on the pair
+     phones (answerer already sees the word + photo, guesser ?????)
+     unless Bawal/Champion is the live phase. Role beats the GM card:
+     if the GM name is in the pair mid-round, that phone still gets
+     its role screen instead of a blank Game Master card. */
+  var henyoLive = h.status==="playing" || S.phase==="henyo" ||
+    ((isGuesser||isAnswerer) && pairIsValid() && (h.status==="ready"||henyoEnded()) &&
+     S.phase!=="judgmental" && S.phase!=="champion");
+  if(henyoLive){
     var ended=henyoEnded()||h.revealed;
+    var role=isGuesser?"guesser":isAnswerer?"answerer":"watching";
+    var cardKey=[role,h.status,h.guesser||"",h.answerer||"",h.guessCount||0,h.wordIdx,ended?1:0]
+      .map(function(x){ return encodeURIComponent(String(x)); }).join("|");
     var pairLine=pairIsValid()
-      ? '<p class="muted" style="text-align:center">🙈 <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> · 👁 <b style="color:var(--pink)">'+esc(h.answerer)+'</b><br>'+catHTML(displayCategory()||"—")+' · <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p>'
-      : '<p class="muted" style="text-align:center">Pick a pair</p>';
+      ? '<p class="muted" style="text-align:center">🙈 <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> · 👁 <b style="color:var(--pink)">'+esc(h.answerer)+'</b><br>'+catHTML(displayCategory()||"—")+' · <b class="henyo-timer-live" style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p>'
+      : '<p class="muted" style="text-align:center">Waiting for the host…</p>';
     if(ended && pairIsValid()){
       var result=h.status==="guessed"?"🎉 HENYO!":h.status==="timeup"?"⏰ Time\'s up!":h.status==="passed"?"⏭ Passed":"👁 Revealed";
-      return '<div class="card"><h2 style="text-align:center">'+result+'</h2>'+wordPhotoHTML(displayWord())+'<div class="secret-word">'+esc(displayWord())+'</div><p class="gloss">'+glossHTML(displayWord())+'</p>'+pairLine+'</div>';
+      return '<div class="card" data-card-key="'+cardKey+'"><h2 style="text-align:center">'+result+'</h2>'+wordPhotoHTML(displayWord(),"henyo-photo-answerer")+'<div class="secret-word">'+esc(displayWord())+'</div><p class="gloss">'+glossHTML(displayWord())+'</p>'+pairLine+'</div>';
     }
-    if(isGuesser && isAnswerer){
-      return '<div class="card"><div class="role-banner guesser"><div class="rb-label">🙈 GUESSER</div></div><div class="hidden-word">?????</div></div>';
-    }
-    if(isAnswerer){
-      if(h.status==="playing"){
-        return '<div class="card"><div class="role-banner answerer"><div class="rb-label">👁 ANSWERER</div><div class="rb-line">Yes · No · Maybe</div></div>'
-          +wordPhotoHTML(displayWord())
-          +'<div class="secret-word">'+esc(displayWord())+'</div>'
-          +'<p class="gloss">'+glossHTML(displayWord())+'</p>'
-          +'<p class="muted" style="text-align:center">'+catHTML(displayCategory()||"—")+' · <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b></p></div>';
+    if(isAnswerer && !isGuesser){
+      var banner='<div class="role-banner answerer"><div class="rb-label">👁 ANSWERER</div><div class="rb-line">'
+        +(h.status==="playing"?"Yes · No · Maybe":"Get ready — this is your word")+'</div></div>';
+      if(!displayWord()){
+        return '<div class="card answerer-card" data-card-key="'+cardKey+'">'+banner
+          +'<div class="henyo-waiting">Waiting for the host…<br>Your word + photo appear here.</div>'
+          +(normName(h.guesser)?'<div class="henyo-meta"><span>🙈 Guesser: <span class="partner">'+esc(h.guesser)+'</span></span><span class="henyo-timer-live">'+fmtTime(h.timeLeft)+'</span></div>':"")
+          +'</div>';
       }
-      return '<div class="card"><div class="role-banner answerer"><div class="rb-label">👁 ANSWERER</div><div class="rb-line">Yes · No · Maybe</div></div>'
-        +'<div class="hidden-word">?????</div>'
-        +'<p class="muted" style="text-align:center">🙈 <b style="color:var(--cyan)">'+esc(h.guesser)+'</b> · '+catHTML(displayCategory()||"—")+'</p></div>';
+      return '<div class="card answerer-card" data-card-key="'+cardKey+'">'+banner
+        +wordPhotoHTML(displayWord(),"henyo-photo-answerer")
+        +'<div class="secret-word">'+esc(displayWord())+'</div>'
+        +'<p class="gloss">'+glossHTML(displayWord())+'</p>'
+        +'<div class="henyo-meta"><span>🙈 Guesser: <span class="partner">'+esc(h.guesser)+'</span> · '+catHTML(displayCategory()||"—")+'</span>'
+        +'<span class="henyo-timer-live">'+fmtTime(h.timeLeft)+'</span></div></div>';
     }
     if(isGuesser){
-      return '<div class="card"><div class="role-banner guesser"><div class="rb-label">🙈 GUESSER</div></div>'
+      return '<div class="card guesser-card" data-card-key="'+cardKey+'"><div class="role-banner guesser"><div class="rb-label">🙈 GUESSER</div><div class="rb-line">Ask yes / no questions</div></div>'
         +'<div class="hidden-word">?????</div>'
-        +'<p class="muted" style="text-align:center">👁 <b style="color:var(--pink)">'+esc(h.answerer)+'</b> · '+catHTML(displayCategory()||"—")+' · <b style="color:var(--gold)">'+fmtTime(h.timeLeft)+'</b> · Guesses: '+(h.guessCount||0)+'</p></div>';
+        +'<div class="henyo-meta"><span>👁 Answerer: <span style="color:var(--pink)">'+esc(h.answerer)+'</span> · '+catHTML(displayCategory()||"—")+' · Guesses: '+(h.guessCount||0)+'</span>'
+        +'<span class="henyo-timer-live">'+fmtTime(h.timeLeft)+'</span></div></div>';
     }
-    return '<div class="card"><h2 style="text-align:center">🤔 Pinoy Henyo</h2><div class="hidden-word">?????</div>'+pairLine+'</div>';
+    return '<div class="card" data-card-key="'+cardKey+'"><h2 style="text-align:center">🤔 Pinoy Henyo</h2><div class="hidden-word">?????</div>'+pairLine+'</div>';
   }
+  if(isGM(name)) return '<div class="card"><h2 style="text-align:center">🎛️ Game Master</h2></div>';
   if(S.phase==="judgmental"){
     if(j.revealed){
       var mine=myVoteFor(name);
@@ -2323,8 +2359,23 @@ function renderAudience(){
       var cb=document.getElementById("btn-change-name"); if(cb) cb.onclick=function(){ unregisterPresence(myName); if(S.joined) delete S.joined[fbKey(myName)]; myName=""; myEpoch=null; var inp=document.getElementById("aud-name-input"); if(inp) inp.value=""; renderAll(); setTimeout(function(){ var i2=document.getElementById("aud-name-input"); if(i2) i2.focus(); },50); };
     } else { cw.innerHTML=""; }
   }
-  document.getElementById("aud-main").innerHTML=audienceMainHTML(myName);
-  bindPlayButtons(document.getElementById("aud-main"));
+  var scoreCard=document.getElementById("aud-score-card");
+  if(scoreCard){
+    var inPair=sameName(myName,S.henyo.guesser)||sameName(myName,S.henyo.answerer);
+    scoreCard.classList.toggle("hidden", inPair && (S.phase==="henyo"||S.henyo.status==="playing"||S.henyo.status==="ready"));
+  }
+  var mainEl=document.getElementById("aud-main");
+  var audHTML=audienceMainHTML(myName);
+  var keyMatch=audHTML.match(/data-card-key="([^"]*)"/);
+  var existingCard=mainEl.firstElementChild;
+  if(keyMatch && existingCard && existingCard.getAttribute("data-card-key")===keyMatch[1]){
+    /* Same Henyo card, only the clock moved: update the timer in place
+       so the answerer's photo is never torn down and repainted. */
+    mainEl.querySelectorAll(".henyo-timer-live").forEach(function(el){ el.textContent=fmtTime(S.henyo.timeLeft); });
+  } else {
+    mainEl.innerHTML=audHTML;
+    bindPlayButtons(mainEl);
+  }
 }
 function bindPlayButtons(root){
   if(!root) return;
@@ -2500,7 +2551,7 @@ function joinWithTypedName(){
   if(err) err.classList.add("hidden");
   /* Manual join only: typing a name here is the only way in. */
   myName = canonicalName(raw);
-  myEpoch = S.playersEpoch||0;
+  myEpoch = dbReady ? (S.playersEpoch||0) : null; /* null until first sync adopts the real epoch */
   if(!(S.roster||[]).some(function(n){ return sameName(n,myName); })){
     S.roster.push(myName);
     if(dbRef){ try{ dbRef.child("roster").transaction(function(cur){ cur=Array.isArray(cur)?cur:[]; if(!cur.some(function(n){return normName(n)===normName(myName);})) cur.push(myName); return cur; }); }catch(e){ dbSet("roster",S.roster); } }
