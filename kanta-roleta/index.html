@@ -352,7 +352,7 @@
   .test-banner{display:inline-flex; align-items:center; gap:.5rem; border:1.5px solid var(--gold); color:var(--gold);
     border-radius:999px; padding:.45rem 1rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem}
   .library-open-btn{margin-top:1rem}
-  /* ---------- Name That Tune: Praise & Worship ---------- */
+  /* ---------- Name That Tune ---------- */
   .ntt-scores{display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin-top:1.4rem; width:100%; max-width:64rem}
   .ntt-score{border:2px solid var(--border); background:var(--surface); border-radius:999px;
     padding:.5rem 1.2rem; font-weight:700; font-size:clamp(1rem,2vw,1.4rem)}
@@ -373,10 +373,10 @@
   .ntt-listen .ntt-points .ntt-points-num{font-size:clamp(3.4rem,12vh,6.5rem)}
   @keyframes ntt-tick{0%{transform:scale(1.14)}100%{transform:scale(1)}}
   .ntt-points-num.tick{animation:ntt-tick .35s ease-out}
-  .ntt-intro-row{display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:1.1rem; width:100%; max-width:34rem}
+  .ntt-intro-row{display:flex; gap:.5rem; flex-wrap:nowrap; justify-content:center; align-items:center; margin-top:1.1rem; width:100%; max-width:34rem}
   .ntt-intro-label{font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); font-size:.9rem}
   .ntt-intro-btn{border:1.5px solid var(--border); background:var(--surface-2); color:var(--dim); border-radius:14px;
-    padding:.6rem 1.3rem; font-size:1.15rem; font-weight:800; min-height:3.25rem; min-width:5.2rem}
+    padding:.6rem .35rem; font-size:1.1rem; font-weight:800; min-height:3.25rem; flex:1 1 0; min-width:0; white-space:nowrap}
   .ntt-intro-btn[aria-pressed="true"]{background:var(--gold); border-color:transparent; color:#2a1e00}
   .ntt-continue-btn{margin-top:.7rem}
   .ntt-error-btn{border-color:var(--coral); color:var(--coral)}
@@ -389,12 +389,13 @@
   .ntt-reveal{text-align:center; padding-top:1rem}
   .ntt-reveal-title{font-size:clamp(2.4rem,6.5vw,5rem); font-weight:800; line-height:1.02; margin:0; color:var(--teal)}
   .ntt-reveal-artist{font-size:clamp(1.1rem,2.4vw,1.8rem); color:var(--dim); margin:.35rem 0 0}
-  .ntt-cat-grid{display:grid; gap:.8rem; width:100%; max-width:34rem; margin-top:1.6rem}
+  .ntt-cat-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; width:100%; max-width:34rem; margin-top:1.4rem}
+  .ntt-cat-btn.wide{grid-column:1/-1}
   .ntt-cat-btn{border:2px solid var(--border); background:var(--surface); color:#fff; border-radius:20px;
-    padding:1.1rem 1.3rem; text-align:left; width:100%}
+    padding:.95rem 1.05rem; text-align:left; width:100%}
   .ntt-cat-btn:hover{border-color:var(--gold); filter:brightness(1.12)}
-  .ntt-cat-name{display:block; font-size:1.45rem; font-weight:800}
-  .ntt-cat-sub{display:block; color:var(--dim); margin-top:.2rem; font-size:1rem}
+  .ntt-cat-name{display:block; font-size:1.2rem; font-weight:800; line-height:1.15}
+  .ntt-cat-sub{display:block; color:var(--dim); margin-top:.2rem; font-size:.92rem}
   .ntt-answer{width:100%; max-width:34rem; margin-top:1.2rem; background:#0a0c1c; border:1.5px dashed var(--gold);
     border-radius:20px; padding:1rem 1.2rem; text-align:center}
   .ntt-answer-cap{margin:0; color:var(--gold); font-size:.82rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase}
@@ -1535,7 +1536,7 @@ function pickRandom(a){ return a.length ? a[Math.floor(Math.random()*a.length)] 
 function fmtPoints(n){ return Number.isInteger(n) ? String(n) : n.toFixed(1); }
 function songById(id){ for(var i=0;i<SONGS.length;i++) if(SONGS[i].id===id) return SONGS[i]; return null; }
 
-/* ---- Name That Tune: Praise & Worship ----
+/* ---- Name That Tune ----
    A second game mode living alongside Kanta Roleta in the same
    shared state as S.ntt. It borrows the roster, Present/Absent
    tags and grouping (the groups already shuffled for Kanta
@@ -1543,9 +1544,15 @@ function songById(id){ for(var i=0;i<SONGS.length;i++) if(SONGS[i].id===id) retu
    but keeps its own scoreboard, so entering or leaving it never
    touches the Kanta Roleta stage, turn, scores, roster, tags or
    filters underneath — leaving simply shows that game again.
-   40 worship songs, 8 per round, verified embeddable karaoke /
-   minus-one / instrumental versions so the intro clip carries no
-   sung lyrics. Every song also carries a backupId — a second
+   Praise & Worship keeps its 40 songs in 5 rounds of 8, verified
+   embeddable karaoke / minus-one / instrumental versions so the
+   intro clip carries no sung lyrics. The videoke categories draw
+   8-song rounds plain random from the main catalogue pools below
+   (all songs, Family, OPM / Tagalog, English, decades), no repeats
+   until a pool is exhausted, reusing each song's karaoke primary
+   and backup videos. Karaoke uploads open with title screens, so
+   a videoke clip starts 10 seconds in, where the music is playing.
+   Every worship song also carries a backupId — a second
    embeddable karaoke / minus-one upload of the same song, checked
    the same way — and the TV switches to it on its own if the main
    upload errors or will not play, so one dead video never stalls
@@ -1609,12 +1616,60 @@ var NTT_CATEGORIES = [
     { title:"Lord I Need You", artist:"Matt Maher", youtubeId:"5Ivbydp3Lyw", backupId:"ZUKzYqFj_Vs", introStart:0, chorusStart:40 }
   ]}
 ];
+/* Videoke categories: pools filtered from the main catalogue, in
+   catalogue order on every device so a songIndex means the same
+   song on the phone and the TV. OPM / Tagalog is every Tagalog
+   song plus the English OPM-genre songs. */
+var NTT_VIDEOKE_INTRO_START = 10;
+var NTT_ROUND_SONGS = 8;
+var NTT_VIDEOKE_CATEGORIES = [
+  { id:"v-all", label:"Videoke Hits", clipSeconds:5, videoke:true, songs:SONGS.slice() },
+  { id:"v-family", label:"Family Hits", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(isFamilySong) },
+  { id:"v-opm", label:"OPM / Tagalog", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(function(s){ return s.language === "Tagalog" || s.genre === "OPM"; }) },
+  { id:"v-english", label:"English Hits", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(function(s){ return s.language === "English"; }) },
+  { id:"v-70s80s", label:"1970s\u201380s", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(function(s){ return s.year >= 1970 && s.year <= 1989; }) },
+  { id:"v-90s", label:"1990s", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(function(s){ return s.year >= 1990 && s.year <= 1999; }) },
+  { id:"v-2000s", label:"2000s", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(function(s){ return s.year >= 2000 && s.year <= 2009; }) },
+  { id:"v-2010s", label:"2010s\u2013Now", clipSeconds:5, videoke:true,
+    songs:SONGS.filter(function(s){ return s.year >= 2010; }) }
+];
+var NTT_ALL_CATEGORIES = NTT_CATEGORIES.concat(NTT_VIDEOKE_CATEGORIES);
 function nttCategory(id){
-  for(var i=0;i<NTT_CATEGORIES.length;i++) if(NTT_CATEGORIES[i].id === id) return NTT_CATEGORIES[i];
+  for(var i=0;i<NTT_ALL_CATEGORIES.length;i++) if(NTT_ALL_CATEGORIES[i].id === id) return NTT_ALL_CATEGORIES[i];
   return null;
 }
+function nttWorshipSongCount(){
+  return NTT_CATEGORIES.reduce(function(n, c){ return n + c.songs.length; }, 0);
+}
+/* The 2-Second Final: the worship final round as always, plus any
+   videoke category with a full round of songs, where the host
+   picks the 2s intro before playing. */
+function nttIsFinal(ntt){
+  var cat = ntt && nttCategory(ntt.category);
+  if(!cat) return false;
+  return cat.id === "final" ||
+    (cat.videoke && cat.songs.length >= NTT_ROUND_SONGS && ntt.introChoice === 2);
+}
+function nttIntroStart(song, cat){
+  if(song && typeof song.introStart === "number") return song.introStart;
+  return (cat && cat.videoke) ? NTT_VIDEOKE_INTRO_START : 0;
+}
+/* Songs in this round: 8, or fewer when a pool is nearly used up. */
+function nttRoundLength(ntt){
+  var cat = ntt && nttCategory(ntt.category);
+  if(!cat) return NTT_ROUND_SONGS;
+  if(ntt && typeof ntt.roundLength === "number" && ntt.roundLength >= 1)
+    return Math.min(ntt.roundLength, cat.songs.length);
+  return Math.min(NTT_ROUND_SONGS, cat.songs.length);
+}
 function defaultNtt(){
-  return { active:false, phase:"choose", category:null, songIndex:null, songNumber:0,
+  return { active:false, phase:"choose", category:null, songIndex:null, songNumber:0, roundLength:8,
     usedByCat:{}, scores:[], locked:[], awarded:null, allLocked:false,
     playNonce:0, playKind:null, seekTo:0, clipSeconds:5, introChoice:5,
     continueNonce:0, errorSongs:[],
@@ -1628,10 +1683,20 @@ function normalizeNtt(raw){
   if(nttCategory(raw.category)) n.category = raw.category;
   if(typeof raw.songIndex === "number") n.songIndex = raw.songIndex;
   if(typeof raw.songNumber === "number") n.songNumber = raw.songNumber;
+  if(typeof raw.roundLength === "number")
+    n.roundLength = Math.max(1, Math.min(NTT_ROUND_SONGS, Math.floor(raw.roundLength)));
+  else if(n.category)
+    n.roundLength = Math.min(NTT_ROUND_SONGS, nttCategory(n.category).songs.length);
   if(raw.usedByCat && typeof raw.usedByCat === "object"){
-    NTT_CATEGORIES.forEach(function(c){
+    NTT_ALL_CATEGORIES.forEach(function(c){
       var list = raw.usedByCat[c.id];
-      if(list) n.usedByCat[c.id] = toArr(list).filter(function(i){ return typeof i === "number" && i >= 0 && i < c.songs.length; });
+      if(list){
+        var seen = [];
+        toArr(list).forEach(function(i){
+          if(typeof i === "number" && i >= 0 && i < c.songs.length && seen.indexOf(i) < 0) seen.push(i);
+        });
+        n.usedByCat[c.id] = seen;
+      }
     });
   }
   n.scores = toArr(raw.scores).map(function(v){ return typeof v === "number" ? v : 0; });
@@ -1643,7 +1708,7 @@ function normalizeNtt(raw){
   if(raw.playKind === "intro" || raw.playKind === "chorus") n.playKind = raw.playKind;
   if(typeof raw.seekTo === "number") n.seekTo = raw.seekTo;
   if(typeof raw.clipSeconds === "number") n.clipSeconds = raw.clipSeconds;
-  if([5,8,10].indexOf(raw.introChoice) >= 0) n.introChoice = raw.introChoice;
+  if([2,5,8,10].indexOf(raw.introChoice) >= 0) n.introChoice = raw.introChoice;
   if(typeof raw.continueNonce === "number") n.continueNonce = raw.continueNonce;
   n.errorSongs = toArr(raw.errorSongs).filter(function(v){ return typeof v === "string"; });
   if(typeof raw.pointsStartedAt === "number") n.pointsStartedAt = raw.pointsStartedAt;
@@ -1659,9 +1724,9 @@ function nttSong(ntt){
 /* Faster = more: 100 points the moment the intro starts, ticking
    down 10 every second to a floor of 20. The 2-Second Final pays
    double — 200 down to 40. */
-function nttMaxPoints(categoryId){ return categoryId === "final" ? 200 : 100; }
+function nttMaxPoints(ntt){ return nttIsFinal(ntt) ? 200 : 100; }
 function nttPointsAt(ntt, now){
-  var max = nttMaxPoints(ntt && ntt.category);
+  var max = nttMaxPoints(ntt);
   if(ntt && ntt.awarded) return ntt.awarded.points;
   if(!ntt || !ntt.pointsStartedAt) return max;
   var elapsedSec = Math.floor(Math.max(0, now - ntt.pointsStartedAt) / 1000);
@@ -1672,11 +1737,13 @@ function nttEnsureScores(state){
   if(!ntt.scores || ntt.scores.length !== state.groups.length)
     ntt.scores = state.groups.map(function(){ return 0; });
 }
-/* Pick the next unplayed song in a round — no repeats until all 8
-   have been played. Returns false when the round is exhausted. */
+/* Pick the next unplayed song in a round — plain random from the
+   pool, no repeats until the pool is exhausted. Returns false
+   when the round's songs are done or the pool is exhausted. */
 function nttDrawSong(state){
   var ntt = state.ntt, cat = nttCategory(ntt.category);
   if(!cat) return false;
+  if((ntt.songNumber || 0) >= nttRoundLength(ntt)) return false;
   var used = ntt.usedByCat[cat.id] || [];
   var fresh = [];
   cat.songs.forEach(function(s, i){ if(used.indexOf(i) < 0) fresh.push(i); });
@@ -1684,7 +1751,7 @@ function nttDrawSong(state){
   ntt.songIndex = pickRandom(fresh);
   used.push(ntt.songIndex);
   ntt.usedByCat[cat.id] = used;
-  ntt.songNumber = used.length;
+  ntt.songNumber = (ntt.songNumber || 0) + 1;
   ntt.locked = []; ntt.awarded = null; ntt.allLocked = false;
   ntt.playKind = null; ntt.pointsStartedAt = null; ntt.clipStartedAt = null;
   ntt.clipSeconds = nttInitialClipSeconds(ntt);
@@ -1695,10 +1762,14 @@ function nttStartCategory(state, categoryId){
   var cat = nttCategory(categoryId);
   if(!cat) return false;
   state.ntt.category = cat.id;
-  /* A round played all the way through starts over when picked
-     again, so the host can run it a second time. */
+  /* A pool played all the way through starts over when picked
+     again, so the host can run it a second time. Each pick is a
+     fresh round of up to 8 songs from what is left in the pool. */
   var used = state.ntt.usedByCat[cat.id] || [];
   if(used.length >= cat.songs.length) state.ntt.usedByCat[cat.id] = [];
+  state.ntt.roundLength = Math.min(NTT_ROUND_SONGS,
+    cat.songs.length - (state.ntt.usedByCat[cat.id] || []).length);
+  state.ntt.songNumber = 0;
   return nttDrawSong(state);
 }
 /* Next song in the same round; at the end of the round the
@@ -1712,23 +1783,24 @@ function nttNextSong(state){
 /* Intro lengths: a normal round starts at the host's pick of
    5 / 8 / 10 seconds and can be continued step by step up to 10;
    the 2-Second Final always starts at 2 and can continue to 5. */
-function nttClipSteps(categoryId){ return categoryId === "final" ? [2,5] : [5,8,10]; }
+function nttClipSteps(ntt){ return nttIsFinal(ntt) ? [2,5] : [5,8,10]; }
 function nttInitialClipSeconds(ntt){
-  if(ntt && ntt.category === "final") return 2;
+  if(nttIsFinal(ntt)) return 2;
   return (ntt && [5,8,10].indexOf(ntt.introChoice) >= 0) ? ntt.introChoice : 5;
 }
 function nttNextClipSeconds(ntt){
   if(!ntt) return null;
-  var steps = nttClipSteps(ntt.category), cur = ntt.clipSeconds || steps[0];
+  var steps = nttClipSteps(ntt), cur = ntt.clipSeconds || steps[0];
   for(var i=0;i<steps.length;i++) if(steps[i] > cur) return steps[i];
   return null;
 }
 /* Pick the intro length before playing (normal rounds only). The
    pick sticks for the next songs until the host changes it. */
 function nttSetIntroChoice(state, seconds){
-  var ntt = state.ntt;
-  if(!ntt || ntt.category === "final" || ntt.phase !== "ready") return false;
-  if([5,8,10].indexOf(seconds) < 0) return false;
+  var ntt = state.ntt, cat = ntt && nttCategory(ntt.category);
+  if(!ntt || !cat || cat.id === "final" || ntt.phase !== "ready") return false;
+  var allowed = (cat.videoke && cat.songs.length >= NTT_ROUND_SONGS) ? [2,5,8,10] : [5,8,10];
+  if(allowed.indexOf(seconds) < 0) return false;
   ntt.introChoice = seconds;
   ntt.clipSeconds = seconds;
   return true;
@@ -1742,7 +1814,7 @@ function nttPlayIntro(state, now){
     state.ntt.clipSeconds = nttInitialClipSeconds(state.ntt);
   state.ntt.phase = "listening";
   state.ntt.playKind = "intro";
-  state.ntt.seekTo = song.introStart || 0;
+  state.ntt.seekTo = nttIntroStart(song, cat);
   state.ntt.clipStartedAt = now;
   /* The points clock starts on the first play and keeps ticking
      through replays and continues — extra listening never buys
@@ -1782,8 +1854,10 @@ function nttReveal(state){
   if(!song) return false;
   state.ntt.phase = "revealed";
   state.ntt.playKind = "chorus";
-  /* No known chorus: restart from the intro and sing verse 1. */
-  state.ntt.seekTo = (typeof song.chorusStart === "number") ? song.chorusStart : (song.introStart || 0);
+  /* No known chorus (every videoke song): restart from the intro
+     start and sing along from the top. */
+  state.ntt.seekTo = (typeof song.chorusStart === "number") ? song.chorusStart
+    : nttIntroStart(song, nttCategory(state.ntt.category));
   state.ntt.playNonce = (state.ntt.playNonce || 0) + 1;
   return true;
 }
@@ -2836,15 +2910,15 @@ function renderSetup(){
   if(setup.error) h += '<p class="err" role="alert">'+esc(setup.error)+'</p>';
   h += '<p style="margin-top:.7rem"><strong style="color:#fff">'+presentCount+' present \u00B7 '+singerCount+' singer'+(singerCount===1?'':'s')+'</strong>'+(gm&&!setup.gmSings ? ' \u00B7 GM: '+esc(gm) : '')+(singerCount>=minNames ? '' : ' \u00B7 need '+minNames+'+ singers')+'</p>';
   if(singerCount>=minNames && setup.groupCount>singerCount) h += '<p>'+singerCount+' singers \u00B7 '+singerCount+' groups</p>';
-  /* Game choice: the existing Kanta Roleta, or Name That Tune:
-     Praise & Worship on the same roster, Present/Absent tags and
+  /* Game choice: the existing Kanta Roleta, or Name That Tune
+     on the same roster, Present/Absent tags and
      grouping below. The audience, genre/language/year filters,
      song length and Normal/Relay choice belong to Kanta Roleta,
      so they step aside when Name That Tune is picked. */
   h += '<h3 style="margin-top:1rem">Game</h3>';
   h += '<div class="segrow" role="group" aria-label="Game">';
   h += '<button type="button" class="seg" data-gametype="kr" aria-pressed="'+(setup.gameType==="kr")+'" style="'+(setup.gameType==="kr"?'background:var(--coral);color:#fff':'')+'">Kanta Roleta</button>';
-  h += '<button type="button" class="seg" data-gametype="ntt" aria-pressed="'+(setup.gameType==="ntt")+'" style="'+(setup.gameType==="ntt"?'background:var(--gold);color:#2a1e00':'')+'">Name That Tune: Praise &amp; Worship</button>';
+  h += '<button type="button" class="seg" data-gametype="ntt" aria-pressed="'+(setup.gameType==="ntt")+'" style="'+(setup.gameType==="ntt"?'background:var(--gold);color:#2a1e00':'')+'">Name That Tune</button>';
   h += '</div>';
   if(setup.gameType !== "ntt"){
   h += '<h3 style="margin-top:1rem">Audience</h3>';
@@ -3089,6 +3163,7 @@ function renderSetup(){
          Roleta Round 1 or back to setup. */
       S.ntt.scores = S.groups.map(function(){ return 0; });
       S.ntt.phase = "choose"; S.ntt.category = null; S.ntt.songIndex = null;
+      nttPickerWorship = false;
       S.ntt.locked = []; S.ntt.awarded = null; S.ntt.allLocked = false;
       S.ntt.active = true;
     }
@@ -4030,7 +4105,7 @@ function renderFinishedPhone(){
   focusPrimary();
 }
 
-/* ---------- Name That Tune: Praise & Worship ---------- */
+/* ---------- Name That Tune ---------- */
 var nttResetArmed = false;
 function nttScoresHTML(){
   var ntt = S.ntt;
@@ -4142,9 +4217,9 @@ function renderNttTV(){
   var h = "";
   if(ntt.phase === "choose" || !cat){
     h = '<div class="screen stage-glow">';
-    h += '<p class="kicker gold">Praise &amp; Worship</p><h1 class="title" style="font-size:clamp(2.6rem,8vw,6rem)">Name That Tune</h1>';
+    h += '<h1 class="title" style="font-size:clamp(2.6rem,8vw,6rem)">Name That Tune</h1>';
     h += '<div id="nttDynamic">' + nttDynamicHTML() + '</div>';
-    h += '<p class="hint kg-pulse-soft">Host picks the round\u2026</p></div>';
+    h += '<p class="hint kg-pulse-soft">Host picks the category\u2026</p></div>';
     app.innerHTML = h;
     return;
   }
@@ -4152,7 +4227,7 @@ function renderNttTV(){
     var win = nttWinners(S);
     var names = win.groups.map(function(gi){ return S.groups[gi] ? S.groups[gi].name : ""; }).filter(Boolean);
     h = '<div class="screen stage-glow">' + winFxHTML();
-    h += '<p class="kicker gold">Name That Tune: Praise &amp; Worship</p>';
+    h += '<p class="kicker gold">Name That Tune</p>';
     h += '<h2 class="big" style="color:var(--dim);font-size:clamp(1.2rem,2.6vw,1.9rem);letter-spacing:.15em">'+(names.length > 1 ? "CO-WINNERS" : "WINNER")+'</h2>';
     h += '<p class="kg-pop" style="font-size:clamp(3rem,9vw,7rem);font-weight:800;line-height:1.05;margin:.15em 0 0;color:var(--gold)">'+esc(names.join(" & "))+'</p>';
     h += '<p style="font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;margin:.3rem 0 0">'+fmtPoints(win.points)+' points</p>';
@@ -4164,8 +4239,9 @@ function renderNttTV(){
   }
   var revealed = ntt.phase === "revealed";
   h = '<div class="playing-wrap stage-glow">';
-  h += '<div class="play-head"><div><p class="kicker gold" style="text-align:left">'+esc(cat.label)+'</p>';
-  h += '<p class="singer">Song '+ntt.songNumber+' of '+cat.songs.length+'</p></div>';
+  h += '<div class="play-head"><div><p class="kicker gold" style="text-align:left">'+esc(cat.label)
+    + (cat.videoke && nttIsFinal(ntt) ? ' \u00B7 2-Second Final' : '')+'</p>';
+  h += '<p class="singer">Song '+ntt.songNumber+' of '+nttRoundLength(ntt)+'</p></div>';
   h += nttPointsHTML();
   h += '</div>';
   h += '<div class="video-box ntt-stage">';
@@ -4200,9 +4276,9 @@ function renderNttTV(){
          starts at its own intro; for the reveal it starts from
          the top of the song unless its chorus is known. */
       backupStartAt: ntt.playKind === "intro"
-        ? (typeof song.backupIntroStart === "number" ? song.backupIntroStart : (song.introStart || 0))
+        ? (typeof song.backupIntroStart === "number" ? song.backupIntroStart : nttIntroStart(song, cat))
         : (typeof song.backupChorusStart === "number" ? song.backupChorusStart
-           : (typeof song.backupIntroStart === "number" ? song.backupIntroStart : (song.introStart || 0))),
+           : (typeof song.backupIntroStart === "number" ? song.backupIntroStart : nttIntroStart(song, cat))),
       controls: 0,
       watchdogMs: 6000,
       /* The intro clip pauses itself at its total length — timed
@@ -4218,16 +4294,41 @@ function renderNttTV(){
   }
   startNttPointsTick();
 }
+/* Host-only picker step: Praise & Worship opens its 5 rounds;
+   every other category starts straight away. Local to the phone —
+   the TV just waits on the choose screen. */
+var nttPickerWorship = false;
+function nttPoolSub(c){
+  var used = (S.ntt.usedByCat[c.id] || []).length;
+  var left = c.songs.length - used;
+  var sub = c.songs.length + " songs";
+  if(used > 0) sub += left > 0 ? " \u00B7 " + left + " left" : " \u00B7 play again";
+  return sub;
+}
 function nttCategoryButtonsHTML(){
   var ntt = S.ntt;
-  var h = '<div class="ntt-cat-grid" role="group" aria-label="Pick a round">';
-  NTT_CATEGORIES.forEach(function(c){
-    var used = (ntt.usedByCat[c.id] || []).length;
-    var left = c.songs.length - used;
+  if(nttPickerWorship){
+    var hw = '<div class="ntt-cat-grid" role="group" aria-label="Pick a Praise and Worship round">';
+    hw += '<button type="button" class="ntt-cat-btn wide" data-ntt-back>'
+      + '<span class="ntt-cat-name">\u2190 All categories</span></button>';
+    NTT_CATEGORIES.forEach(function(c){
+      var used = (ntt.usedByCat[c.id] || []).length;
+      var left = c.songs.length - used;
+      hw += '<button type="button" class="ntt-cat-btn" data-ntt-cat="'+c.id+'">'
+        + '<span class="ntt-cat-name">'+esc(c.label)+'</span>'
+        + '<span class="ntt-cat-sub">'+(left > 0 ? left+' song'+(left === 1 ? "" : "s")+' left' : "play again")
+        + (c.id === "final" ? " \u00B7 double points" : "")+'</span></button>';
+    });
+    return hw + '</div>';
+  }
+  var h = '<div class="ntt-cat-grid" role="group" aria-label="Pick a category">';
+  h += '<button type="button" class="ntt-cat-btn wide" data-ntt-worship>'
+    + '<span class="ntt-cat-name">Praise &amp; Worship</span>'
+    + '<span class="ntt-cat-sub">'+nttWorshipSongCount()+' songs</span></button>';
+  NTT_VIDEOKE_CATEGORIES.forEach(function(c){
     h += '<button type="button" class="ntt-cat-btn" data-ntt-cat="'+c.id+'">'
       + '<span class="ntt-cat-name">'+esc(c.label)+'</span>'
-      + '<span class="ntt-cat-sub">'+(left > 0 ? left+' song'+(left === 1 ? "" : "s")+' left' : "play again")
-      + (c.id === "final" ? " · double points" : "")+'</span></button>';
+      + '<span class="ntt-cat-sub">'+nttPoolSub(c)+'</span></button>';
   });
   return h + '</div>';
 }
@@ -4236,9 +4337,9 @@ function renderNttPhone(){
   nttResetArmed = false;
   var ntt = S.ntt, cat = nttCategory(ntt.category), song = nttSong(ntt);
   var h = '<div class="screen stage-glow top-screen">';
-  h += '<p class="kicker gold">Name That Tune: Praise &amp; Worship</p>';
+  h += '<p class="kicker gold">Name That Tune</p>';
   if(ntt.phase === "choose" || !cat){
-    h += '<h2 class="big">Pick a round</h2>';
+    h += '<h2 class="big">'+(nttPickerWorship ? 'Praise &amp; Worship' : 'Pick a category')+'</h2>';
     h += nttCategoryButtonsHTML();
     h += nttScoresHTML();
   } else if(ntt.phase === "winners"){
@@ -4247,10 +4348,13 @@ function renderNttPhone(){
     h += '<h2 class="big" style="color:var(--gold)">'+esc(names.join(" & "))+'</h2>';
     h += '<p class="lede">'+(names.length > 1 ? "Co-winners" : "Winner")+' with '+fmtPoints(win.points)+' points!</p>';
     h += nttScoresHTML();
-    h += '<h3 style="margin-top:1.8rem;font-size:1.3rem;font-weight:800">Play another round</h3>';
+    h += '<h3 style="margin-top:1.8rem;font-size:1.3rem;font-weight:800">'
+      + (nttPickerWorship ? 'Praise &amp; Worship' : 'Play another round')+'</h3>';
     h += nttCategoryButtonsHTML();
   } else {
-    h += '<h2 class="big" style="font-size:clamp(1.8rem,6vw,3rem)">'+esc(cat.label)+' · Song '+ntt.songNumber+' of '+cat.songs.length+'</h2>';
+    h += '<h2 class="big" style="font-size:clamp(1.8rem,6vw,3rem)">'+esc(cat.label)
+      + (cat.videoke && nttIsFinal(ntt) ? ' \u00B7 2-Second Final' : '')
+      + ' \u00B7 Song '+ntt.songNumber+' of '+nttRoundLength(ntt)+'</h2>';
     /* The answer lives on the host phone only — the TV shows "?"
        until the reveal. */
     h += nttPointsHTML();
@@ -4260,11 +4364,12 @@ function renderNttPhone(){
     h += nttBannerHTML();
     if(ntt.phase !== "revealed"){
       if(ntt.phase === "ready" && cat.id !== "final"){
-        h += '<div class="ntt-intro-row" role="group" aria-label="Intro length">'
-          + '<span class="ntt-intro-label">Intro</span>';
-        [5,8,10].forEach(function(sec){
+        h += '<div class="ntt-intro-row" role="group" aria-label="Intro length">';
+        ((cat.videoke && cat.songs.length >= NTT_ROUND_SONGS) ? [2,5,8,10] : [5,8,10]).forEach(function(sec){
           h += '<button type="button" class="ntt-intro-btn" data-ntt-intro="'+sec+'" aria-pressed="'
-            + (nttInitialClipSeconds(ntt) === sec)+'">'+sec+'s</button>';
+            + (nttInitialClipSeconds(ntt) === sec)+'"'
+            + (sec === 2 ? ' aria-label="2-Second Final, double points"' : '')
+            + '>'+(sec === 2 ? '2s Final' : sec+'s')+'</button>';
         });
         h += '</div>';
       }
@@ -4289,11 +4394,12 @@ function renderNttPhone(){
           + '</div></div>';
       });
       h += '</div>';
-      h += '<button type="button" class="cta gold" id="nttRevealBtn" style="max-width:34rem">Reveal + sing chorus</button>';
+      h += '<button type="button" class="cta gold" id="nttRevealBtn" style="max-width:34rem">'
+        + (cat.videoke ? 'Reveal + sing along' : 'Reveal + sing chorus')+'</button>';
     } else {
       h += nttScoresHTML();
       h += '<button type="button" class="cta" id="nttNextBtn" data-primary style="max-width:34rem">'
-        + ((ntt.usedByCat[cat.id] || []).length >= cat.songs.length ? "Show the winners" : "Next song")+'</button>';
+        + (ntt.songNumber >= nttRoundLength(ntt) ? "Show the winners" : "Next song")+'</button>';
     }
     h += '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem">';
     if(ntt.phase !== "revealed"){
@@ -4302,8 +4408,9 @@ function renderNttPhone(){
         h += '<button type="button" class="ghostbtn ntt-error-btn" id="nttSongErrorBtn">Song error</button>';
     }
     if(ntt.phase === "revealed")
-      h += '<button type="button" class="ghostbtn" id="nttRevealBtn2">Replay chorus</button>';
-    h += '<button type="button" class="ghostbtn" id="nttChangeRoundBtn">Change round</button>';
+      h += '<button type="button" class="ghostbtn" id="nttRevealBtn2">'
+        + (cat.videoke ? 'Replay song' : 'Replay chorus')+'</button>';
+    h += '<button type="button" class="ghostbtn" id="nttChangeRoundBtn">Change category</button>';
     h += '<button type="button" class="ghostbtn" id="nttEndWinnersBtn">End &amp; show winners</button>';
     h += '</div>';
   }
@@ -4312,9 +4419,16 @@ function renderNttPhone(){
   h += '<button type="button" class="resetbtn" id="nttLeaveBtn">End mode — back to Kanta Roleta</button>';
   h += '</div></div>';
   app.innerHTML = h;
+  app.querySelectorAll("[data-ntt-worship]").forEach(function(b){
+    b.addEventListener("click", function(){ ac(); nttPickerWorship = true; render(); });
+  });
+  app.querySelectorAll("[data-ntt-back]").forEach(function(b){
+    b.addEventListener("click", function(){ ac(); nttPickerWorship = false; render(); });
+  });
   app.querySelectorAll("[data-ntt-cat]").forEach(function(b){
     b.addEventListener("click", function(){
       ac(); ding();
+      nttPickerWorship = false;
       if(nttStartCategory(S, b.getAttribute("data-ntt-cat"))){ save(); render(); }
     });
   });
@@ -4363,7 +4477,7 @@ function renderNttPhone(){
   if(skipBtn) skipBtn.addEventListener("click", function(){ ac(); nttNextSong(S); save(); render(); });
   var changeBtn = document.getElementById("nttChangeRoundBtn");
   if(changeBtn) changeBtn.addEventListener("click", function(){
-    S.ntt.phase = "choose"; S.ntt.playKind = null; save(); render();
+    S.ntt.phase = "choose"; S.ntt.playKind = null; nttPickerWorship = false; save(); render();
   });
   var endWinBtn = document.getElementById("nttEndWinnersBtn");
   if(endWinBtn) endWinBtn.addEventListener("click", function(){
@@ -4400,10 +4514,11 @@ function activateNtt(){
   S.ntt.playKind = null;
   if(S.ntt.phase === "listening") S.ntt.phase = "ready";
   if(S.ntt.phase === "winners") S.ntt.phase = "choose";
+  nttPickerWorship = false;
   save(); render();
 }
 function nttEntryButtonHTML(){
-  return '<button type="button" class="ghostbtn library-open-btn" id="nttEntryBtn" style="border-color:var(--gold);color:var(--gold)">&#127925; Name That Tune: Praise &amp; Worship</button>';
+  return '<button type="button" class="ghostbtn library-open-btn" id="nttEntryBtn" style="border-color:var(--gold);color:var(--gold)">&#127925; Name That Tune</button>';
 }
 function wireNttEntry(){
   var b = document.getElementById("nttEntryBtn");
