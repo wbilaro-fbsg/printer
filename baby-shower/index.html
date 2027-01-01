@@ -502,7 +502,7 @@ function renderTV(){
  var left="";
  if(g.phase==="lobby"){
   left='<div class="tv-qr"><div class="tv-qnum">SCAN TO JOIN ON YOUR PHONE</div>'+qrHTML()+
-  '<div class="tv-join">Mommy or Daddy?</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
+  '<div class="tv-join">Mommy or Daddy?</div>'+
   '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in — waiting for the host to start…</div>'+
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+'</div>';
  }else if(g.phase==="final"){
@@ -711,7 +711,7 @@ function renderTV(){
  var b=board(),ans=(g.answers||{})[q],left="",title="Baby Shower · Physical + Digital";
  if(m==="lobby"){
   left='<div class="tv-qr"><div class="tv-qnum">SCAN TO JOIN ON YOUR PHONE</div>'+qrHTML()+
-  '<div class="tv-join">Emer &amp; Jen Baby Shower</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
+  '<div class="tv-join">Emer &amp; Jen Baby Shower</div>'+
   '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in</div>'+
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+
   '</div>';
@@ -725,19 +725,19 @@ function renderTV(){
   girl=preds.filter(function(p){return p.gender==="Girl"}).length;
   left='<div class="tv-q">Baby Predictions</div><div class="tv-instr">Baby is 3 months in the tummy!<br>On your phone: gender, due date, weight, looks like, first word, name idea.</div>'+
   '<div class="tv-status">'+preds.length+' predictions in · Boy '+boy+' · Girl '+girl+'</div>'+
-  '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">'+esc(GUEST_URL)+'</div></div>';
+  '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">Scan to join</div></div>';
  }else if(m==="advice"){title="Advice · on your phones";
   left='<div class="tv-q">Advice for Emer &amp; Jen</div><div class="tv-instr">Send a funny or sincere advice card from your phone.</div>'+
   '<div class="tv-status">'+Object.keys(S.advice||{}).length+' advice cards in</div>'+
   (g.featuredAdvice?tvAdviceHTML(""):
-   '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">'+esc(GUEST_URL)+'</div></div>');
+   '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">Scan to join</div></div>');
  }else if(m==="leaderboard"){title="Overall leaderboard";
   left='<div class="tv-winner">★<br>'+(b.length&&b[0].pts>0?esc(winnerNames(b))+" leads!":"Overall Leaderboard")+
   '<div class="tv-status">Physical + digital points combined</div></div>';
  }else{title="Mommy or Daddy? · seated finale";
   if(g.phase==="lobby"){
    left='<div class="tv-qr"><div class="tv-qnum">SEATED FINALE · SCAN TO JOIN</div>'+qrHTML()+
-   '<div class="tv-join">Mommy or Daddy?</div><div class="tv-url">'+esc(GUEST_URL)+'</div>'+
+   '<div class="tv-join">Mommy or Daddy?</div>'+
    '<div class="tv-status">'+total+' players in — waiting for host…</div></div>';
   }else if(g.phase==="final"){
    left='<div class="tv-winner">★<br>'+(b.length?esc(winnerNames(b))+(b.filter(function(r){return r.pts===b[0].pts}).length>1?" tie overall!":" wins overall!"):"Game finished")+
