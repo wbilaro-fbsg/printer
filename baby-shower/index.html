@@ -244,7 +244,7 @@ body.tv .tv-vote-top .n{font-size:clamp(26px,4.5vh,52px)}
 body.tv .tv-bar{height:2.7vh;margin-top:.8vh}
 body.tv .tv-answer{font-size:clamp(26px,4.5vh,52px);padding:1.5vh 1.4vw;margin-top:1.8vh;line-height:1.15}
 body.tv .tv-timer{font-size:clamp(56px,12vh,140px);line-height:1.08;margin:1.2vh 0}
-body.tv .tv-advice{max-height:11.5vh;margin-top:1.4vh;padding:1.4vh 1.6vw;font-size:clamp(15px,2.35vh,27px);line-height:1.42;overflow:hidden;flex:none}
+body.tv .tv-advice{max-height:26vh;margin-top:1.4vh;padding:1.4vh 1.6vw;font-size:clamp(15px,2.35vh,27px);line-height:1.42;overflow:hidden;flex:none}
 @media (max-width:820px) and (orientation:portrait){
  body.tv{overflow:auto;height:auto;max-height:none}
  body.tv .wrap{height:auto;max-height:none;min-height:100dvh;overflow:visible}
@@ -347,6 +347,10 @@ function game(){var g=(S&&S.game)||{};var q=parseInt(g.q,10);if(isNaN(q)||q<0)q=
  var phase=["lobby","question","reveal","final"].indexOf(g.phase)>=0?g.phase:"lobby";
  var ans=g.answers||{};if(phase==="reveal"&&!ans[q])phase="question";
  return{phase:phase,q:q,answers:ans,featuredAdvice:g.featuredAdvice||null}}
+function tvAdviceHTML(prefix){var a=game().featuredAdvice;if(!a)return"";var t=String(a.text||"");
+ var shown=t.length>420?t.slice(0,417).trim()+"…":t;
+ var fs=t.length<=110?"":t.length<=200?";font-size:clamp(13px,1.9vh,22px)":t.length<=320?";font-size:clamp(12px,1.6vh,19px)":";font-size:clamp(11px,1.4vh,17px)";
+ return '<div class="tv-advice" style="max-height:26vh'+fs+'">'+(prefix?'<b>'+prefix+'</b> ':"")+'"'+esc(shown)+'" — '+esc(a.name)+'</div>'}
 function players(){return S.players||{}}
 function votes(q){return (S.votes&&S.votes[q])||{}}
 function scores(){var sc={};Object.keys(players()).forEach(function(id){sc[id]=0});
@@ -725,7 +729,7 @@ function renderTV(){
  }else if(m==="advice"){title="Advice · on your phones";
   left='<div class="tv-q">Advice for Emer &amp; Jen</div><div class="tv-instr">Send a funny or sincere advice card from your phone.</div>'+
   '<div class="tv-status">'+Object.keys(S.advice||{}).length+' advice cards in</div>'+
-  (g.featuredAdvice?'<div class="tv-advice">"'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>':
+  (g.featuredAdvice?tvAdviceHTML(""):
    '<div class="tv-qr">'+qrHTML()+'<div class="tv-url">'+esc(GUEST_URL)+'</div></div>');
  }else if(m==="leaderboard"){title="Overall leaderboard";
   left='<div class="tv-winner">★<br>'+(b.length&&b[0].pts>0?esc(winnerNames(b))+" leads!":"Overall Leaderboard")+
@@ -753,7 +757,7 @@ function renderTV(){
   }
  }
  if(g.featuredAdvice&&m!=="advice")
-  left+='<div class="tv-advice"><b>Advice:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
+  left+=tvAdviceHTML("Advice:");
  var medals=["1","2","3"];
  var rows=b.length?b.slice(0,16).map(function(r,i){
   return'<div class="tv-row'+(i<3?" top"+(i+1):"")+'"><span class="tv-rank">'+(medals[i]||(i+1))+'</span>'+
