@@ -343,7 +343,10 @@ function put(p,v){return fetch(DB+"/"+p+".json",{method:"PUT",body:JSON.stringif
 function patch(p,v){return fetch(DB+"/"+p+".json",{method:"PATCH",body:JSON.stringify(v)}).then(poll)}
 function del(p){return fetch(DB+"/"+p+".json",{method:"DELETE"}).then(poll)}
 function poll(){return fetch(DB+".json").then(function(r){return r.json()}).then(function(d){S=d||{};render()}).catch(function(){})}
-function game(){return S.game||{phase:"lobby",q:0,answers:{}}}
+function game(){var g=(S&&S.game)||{};var q=parseInt(g.q,10);if(isNaN(q)||q<0)q=0;if(q>15)q=15;
+ var phase=["lobby","question","reveal","final"].indexOf(g.phase)>=0?g.phase:"lobby";
+ var ans=g.answers||{};if(phase==="reveal"&&!ans[q])phase="question";
+ return{phase:phase,q:q,answers:ans,featuredAdvice:g.featuredAdvice||null}}
 function players(){return S.players||{}}
 function votes(q){return (S.votes&&S.votes[q])||{}}
 function scores(){var sc={};Object.keys(players()).forEach(function(id){sc[id]=0});
@@ -436,7 +439,7 @@ function val(id){var e=document.getElementById(id);return e?e.value:""}
 /* ---------- HOST ---------- */
 function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0};
- Object.keys(v).forEach(function(id){counts[v[id]]++});
+ Object.keys(v).forEach(function(id){if(counts[v[id]]!=null)counts[v[id]]++});
  var h='<div class="card"><a href="'+GUEST_URL+'?tv=1" target="_blank" rel="noopener" style="display:block;text-align:center;background:#6b4a2f;color:#fff;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;text-decoration:none">Open TV leaderboard</a><p class="note">Open this on the monitor/TV — big leaderboard, question &amp; QR. Display only.</p></div>';
  h+=guestLinkHTML();
  h+='<div class="card"><h2>Host control</h2>';
@@ -631,7 +634,7 @@ function hostMenu(){var m=mode();
 
 function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0},m=mode();
- Object.keys(v).forEach(function(id){counts[v[id]]++});
+ Object.keys(v).forEach(function(id){if(counts[v[id]]!=null)counts[v[id]]++});
  var h=hostProgramHTML();
  h+=guestLinkHTML();
  h+=hostMenu();
