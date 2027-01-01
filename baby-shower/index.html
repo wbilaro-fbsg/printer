@@ -265,6 +265,13 @@ body.tv .tv-panel-stage{position:relative;justify-content:center;padding:3vh 3vw
 .tv-qr-small{position:absolute;right:1.6vw;bottom:1.8vh;text-align:center;background:#fff;border:2px solid #e2d0b4;border-radius:18px;padding:1vh .8vw .7vh}
 body.tv .tv-qr-small svg{width:13vh;height:13vh;max-height:13vh;display:block}
 .tv-qr-small .lbl{font-size:clamp(11px,1.6vh,18px);font-weight:900;color:#1e5631;margin-top:.4vh}
+body.tv .tv-grid.stage{grid-template-columns:1.62fr .72fr}
+body.tv .tv-grid.lobby-stage .tv-qr svg{width:min(38vh,30vw);height:38vh;max-height:38vh}
+.tv-stage-center{text-align:center;margin:auto;max-width:94%}
+.tv-stage-center .tv-stage-kicker{font-size:clamp(14px,2vh,22px);font-weight:900;letter-spacing:.16em;color:#a8874a}
+.tv-stage-center .tv-stage-title{font-size:clamp(40px,7.2vh,82px);font-weight:900;line-height:1.12;color:#1e5631;margin:2vh 0}
+.tv-stage-center .tv-stage-sub{font-size:clamp(20px,3.2vh,38px);font-weight:800;line-height:1.4;color:#6b5844}
+body.tv .tv-panel-stage .tv-answer,body.tv .tv-panel-stage .tv-status,body.tv .tv-panel-stage .tv-advice{margin-right:16vh}
 body.tv .tv-panel.board-small{padding:2vh 1.4vw}
 body.tv .tv-panel.board-small h2{font-size:clamp(16px,2.4vh,27px)}
 body.tv .tv-panel.board-small .tv-row{padding:.5vh .3vw}
@@ -370,6 +377,16 @@ function tvAdviceHTML(prefix){var a=game().featuredAdvice;if(!a)return"";var t=S
  var fs=t.length<=110?"":t.length<=200?";font-size:clamp(13px,1.9vh,22px)":t.length<=320?";font-size:clamp(12px,1.6vh,19px)":";font-size:clamp(11px,1.4vh,17px)";
  return '<div class="tv-advice" style="max-height:26vh'+fs+'">'+(prefix?'<b>'+prefix+'</b> ':"")+'"'+esc(shown)+'" — '+esc(a.name)+'</div>'}
 function tvQrSmallHTML(){return '<div class="tv-qr-small">'+qrHTML()+'<div class="lbl">Scan to join</div></div>'}
+function tvSegmentStageHTML(){
+ var seg=segIdx(),c=curSeg(),map={
+ 2:["WELCOME","Opening + Prayer","Welcome to Emer &amp; Jen's baby shower! 💚<br>Let's open in prayer."],
+ 8:["GIFTS","🎁 Gifts","Thank you for blessing Emer, Jen &amp; baby!"],
+ 9:["CLOSING","Closing Prayer + Group Photo","Let's close in prayer — then everyone in for a group photo! 📸"],
+ 10:["CELEBRATE","Cake · Mingle · Photos","Grab some cake, mingle, and take photos! 🍰"],
+ 11:["WRAPPING UP","Pack-up","Thank you for coming — pack-up begins."],
+ 12:["THANK YOU","Thank You! 💚","Program ends — room booked till 3:00.<br>Buffer / mingle / pack-up, no rush."]};
+ var d=map[seg]||["NOW",esc(c.title),""];
+ return '<div class="tv-stage-center"><div class="tv-stage-kicker">'+d[0]+'</div><div class="tv-stage-title">'+d[1]+'</div>'+(d[2]?'<div class="tv-stage-sub">'+d[2]+'</div>':"")+'</div>'+tvQrSmallHTML()}
 function tvAdviceStageHTML(){
  var a=game().featuredAdvice,adv=Object.values(S.advice||{}),n=adv.length;
  var count='<div class="tv-advice-count">'+n+' advice card'+(n===1?"":"s")+' in</div>';
@@ -737,7 +754,10 @@ function renderTV(){
  Object.keys(v).forEach(function(id){if(counts[v[id]]!=null)counts[v[id]]++});
  var voted=Object.keys(v).length,total=Object.keys(players()).length;
  var b=board(),ans=(g.answers||{})[q],left="",title="Baby Shower · Physical + Digital";
- if(m==="lobby"){
+ var seg=segIdx(),postLobby=seg>=2||m!=="lobby";
+ if(m==="lobby"&&seg>=2){title=curSeg().short;
+  left=tvSegmentStageHTML();
+ }else if(m==="lobby"){
   left='<div class="tv-qr"><div class="tv-qnum">SCAN TO JOIN ON YOUR PHONE</div>'+qrHTML()+
   '<div class="tv-join">Emer &amp; Jen Baby Shower</div>'+
   '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in</div>'+
@@ -747,7 +767,7 @@ function renderTV(){
   left='<div class="tv-qnum">PHYSICAL GAME · PHONES DOWN, PLAY IN THE ROOM</div>'+
   '<div class="tv-q">'+pg.icon+' '+esc(pg.name)+'</div><div class="tv-instr">'+esc(pg.instr)+'</div>'+timerHTML("tv-timer")+
   (winnerName()?'<div class="tv-answer daddy">★ Winner: '+esc(winnerName())+'</div>':
-   '<div class="tv-status">'+esc(pg.score)+'</div>');
+   '<div class="tv-status">'+esc(pg.score)+'</div>')+tvQrSmallHTML();
  }else if(m==="predictions"){title="Predictions · on your phones";
   var preds=Object.values(S.predictions||{}),boy=preds.filter(function(p){return p.gender==="Boy"}).length,
   girl=preds.filter(function(p){return p.gender==="Girl"}).length;
@@ -755,17 +775,15 @@ function renderTV(){
   '<div class="tv-status">'+preds.length+' predictions in · Boy '+boy+' · Girl '+girl+'</div>'+tvQrSmallHTML();
  }else if(m==="advice"){title="Advice · on your phones";
   left=tvAdviceStageHTML();
- }else if(m==="leaderboard"){title="Overall leaderboard";
-  left='<div class="tv-winner">★<br>'+(b.length&&b[0].pts>0?esc(winnerNames(b))+" leads!":"Overall Leaderboard")+
-  '<div class="tv-status">Physical + digital points combined</div></div>';
+ }else if(m==="leaderboard"){title=curSeg().short;
+  left=tvSegmentStageHTML();
  }else{title="Mommy or Daddy? · seated finale";
   if(g.phase==="lobby"){
-   left='<div class="tv-qr"><div class="tv-qnum">SEATED FINALE · SCAN TO JOIN</div>'+qrHTML()+
-   '<div class="tv-join">Mommy or Daddy?</div>'+
-   '<div class="tv-status">'+total+' players in — waiting for host…</div></div>';
+   left='<div class="tv-stage-center"><div class="tv-stage-kicker">SEATED FINALE</div><div class="tv-stage-title">Mommy or Daddy?</div>'+
+   '<div class="tv-stage-sub">'+total+' players in — waiting for host…<br>Tap Jen or Emer on your phone when the question shows!</div></div>'+tvQrSmallHTML();
   }else if(g.phase==="final"){
    left='<div class="tv-winner">★<br>'+(b.length?esc(winnerNames(b))+(b.filter(function(r){return r.pts===b[0].pts}).length>1?" tie overall!":" wins overall!"):"Game finished")+
-   (b.length?'<div class="tv-status">'+b[0].pts+' points (physical '+b[0].physical+' + digital '+b[0].digital+')</div>':"")+'</div>';
+   (b.length?'<div class="tv-status">'+b[0].pts+' points (physical '+b[0].physical+' + digital '+b[0].digital+')</div>':"")+'</div>'+tvQrSmallHTML();
   }else{
    var mp=voted?Math.round(counts.mommy/voted*100):0,dp=voted?Math.round(counts.daddy/voted*100):0;
    left='<div class="tv-qnum">QUESTION '+(q+1)+' / 16'+(g.phase==="reveal"?" · ANSWER":"")+'</div>'+
@@ -778,11 +796,12 @@ function renderTV(){
     left+='<div class="tv-answer '+ans+'">'+face(ans)+'Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</div>';
    else
     left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now ✦':' — tap Jen or Emer on your phone!')+'</div>';
+   left+=tvQrSmallHTML();
   }
  }
- var adviceStage=(m==="advice"||!!g.featuredAdvice)&&m!=="physical"&&!(m==="mommy"&&(g.phase==="question"||g.phase==="reveal"));
+ var adviceStage=(m==="advice"||(!!g.featuredAdvice&&postLobby))&&m!=="physical"&&!(m==="mommy"&&(g.phase==="question"||g.phase==="reveal"));
  if(adviceStage&&m!=="advice")left=tvAdviceStageHTML();
- if(g.featuredAdvice&&!adviceStage)
+ if(g.featuredAdvice&&!adviceStage&&postLobby)
   left+=tvAdviceHTML("Advice:");
  var medals=["1","2","3"];
  var rows=b.length?b.slice(0,16).map(function(r,i){
@@ -793,8 +812,8 @@ function renderTV(){
  document.getElementById("app").innerHTML=
  '<div class="tv-head"><div class="tv-title"><img class="tv-bear" src="'+BEAR+'" alt=""><span>Emer &amp; Jen<small>'+esc(title)+'</small></span></div>'+
  '<div class="tv-live">● LIVE · '+total+' player'+(total===1?"":"s")+'</div></div>'+
- '<div class="tv-grid'+(adviceStage?" advice-stage":"")+'"><div class="tv-panel'+((adviceStage||m==="predictions")?" tv-panel-stage":"")+'">'+left+'</div>'+
- '<div class="tv-panel'+(adviceStage?" board-small":"")+'"><h2>★ Overall Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>'+tvProgramHTML();
+ '<div class="tv-grid stage'+(postLobby?"":" lobby-stage")+'"><div class="tv-panel'+(postLobby?" tv-panel-stage":"")+'">'+left+'</div>'+
+ '<div class="tv-panel board-small"><h2>★ Overall Leaderboard</h2><div class="tv-board'+(b.length>8?" many":"")+'">'+rows+'</div></div></div>'+tvProgramHTML();
  document.getElementById("foot").textContent="";
 }
 setInterval(function(){document.querySelectorAll(".timer-val").forEach(function(e){
