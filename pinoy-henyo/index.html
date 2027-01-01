@@ -518,6 +518,11 @@
           <input type="text" id="manual-name" placeholder="Player name" autocomplete="off" autocapitalize="words" maxlength="30">
           <button class="bigbtn btn-gold" id="btn-manual-add" type="button">＋ Add</button>
         </div>
+        <p class="muted hidden" id="manual-add-msg" role="alert" aria-live="polite" style="margin:12px 0 0;color:var(--red)"></p>
+        <div class="row hidden" id="offline-start-row" style="margin-top:14px">
+          <button class="bigbtn btn-green" id="btn-offline-start-henyo" type="button" style="flex:1">🤔 Start Henyo →</button>
+          <button class="bigbtn btn-pink" id="btn-offline-start-bawal" type="button" style="flex:1">⚖️ Start Bawal →</button>
+        </div>
       </div>
       <div class="card join-qr-card" id="join-qr-card">
         <h2>📷 Join QR</h2>
@@ -1517,6 +1522,21 @@ var hostCorrectAnswer = "";
 /* Offline Bawal picks live ONLY on this host phone until Reveal:
    who the room guessed most, and who guessed correctly. */
 var offlineMostGuessed = "", offlineWinners = [];
+/* Host-local offline intent: what THIS host device last explicitly
+   set (toggle / add / remove). A snapshot that reverts it (rejected
+   write, stale echo) must never wipe the room roster or re-disable
+   Start on the host phone; the host re-asserts it instead. Cleared
+   once a snapshot confirms it synced. In-memory only. */
+var hostOfflineIntent = null, lastOfflineReassert = 0, syncWriteError = false;
+function recordOfflineIntent(){
+  hostOfflineIntent={offlineMode:isOffline(),manualRoster:manualNames()};
+}
+function offlineIntentMatches(){
+  if(!hostOfflineIntent) return true;
+  if(hostOfflineIntent.offlineMode!==isOffline()) return false;
+  var a=hostOfflineIntent.manualRoster, b=manualNames();
+  return a.length===b.length && a.every(function(n,i){ return sameName(n,b[i]); });
+}
 var staleWordCleared = false; /* host note after an old-bank secret is cleared */
 function pendingCorrect(){ return S.judgmental.revealed ? (S.judgmental.correctAnswer||"") : hostCorrectAnswer; }
 
@@ -1744,9 +1764,18 @@ function isGM(n){ return !!normName(S.gm) && sameName(n,S.gm); }
    scores stay keyed by name, so toggling back to Online (same names
    joining on phones) keeps every score. The Game Master is never a
    player in either mode. */
-function isOffline(){ return !!S.offlineMode; }
+/* Compat encoding: offlineMode/manualRoster are new fields. If a
+   Firebase rule/validation rejects them, the whole update used to
+   fail silently and the next snapshot reverted the host to Online
+   with 0 players — Spin/Ask stayed disabled ("can't start"). So the
+   offline flag ALSO rides in the long-existing hostName field
+   ("offline") and the room roster in the long-existing roster
+   field, in the core update that already synced before this mode
+   existed. Either encoding alone is enough to start. */
+function isOffline(){ return !!S.offlineMode || S.hostName==="offline"; }
 function manualNames(){
-  var raw=Array.isArray(S.manualRoster)?S.manualRoster:[], out=[], seen={};
+  var raw=Array.isArray(S.manualRoster)&&S.manualRoster.length?S.manualRoster
+    :(S.hostName==="offline"&&Array.isArray(S.roster)?S.roster:[]), out=[], seen={};
   raw.forEach(function(n){
     var name=String(n==null?"":n).trim().replace(/\s+/g," "), key=normName(name);
     if(key&&!seen[key]){ seen[key]=1; out.push(name); }
@@ -2076,7 +2105,8 @@ function sanitizeChampion(){
      and guess candidates, and from the correct-answer pick.
    - a pair member who is not joined (and not mid-round) is cleared. */
 function sanitizePlayers(){
-  S.offlineMode=!!S.offlineMode;
+  S.offlineMode=isOffline();
+  S.hostName=S.offlineMode?"offline":"";
   S.manualRoster=manualNames();
   S.roster=isOffline()?S.manualRoster.slice():joinedNames();
   S.gmPlays=false;
@@ -2195,6 +2225,20 @@ bindConnRetry();
         if(!validTheme(S.henyoTheme)) S.henyoTheme="common";
         if(!validTheme(S.judgeTheme)) S.judgeTheme="common";
         if(["all","Food","Animals","Things","Actions"].indexOf(S.henyoCat)<0) S.henyoCat="all";
+        /* Host intent wins over a reverting snapshot: keep the
+           room roster + offline mode this host set, and re-assert
+           them (throttled) instead of re-disabling Start. */
+        if(view==="host" && hostOfflineIntent && !offlineIntentMatches()){
+          S.offlineMode=hostOfflineIntent.offlineMode;
+          S.manualRoster=hostOfflineIntent.manualRoster.slice();
+          S.hostName=hostOfflineIntent.offlineMode?"offline":"";
+          if(Date.now()-lastOfflineReassert>4000){
+            lastOfflineReassert=Date.now();
+            dbUpdate({offlineMode:S.offlineMode,manualRoster:S.manualRoster.slice(),roster:S.manualRoster.slice(),hostName:S.hostName});
+          }
+        } else if(view==="host" && hostOfflineIntent && offlineIntentMatches()){
+          hostOfflineIntent=null;
+        }
         sanitizeJudgeQuestion();
         sanitizeHenyoWord();
         var rawRoster=Array.isArray(v.roster)?v.roster:[];
@@ -2202,7 +2246,7 @@ bindConnRetry();
         /* Host writes the pruned roster back once, so legacy unjoined
            names vanish from shared state too. Joined names stay. */
         if(view==="host" && dbRef && JSON.stringify(rawRoster)!==JSON.stringify(S.roster)){
-          dbUpdate({roster:S.roster,gmPlays:false,offlineMode:!!S.offlineMode,manualRoster:S.manualRoster||[],"henyo/guesser":S.henyo.guesser,"henyo/answerer":S.henyo.answerer,"judgmental/votes":S.judgmental.votes||{}});
+          dbUpdate({roster:S.roster,gmPlays:false,hostName:isOffline()?"offline":"",offlineMode:isOffline(),manualRoster:manualNames(),"henyo/guesser":S.henyo.guesser,"henyo/answerer":S.henyo.answerer,"judgmental/votes":S.judgmental.votes||{}});
         }
         if(myName && myEpoch===null) myEpoch=S.playersEpoch||0; /* joined before first sync: adopt, don't kick */
         else if(myName && S.playersEpoch!==myEpoch){ myName=""; myEpoch=null; }
@@ -2246,7 +2290,14 @@ function unregisterPresence(name){
 }
 document.addEventListener("visibilitychange",function(){ if(!document.hidden) writeHeartbeat(); });
 function dbSet(path,val){ if(!dbRef) return; try{ dbRef.child(path).set(val); }catch(e){} }
-function dbUpdate(obj){ if(!dbRef) return; try{ dbRef.update(obj); }catch(e){} }
+function dbUpdate(obj,cb){ if(!dbRef){ if(cb) cb(null); return; }
+  try{ dbRef.update(obj,function(err){ if(cb) cb(err||null); }); }
+  catch(e){ if(cb) cb(e); } }
+function noteSyncResult(err){
+  var was=syncWriteError; syncWriteError=!!err;
+  if(err) setConn("offline");
+  if(was!==syncWriteError) renderAll();
+}
 function pushAll(){
   sanitizeHenyoWord();
   if(S.judgmental && !S.judgmental.revealed){ S.judgmental.correctAnswer=""; S.judgmental.winners=[]; }
@@ -2254,7 +2305,19 @@ function pushAll(){
   /* Field update, never a whole-state set: a device holding a stale copy
      can no longer clobber the
      joined-presence list when it pushes a game action. */
-  sanitizePlayers(); try{ dbRef.update({phase:S.phase,champion:S.champion||"",champions:S.champions||[],roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,absent:S.absent||{},playersEpoch:S.playersEpoch||0,offlineMode:!!S.offlineMode,manualRoster:S.manualRoster||[]}); }catch(e){}
+  sanitizePlayers();
+  /* Two writes: the core game update (only long-existing fields,
+     offline encoded in hostName+roster) and the offline fields on
+     their own, so a rejected offline field can never take the
+     whole game start down with it. Errors surface via the conn
+     pill instead of failing silently. */
+  dbUpdate({phase:S.phase,champion:S.champion||"",champions:S.champions||[],roster:S.roster,gm:S.gm,gmPlays:false,hostName:isOffline()?"offline":"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,absent:S.absent||{},playersEpoch:S.playersEpoch||0},noteSyncResult);
+  dbUpdate({offlineMode:isOffline(),manualRoster:manualNames()},function(err){
+    if(!err && offlineIntentMatches()){ hostOfflineIntent=null; }
+    /* A rejected offline-fields write is covered by the hostName+
+       roster encoding and host intent; only flag it if the core
+       write also failed (noteSyncResult owns the pill). */
+  });
   renderAll();
 }
 
@@ -2347,7 +2410,7 @@ function setAbsent(name,absent){
 function removeKnown(name){
   if(isOffline()){
     S.manualRoster=manualNames().filter(function(n){ return !sameName(n,name); });
-    sanitizePlayers(); pushAll(); return;
+    sanitizePlayers(); recordOfflineIntent(); pushAll(); return;
   }
   Object.keys(S.joined||{}).forEach(function(k){ var n=(typeof S.joined[k]==="string"&&S.joined[k])?S.joined[k]:k;
     if(sameName(n,name)){ delete S.joined[k]; if(dbRef){ try{ dbRef.child("joined/"+k).remove(); }catch(e){} } } });
@@ -2368,16 +2431,20 @@ function setOfflineMode(on){
     var seed=knownNames();
     if(seed.length) S.manualRoster=seed.slice();
   }
-  S.offlineMode=on;
+  S.offlineMode=on; S.hostName=on?"offline":"";
   offlineMostGuessed=""; offlineWinners=[];
-  sanitizePlayers(); pushAll();
+  sanitizePlayers(); recordOfflineIntent(); pushAll();
 }
+var lastManualAddError="";
 function addManualPlayer(raw){
   var name=String(raw==null?"":raw).trim().replace(/\s+/g," ");
-  if(!name || isGM(name)) return false;
-  if(manualNames().some(function(n){ return sameName(n,name); })) return false;
+  lastManualAddError="";
+  if(!name){ lastManualAddError="Type a player name first"; return false; }
+  if(isGM(name)){ lastManualAddError=name+" is the Game Master — the GM doesn't play. Add the players in the room."; return false; }
+  if(/[.$#\[\]\/]/.test(name)){ lastManualAddError="Names can't contain . $ # [ ] / — try a shorter name"; return false; }
+  if(manualNames().some(function(n){ return sameName(n,name); })){ lastManualAddError=name+" is already in the room list"; return false; }
   S.manualRoster=manualNames(); S.manualRoster.push(name);
-  sanitizePlayers(); pushAll(); return true;
+  sanitizePlayers(); recordOfflineIntent(); pushAll(); return true;
 }
 function startHenyo(){
   var blockers=henyoStartBlockers();
@@ -2636,7 +2703,8 @@ function resetPlayers(){
       try{ dbRef.child("joined").remove(); }catch(e){}
       try{ dbRef.child("presence").remove(); }catch(e){}
     }
-    dbUpdate({phase:S.phase,champion:"",champions:[],roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,absent:isOffline()?(S.absent||{}):{},playersEpoch:S.playersEpoch,offlineMode:!!S.offlineMode,manualRoster:S.manualRoster||[]});
+    if(isOffline()) recordOfflineIntent();
+    dbUpdate({phase:S.phase,champion:"",champions:[],roster:[],gm:S.gm,gmPlays:false,hostName:isOffline()?"offline":"",henyo:S.henyo,judgmental:S.judgmental,absent:isOffline()?(S.absent||{}):{},playersEpoch:S.playersEpoch,offlineMode:isOffline(),manualRoster:S.manualRoster||[]});
   }
   renderAll();
 }
@@ -2924,6 +2992,10 @@ function renderHostInner(){
   if(btnOff){ btnOff.classList.toggle("on",off); btnOff.setAttribute("aria-pressed",off?"true":"false"); }
   var qrCard=document.getElementById("join-qr-card"); if(qrCard) qrCard.classList.toggle("hidden",off);
   var addCard=document.getElementById("manual-add-card"); if(addCard) addCard.classList.toggle("hidden",!off);
+  var startRow=document.getElementById("offline-start-row");
+  if(startRow) startRow.classList.toggle("hidden",!(off&&players().length>=1));
+  var startHenyoBtn=document.getElementById("btn-offline-start-henyo");
+  if(startHenyoBtn) startHenyoBtn.disabled=players().length<2;
   var joined=players(), known=knownNames();
   document.getElementById("joined-count").textContent=off
     ? known.length+" in room"
@@ -3021,10 +3093,16 @@ function renderHostInner(){
     else { staleNote.classList.add("hidden"); staleNote.style.display="none"; staleNote.innerHTML=""; }
   }
   var blockers=playing?[]:henyoStartBlockers();
+  /* No pair yet but enough players in the room: Spin Pair below is
+     enabled and is the next step — a red "Can't start" here reads
+     as blocked when it isn't. Only warn about real blockers. */
+  var warnBlockers=(!pairIsValid()&&eligible.length>=2)
+    ? blockers.filter(function(b){ return b!=="Pick GUESSER"&&b!=="Pick ANSWERER"; })
+    : blockers;
   var warn=document.getElementById("henyo-warning");
-  if(blockers.length){
+  if(warnBlockers.length){
     warn.classList.remove("hidden"); warn.style.display="block";
-    warn.innerHTML='<div class="hw-title">⚠ Can\'t start</div><ul>'+blockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
+    warn.innerHTML='<div class="hw-title">⚠ Can\'t start</div><ul>'+warnBlockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
   } else {
     warn.classList.add("hidden"); warn.style.display="none"; warn.innerHTML="";
   }
@@ -3117,7 +3195,10 @@ function renderHostInner(){
     : "Pick correct answer";
   var jBlockers=judgeRevealBlockers();
   var jWarn=document.getElementById("judge-warning");
-  if(jBlockers.length && jj.active){
+  if(!jj.active && !jj.revealed && !jj.finished && activePlayers().length<1){
+    jWarn.classList.remove("hidden"); jWarn.style.display="block";
+    jWarn.innerHTML='<div class="hw-title">⚠ Can\'t start</div><ul><li>'+(isOffline()?"Add players in the Players tab":"Need 1 active player here")+'</li></ul>';
+  } else if(jBlockers.length && jj.active){
     jWarn.classList.remove("hidden"); jWarn.style.display="block";
     jWarn.innerHTML='<div class="hw-title">⚠ Can\'t reveal</div><ul>'+jBlockers.map(function(b){return "<li>"+esc(b)+"</li>";}).join("")+"</ul>";
   } else {
@@ -3443,9 +3524,19 @@ document.getElementById("btn-mode-online").onclick=function(){ setOfflineMode(fa
 document.getElementById("btn-mode-offline").onclick=function(){ setOfflineMode(true); };
 function submitManualPlayer(){
   var inp=document.getElementById("manual-name");
-  if(addManualPlayer(inp.value)){ inp.value=""; inp.focus(); }
-  else { inp.focus(); inp.select(); }
+  var msg=document.getElementById("manual-add-msg");
+  if(addManualPlayer(inp.value)){
+    inp.value=""; if(msg){ msg.classList.add("hidden"); msg.textContent=""; } inp.focus();
+  } else {
+    if(msg){ msg.textContent=lastManualAddError||"Couldn't add that name"; msg.classList.remove("hidden"); }
+    inp.focus(); inp.select();
+  }
 }
+document.getElementById("btn-offline-start-henyo").onclick=function(){
+  if(S.henyo.status!=="playing" && !henyoEnded()) henyoReady(false); else S.phase="henyo";
+  gotoTab("henyo"); pushAll();
+};
+document.getElementById("btn-offline-start-bawal").onclick=function(){ judgeAsk(); gotoTab("judge"); };
 document.getElementById("btn-manual-add").onclick=function(){ submitManualPlayer(); };
 document.getElementById("manual-name").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ e.preventDefault(); submitManualPlayer(); }
