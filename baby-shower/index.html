@@ -297,27 +297,27 @@ var QUESTIONS=[
 var PHYSICAL=[
 {id:"relay",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='12' cy='8' rx='6' ry='7' fill='#9ccc3c'/><path d='M12 15l-1 2h2z' fill='#c08a45'/><path d='M12 17c0 2-2 2-2 4' fill='none' stroke='#c08a45' stroke-width='1.5'/></svg>",name:"Pair Balloon Relay",time:"10:55",dur:180,
  instr:"Pairs face forward, balloon between inner knees — left knee of one, right knee of partner. Walk forward together, no hands. Drop it = restart. Minimum 4 players. Lesson: both parents must coordinate — rushing drops the baby. Jen judges, Emer plays.",
- score:"Host taps +5 for each winning pair, +2 runners-up."},
+ score:"+5 each winning pair · +2 runners-up"},
 {id:"bottle",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M10 2h4l-.5 3h-3z' fill='#d4a017'/><rect x='8' y='5' width='8' height='3' rx='1' fill='#c08a45'/><path d='M9 8h6l1 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8z' fill='#eef6df' stroke='#9ccc3c' stroke-width='1.4'/><path d='M9 15h6' stroke='#9ccc3c' stroke-width='1.6'/></svg>",name:"Yakult Straw Race",time:"11:05",dur:60,
  instr:"Players in a line, Yakult/Vitagen bottle on the table in front of each, thin straw inserted. Hands behind back, bend down and sip through the straw only — no touching the bottle. Fastest to empty completely wins. Patience: suck too hard and the straw collapses.",
- score:"Host taps +5 winner, +2 runners-up."},
+ score:"+5 winner · +2 runners-up"},
 {id:"drop",icon:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='12' cy='8' rx='6' ry='7' fill='#9ccc3c'/><path d='M12 15l-1 2h2z' fill='#c08a45'/><path d='M12 17c0 2-2 2-2 4' fill='none' stroke='#c08a45' stroke-width='1.5'/></svg>",name:"Don't Drop the Baby",time:"11:15",dur:180,
  instr:"Circle up. Pass the balloon baby behind backs, or toss and catch one-handed, while music plays. Music stops = holder is out. Drop it = out too. Last one standing wins — gentle hands, always alert.",
- score:"Host taps +1 each round survived, +5 last one standing."}];
+ score:"+1 each round survived · +5 last one standing"}];
 var PROGRAM=[
-{time:"10:00",title:"Setup — Set + Pao",short:"Setup",mode:"lobby"},
-{time:"10:30",title:"Guests arrive · QR join, predictions + advice",short:"Guests + QR",mode:"lobby"},
-{time:"10:45",title:"Opening + prayer (assigned)",short:"Opening + prayer",mode:"lobby"},
+{time:"10:00",title:"Welcome",short:"Welcome",mode:"lobby"},
+{time:"10:30",title:"Welcome · Predictions + Advice",short:"Welcome",mode:"lobby"},
+{time:"10:45",title:"Opening + Prayer",short:"Opening + prayer",mode:"lobby"},
 {time:"10:55",title:"Pair Balloon Relay",short:"Pair Relay",mode:"physical",game:"relay"},
 {time:"11:05",title:"Yakult Straw Race",short:"Yakult Race",mode:"physical",game:"bottle"},
 {time:"11:15",title:"Don't Drop the Baby",short:"Don't Drop Baby",mode:"physical",game:"drop"},
-{time:"11:25",title:"Lunch · predictions + advice on phones",short:"Lunch",mode:"predictions"},
-{time:"12:30",title:"Mommy or Daddy finale (16 Qs)",short:"Mommy or Daddy",mode:"mommy"},
+{time:"11:25",title:"Lunch · Predictions + Advice",short:"Lunch",mode:"predictions"},
+{time:"12:30",title:"Mommy or Daddy",short:"Mommy or Daddy",mode:"mommy"},
 {time:"12:45",title:"Gifts",short:"Gifts",mode:"leaderboard"},
-{time:"1:05",title:"Closing prayer (assigned) + group photo",short:"Closing + photo",mode:"leaderboard"},
-{time:"1:15",title:"Cake · mingle · photos",short:"Cake + photos",mode:"leaderboard"},
-{time:"1:40",title:"Pack-up begins",short:"Pack-up",mode:"leaderboard"},
-{time:"2:00",title:"Program ends — room booked till 3:00, buffer / mingle / pack-up, no rush",short:"Ends 2:00 · buffer till 3:00",mode:"leaderboard"}];
+{time:"1:05",title:"Closing Prayer + Group Photo",short:"Closing + photo",mode:"leaderboard"},
+{time:"1:15",title:"Cake · Mingle · Photos",short:"Cake + photos",mode:"leaderboard"},
+{time:"1:40",title:"See You Soon",short:"See You Soon",mode:"leaderboard"},
+{time:"2:00",title:"Thank You · See You Soon",short:"Thank You",mode:"leaderboard"}];
 function segIdx(){var i=(S&&S.segment!=null)?S.segment:1;return Math.max(0,Math.min(PROGRAM.length-1,i))}
 function curSeg(){return PROGRAM[segIdx()]}
 function nextSeg(){return PROGRAM[segIdx()+1]||null}
@@ -328,21 +328,21 @@ function goSegment(i){i=Math.max(0,Math.min(PROGRAM.length-1,i));var seg=PROGRAM
 function nextSegment(){goSegment(segIdx()+1)}
 function flowHTML(){var cur=segIdx();return PROGRAM.map(function(f,i){
  return '<div class="row"><span>'+(i<cur?"✓ ":i===cur?"▶️ ":"")+'<b>'+f.time+'</b> '+esc(f.title)+'</span></div>'}).join("")+
- '<p class="note">Sat 2 Jan 2027 · Dining Room 2, Treasure at Tampines · guests 10:30AM–2PM · room booked 10:00am–3:00pm, extra hour buffer, no rush.</p>'}
+ '<p class="note">Sat 2 Jan 2027 · Dining Room 2, Treasure at Tampines · 10:30AM–2:00PM.</p>'}
 function nowNextHTML(){var c=curSeg(),n=nextSeg();
- return '<div class="nownext">▶️ Now '+c.time+' · '+esc(c.title)+(n?'<br>» Next '+n.time+' · '+esc(n.title):'<br>Last segment')+'</div>'}
+ return '<div class="nownext">▶️ Now '+c.time+' · '+esc(c.title)+(n?'<br>» Next '+n.time+' · '+esc(n.title):'<br>Thank You')+'</div>'}
 function hostProgramHTML(){var cur=segIdx(),c=curSeg(),n=nextSeg();
- var h='<div class="card"><h2>Program sequence</h2><div class="program-now"><div class="lbl">NOW · '+c.time+'</div><div class="ttl">'+esc(c.title)+'</div>'+
- (n?'<div class="nxt">Next '+n.time+' · '+esc(n.title)+'</div>':'<div class="nxt">Last segment</div>')+'</div>';
+ var h='<div class="card"><h2>Program</h2><div class="program-now"><div class="lbl">NOW · '+c.time+'</div><div class="ttl">'+esc(c.title)+'</div>'+
+ (n?'<div class="nxt">Next '+n.time+' · '+esc(n.title)+'</div>':'<div class="nxt">Thank You</div>')+'</div>';
  if(n)h+='<button class="coral" onclick="nextSegment()">» Next: '+n.time+' '+esc(n.short)+' →</button>';
  h+=PROGRAM.map(function(f,i){
   return '<button class="seg'+(i===cur?" current":i<cur?" done":"")+'" onclick="goSegment('+i+')"><span class="tm">'+f.time+'</span><span class="ttl2">'+esc(f.title)+'</span><span class="st">'+(i<cur?"✓":i===cur?"▶️ NOW":"")+'</span></button>'}).join("");
- h+='<p class="note">Tap any segment to switch guests + TV. Sat 2 Jan 2027, Dining Room 2, Treasure at Tampines. Guests 10:30AM–2PM, room booked 10:00am–3:00pm — program ends ~2:00, extra hour buffer. Don\'t stretch it.</p></div>';
+ h+='<p class="note">Tap to switch guests + TV. Sat 2 Jan 2027, Dining Room 2, Treasure at Tampines. 10:30AM–2:00PM.</p></div>';
  return h}
 function tvProgramHTML(){var c=curSeg(),n=nextSeg();
  return '<div class="tv-program"><div><div class="tv-now-lbl">NOW · '+c.time+'</div>'+
  '<div class="tv-now-ttl">'+esc(c.short)+'</div></div>'+
- '<div class="tv-next">'+(n?'Next up<br><b>'+n.time+' · '+esc(n.short)+'</b>':'Last segment')+'</div></div>'}
+ '<div class="tv-next">'+(n?'Next up<br><b>'+n.time+' · '+esc(n.short)+'</b>':'Thank You')+'</div></div>'}
 function mode(){if(S&&S.mode)return S.mode;var g=game();return g.phase==="lobby"?"lobby":"mommy"}
 function phys(){return (S&&S.physical)||{gameId:"relay",timer:{dur:120,left:120,running:false,endsAt:0}}}
 function physGame(){var id=phys().gameId;for(var i=0;i<PHYSICAL.length;i++)if(PHYSICAL[i].id===id)return PHYSICAL[i];return PHYSICAL[0]}
@@ -383,8 +383,8 @@ function tvSegmentStageHTML(){
  8:["GIFTS","🎁 Gifts","Thank you for blessing Emer, Jen &amp; baby!"],
  9:["CLOSING","Closing Prayer + Group Photo","Let's close in prayer — then everyone in for a group photo! 📸"],
  10:["CELEBRATE","Cake · Mingle · Photos","Grab some cake, mingle, and take photos! 🍰"],
- 11:["WRAPPING UP","Pack-up","Thank you for coming — pack-up begins."],
- 12:["THANK YOU","Thank You! 💚","Program ends — room booked till 3:00.<br>Buffer / mingle / pack-up, no rush."]};
+ 11:["SEE YOU SOON","See You Soon","Thank you for celebrating Emer, Jen &amp; baby! 💚"],
+ 12:["THANK YOU","Thank You! 💚","Thank you for celebrating Emer, Jen &amp; baby!"]};
  var d=map[seg]||["NOW",esc(c.title),""];
  return '<div class="tv-stage-center"><div class="tv-stage-kicker">'+d[0]+'</div><div class="tv-stage-title">'+d[1]+'</div>'+(d[2]?'<div class="tv-stage-sub">'+d[2]+'</div>':"")+'</div>'+tvQrSmallHTML()}
 function tvAdviceStageHTML(){
@@ -438,7 +438,7 @@ function renderGuest(){
   '<button class="'+(tab==="pred"?"on":"")+'" onclick="tab=\'pred\';render()">Predictions</button>'+
   '<button class="'+(tab==="adv"?"on":"")+'" onclick="tab=\'adv\';render()">Advice</button></div>';
   if(tab==="game"){
-   if(g.phase==="lobby")h+='<div class="card"><p class="big">Hi '+esc(myName)+'! </p><p class="note">Waiting for the host to start…<br>'+Object.keys(players()).length+' player(s) in.</p></div>';
+   if(g.phase==="lobby")h+='<div class="card"><p class="big">Hi '+esc(myName)+'! </p><p class="note">Get ready…<br>'+Object.keys(players()).length+' player(s) in.</p></div>';
    else if(g.phase==="final"){var b=board();h+='<div class="card"><h2>★ Final leaderboard</h2>'+boardHTML()+
      (b.length?'<p class="big">Winner: '+esc(b[0].name)+'!</p>':"")+'</div>'}
    else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
@@ -448,11 +448,11 @@ function renderGuest(){
     if(g.phase==="reveal"&&ans){
      h+='<p class="big">'+face(ans,"face-sm")+' Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</p>'+
      '<p class="big">'+(my===ans?"✓ You got it! +1":my?"✕ You picked "+(my==="mommy"?"Mommy":"Daddy"):"You didn't vote")+'</p>'+
-     '<div class="locked">Your score: '+(scores()[me]||0)+' pts<span class="sub2">Waiting for host — next question coming…</span></div>';
+     '<div class="locked">Your score: '+(scores()[me]||0)+' pts<span class="sub2">Next question coming…</span></div>';
     }else{
      h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">'+face("mommy")+(my==="mommy"?"✓ ":"")+'Mommy<br><small>Jen</small></button>'+
      '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">'+face("daddy")+(my==="daddy"?"✓ ":"")+'Daddy<br><small>Emer</small></button></div>';
-     if(my)h+='<div class="locked">✓ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Waiting for host reveal… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
+     if(my)h+='<div class="locked">✓ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Reveal coming up… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
      else h+='<p class="note">Tap Jen or Emer — your guess locks in instantly.<br>'+answered+'/'+totalP+' answered</p>';
     }
     h+='</div><div class="card"><h2>Leaderboard</h2>'+boardHTML()+'</div>';
@@ -552,7 +552,7 @@ function renderTV(){
  if(g.phase==="lobby"){
   left='<div class="tv-qr"><div class="tv-qnum">SCAN TO JOIN ON YOUR PHONE</div>'+qrHTML()+
   '<div class="tv-join">Mommy or Daddy?</div>'+
-  '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in — waiting for the host to start…</div>'+
+  '<div class="tv-status">'+total+' player'+(total===1?"":"s")+' in — get ready…</div>'+
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+'</div>';
  }else if(g.phase==="final"){
   left='<div class="tv-winner">★<br>'+(b.length?esc(b[0].name)+" wins!":"Game finished")+
@@ -568,7 +568,7 @@ function renderTV(){
   if(g.phase==="reveal"&&ans)
    left+='<div class="tv-answer '+ans+'">'+face(ans)+ 'Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</div>';
   else
-   left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now ✦':' — tap Jen or Emer on your phone!')+'</div>';
+   left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! reveal coming up ✦':' — tap Jen or Emer on your phone!')+'</div>';
  }
  if(g.featuredAdvice)
   left+='<div class="tv-advice"><b>Advice for Emer &amp; Jen:</b> "'+esc(g.featuredAdvice.text)+'" — '+esc(g.featuredAdvice.name)+'</div>';
@@ -637,17 +637,17 @@ function renderGuest(){
   h+=guestTabs()+nowNextHTML();
   if(m==="lobby"){
    h+='<div class="card"><p class="big">Hi '+esc(myName)+'! </p><p class="note">'+Object.keys(players()).length+
-   ' player(s) in. Physical games in the room, digital on your phone — balanced!</p></div>'+
+   ' player(s) in. Games in the room and on your phone.</p></div>'+
    '<div class="card flow"><h2>Program</h2>'+flowHTML()+'</div>'+predForm();
   }else if(m==="physical"){var pg=physGame();
-   h+='<div class="card"><div class="qnum">PHYSICAL GAME · '+pg.time+'</div><div class="q">'+pg.icon+' '+esc(pg.name)+'</div>'+
+   h+='<div class="card"><div class="qnum">GAME · '+pg.time+'</div><div class="q">'+pg.icon+' '+esc(pg.name)+'</div>'+
    '<p class="big" style="font-size:17px;line-height:1.45">'+esc(pg.instr)+'</p>'+timerHTML("timer")+
-   (winnerName()?'<div class="locked">★ Winner: '+esc(winnerName())+'</div>':'<p class="note">Phones down — play in the room! Host scores on TV.</p>')+
+   (winnerName()?'<div class="locked">★ Winner: '+esc(winnerName())+'</div>':'<p class="note">Phones down — play in the room! Scores on TV.</p>')+
    '</div><div class="card"><h2>★ Overall leaderboard</h2>'+boardHTML()+'</div>';
   }else if(m==="predictions"){h+=predForm()}
   else if(m==="advice"){h+=advForm()}
   else{ /* mommy */
-   if(g.phase==="lobby")h+='<div class="card"><p class="big">Mommy or Daddy?</p><p class="note">16 questions on the TV, e.g. “Who will change diapers at 3am?” Tap Jen (Mommy) or Emer (Daddy) photo on your phone. Correct answer is revealed, points auto-counted, leaderboard on TV. Most correct wins.</p><p class="note">Waiting for host to start the finale…</p></div>';
+   if(g.phase==="lobby")h+='<div class="card"><p class="big">Mommy or Daddy?</p><p class="note">16 questions on the TV, e.g. “Who will change diapers at 3am?” Tap Jen (Mommy) or Emer (Daddy) photo on your phone. Correct answer is revealed, points counted, leaderboard on TV. Most correct wins.</p><p class="note">Get ready…</p></div>';
    else if(g.phase==="final"){var b2=board();h+='<div class="card"><h2>★ Final overall leaderboard</h2>'+boardHTML()+
      (b2.length?'<p class="big">Winner: '+esc(winnerNames(b2))+(b2.filter(function(r){return r.pts===b2[0].pts}).length>1?' — tie!':'!')+'</p>':"")+'</div>'}
    else{var q=g.q,my=votes(q)[me],ans=(g.answers||{})[q];
@@ -657,11 +657,11 @@ function renderGuest(){
     if(g.phase==="reveal"&&ans){
      h+='<p class="big">'+face(ans,"face-sm")+' Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</p>'+
      '<p class="big">'+(my===ans?"✓ You got it! +1":my?"✕ You picked "+(my==="mommy"?"Mommy":"Daddy"):"You didn't vote")+'</p>'+
-     '<div class="locked">Your overall score: '+((board().filter(function(r){return r.id===me})[0]||{}).pts||0)+' pts<span class="sub2">Waiting for host — next question coming…</span></div>';
+     '<div class="locked">Your overall score: '+((board().filter(function(r){return r.id===me})[0]||{}).pts||0)+' pts<span class="sub2">Next question coming…</span></div>';
     }else{
      h+='<div class="choices"><button class="choice mommy'+(my==="mommy"?" sel":"")+'" onclick="vote(\'mommy\')">'+face("mommy")+(my==="mommy"?"✓ ":"")+'Mommy<br><small>Jen</small></button>'+
      '<button class="choice daddy'+(my==="daddy"?" sel":"")+'" onclick="vote(\'daddy\')">'+face("daddy")+(my==="daddy"?"✓ ":"")+'Daddy<br><small>Emer</small></button></div>';
-     if(my)h+='<div class="locked">✓ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Waiting for host reveal… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
+     if(my)h+='<div class="locked">✓ Locked in: '+(my==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'<span class="sub2">Reveal coming up… · '+answered+'/'+totalP+' answered · tap the other photo to change</span></div>';
      else h+='<p class="note">Tap Jen or Emer — your guess locks in instantly.<br>'+answered+'/'+totalP+' answered</p>';
     }
     h+='</div><div class="card"><h2>★ Overall leaderboard</h2>'+boardHTML()+'</div>';
@@ -679,7 +679,7 @@ function hostMenu(){var m=mode();
  b("lobby","Lobby (TV QR)")+b("physical","Physical game")+
  b("predictions","Predictions")+b("advice","Advice")+
  b("mommy","Mommy or Daddy")+b("leaderboard","★ Leaderboard")+'</div>'+
- '<p class="note">Balance: physical before + after lunch · predictions/advice arrival + lunch · Mommy or Daddy seated finale 12:30</p></div>'}
+ '<p class="note">Games · Lunch · Mommy or Daddy · Gifts · Cake</p></div>'}
 
 function renderHost(){
  var g=game(),q=g.q||0,v=votes(q),counts={mommy:0,daddy:0},m=mode();
@@ -703,7 +703,7 @@ function renderHost(){
   '<button class="ghost" onclick="if(confirm(\'Reset points for this physical game only?\'))resetPhysicalGame()">↺ Reset this game points</button></div>';
  }
  if(m==="mommy"){
-  h+='<div class="card"><h2>Mommy or Daddy finale</h2><p class="note">16 questions on TV. Guests scan QR, tap Jen (Mommy) or Emer (Daddy) photo per question. Reveal correct answer, points auto-counted, leaderboard on TV. Most correct wins.</p>';
+  h+='<div class="card"><h2>Mommy or Daddy</h2><p class="note">16 questions on TV. Guests scan QR, tap Jen (Mommy) or Emer (Daddy) photo per question. Reveal correct answer, points counted, leaderboard on TV. Most correct wins.</p>';
   if(g.phase==="lobby")h+='<p class="note">Jen sits &amp; judges, Emer plays. Start when everyone is seated.</p>'+
    '<button onclick="setGame({phase:\'question\',q:0})">▶ Start Mommy or Daddy</button>';
   else if(g.phase==="final")h+='<p class="big">★ Finished</p>'+boardHTML();
@@ -764,7 +764,7 @@ function renderTV(){
   (b.length?'<div class="tv-names">'+b.map(function(r){return'<span>'+esc(r.name)+'</span>'}).join("")+'</div>':"")+
   '</div>';
  }else if(m==="physical"){var pg=physGame();title="Physical game · "+pg.time;
-  left='<div class="tv-qnum">PHYSICAL GAME · PHONES DOWN, PLAY IN THE ROOM</div>'+
+  left='<div class="tv-qnum">GAME · PHONES DOWN, PLAY IN THE ROOM</div>'+
   '<div class="tv-q">'+pg.icon+' '+esc(pg.name)+'</div><div class="tv-instr">'+esc(pg.instr)+'</div>'+timerHTML("tv-timer")+
   (winnerName()?'<div class="tv-answer daddy">★ Winner: '+esc(winnerName())+'</div>':
    '<div class="tv-status">'+esc(pg.score)+'</div>')+tvQrSmallHTML();
@@ -777,10 +777,10 @@ function renderTV(){
   left=tvAdviceStageHTML();
  }else if(m==="leaderboard"){title=curSeg().short;
   left=tvSegmentStageHTML();
- }else{title="Mommy or Daddy? · seated finale";
+ }else{title="Mommy or Daddy?";
   if(g.phase==="lobby"){
-   left='<div class="tv-stage-center"><div class="tv-stage-kicker">SEATED FINALE</div><div class="tv-stage-title">Mommy or Daddy?</div>'+
-   '<div class="tv-stage-sub">'+total+' players in — waiting for host…<br>Tap Jen or Emer on your phone when the question shows!</div></div>'+tvQrSmallHTML();
+   left='<div class="tv-stage-center"><div class="tv-stage-kicker">MOMMY OR DADDY</div><div class="tv-stage-title">Mommy or Daddy?</div>'+
+   '<div class="tv-stage-sub">'+total+' players in — get ready…<br>Tap Jen or Emer on your phone when the question shows!</div></div>'+tvQrSmallHTML();
   }else if(g.phase==="final"){
    left='<div class="tv-winner">★<br>'+(b.length?esc(winnerNames(b))+(b.filter(function(r){return r.pts===b[0].pts}).length>1?" tie overall!":" wins overall!"):"Game finished")+
    (b.length?'<div class="tv-status">'+b[0].pts+' points (physical '+b[0].physical+' + digital '+b[0].digital+')</div>':"")+'</div>'+tvQrSmallHTML();
@@ -795,7 +795,7 @@ function renderTV(){
    if(g.phase==="reveal"&&ans)
     left+='<div class="tv-answer '+ans+'">'+face(ans)+'Answer: '+(ans==="mommy"?"Mommy (Jen)":"Daddy (Emer)")+'</div>';
    else
-    left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! Host, reveal now ✦':' — tap Jen or Emer on your phone!')+'</div>';
+    left+='<div class="tv-status">'+voted+' / '+total+' answered'+(total>0&&voted>=total?' — everyone in! reveal coming up ✦':' — tap Jen or Emer on your phone!')+'</div>';
    left+=tvQrSmallHTML();
   }
  }
