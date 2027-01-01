@@ -402,6 +402,21 @@
     html[data-hatch-target="tv"] .tv-reveal-word{font-size:5.4rem}
     html[data-hatch-target="tv"] .tv-defend-name{font-size:6.2rem}
   }
+  /* ---- Offline (No Phones): host toggle, manual roster, room picks ---- */
+  .offline-pill{display:inline-flex;align-self:flex-start;background:rgba(255,217,61,.14);border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:7px 12px;font-weight:900;font-size:.9rem}
+  .mode-toggle{display:flex;gap:8px}
+  .mode-toggle button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:16px;padding:16px 10px;font-weight:900;font-size:1.05rem;min-height:60px}
+  .mode-toggle button.on{background:var(--gold);color:#17102e;border-color:var(--gold)}
+  .manual-add{display:flex;gap:10px;flex-wrap:wrap}
+  .manual-add input{flex:1;min-width:160px}
+  .pick-grid button.picked-most{background:var(--pink);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px var(--pink)}
+  .pick-grid button.picked-win{background:var(--gold);border:3px solid #fff;color:#17102e;box-shadow:0 0 0 3px var(--gold)}
+  .offline-banner{text-align:center;font-weight:900;font-size:1.1rem;line-height:1.45;background:rgba(255,46,136,.14);border:2px solid var(--pink);border-radius:16px;padding:14px 12px;margin:12px 0}
+  .offline-banner b{color:var(--pink)}
+  #henyo-card.offline-playing .secret-word{font-size:clamp(2.6rem,12vw,4rem);padding:12px 10px}
+  #henyo-card.offline-playing .gloss{font-size:1.3rem}
+  #henyo-card.offline-playing .henyo-photo-answerer{height:clamp(170px,29dvh,300px)}
+  .tv-hidden-word{font-family:"Baloo 2",sans-serif;font-weight:800;letter-spacing:.22em;color:var(--gold);font-size:clamp(1.4rem,4vh,2.4rem);margin:.1em 0}
 </style>
 </head>
 <body>
@@ -421,6 +436,7 @@
         </div>
         <div class="mode-card clickable host-card" id="card-host-henyo" role="button" tabindex="0" aria-label="Open Pinoy Henyo Host Controller">
           <h3>🎛️ Host Controller</h3>
+          <span class="offline-pill">📴 Offline (No Phones)</span>
           <button class="btn-host" tabindex="-1">Open</button>
         </div>
         <div class="mode-card clickable" id="card-aud-henyo" role="button" tabindex="0" aria-label="Join Pinoy Henyo as Player">
@@ -442,6 +458,7 @@
         </div>
         <div class="mode-card clickable host-card" id="card-host-bawal" role="button" tabindex="0" aria-label="Open Bawal Judgmental Host Controller">
           <h3>🎛️ Host Controller</h3>
+          <span class="offline-pill">📴 Offline (No Phones)</span>
           <button class="btn-host" tabindex="-1">Open</button>
         </div>
         <div class="mode-card clickable" id="card-aud-bawal" role="button" tabindex="0" aria-label="Join Bawal Judgmental as Player">
@@ -489,7 +506,20 @@
     </div>
 
     <div id="tab-setup">
-      <div class="card join-qr-card">
+      <div class="card">
+        <div class="mode-toggle" role="group" aria-label="Player phones">
+          <button type="button" id="btn-mode-online">📱 Online</button>
+          <button type="button" id="btn-mode-offline">📴 Offline (No Phones)</button>
+        </div>
+      </div>
+      <div class="card hidden" id="manual-add-card">
+        <h2>🙋 Add player</h2>
+        <div class="manual-add">
+          <input type="text" id="manual-name" placeholder="Player name" autocomplete="off" autocapitalize="words" maxlength="30">
+          <button class="bigbtn btn-gold" id="btn-manual-add" type="button">＋ Add</button>
+        </div>
+      </div>
+      <div class="card join-qr-card" id="join-qr-card">
         <h2>📷 Join QR</h2>
         <button class="join-qr-btn" id="btn-join-qr" type="button" aria-label="Enlarge Join QR code">
           <img id="host-join-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=480x480&amp;margin=16&amp;data=https%3A%2F%2Fprinter-phi-two.vercel.app%2Fpinoy-henyo%2F%3Fmode%3Daudience" alt="QR code — scan to join as Player" width="220" height="220">
@@ -519,9 +549,10 @@
     </div>
 
     <div id="tab-henyo" class="hidden">
-      <div class="card">
+      <div class="card" id="henyo-card">
         <h2>🤔 Pinoy Henyo</h2>
         <p class="henyo-pair-line" id="henyo-pair-line"></p>
+        <div class="offline-banner hidden" id="henyo-offline-banner"></div>
         <div class="replace-row hidden" id="henyo-replace"></div>
         <p class="muted" style="margin-top:14px" id="host-word-label">Secret word (host only)</p>
         <div class="secret-word" id="host-word">—</div><div id="host-word-photo"></div><p class="gloss" id="host-word-gloss"></p>
@@ -561,8 +592,16 @@
         <p class="judge-timer-line hidden" id="judge-timer"></p>
         <p class="muted" id="judge-votes-info" style="text-align:center;font-size:1.05rem">0 / 0 guesses</p>
         <div class="judge-live-list" id="judge-live-list"></div>
+        <div id="judge-offline-picks" class="hidden">
+          <h3 style="margin-top:18px">🎤 Most guessed</h3>
+          <div class="answer-grid pick-grid" id="judge-most-grid"></div>
+        </div>
         <h3 style="margin-top:18px">✅ Correct answer</h3>
         <div class="answer-grid" id="judge-answer-grid"></div>
+        <div id="judge-offline-winners" class="hidden">
+          <h3 style="margin-top:18px">🏆 Guessed correctly</h3>
+          <div class="answer-grid pick-grid" id="judge-winners-grid"></div>
+        </div>
         <p class="muted" id="judge-answer-info" style="text-align:center;margin-top:10px"></p>
         <div class="henyo-warning hidden" id="judge-warning" role="alert" aria-live="polite"></div>
         <button class="primary-btn btn-pink" id="btn-judge-primary" type="button">▶ Ask Question</button>
@@ -610,6 +649,10 @@
     <span class="conn linking" data-conn>Linking…</span>
   </div>
   <div class="wrap">
+    <div id="aud-offline" class="card hidden" style="text-align:center">
+      <h2>📴 Offline (No Phones)</h2>
+      <p class="muted" style="font-size:1.15rem">Watch the TV 📺</p>
+    </div>
     <div id="aud-join" class="card">
       <h2 id="aud-join-title">Your name</h2>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
@@ -1456,8 +1499,8 @@ var JUDGE_MAX_Q=10, JUDGE_WIN_CORRECT=5;
    defendNames = 15s "defend yourself" spotlight for the most-guessed,
    streaks = correct-in-a-row per player, streakBonus = who earned the
    +1 streak point at the last reveal. */
-function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false, seen:[], qTheme:"common", seenByTheme:{}, qNum:0, correctCounts:{}, finished:false, champions:[], guessEndsAt:0, defendUntil:0, defendNames:[], streaks:{}, streakBonus:[]}; }
-function defaultState(){ return { phase:"lobby", champion:"", champions:[], roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, presence:{}, absent:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all" }; }
+function freshJudge(){ return {qIdx:0, active:false, votes:{}, revealed:false, winner:"", correctAnswer:"", winners:[], showVotes:true, scored:false, seen:[], qTheme:"common", seenByTheme:{}, qNum:0, correctCounts:{}, finished:false, champions:[], guessEndsAt:0, defendUntil:0, defendNames:[], streaks:{}, streakBonus:[], mostGuessedNames:[]}; }
+function defaultState(){ return { phase:"lobby", champion:"", champions:[], roster:[], gm:"", gmPlays:false, hostName:"", scores:{}, henyo:freshHenyo(), judgmental:freshJudge(), joined:{}, presence:{}, absent:{}, playersEpoch:0, henyoTheme:"common", judgeTheme:"common", henyoCat:"all", offlineMode:false, manualRoster:[] }; }
 var S = defaultState();
 var view = "entry";           // entry | tv | host | aud
 var gameContext = "";         // "" | "henyo" | "bawal" — entry-point label only; players/scores/Firebase state stay shared
@@ -1471,6 +1514,9 @@ var timerInt = null, lastTickWrite = 0;
    At reveal the host publishes it together with the winners. If the host
    phone reloads before reveal, the host simply picks it again. */
 var hostCorrectAnswer = "";
+/* Offline Bawal picks live ONLY on this host phone until Reveal:
+   who the room guessed most, and who guessed correctly. */
+var offlineMostGuessed = "", offlineWinners = [];
 var staleWordCleared = false; /* host note after an old-bank secret is cleared */
 function pendingCorrect(){ return S.judgmental.revealed ? (S.judgmental.correctAnswer||"") : hostCorrectAnswer; }
 
@@ -1693,9 +1739,26 @@ function judgePool(){
 }
 
 function isGM(n){ return !!normName(S.gm) && sameName(n,S.gm); }
-/* Players are ONLY people who joined manually on their phones.
-   The Game Master is never a player. */
-function players(){ return joinedNames().filter(function(n){ return !isGM(n); }); }
+/* Offline (No Phones): the host types the room roster by hand; nobody
+   joins, no QR, no presence. Host + TV still sync via Firebase, and
+   scores stay keyed by name, so toggling back to Online (same names
+   joining on phones) keeps every score. The Game Master is never a
+   player in either mode. */
+function isOffline(){ return !!S.offlineMode; }
+function manualNames(){
+  var raw=Array.isArray(S.manualRoster)?S.manualRoster:[], out=[], seen={};
+  raw.forEach(function(n){
+    var name=String(n==null?"":n).trim().replace(/\s+/g," "), key=normName(name);
+    if(key&&!seen[key]){ seen[key]=1; out.push(name); }
+  });
+  return out;
+}
+/* Players are ONLY people who joined manually on their phones — or,
+   offline, the names the host typed into the room roster. */
+function players(){
+  var base=isOffline()?manualNames():joinedNames();
+  return base.filter(function(n){ return !isGM(n); });
+}
 function playableRoster(){ return players(); }
 /* ---- names / presence ----
    A typed join name is matched case-insensitively (trimmed, spaces
@@ -1706,6 +1769,7 @@ function canonicalName(n){
   var clean=String(n==null?"":n).trim().replace(/\s+/g," ");
   var match="";
   joinedNames().forEach(function(r){ if(sameName(r,clean)) match=r; });
+  if(!match) manualNames().forEach(function(r){ if(sameName(r,clean)) match=r; });
   if(!match && S.gm && sameName(S.gm,clean)) match=String(S.gm).trim();
   return match||clean;
 }
@@ -1747,6 +1811,7 @@ function isOnline(name){
   return true;
 }
 function knownNames(){
+  if(isOffline()) return players();
   var out=[], seen={};
   function add(n){ var name=String(n==null?"":n).trim().replace(/\s+/g," "), k=normName(name);
     if(k&&!seen[k]&&!isGM(name)){ seen[k]=1; out.push(name); } }
@@ -1756,7 +1821,7 @@ function knownNames(){
   return out;
 }
 function isKnown(name){ return !!normName(name)&&knownNames().some(function(n){ return sameName(n,name); }); }
-function activePlayers(){ return players().filter(function(n){ return isOnline(n)&&!isAbsent(n); }); }
+function activePlayers(){ return isOffline()?players():players().filter(function(n){ return isOnline(n)&&!isAbsent(n); }); }
 function lastSeenText(name){
   var r=presenceRecord(name);
   if(!r||typeof r.lastSeen!=="number"||!r.lastSeen) return "away";
@@ -1770,7 +1835,9 @@ function pairIsValid(){ var h=S.henyo; return !!normName(h.guesser) && !!normNam
 /* Plain-language reasons Start Round is blocked. Empty array = good to go. */
 function henyoStartBlockers(){
   var h=S.henyo, out=[], active=activePlayers();
-  if(active.length<2) out.push("Need 2 active players ("+active.length+" here)");
+  if(active.length<2) out.push(isOffline()
+    ? "Need 2 players in the room ("+active.length+" added)"
+    : "Need 2 active players ("+active.length+" here)");
   if(!normName(h.guesser)) out.push("Pick GUESSER");
   if(!normName(h.answerer)) out.push("Pick ANSWERER");
   if(normName(h.guesser) && normName(h.answerer) && sameName(h.guesser,h.answerer))
@@ -1778,7 +1845,7 @@ function henyoStartBlockers(){
   [["guesser","Guesser"],["answerer","Answerer"]].forEach(function(cfg){
     var n=h[cfg[0]];
     if(normName(n) && !sameName(h.guesser,h.answerer) && !active.some(function(x){return sameName(x,n);}))
-      out.push(cfg[1]+" "+n+(isAbsent(n)?" is marked absent":" is away")+" — replace or wait");
+      out.push(cfg[1]+" "+n+(isOffline()?" is not in the room list":isAbsent(n)?" is marked absent":" is away")+" — replace"+(isOffline()?"":" or wait"));
   });
   return out;
 }
@@ -1791,6 +1858,7 @@ function sortedScores(){
   }).sort(function(a,b){return b.p-a.p;});
 }
 function voteCounts(){
+  if(isOffline()) return {};
   /* Guesses already cast keep counting even if that phone then exits —
      a dead battery never erases a guess or blocks the reveal. */
   var v=(S.judgmental&&S.judgmental.votes)||{}, out={};
@@ -1803,6 +1871,7 @@ function voteCounts(){
   return out;
 }
 function voteTotal(){
+  if(isOffline()) return 0;
   var v=(S.judgmental&&S.judgmental.votes)||{}, total=0;
   Object.keys(v).forEach(function(k){
     var voter=voterName(k);
@@ -1823,6 +1892,8 @@ function mostGuessed(){ var rows=guessRows(); if(!rows.length) return {names:[],
 function judgeWinners(){
   var j=S.judgmental;
   if(!j.revealed) return [];
+  if(isOffline())
+    return (Array.isArray(j.winners)?j.winners:[]).filter(function(n){ return isKnown(n); });
   if(Array.isArray(j.winners) && j.winners.length)
     return j.winners.filter(function(n){ return isKnown(n); });
   if(!j.correctAnswer) return [];
@@ -1850,7 +1921,18 @@ function statusText(st){
   return map[st]||st;
 }
 function guessWord(c){ return c+" guess"+(c===1?"":"es"); }
-function mostGuessedText(){ var mg=mostGuessed(); if(!mg.names.length) return ""; return mg.names.map(esc).join(" &amp; ")+" ("+guessWord(mg.c)+(mg.names.length>1?" "+"each":"")+")"; }
+function mostGuessedNames(){
+  var j=S.judgmental;
+  if(j&&j.revealed&&normalizeNameArray(j.mostGuessedNames).length)
+    return normalizeNameArray(j.mostGuessedNames).filter(function(n){ return isKnown(n); });
+  return mostGuessed().names;
+}
+function mostGuessedText(){
+  var names=mostGuessedNames(); if(!names.length) return "";
+  var mg=mostGuessed();
+  if(isOffline()||!mg.c) return names.map(esc).join(" &amp; ");
+  return names.map(esc).join(" &amp; ")+" ("+guessWord(mg.c)+(names.length>1?" each":"")+")";
+}
 
 /* ---- Bawal set: counter, correct counts, finish ---- */
 function normalizeNameArray(v){
@@ -1994,8 +2076,9 @@ function sanitizeChampion(){
      and guess candidates, and from the correct-answer pick.
    - a pair member who is not joined (and not mid-round) is cleared. */
 function sanitizePlayers(){
-  var joined=joinedNames();
-  S.roster=joined.slice();
+  S.offlineMode=!!S.offlineMode;
+  S.manualRoster=manualNames();
+  S.roster=isOffline()?S.manualRoster.slice():joinedNames();
   S.gmPlays=false;
   var h=S.henyo;
   if(h){
@@ -2015,16 +2098,18 @@ function sanitizePlayers(){
   if(!S.absent||typeof S.absent!=="object"||Array.isArray(S.absent)) S.absent={};
   var j=S.judgmental;
   if(j){
-    if(j.votes) Object.keys(j.votes).forEach(function(k){
+    if(j.votes && !isOffline()) Object.keys(j.votes).forEach(function(k){
       var voter=voterName(k);
       if(isGM(voter)||!isKnown(voter)||!isKnown(j.votes[k])) delete j.votes[k];
     });
     if(j.revealed && isGM(j.correctAnswer)){ j.correctAnswer=""; j.winners=[]; }
-    if(Array.isArray(j.winners)) j.winners=j.winners.filter(function(n){ return isKnown(n); });
+    if(Array.isArray(j.winners) && !isOffline()) j.winners=j.winners.filter(function(n){ return isKnown(n); });
   }
   /* A correct answer whose phone just exited stays picked — reveal
      is never dead-locked by a gone phone. */
   if(hostCorrectAnswer && !isKnown(hostCorrectAnswer)) hostCorrectAnswer="";
+  if(offlineMostGuessed && !isKnown(offlineMostGuessed)) offlineMostGuessed="";
+  offlineWinners=offlineWinners.filter(function(n){ return isKnown(n); });
   sanitizeJudgeSet();
   sanitizeChampion();
 }
@@ -2096,6 +2181,9 @@ bindConnRetry();
         if(S.judgmental.seen && !Array.isArray(S.judgmental.seen)) S.judgmental.seen=Object.keys(S.judgmental.seen).sort(function(a,b){return a-b;}).map(function(k){return S.judgmental.seen[k];});
         if(!Array.isArray(S.judgmental.seen)) S.judgmental.seen=[];
         S.judgmental.defendNames=normalizeNameArray(S.judgmental.defendNames);
+        S.judgmental.mostGuessedNames=normalizeNameArray(S.judgmental.mostGuessedNames);
+        S.offlineMode=!!v.offlineMode;
+        S.manualRoster=normalizeNameArray(v.manualRoster);
         S.judgmental.streakBonus=normalizeNameArray(S.judgmental.streakBonus);
         if(!S.judgmental.streaks||typeof S.judgmental.streaks!=="object"||Array.isArray(S.judgmental.streaks)) S.judgmental.streaks={};
         if(!S.presence||typeof S.presence!=="object"||Array.isArray(S.presence)) S.presence={};
@@ -2114,7 +2202,7 @@ bindConnRetry();
         /* Host writes the pruned roster back once, so legacy unjoined
            names vanish from shared state too. Joined names stay. */
         if(view==="host" && dbRef && JSON.stringify(rawRoster)!==JSON.stringify(S.roster)){
-          dbUpdate({roster:S.roster,gmPlays:false,"henyo/guesser":S.henyo.guesser,"henyo/answerer":S.henyo.answerer,"judgmental/votes":S.judgmental.votes||{}});
+          dbUpdate({roster:S.roster,gmPlays:false,offlineMode:!!S.offlineMode,manualRoster:S.manualRoster||[],"henyo/guesser":S.henyo.guesser,"henyo/answerer":S.henyo.answerer,"judgmental/votes":S.judgmental.votes||{}});
         }
         if(myName && myEpoch===null) myEpoch=S.playersEpoch||0; /* joined before first sync: adopt, don't kick */
         else if(myName && S.playersEpoch!==myEpoch){ myName=""; myEpoch=null; }
@@ -2166,7 +2254,7 @@ function pushAll(){
   /* Field update, never a whole-state set: a device holding a stale copy
      can no longer clobber the
      joined-presence list when it pushes a game action. */
-  sanitizePlayers(); try{ dbRef.update({phase:S.phase,champion:S.champion||"",champions:S.champions||[],roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,absent:S.absent||{},playersEpoch:S.playersEpoch||0}); }catch(e){}
+  sanitizePlayers(); try{ dbRef.update({phase:S.phase,champion:S.champion||"",champions:S.champions||[],roster:S.roster,gm:S.gm,gmPlays:false,hostName:"",scores:S.scores,henyo:S.henyo,judgmental:S.judgmental,absent:S.absent||{},playersEpoch:S.playersEpoch||0,offlineMode:!!S.offlineMode,manualRoster:S.manualRoster||[]}); }catch(e){}
   renderAll();
 }
 
@@ -2257,12 +2345,39 @@ function setAbsent(name,absent){
   pushAll();
 }
 function removeKnown(name){
+  if(isOffline()){
+    S.manualRoster=manualNames().filter(function(n){ return !sameName(n,name); });
+    sanitizePlayers(); pushAll(); return;
+  }
   Object.keys(S.joined||{}).forEach(function(k){ var n=(typeof S.joined[k]==="string"&&S.joined[k])?S.joined[k]:k;
     if(sameName(n,name)){ delete S.joined[k]; if(dbRef){ try{ dbRef.child("joined/"+k).remove(); }catch(e){} } } });
   Object.keys(S.presence||{}).forEach(function(k){ var r=S.presence[k];
     if(r&&sameName(r.name,name)){ delete S.presence[k]; if(dbRef){ try{ dbRef.child("presence/"+k).remove(); }catch(e){} } } });
   if(S.absent) Object.keys(S.absent).forEach(function(k){ if(sameName(S.absent[k],name)) delete S.absent[k]; });
   sanitizePlayers(); pushAll();
+}
+/* Toggle Online <-> Offline (No Phones). Scores, GM, themes, used-word
+   history and both rosters survive: joined/presence are never touched
+   here, and the manual roster is kept for the next offline game.
+   First switch to Offline seeds the room roster from the players
+   already here, so nobody has to be retyped. */
+function setOfflineMode(on){
+  on=!!on;
+  if(on===isOffline()){ renderAll(); return; }
+  if(on && !manualNames().length){
+    var seed=knownNames();
+    if(seed.length) S.manualRoster=seed.slice();
+  }
+  S.offlineMode=on;
+  offlineMostGuessed=""; offlineWinners=[];
+  sanitizePlayers(); pushAll();
+}
+function addManualPlayer(raw){
+  var name=String(raw==null?"":raw).trim().replace(/\s+/g," ");
+  if(!name || isGM(name)) return false;
+  if(manualNames().some(function(n){ return sameName(n,name); })) return false;
+  S.manualRoster=manualNames(); S.manualRoster.push(name);
+  sanitizePlayers(); pushAll(); return true;
 }
 function startHenyo(){
   var blockers=henyoStartBlockers();
@@ -2341,7 +2456,8 @@ function judgeAsk(){
   sanitizeJudgeSet();
   if(!j.qNum) j.qNum=1;
   S.phase="judgmental"; j.active=true; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.scored=false; j.votes={};
-  j.guessEndsAt=Date.now()+JUDGE_GUESS_SECONDS*1000; j.defendUntil=0; j.defendNames=[]; j.streakBonus=[];
+  j.guessEndsAt=Date.now()+JUDGE_GUESS_SECONDS*1000; j.defendUntil=0; j.defendNames=[]; j.streakBonus=[]; j.mostGuessedNames=[];
+  offlineMostGuessed=""; offlineWinners=[];
   markSeen(j.qIdx);
   pushAll(); return true;
 }
@@ -2400,7 +2516,12 @@ function judgeReveal(){
      Awards happen once only (scored flag): +2 shared points and +1
      correct count per winner. */
   j.correctAnswer=hostCorrectAnswer; j.revealed=true; S.phase="judgmental";
-  j.winners=judgeWinners(); j.winner=""; hostCorrectAnswer="";
+  /* Offline: winners are who the host tapped as guessed-correctly
+     (no phone votes exist); online they come from the votes. */
+  j.winners=isOffline()
+    ? offlineWinners.filter(function(n){ return isKnown(n); })
+    : judgeWinners();
+  j.winner=""; hostCorrectAnswer="";
   if(!j.scored){
     j.scored=true;
     if(!j.streaks||typeof j.streaks!=="object") j.streaks={};
@@ -2415,9 +2536,14 @@ function judgeReveal(){
       S.scores[n]=(S.scores[n]||0)+2+bonus;
       j.correctCounts[n]=Math.min(JUDGE_WIN_CORRECT,correctCount(n)+1);
     });
-    /* Most-guessed gets a 15-second defend-yourself spotlight. */
-    var mg=mostGuessed();
-    j.defendNames=mg.names; j.defendUntil=mg.names.length?Date.now()+JUDGE_DEFEND_SECONDS*1000:0;
+    /* Most-guessed gets a 15-second defend-yourself spotlight.
+       Offline the host tapped who the room guessed most. */
+    var mgNames=isOffline()
+      ? (offlineMostGuessed&&isKnown(offlineMostGuessed)?[offlineMostGuessed]:[])
+      : mostGuessed().names;
+    j.mostGuessedNames=mgNames.slice();
+    j.defendNames=mgNames; j.defendUntil=mgNames.length?Date.now()+JUDGE_DEFEND_SECONDS*1000:0;
+    offlineMostGuessed=""; offlineWinners=[];
   }
   /* First to 5 correct wins at once; question 10 ends the set either
      way (highest correct wins, all zero = no champion, lobby). */
@@ -2427,7 +2553,7 @@ function judgeReveal(){
 function judgeNext(){
   var j=S.judgmental; if(j.finished) return false;
   sanitizeJudgeSet();
-  hostCorrectAnswer="";
+  hostCorrectAnswer=""; offlineMostGuessed=""; offlineWinners=[];
   if(j.qNum>=JUDGE_MAX_Q){
     /* Skipping the reveal on question 10 still ends the set. */
     j.active=false; j.votes={};
@@ -2436,7 +2562,8 @@ function judgeNext(){
   drawNextQuestion();
   if(j.qNum>=1) j.qNum=Math.min(JUDGE_MAX_Q,j.qNum+1);
   j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false;
-  j.guessEndsAt=0; j.defendUntil=0; j.defendNames=[]; j.streakBonus=[];
+  j.guessEndsAt=0; j.defendUntil=0; j.defendNames=[]; j.streakBonus=[]; j.mostGuessedNames=[];
+  offlineMostGuessed=""; offlineWinners=[];
   S.phase="judgmental"; pushAll(); return true;
 }
 /* Fresh Bawal set after a finish: counter and correct counts clear,
@@ -2446,7 +2573,8 @@ function judgeNewSet(){
   j.qNum=0; j.correctCounts={}; j.finished=false; j.champions=[]; j.streaks={};
   drawNextQuestion();
   j.active=false; j.revealed=false; j.winner=""; j.correctAnswer=""; j.winners=[]; j.votes={}; j.scored=false;
-  j.guessEndsAt=0; j.defendUntil=0; j.defendNames=[]; j.streakBonus=[];
+  j.guessEndsAt=0; j.defendUntil=0; j.defendNames=[]; j.streakBonus=[]; j.mostGuessedNames=[];
+  offlineMostGuessed=""; offlineWinners=[];
   S.champion=""; S.champions=[]; S.phase="judgmental";
   pushAll(); return true;
 }
@@ -2473,12 +2601,15 @@ function crownChampion(){
 function resetGame(){
   stopTimer(); hostCorrectAnswer="";
   var gm=S.gm, joined=S.joined||{}, presence=S.presence||{}, absent=S.absent||{};
+  var offMode=isOffline(), manual=manualNames();
   var ht=henyoTheme(), jt=judgeTheme(), hc=henyoCat(), epoch=S.playersEpoch||0;
   /* Used-word history survives Reset Game — only the host's explicit
      Clear used-word history (Henyo More) wipes it. */
   var used=(S.henyo&&S.henyo.usedByTheme)||{}, usedWords=(S.henyo&&S.henyo.usedWords)||[];
   S=defaultState(); /* phase lobby, champion cleared, scores cleared */
-  S.gm=gm; S.joined=joined; S.presence=presence; S.absent=absent; S.roster=joinedNames();
+  S.gm=gm; S.joined=joined; S.presence=presence; S.absent=absent;
+  S.offlineMode=offMode; S.manualRoster=manual; S.roster=offMode?manual.slice():joinedNames();
+  offlineMostGuessed=""; offlineWinners=[];
   S.henyo.usedByTheme=used; S.henyo.usedWords=usedWords;
   S.henyoTheme=ht; S.judgeTheme=jt; S.henyoCat=hc; S.playersEpoch=epoch;
   pushAll();
@@ -2489,8 +2620,11 @@ function resetPlayers(){
   stopTimer(); hostCorrectAnswer="";
   var used=(S.henyo&&S.henyo.usedByTheme)||{}, usedWords=(S.henyo&&S.henyo.usedWords)||[];
   var j=S.judgmental||{};
-  S.playersEpoch=(S.playersEpoch||0)+1;
-  S.joined={}; S.presence={}; S.absent={}; S.roster=[]; S.phase="lobby"; S.champion=""; S.champions=[];
+  if(!isOffline()) S.playersEpoch=(S.playersEpoch||0)+1;
+  if(isOffline()){ S.manualRoster=[]; }
+  else { S.joined={}; S.presence={}; S.absent={}; }
+  S.roster=[]; S.phase="lobby"; S.champion=""; S.champions=[];
+  offlineMostGuessed=""; offlineWinners=[];
   S.henyo=freshHenyo(); S.henyo.usedByTheme=used; S.henyo.usedWords=usedWords;
   S.judgmental=freshJudge();
   S.judgmental.qIdx=j.qIdx||0; S.judgmental.qTheme=j.qTheme||"common";
@@ -2498,9 +2632,11 @@ function resetPlayers(){
   S.judgmental.showVotes=j.showVotes!==false;
   if(myName){ myName=""; myEpoch=null; }
   if(dbRef){
-    try{ dbRef.child("joined").remove(); }catch(e){}
-    try{ dbRef.child("presence").remove(); }catch(e){}
-    dbUpdate({phase:S.phase,champion:"",champions:[],roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,absent:{},playersEpoch:S.playersEpoch});
+    if(!isOffline()){
+      try{ dbRef.child("joined").remove(); }catch(e){}
+      try{ dbRef.child("presence").remove(); }catch(e){}
+    }
+    dbUpdate({phase:S.phase,champion:"",champions:[],roster:[],gm:S.gm,gmPlays:false,henyo:S.henyo,judgmental:S.judgmental,absent:isOffline()?(S.absent||{}):{},playersEpoch:S.playersEpoch,offlineMode:!!S.offlineMode,manualRoster:S.manualRoster||[]});
   }
   renderAll();
 }
@@ -2526,6 +2662,7 @@ function handleResetPlayersTap(){
 function setGM(name){
   var clean=String(name==null?"":name).trim().replace(/\s+/g," ");
   var match=""; joinedNames().forEach(function(n){ if(sameName(n,clean)) match=n; });
+  if(!match) manualNames().forEach(function(n){ if(sameName(n,clean)) match=n; });
   S.gm=match||clean;
   sanitizePlayers();
   if(dbRef) dbUpdate({gm:S.gm,gmPlays:false,roster:S.roster,"henyo/guesser":S.henyo.guesser,"henyo/answerer":S.henyo.answerer,"henyo/status":S.henyo.status,"henyo/running":!!S.henyo.running,"judgmental/votes":S.judgmental.votes||{}});
@@ -2552,6 +2689,7 @@ function handleResetTap(){
 
 /* audience actions */
 function castVote(choice){
+  if(isOffline()) return;
   if(!myName || isGM(myName)) return;
   if(S.judgmental.revealed || S.judgmental.finished || !S.judgmental.active) return;
   if(judgeGuessesLocked()) return; /* 20 seconds up — guesses locked */
@@ -2587,21 +2725,22 @@ function bottomScoresHTML(){
         +(gained?'<span class="gain">+'+(bonus?3:2)+(bonus?" 🔥":"")+'</span>':"")
         +'<span class="correct-dots">'+correctDots(r.n)+'</span><span class="p">'+r.p+' pts</span></span>';
     }).join("");
-    var moreB=rows.length>showRows.length?'<span class="tv-score-more">+'+(rows.length-showRows.length)+' more · '+totalPlayers+' joined</span>':'<span class="tv-score-more">'+totalPlayers+' joined</span>';
+    var inRoom=isOffline()?' in room':' joined';
+    var moreB=rows.length>showRows.length?'<span class="tv-score-more">+'+(rows.length-showRows.length)+' more · '+totalPlayers+inRoom+'</span>':'<span class="tv-score-more">'+totalPlayers+inRoom+'</span>';
     return '<div class="tv-score-strip"><span class="tv-score-strip-label">✅ '+judgeCounterText()+'</span>'+chips+moreB+'</div>';
   }
-  if(!all.length) return '<p class="tv-bottom-empty">🏆 Scores · '+totalPlayers+' joined</p>';
+  if(!all.length) return '<p class="tv-bottom-empty">🏆 Scores · '+totalPlayers+(isOffline()?' in room':' joined')+'</p>';
   var show=(S.phase==="scoreboard"||S.phase==="champion")?all.slice(0,10):all.slice(0,5);
   var chips=show.map(function(r,i){ return '<span class="tv-score-chip"><span class="n">'+(i===0?"👑 ":"")+esc(r.n)+'</span>'
     +(correctCount(r.n)?'<span>'+correctProgressHTML(r.n)+'</span>':"")
     +'<span class="p">'+r.p+' pts</span></span>'; }).join("");
-  var more=all.length>show.length?'<span class="tv-score-more">+'+(all.length-show.length)+' more · '+totalPlayers+' joined</span>':'<span class="tv-score-more">'+totalPlayers+' joined</span>';
+  var more=all.length>show.length?'<span class="tv-score-more">+'+(all.length-show.length)+' more · '+totalPlayers+(isOffline()?' in room':' joined')+'</span>':'<span class="tv-score-more">'+totalPlayers+(isOffline()?' in room':' joined')+'</span>';
   return '<div class="tv-score-strip"><span class="tv-score-strip-label">🏆 Top '+show.length+'</span>'+chips+more+'</div>';
 }
 function pairBlocksHTML(h){
   if(!pairIsValid()){
     return '<div class="tv-big">Pick a pair</div>'
-      + '<p class="pair-names">'+activePlayers().length+' here 🙋</p>';
+      + '<p class="pair-names">'+activePlayers().length+(isOffline()?' in room 🙋':' here 🙋')+'</p>';
   }
   return '<div class="tv-pair">'
     + '<div class="tv-role tv-role-guesser"><div class="tv-role-label">🙈 GUESSER</div>'
@@ -2624,8 +2763,8 @@ function lobbyHTML(){
     + (noChampion?'<div class="tv-winners">No champion · '+judgeCounterText()+'</div>':"")
     + '<p class="muted" style="font-size:1.3rem;font-weight:800">'
     + (players().length
-        ? players().length+' joined<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>'
-        : 'Waiting for players… · 0 joined')
+        ? players().length+(isOffline()?' in room':' joined')+'<span style="display:block;margin-top:8px;color:var(--ink)">'+esc(players().join(", "))+'</span>'
+        : (isOffline()?'📴 Offline (No Phones) · 0 in room':'Waiting for players… · 0 joined'))
     + '</p>';
 }
 function stageHTML(){
@@ -2671,7 +2810,9 @@ function stageHTML(){
         +'</div></div>';
     }
     var main="";
-    if(h.status==="playing") main='<p class="pair-names">Guesses: '+(h.guessCount||0)+'</p>';
+    if(h.status==="playing") main=isOffline()
+      ? '<div class="tv-hidden-word">?????</div><p class="pair-names">Guesses: '+(h.guessCount||0)+'</p>'
+      : '<p class="pair-names">Guesses: '+(h.guessCount||0)+'</p>';
     else if(pairIsValid()) main='<p class="pair-names">Get ready…</p>';
     return kickerH
       + pairBlocksHTML(h)
@@ -2704,7 +2845,7 @@ function stageHTML(){
           + '<div class="tv-points-line">✅ Correct answer: '+esc(j.correctAnswer)+'</div>'
           + winnersHTML;
       }
-      var mgLine=mg.names.length
+      var mgLine=mostGuessedNames().length
         ? '<p class="tv-most-guessed">Most guessed: '+mostGuessedText()+'</p>' : "";
       return kicker
         + '<div class="tv-q-small">'+q+'</div>'
@@ -2715,7 +2856,7 @@ function stageHTML(){
     if(!j.active){
       return kicker
         + '<div class="tv-q">'+q+'</div>'
-        + '<div class="tv-instruction">Guess one person</div>';
+        + '<div class="tv-instruction">'+(isOffline()?'Shout / point your guess!':'Guess one person')+'</div>';
     }
     var bars="";
     if(j.showVotes && rows.length){
@@ -2727,9 +2868,9 @@ function stageHTML(){
     var locked=judgeGuessesLocked();
     return kicker
       + '<div class="tv-q">'+q+'</div>'
-      + '<div class="tv-instruction">'+(locked?"🔒 Guesses locked":"Guess one person")+'</div>'
+      + '<div class="tv-instruction">'+(locked?"🔒 Guesses locked":isOffline()?"Shout / point your guess!":"Guess one person")+'</div>'
       + '<div class="tv-timer'+(judgeGuessRemaining()<=5&&!locked?" danger":"")+'" data-judge-timer style="font-size:clamp(1.8rem,5vh,3.2rem)">'+(locked?"0:00":fmtTime(judgeGuessRemaining()))+'</div>'
-      + '<p class="tv-guess-count">'+total+' / '+expected+' guesses</p>'
+      + '<p class="tv-guess-count">'+(isOffline()?players().length+' in room':total+' / '+expected+' guesses')+'</p>'
       + bars;
   }
   /* lobby */
@@ -2775,11 +2916,25 @@ function renderHostInner(){
   document.querySelectorAll("[data-henyotheme]").forEach(function(b){ var on=b.getAttribute("data-henyotheme")===henyoTheme(); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
   document.querySelectorAll("[data-judgetheme]").forEach(function(b){ var on=b.getAttribute("data-judgetheme")===judgeTheme(); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
   document.querySelectorAll("[data-henyocat]").forEach(function(b){ var on=b.getAttribute("data-henyocat")===henyoCat(); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
-  /* Players: online / away / absent. GM shown separately, never listed. */
+  /* Players: online / away / absent — or offline, the room roster the
+     host typed (no join, no QR, no presence). GM never listed. */
+  var off=isOffline();
+  var btnOn=document.getElementById("btn-mode-online"), btnOff=document.getElementById("btn-mode-offline");
+  if(btnOn){ btnOn.classList.toggle("on",!off); btnOn.setAttribute("aria-pressed",!off?"true":"false"); }
+  if(btnOff){ btnOff.classList.toggle("on",off); btnOff.setAttribute("aria-pressed",off?"true":"false"); }
+  var qrCard=document.getElementById("join-qr-card"); if(qrCard) qrCard.classList.toggle("hidden",off);
+  var addCard=document.getElementById("manual-add-card"); if(addCard) addCard.classList.toggle("hidden",!off);
   var joined=players(), known=knownNames();
-  document.getElementById("joined-count").textContent=activePlayers().length+" here · "+known.length+" known";
+  document.getElementById("joined-count").textContent=off
+    ? known.length+" in room"
+    : activePlayers().length+" here · "+known.length+" known";
   document.getElementById("joined-chips").innerHTML=known.length
     ? known.map(function(n){
+        if(off){
+          return '<div class="player-row"><span class="dot on"></span><span class="pname">'+esc(n)+'</span>'
+            +'<span class="pmeta">in room · '+correctProgressHTML(n)+'</span><span class="spacer"></span>'
+            +'<button type="button" data-unjoin="'+esc(n)+'" aria-label="Remove '+esc(n)+'">✕</button></div>';
+        }
         var online=isOnline(n), absent=isAbsent(n);
         var dot=absent?"absent":online?"on":"away";
         var meta=absent?"absent":online?"online":lastSeenText(n);
@@ -2790,7 +2945,7 @@ function renderHostInner(){
             : '<button type="button" data-absent="'+esc(n)+'">Mark absent</button>')
           +'<button type="button" data-unjoin="'+esc(n)+'" aria-label="Remove '+esc(n)+'">✕</button></div>';
       }).join("")
-    : '<span class="muted">No players yet</span>';
+    : '<span class="muted">'+(off?"Add players above":"No players yet")+'</span>';
   var gmInp=document.getElementById("gm-name");
   if(gmInp && document.activeElement!==gmInp) gmInp.value=S.gm||"";
   var gmCur=document.getElementById("gm-current");
@@ -2809,14 +2964,14 @@ function renderHostInner(){
       +opts.map(function(n){
         var isOther=sameName(n,other);
         var away=!eligible.some(function(x){return sameName(x,n);});
-        return '<option value="'+esc(n)+'"'+(sameName(cur,n)?" selected":"")+((isOther||away)?" disabled":"")+'>'+esc(n)+(away?" (away)":"")+'</option>';
+        return '<option value="'+esc(n)+'"'+(sameName(cur,n)?" selected":"")+((isOther||away)?" disabled":"")+'>'+esc(n)+(away?(isOffline()?" (not in room)":" (away)"):"")+'</option>';
       }).join("");
     el.disabled=playing;
   });
   var pairLine=document.getElementById("henyo-pair-line");
   if(pairLine) pairLine.innerHTML=pairIsValid()
     ? '🙈 <span style="color:var(--cyan)">'+esc(S.henyo.guesser)+'</span> · 👁 <span style="color:var(--pink)">'+esc(S.henyo.answerer)+'</span>'
-    : '<span class="muted">No pair yet · '+eligible.length+' here</span>';
+    : '<span class="muted">No pair yet · '+eligible.length+(isOffline()?' in room':' here')+'</span>';
   /* One-tap replace for an away/absent pair member. */
   var replaceEl=document.getElementById("henyo-replace");
   if(replaceEl){
@@ -2832,11 +2987,31 @@ function renderHostInner(){
     replaceEl.innerHTML=replaceBtns.join("");
     replaceEl.classList.toggle("hidden",!replaceBtns.length);
   }
-  document.getElementById("host-word").textContent=displayWord()||"—";
+  /* Offline the secret stays masked on the host phone until Reveal &
+     Start — then word + photo + hint go big here for the answerer to
+     hold/look at, while the guesser faces the TV (?????). Online the
+     host preview shows as before. */
+  var henyoCard=document.getElementById("henyo-card");
+  var offPlaying=isOffline()&&playing;
+  if(henyoCard) henyoCard.classList.toggle("offline-playing",offPlaying);
+  var offBanner=document.getElementById("henyo-offline-banner");
+  if(offBanner){
+    if(isOffline()&&pairIsValid()&&!henyoEnded()&&!S.henyo.revealed){
+      offBanner.classList.remove("hidden");
+      offBanner.innerHTML=playing
+        ? '👁 <b>'+esc(S.henyo.answerer)+'</b> — Yes · No · Maybe<br>🙈 '+esc(S.henyo.guesser)+' faces the TV 📺'
+        : '👁 Answerer looks at this phone · 🙈 Guesser faces the TV 📺';
+    } else { offBanner.classList.add("hidden"); offBanner.innerHTML=""; }
+  }
+  var maskWord=isOffline()&&!playing&&!henyoEnded()&&!S.henyo.revealed;
+  var wordLabel=document.getElementById("host-word-label");
+  if(wordLabel) wordLabel.textContent=maskWord?"Secret word — Reveal & Start shows it here":"Secret word (host only)";
+  document.getElementById("host-word").textContent=maskWord?"?????":(displayWord()||"—");
   var hwg=document.getElementById("host-word-gloss");
-  if(hwg) hwg.innerHTML=displayWord()?glossHTML(displayWord()):"";
+  if(hwg) hwg.innerHTML=(!maskWord&&displayWord())?glossHTML(displayWord()):"";
   var hwp=document.getElementById("host-word-photo");
-  if(hwp) hwp.innerHTML=displayWord()?wordPhotoHTML(displayWord(),"henyo-photo-host"):"";
+  if(hwp) hwp.innerHTML=(!maskWord&&displayWord())
+    ? wordPhotoHTML(displayWord(),offPlaying?"henyo-photo-answerer":"henyo-photo-host") : "";
   document.getElementById("host-cat").innerHTML=catHTML(displayCategory()||"—")+" · "+esc(statusText(S.henyo.status))+' · <span data-henyo-timer>'+fmtTime(henyoRemaining())+'</span>';
   document.getElementById("guess-count").textContent=S.henyo.guessCount||0;
   var staleNote=document.getElementById("henyo-stale-note");
@@ -2890,7 +3065,7 @@ function renderHostInner(){
   var jProg=document.getElementById("judge-progress");
   if(jProg) jProg.innerHTML=activePlayers().length
     ? activePlayers().map(function(n){ return '<span class="chip">'+esc(n)+' '+correctProgressHTML(n)+'</span>'; }).join("")
-    : '<span class="muted">No players here</span>';
+    : '<span class="muted">'+(isOffline()?"Add players in Players tab":"No players here")+'</span>';
   var jTimer=document.getElementById("judge-timer");
   if(jTimer){
     if(defendRemaining()>0&&(jj.defendNames||[]).length){
@@ -2903,9 +3078,33 @@ function renderHostInner(){
     } else { jTimer.classList.add("hidden"); jTimer.innerHTML=""; }
   }
   document.getElementById("host-question").innerHTML=questionHTML(jj.qIdx);
-  document.getElementById("judge-votes-info").textContent=voteTotal()+" / "+expectedGuessers()+" guesses";
+  /* Offline Bawal: the room shouts/points; the host taps most-guessed,
+     correct answer, and who guessed correctly, then Reveal. */
+  var offPicks=document.getElementById("judge-offline-picks");
+  if(offPicks) offPicks.classList.toggle("hidden",!isOffline());
+  var offWin=document.getElementById("judge-offline-winners");
+  if(offWin) offWin.classList.toggle("hidden",!isOffline());
+  if(isOffline()){
+    var mostGrid=document.getElementById("judge-most-grid");
+    if(mostGrid) mostGrid.innerHTML=activePlayers().map(function(n){
+      var picked=sameName(n,offlineMostGuessed)||(jj.revealed&&mostGuessedNames().some(function(x){return sameName(x,n);}));
+      return '<button type="button" data-most="'+esc(n)+'" class="'+(picked?"picked-most":"")+'"'+(jj.revealed||jj.finished?" disabled":"")+' aria-pressed="'+(picked?"true":"false")+'">'+esc(n)+(picked?" ✓":"")+'</button>';
+    }).join("");
+    var winGrid=document.getElementById("judge-winners-grid");
+    if(winGrid) winGrid.innerHTML=activePlayers().map(function(n){
+      var picked=offlineWinners.some(function(x){return sameName(x,n);})
+        ||(jj.revealed&&judgeWinners().some(function(x){return sameName(x,n);}));
+      return '<button type="button" data-winner="'+esc(n)+'" class="'+(picked?"picked-win":"")+'"'+(jj.revealed||jj.finished?" disabled":"")+' aria-pressed="'+(picked?"true":"false")+'">'+esc(n)+(picked?" ✓":"")+'</button>';
+    }).join("");
+  }
+  document.getElementById("judge-votes-info").textContent=isOffline()
+    ? (jj.revealed
+        ? (mostGuessedNames().length?"Most guessed: "+mostGuessedNames().join(" & "):"")
+        : "🎤 Most guessed: "+(offlineMostGuessed||"—")+" · 🏆 Correct guessers: "+offlineWinners.length)
+    : voteTotal()+" / "+expectedGuessers()+" guesses";
   var liveRows=guessRows();
-  document.getElementById("judge-live-list").innerHTML=liveRows.length
+  document.getElementById("judge-live-list").innerHTML=isOffline()?""
+    : liveRows.length
     ? liveRows.map(function(r){ return '<span class="chip">'+esc(r.n)+' · '+guessWord(r.c)+'</span>'; }).join("")
     : '<span class="muted">No guesses yet</span>';
   document.getElementById("judge-answer-grid").innerHTML=activePlayers().map(function(n){
@@ -2914,7 +3113,7 @@ function renderHostInner(){
   }).join("");
   document.getElementById("judge-answer-info").innerHTML=pendingCorrect()
     ? 'Correct: <b style="color:var(--green)">'+esc(pendingCorrect())+'</b>'
-      +(activePlayers().some(function(n){return sameName(n,pendingCorrect());})?"":" (away)")
+      +(activePlayers().some(function(n){return sameName(n,pendingCorrect());})?"":isOffline()?" (not in room)":" (away)")
     : "Pick correct answer";
   var jBlockers=judgeRevealBlockers();
   var jWarn=document.getElementById("judge-warning");
@@ -2943,7 +3142,7 @@ function renderHostInner(){
   var jResult=document.getElementById("judge-result");
   if(jj.finished){
     var finChamps=normalizeNameArray(jj.champions);
-    var finWinners=judgeWinners(), finMg=mostGuessed();
+    var finWinners=judgeWinners(), finMg={names:mostGuessedNames()};
     jResult.innerHTML='<div class="judge-result">'
       + (jj.revealed&&jj.correctAnswer
           ? '<div>✅ CORRECT ANSWER</div><div class="jr-correct">'+esc(jj.correctAnswer)+'</div>'
@@ -2957,7 +3156,7 @@ function renderHostInner(){
       + '<div class="muted">'+judgeCounterText()+'</div>'
       + '</div>';
   } else if(jj.revealed){
-    var jWinners=judgeWinners(), jMg=mostGuessed();
+    var jWinners=judgeWinners(), jMg={names:mostGuessedNames()};
     jResult.innerHTML='<div class="judge-result">'
       + (jj.correctAnswer
           ? '<div>✅ CORRECT ANSWER</div><div class="jr-correct">'+esc(jj.correctAnswer)+'</div>'
@@ -3107,6 +3306,12 @@ function renderAudience(){
   sanitizeChampion();
   if(view!=="aud") return;
   var join=document.getElementById("aud-join"), play=document.getElementById("aud-play");
+  var audOff=document.getElementById("aud-offline");
+  if(isOffline()){
+    if(audOff) audOff.classList.remove("hidden");
+    join.classList.add("hidden"); play.classList.add("hidden"); return;
+  }
+  if(audOff) audOff.classList.add("hidden");
   if(!myName){ join.classList.remove("hidden"); play.classList.add("hidden"); return; }
   join.classList.add("hidden"); play.classList.remove("hidden");
   document.getElementById("aud-me").textContent=myName;
@@ -3233,6 +3438,33 @@ document.querySelectorAll("[data-henyotheme]").forEach(function(b){ b.onclick=fu
 document.querySelectorAll("[data-judgetheme]").forEach(function(b){ b.onclick=function(){ setJudgeTheme(b.getAttribute("data-judgetheme")); }; });
 document.querySelectorAll("[data-henyocat]").forEach(function(b){ b.onclick=function(){ setHenyoCat(b.getAttribute("data-henyocat")); }; });
 
+/* host: Online / Offline (No Phones) toggle + manual room roster */
+document.getElementById("btn-mode-online").onclick=function(){ setOfflineMode(false); };
+document.getElementById("btn-mode-offline").onclick=function(){ setOfflineMode(true); };
+function submitManualPlayer(){
+  var inp=document.getElementById("manual-name");
+  if(addManualPlayer(inp.value)){ inp.value=""; inp.focus(); }
+  else { inp.focus(); inp.select(); }
+}
+document.getElementById("btn-manual-add").onclick=function(){ submitManualPlayer(); };
+document.getElementById("manual-name").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); submitManualPlayer(); }
+});
+document.getElementById("judge-most-grid").addEventListener("click",function(e){
+  var b=e.target.closest("[data-most]"); if(!b || b.disabled) return;
+  var n=b.getAttribute("data-most");
+  offlineMostGuessed=sameName(offlineMostGuessed,n)?"":canonicalName(n);
+  renderAll();
+});
+document.getElementById("judge-winners-grid").addEventListener("click",function(e){
+  var b=e.target.closest("[data-winner]"); if(!b || b.disabled) return;
+  var n=canonicalName(b.getAttribute("data-winner"));
+  if(offlineWinners.some(function(x){ return sameName(x,n); }))
+    offlineWinners=offlineWinners.filter(function(x){ return !sameName(x,n); });
+  else offlineWinners.push(n);
+  renderAll();
+});
+
 /* host: players + GM */
 document.getElementById("btn-gm-set").onclick=function(){
   setGM(document.getElementById("gm-name").value);
@@ -3335,6 +3567,7 @@ document.addEventListener("keydown",function(e){
 
 /* audience join — type your own name */
 function joinWithTypedName(){
+  if(isOffline()){ renderAll(); return; }
   var inp=document.getElementById("aud-name-input"), err=document.getElementById("aud-join-error");
   var raw=(inp?inp.value:"").trim().replace(/\s+/g," ");
   if(raw.length<2){ if(err) err.classList.remove("hidden"); if(inp) inp.focus(); return; }
